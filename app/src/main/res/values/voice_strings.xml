@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+
+    <string name="vs_read_aloud">القراءة بصوت عالٍ</string>
+    <string name="vs_play">تشغيل</string>
+    <string name="vs_pause">إيقاف مؤقت</string>
+    <string name="vs_stop">إيقاف</string>
+    <string name="vs_prev_para">الفقرة السابقة</string>
+    <string name="vs_next_para">الفقرة التالية</string>
+    <string name="vs_speed_fmt">%.1f×</string>
+    <string name="vs_speed_desc">سرعة القراءة</string>
+    <string name="vs_no_text">لا يوجد نص قابل للقراءة في هذه الصفحة (قد تكون صورة ممسوحة ضوئيًا)</string>
+    <string name="vs_loading">جارٍ تجهيز القراءة…</string>
+    <string name="vs_tts_unavailable">صوت النظام غير متوفر على هذا الجهاز</string>
+    <string name="vs_tts_lang_missing">لغة النص غير مدعومة في صوت النظام، ثبّت حزمة الصوت من إعدادات الجهاز</string>
+    <string name="vs_end">انتهت القراءة</string>
+</resources>
