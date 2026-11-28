@@ -36,3 +36,8 @@
 - popup_pdf_more_menu.xml: صفوف جديدة + أيقونات duotone جديدة (ic_rotate, ic_paged, ic_spread, ic_crop, ic_list, ic_grid, ic_printer).
 - لم يُبنَ المشروع هنا (لا Android SDK)؛ فُحصت صياغة Java وXML وتطابق strings بين اللغات الأربع، ولا أخطاء بناء ظاهرة في الكود الحالي. يلزم assembleDebug.
 - إصلاح خطأ بناء CI: Intent.setClipData ترجع void فلا يصح تسلسلها مع addFlags في shareFile.
+
+## تحديث: إصلاح الاستيراد وتنزيل نموذج OCR
+- LocalFileStore.importUri: كان يعتمد على الرابط الرمزي لمسار حقيقي فقط ويفشل مع Downloads/الوسائط/Drive؛ أُضيف نسخ احتياطي عبر المحتوى (copyIn بملف .tmp ثم rename)، ودعم وحدات التخزين الخارجية في sourceFile.
+- OcrModels: الإلغاء يقطع الاتصال فورًا ويحدّث الواجهة، 4 محاولات مع استئناف (اثنتان للمصدر الأصلي واثنتان لمرآة hf-mirror.com)، كشف التنزيل المبتور؛ التحقق بـ SHA-256 يبقى كما هو.
+- لم يُبنَ المشروع هنا؛ يلزم assembleDebug واختبار على الجهاز.
