@@ -386,8 +386,8 @@ dependencies {
 
     implementation 'androidx.annotation:annotation:' + annotationXVersion
     // Frame/jank tracking for the macrobenchmark jank check (see src/jank); not in release.
-    debugImplementation 'androidx.metrics:metrics-performance:1.0.0-beta01'
-    benchmarkImplementation 'androidx.metrics:metrics-performance:1.0.0-beta01'
+    debugImplementation 'androidx.metrics:metrics-performance:1.0.0'
+    benchmarkImplementation 'androidx.metrics:metrics-performance:1.0.0'
     implementation 'androidx.work:work-runtime:' + workVersion // MEETUBE(auto download): already common's, compiled against here
     implementation 'androidx.activity:activity:' + activityXVersion
     implementation 'androidx.lifecycle:lifecycle-runtime:' + liveDataVersion
