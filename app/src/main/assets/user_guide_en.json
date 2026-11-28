@@ -7,6 +7,21 @@
  {
   "icon": "info",
   "title": "The home screen",
+  "scenes": [
+   {
+    "id": "home",
+    "caption": "Home screen",
+    "steps": [
+     "Gear: opens Settings (language, appearance, security, backup...).",
+     "Files icon: opens My files with your documents and PDFs.",
+     "Patients card: today's and upcoming patients with their times. Tap to open Patients.",
+     "\"Start here\" card: opens this guide and disappears after your first addition.",
+     "Quick access: Patients, Schedule, My cases, Treatment programs, Favorites and PDF reader.",
+     "Search box: find your cases by title, keywords or symptoms.",
+     "\"+\" button: adds a new case, treatment program or patient."
+    ]
+   }
+  ],
   "bullets": [
    "A greeting and the date at the top. The files icon opens My files and the gear opens Settings.",
    "The patients card shows today's and upcoming patients with their times; tap it to open the Patients screen (with no patients yet, tapping it opens Add patient).",
@@ -18,6 +33,18 @@
  {
   "icon": "check",
   "title": "Quick start (day one)",
+  "scenes": [
+   {
+    "id": "chooser",
+    "caption": "The + button and add menu",
+    "steps": [
+     "Tap \"+\" on the home screen to open the add menu.",
+     "New case: a clinical file or protocol you write yourself.",
+     "Full physiotherapy program: a complete plan with phases and exercises.",
+     "Add patient: a new patient file with a session schedule."
+    ]
+   }
+  ],
   "bullets": [
    "1) In Settings choose the language and theme (light/dark/follow device).",
    "2) Tap + then New case and add the first case or protocol you use often.",
@@ -31,6 +58,19 @@
   "icon": "book",
   "title": "Cases and protocols",
   "body": "A case is a clinical file you write yourself (for example: low back pain, frozen shoulder). The app ships with no ready-made cases; whatever you add becomes searchable immediately.",
+  "scenes": [
+   {
+    "id": "case",
+    "caption": "Case screen",
+    "steps": [
+     "★ Favorite: puts the case in Favorites for quick access.",
+     "Share: sends the case as text with the ownership line.",
+     "Record a session: links the case to a real session in a patient's file.",
+     "Edit: change any section or add keywords.",
+     "Delete: removes the case permanently after confirmation."
+    ]
+   }
+  ],
   "bullets": [
    "Add a case: + then New case. Required fields: title, keywords, clinical explanation.",
    "Keywords are the secret of search: write everything you might search for later (common name, scientific name, symptom), separated by commas.",
@@ -43,6 +83,18 @@
  {
   "icon": "zap",
   "title": "Search",
+  "scenes": [
+   {
+    "id": "search",
+    "caption": "Search",
+    "steps": [
+     "Search box: type any word from the title, keywords or symptoms.",
+     "Did you mean...?: suggests the closest title after a typo; tap it.",
+     "Result: tap a case to open it.",
+     "Recent searches: quick shortcuts that appear after your first search."
+    ]
+   }
+  ],
   "bullets": [
    "Type any word from the title, the keywords or the symptoms in the main search field.",
    "If you misspell, the app suggests the closest title (Did you mean...?); tap it.",
@@ -55,6 +107,17 @@
   "icon": "clipboard",
   "title": "Treatment programs",
   "body": "A program is a complete physiotherapy plan used as a reference or shared with the patient.",
+  "scenes": [
+   {
+    "id": "program",
+    "caption": "Treatment program screen",
+    "steps": [
+     "Assign to a patient: links the program to the patient's Treatment tab.",
+     "Edit: change the phases, exercises, tools and notes.",
+     "Delete: removes the program after confirmation; sharing is available on the same screen."
+    ]
+   }
+  ],
   "bullets": [
    "Add a program: + then Full physiotherapy treatment program, or from the Treatment programs screen.",
    "Only the title is required. Everything else is optional: diagnosis, target group, region, duration in weeks, sessions per week, phases, recommended exercises, equipment, outcome measures, follow-up, safety and notes.",
@@ -67,6 +130,40 @@
   "icon": "folder",
   "title": "Patients",
   "body": "Each patient has a separate file with four tabs: Overview, Sessions, Plan and Finance.",
+  "scenes": [
+   {
+    "id": "patients",
+    "caption": "Patients screen",
+    "steps": [
+     "The two tabs: Patients and Schedule; switch with one tap.",
+     "Sort: by newest, name, highest balance or nearest appointment.",
+     "Patient row: tap it to open the full file.",
+     "\"+\" button: add a new patient."
+    ]
+   },
+   {
+    "id": "addpatient",
+    "caption": "Add patient",
+    "steps": [
+     "Full name: the only required field.",
+     "Gender: choose male or female (optional).",
+     "Session days: pick the weekdays the patient attends.",
+     "Session time: used for the next appointment and reminders.",
+     "Save: creates the patient file and calculates the next appointment automatically."
+    ]
+   },
+   {
+    "id": "detail",
+    "caption": "Patient file: overview",
+    "steps": [
+     "Menu (⋮): PDF report, share patient summary, edit or delete.",
+     "Call, message and WhatsApp buttons (use an international number for WhatsApp).",
+     "Stats: number of sessions, average pain reduction and last session.",
+     "Next appointment: set it, change it or add it to the calendar.",
+     "Pain chart: before and after sessions (needs at least two sessions)."
+    ]
+   }
+  ],
   "bullets": [
    "Add a patient: on the Patients screen tap Add patient. Full name is required; phone, age, gender, diagnosis, default session price and notes are optional.",
    "Weekly schedule: choose the patient's session days and time, and the next appointment is calculated automatically and shown in the schedule and the morning reminder.",
@@ -79,6 +176,18 @@
  {
   "icon": "pulse",
   "title": "Sessions and pain tracking",
+  "scenes": [
+   {
+    "id": "sessions",
+    "caption": "Patient file: sessions",
+    "steps": [
+     "Month arrows: move between months.",
+     "Calendar: days with sessions are marked; tap a day to see its sessions.",
+     "＋ Session: record the protocol, duration, pain before and after, and notes.",
+     "Session row: can be deleted and the account is recalculated automatically."
+    ]
+   }
+  ],
   "bullets": [
    "In the Sessions tab tap + Session to log one: the protocol or case used, duration in minutes, session fee, pain before and after (0 to 10) and notes.",
    "The app draws a pain trend chart across sessions and calculates the average pain reduction in Overview.",
@@ -90,6 +199,17 @@
  {
   "icon": "lock",
   "title": "Finance",
+  "scenes": [
+   {
+    "id": "finance",
+    "caption": "Patient file: finance",
+    "steps": [
+     "Totals: sessions total, paid and remaining (or a credit for the patient).",
+     "＋ Payment: record an amount paid with an optional note.",
+     "Receipt: creates a one-page PDF payment receipt next to each payment."
+    ]
+   }
+  ],
   "bullets": [
    "Each session fee is added to the patient's total (the default session price or what you type when logging it).",
    "In the Finance tab tap + Payment to record an amount paid with an optional note.",
@@ -102,6 +222,17 @@
  {
   "icon": "clipboard",
   "title": "Patient report and payment receipt (PDF)",
+  "scenes": [
+   {
+    "id": "report",
+    "caption": "Report and share menu",
+    "steps": [
+     "The menu (⋮) in the patient file.",
+     "Patient report (PDF): details, pain chart, sessions and account.",
+     "Share patient summary: text with sessions, account and next appointment."
+    ]
+   }
+  ],
   "bullets": [
    "From a patient file tap the menu (⋮) then Patient report (PDF) to create a professional report: patient details, a before/after pain chart, the session log and the account, with the logo and ownership notice.",
    "In the Finance tab each payment has a Receipt button: it creates a one-page receipt with the receipt number, amount, remaining balance and a signature line.",
@@ -113,6 +244,17 @@
  {
   "icon": "globe",
   "title": "Schedule and appointments",
+  "scenes": [
+   {
+    "id": "schedule",
+    "caption": "Schedule screen",
+    "steps": [
+     "The tabs: switch between Patients and Schedule.",
+     "Day strip: pick a day to see its sessions.",
+     "Session row: upcoming, done or unrecorded; tap it to open the patient file."
+    ]
+   }
+  ],
   "bullets": [
    "The Schedule screen shows the week's sessions in a grid of days and hours; tap a box to open the patient file.",
    "Sessions come automatically from each patient's weekly schedule, and you can also set, change or clear a special appointment.",
@@ -125,6 +267,19 @@
   "icon": "help",
   "title": "PDF reader",
   "body": "Open any PDF from PDF reader on the home screen, from My files, or by choosing My Phizyo when opening a PDF from another app.",
+  "scenes": [
+   {
+    "id": "pdf",
+    "caption": "PDF reader",
+    "steps": [
+     "Zoom: with the + button, two fingers or a double tap.",
+     "More: go to page, page mode, read aloud, save a copy.",
+     "The page: tap to hide the bars and drag with one finger.",
+     "Scroll bar: jump quickly between pages.",
+     "Search in file: results are highlighted (not available for scanned files)."
+    ]
+   }
+  ],
   "bullets": [
    "Zoom: with two fingers (it follows your fingers), by double tap, or with the + and - buttons. Drag with one finger in any direction.",
    "A fast scroll handle on the edge and the bottom navigation bar jump between pages, or use More then Go to page.",
@@ -140,6 +295,18 @@
  {
   "icon": "folder",
   "title": "My files",
+  "scenes": [
+   {
+    "id": "files",
+    "caption": "My files screen",
+    "steps": [
+     "Search: find a file by name.",
+     "Sort: change the list order.",
+     "File: tap it to open it in the PDF reader.",
+     "Import: link files or a whole folder (they are linked, not copied)."
+    ]
+   }
+  ],
   "bullets": [
    "Files are linked, not copied; access to all files is required.",
    "Only files in phone storage are supported.",
@@ -149,6 +316,18 @@
  {
   "icon": "refresh",
   "title": "Backup and restore",
+  "scenes": [
+   {
+    "id": "settings_b",
+    "caption": "Settings: backup",
+    "steps": [
+     "Backup: export a copy of your data to your device.",
+     "Restore: replaces current data with a previous backup.",
+     "Clear custom cases: deletes only your cases and leaves patients untouched.",
+     "The guide, privacy policy, terms and About are in this section."
+    ]
+   }
+  ],
   "bullets": [
    "A daily backup is made when you open the app and the last 7 are kept (in Documents/Myphizyo with file access).",
    "You can also export a zip backup from Settings.",
@@ -158,6 +337,21 @@
  {
   "icon": "sliders",
   "title": "Settings",
+  "scenes": [
+   {
+    "id": "settings_a",
+    "caption": "Settings",
+    "steps": [
+     "Language: Arabic, English, Persian or Turkish, applied instantly.",
+     "Appearance: light, dark or follow the device.",
+     "App colors: six palettes plus device colors (Android 12 and up).",
+     "Notifications: a morning alert with today's sessions; tap for more options.",
+     "Reduce motion: stops transitions and animations, including these demos.",
+     "App lock: fingerprint or device code on every launch.",
+     "Block screenshots: prevents capture and hides content in recent apps."
+    ]
+   }
+  ],
   "bullets": [
    "Language: Arabic, English, Persian or Turkish, applied immediately.",
    "Appearance: light, dark or follow the device.",
@@ -171,6 +365,19 @@
  {
   "icon": "check",
   "title": "Notifications and reminders",
+  "scenes": [
+   {
+    "id": "notifs",
+    "caption": "Notification settings",
+    "steps": [
+     "Master switch: turns reminders on (notification permission is requested).",
+     "Daily reminders: one to three, each with a time you choose.",
+     "Before a session: an alert 15, 30 or 60 minutes ahead.",
+     "Quiet hours: no alerts arrive during them.",
+     "Reminder days: choose the days you want alerts on."
+    ]
+   }
+  ],
   "bullets": [
    "Settings, then Notifications: turn alerts on (Android 13+ asks for notification permission).",
    "Alerts per day: once, twice or three times, each at a time you choose.",
@@ -184,6 +391,18 @@
  {
   "icon": "shield",
   "title": "Security and privacy",
+  "scenes": [
+   {
+    "id": "security",
+    "caption": "Security and privacy",
+    "steps": [
+     "Your data stays on your device: no internet and nothing sent to any server.",
+     "App lock: unlock is required on launch and after a short absence.",
+     "Block screenshots: hides the content in the recent apps list.",
+     "Backup file: share it with no one, it contains your patients' data."
+    ]
+   }
+  ],
   "bullets": [
    "All data is on your device only; the app does not request the internet permission and sends nothing to any server.",
    "App lock: when enabled you must unlock at every launch and after the app has been in the background for a short while.",
@@ -218,6 +437,18 @@
  {
   "icon": "shield",
   "title": "Terms and ownership protection",
+  "scenes": [
+   {
+    "id": "terms",
+    "caption": "Terms and conditions",
+    "steps": [
+     "Terms text: shown on first launch before the last step.",
+     "Consent option: it must be switched on to continue.",
+     "Continue: the button is enabled only after you agree.",
+     "Settings → Terms and conditions: read them any time."
+    ]
+   }
+  ],
   "bullets": [
    "On first launch a \"Terms and conditions\" step appears before the last step; you cannot continue or skip past it without ticking the agreement box.",
    "You can read the full terms at any time in Settings, Terms and conditions. If the terms text changes you are asked to accept it again.",

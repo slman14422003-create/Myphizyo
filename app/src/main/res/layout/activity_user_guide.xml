@@ -13,7 +13,7 @@
         android:layout_width="match_parent"
         android:layout_height="60dp"
         app:navigationIcon="@drawable/ic_arrow_back"
-        app:title="@string/ui_device_user_guide" />
+        app:title="@string/ui_user_guide" />
 
     <ScrollView
         android:layout_width="match_parent"

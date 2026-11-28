@@ -1,6 +1,7 @@
 package com.ast2012a.clinicalmaster;
 
 import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -48,6 +49,9 @@ public class UserGuideActivity extends AppCompatActivity {
                 addTextCard(container, body, section.optBoolean("tip", false));
             }
 
+            JSONArray scenes = section.optJSONArray("scenes");
+            if (scenes != null && scenes.length() > 0) addScenes(container, scenes);
+
             JSONArray bullets = section.optJSONArray("bullets");
             if (bullets != null && bullets.length() > 0) {
                 addBulletCard(container, bullets, section.optBoolean("warning", false));
@@ -80,6 +84,60 @@ public class UserGuideActivity extends AppCompatActivity {
             bodyView.setTextColor(getColor(R.color.m3_on_tertiary_container));
         }
         container.addView(card);
+    }
+
+    private void addScenes(LinearLayout container, JSONArray scenes) {
+        for (int i = 0; i < scenes.length(); i++) {
+            JSONObject o = scenes.optJSONObject(i);
+            if (o == null) continue;
+            String id = o.optString("id", "");
+            if (!GuideSceneView.hasScene(id)) continue;
+
+            View card = inflater.inflate(R.layout.item_guide_scene, container, false);
+            TextView caption = card.findViewById(R.id.guide_scene_caption);
+            String cap = o.optString("caption", "");
+            if (cap.isEmpty()) caption.setVisibility(View.GONE);
+            else caption.setText(BidiText.fix(cap));
+
+            GuideSceneView view = card.findViewById(R.id.guide_scene);
+            view.setScene(id);
+
+            LinearLayout box = card.findViewById(R.id.guide_steps);
+            JSONArray steps = o.optJSONArray("steps");
+            int count = Math.min(view.targetCount(), steps == null ? 0 : steps.length());
+            View[] rows = new View[count];
+            TextView[] nums = new TextView[count];
+            TextView[] texts = new TextView[count];
+            for (int j = 0; j < count; j++) {
+                View row = inflater.inflate(R.layout.item_guide_step, box, false);
+                nums[j] = row.findViewById(R.id.step_num);
+                texts[j] = row.findViewById(R.id.step_text);
+                nums[j].setText(GuideSceneView.num(j + 1));
+                texts[j].setText(BidiText.fix(steps.optString(j, "")));
+                rows[j] = row;
+                styleStep(rows[j], nums[j], texts[j], false);
+                box.addView(row);
+            }
+            if (count == 0) box.setVisibility(View.GONE);
+
+            view.setListener(k -> view.post(() -> {
+                for (int j = 0; j < rows.length; j++) styleStep(rows[j], nums[j], texts[j], j == k);
+            }));
+            container.addView(card);
+        }
+    }
+
+    private void styleStep(View row, TextView num, TextView text, boolean active) {
+        int accent = Ui.attr(this, R.attr.cmPrimary);
+        GradientDrawable dot = new GradientDrawable();
+        dot.setShape(GradientDrawable.OVAL);
+        dot.setColor(active ? accent : (accent & 0x00FFFFFF) | 0x99000000);
+        num.setBackground(dot);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setCornerRadius(Ui.dp(this, 10));
+        bg.setColor(active ? (accent & 0x00FFFFFF) | 0x1F000000 : 0);
+        row.setBackground(bg);
+        text.setAlpha(active ? 1f : 0.72f);
     }
 
     private void addBulletCard(LinearLayout container, JSONArray bullets, boolean warning) {
