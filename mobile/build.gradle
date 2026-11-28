@@ -443,7 +443,7 @@ dependencies {
     stmobileImplementation 'org.chromium.net:cronet-api:' + cronetApiVersion
     // Compile-time-only annotations the copied CronetDataSource carries (media3 does the same).
     stmobileCompileOnly 'com.google.errorprone:error_prone_annotations:2.48.0'
-    stmobileCompileOnly 'org.checkerframework:checker-qual:3.43.0'
+    stmobileCompileOnly 'org.checkerframework:checker-qual:4.4.0'
     stmobileImplementation dependencies.project(':doubletapplayerview-media3')
     stmobileImplementation dependencies.project(':sabr-media3')
     // NEWTUBE(update-flow): the phone's update sheet drives the updater directly (AppUpdates)
