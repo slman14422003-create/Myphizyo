@@ -180,7 +180,7 @@ final class Tr {
     static String s(String key) {
         String[] v = MAP.get(key);
         if (v == null) return key;
-        switch (Locale.getDefault().getLanguage()) {
+        switch (LocaleManager.current()) {
             case "en": return v[0];
             case "fa": return v[1];
             case "tr": return v[2];

@@ -31,6 +31,10 @@ public class ClinicalMasterApp extends Application {
         return startedActivities > 0;
     }
 
+    static Context appContext() {
+        return instance;
+    }
+
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(LocaleManager.wrap(base));
@@ -53,8 +57,8 @@ public class ClinicalMasterApp extends Application {
         registerActivityLifecycleCallbacks(new ActivityLifecycleCallbacks() {
             @Override public void onActivityStarted(android.app.Activity a) { startedActivities++; }
             @Override public void onActivityStopped(android.app.Activity a) { startedActivities = Math.max(0, startedActivities - 1); }
-            @Override public void onActivityCreated(android.app.Activity a, android.os.Bundle b) { }
-            @Override public void onActivityResumed(android.app.Activity a) { }
+            @Override public void onActivityCreated(android.app.Activity a, android.os.Bundle b) { LocaleManager.syncDefault(); }
+            @Override public void onActivityResumed(android.app.Activity a) { LocaleManager.syncDefault(); }
             @Override public void onActivityPaused(android.app.Activity a) { }
             @Override public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) { }
             @Override public void onActivityDestroyed(android.app.Activity a) { }

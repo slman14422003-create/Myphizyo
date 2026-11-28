@@ -60,6 +60,15 @@ public final class LocaleManager {
         }
     }
 
+    static String current() {
+        Context app = ClinicalMasterApp.appContext();
+        return app == null ? Locale.getDefault().getLanguage() : effective(get(app));
+    }
+
+    static void syncDefault() {
+        Locale.setDefault(Locale.forLanguageTag(current()));
+    }
+
     public static Context wrap(Context base) {
         Locale locale = Locale.forLanguageTag(effective(get(base)));
         Locale.setDefault(locale);

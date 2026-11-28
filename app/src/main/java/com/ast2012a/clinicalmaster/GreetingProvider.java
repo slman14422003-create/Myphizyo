@@ -68,6 +68,7 @@ public final class GreetingProvider {
     public static String randomGreeting() {
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         String[] pool;
+        LocaleManager.syncDefault();
         Locale locale = Locale.getDefault();
         int part = hour >= 5 && hour < 12 ? 0 : hour >= 12 && hour < 17 ? 1 : hour >= 17 && hour < 21 ? 2 : 3;
         if ("en".equals(locale.getLanguage())) return EN[part];
