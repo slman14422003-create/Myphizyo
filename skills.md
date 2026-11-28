@@ -15,3 +15,7 @@
 ## ملاحظات للمتابعة
 - لم يُبنَ المشروع هنا؛ يلزم assembleDebug للتأكد.
 - القيمة الافتراضية للغة عند أول تشغيل: لغة الجهاز إن كانت مدعومة وإلا الإنجليزية، دون خيار ظاهر.
+
+## تحديث: القائمة والأيقونات
+- MainActivity.showAddChooser: خيار ثالث لإضافة مريض (ic_user_plus جديدة) + ترجمته في Tr.java.
+- أيقونات drawable/ic_*: نمط duotone عصري (خط 1.75 + تعبئة شفافة 20%) للأيقونات الرئيسية (sliders, folder, users, calendar, clipboard, pdf, search, lock, shield, bell, book, bookmark, bulb, cloud, edit, trash, globe, help, info, alert, ban, message) وتحويل الباقي المغلق تلقائيًا.
