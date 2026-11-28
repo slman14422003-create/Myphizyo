@@ -685,7 +685,7 @@ public class GuideSceneView extends View {
         switch (id == null ? "" : id) {
             case "home": {
                 s = new Scene(166);
-                int set = s.add(ICONBTN, 4, 4, 10, 10, R.drawable.ic_sliders);
+                int set = s.add(ICONBTN, 4, 4, 10, 10, R.drawable.ic_settings);
                 int fil = s.add(ICONBTN, 16, 4, 10, 10, R.drawable.ic_folder);
                 s.add(LINES, 56, 6, 28, 6, 0, false, 1);
                 s.add(AVATAR, 86, 4, 10, 10, R.drawable.ic_pulse, false, 0);
@@ -706,7 +706,7 @@ public class GuideSceneView extends View {
             }
             case "chooser": {
                 s = new Scene(150);
-                s.add(ICONBTN, 4, 4, 10, 10, R.drawable.ic_sliders);
+                s.add(ICONBTN, 4, 4, 10, 10, R.drawable.ic_settings);
                 s.add(LINES, 56, 6, 28, 6, 0, false, 1);
                 s.add(CARD, 4, 20, 92, 22);
                 s.add(CARD, 4, 46, 92, 16);

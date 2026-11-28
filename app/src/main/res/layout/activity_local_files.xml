@@ -74,7 +74,7 @@
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_input_field"
             android:contentDescription="@string/lf_sort_title"
-            android:src="@drawable/ic_sliders"
+            android:src="@drawable/ic_settings"
             android:tint="?attr/cmPrimaryDark" />
     </LinearLayout>
 

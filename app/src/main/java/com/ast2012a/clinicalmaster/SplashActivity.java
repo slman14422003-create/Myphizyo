@@ -33,13 +33,10 @@ public class SplashActivity extends AppCompatActivity {
 
         mark = findViewById(R.id.splash_mark);
         View title = findViewById(R.id.splash_title);
-        View credit = findViewById(R.id.splash_credit);
         View rights = findViewById(R.id.splash_rights);
         final View root = findViewById(R.id.splash_root);
 
         mark.play(REVEAL_MS);
-
-        // الاسم: يصعد من أسفل وتتقارب حروفه
         float dy = getResources().getDisplayMetrics().density * 18f;
         title.setTranslationY(dy);
         title.animate().alpha(1f).translationY(0f).setStartDelay(900).setDuration(650)
@@ -52,13 +49,8 @@ public class SplashActivity extends AppCompatActivity {
             sp.start();
         }
 
-        // اسم المطوّر
-        credit.setTranslationY(dy * 0.6f);
-        credit.animate().alpha(1f).translationY(0f).setStartDelay(1350).setDuration(550)
-                .setInterpolator(new DecelerateInterpolator()).start();
-
-        // ownership notice appears with the developer name
-        rights.animate().alpha(1f).setStartDelay(1500).setDuration(550)
+        rights.setTranslationY(dy * 0.6f);
+        rights.animate().alpha(1f).translationY(0f).setStartDelay(1350).setDuration(550)
                 .setInterpolator(new DecelerateInterpolator()).start();
 
         navigateRunnable = this::goToMain;

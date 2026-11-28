@@ -397,6 +397,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        searchField.clearFocus();
         if (searchField.getText() != null) {
             doSearch(searchField.getText().toString());
         }

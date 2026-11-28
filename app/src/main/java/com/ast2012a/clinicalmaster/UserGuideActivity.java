@@ -158,7 +158,7 @@ public class UserGuideActivity extends AppCompatActivity {
             case "shield": return R.drawable.ic_shield;
             case "info": return R.drawable.ic_info;
             case "folder": return R.drawable.ic_folder;
-            case "sliders": return R.drawable.ic_sliders;
+            case "sliders": return R.drawable.ic_settings;
             case "book": return R.drawable.ic_book;
             case "check": return R.drawable.ic_check;
             case "refresh": return R.drawable.ic_refresh;
