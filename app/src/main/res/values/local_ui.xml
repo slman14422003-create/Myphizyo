@@ -43,4 +43,13 @@
     <string name="about_version">الإصدار %1$s</string>
     <string name="about_message">My Phizyo\nالإصدار %1$s\n\nنسخة محلية بالكامل: كل بياناتك وملفاتك محفوظة على جهازك فقط، ولا يوجد أي اتصال بالإنترنت.\n\n© جميع الحقوق محفوظة - PT Slman</string>
     <string name="ui_ok">حسنًا</string>
+    <string name="bk_auto_title">نسخ احتياطي تلقائي يومي</string>
+    <string name="bk_auto_sub">ينشئ نسخة عند فتح التطبيق ويحتفظ بآخر 7 نسخ</string>
+    <string name="bk_share_title">مشاركة نسخة احتياطية</string>
+    <string name="bk_share_sub">أرسل الملف إلى تلغرام أو واتساب أو احفظه في وحدة تخزين</string>
+    <string name="bk_folder_title">مكان النسخ التلقائي</string>
+    <string name="bk_folder_default">الافتراضي: Documents/Myphizyo أو مساحة التطبيق</string>
+    <string name="bk_folder_pick">اختيار مجلد آخر</string>
+    <string name="bk_folder_reset">العودة إلى المكان الافتراضي</string>
+    <string name="bk_folder_set">تم تحديد المجلد، وستُحفظ النسخ التلقائية فيه</string>
 </resources>

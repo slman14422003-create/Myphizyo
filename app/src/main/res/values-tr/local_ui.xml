@@ -41,4 +41,13 @@
     <string name="about_version">Sürüm %1$s</string>
     <string name="about_message">My Phizyo\nSürüm %1$s\n\nTamamen yerel: tüm verileriniz ve dosyalarınız yalnızca cihazınızda saklanır, internet bağlantısı yoktur.\n\n© Tüm hakları saklıdır - PT Slman</string>
     <string name="ui_ok">Tamam</string>
+    <string name="bk_auto_title">Günlük otomatik yedekleme</string>
+    <string name="bk_auto_sub">Uygulama açıldığında kopya oluşturur ve son 7 kopyayı saklar</string>
+    <string name="bk_share_title">Yedeği paylaş</string>
+    <string name="bk_share_sub">Dosyayı Telegram\'a, WhatsApp\'a gönderin veya bir depolama alanına kaydedin</string>
+    <string name="bk_folder_title">Otomatik yedek konumu</string>
+    <string name="bk_folder_default">Varsayılan: Documents/Myphizyo veya uygulama alanı</string>
+    <string name="bk_folder_pick">Başka klasör seç</string>
+    <string name="bk_folder_reset">Varsayılan konuma dön</string>
+    <string name="bk_folder_set">Klasör ayarlandı, otomatik yedekler buraya kaydedilecek</string>
 </resources>

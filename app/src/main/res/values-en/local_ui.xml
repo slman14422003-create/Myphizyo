@@ -43,4 +43,13 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_message">My Phizyo\nVersion %1$s\n\nFully local: all your data and files stay on this device, with no internet connection at all.\n\n© All rights reserved - PT Slman</string>
     <string name="ui_ok">OK</string>
+    <string name="bk_auto_title">Daily automatic backup</string>
+    <string name="bk_auto_sub">Creates a copy when the app opens and keeps the last 7</string>
+    <string name="bk_share_title">Share a backup</string>
+    <string name="bk_share_sub">Send the file to Telegram, WhatsApp or save it to a storage service</string>
+    <string name="bk_folder_title">Automatic backup location</string>
+    <string name="bk_folder_default">Default: Documents/Myphizyo or app storage</string>
+    <string name="bk_folder_pick">Choose another folder</string>
+    <string name="bk_folder_reset">Back to the default location</string>
+    <string name="bk_folder_set">Folder set, automatic backups will be saved there</string>
 </resources>

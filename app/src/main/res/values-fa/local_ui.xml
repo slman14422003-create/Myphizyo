@@ -41,4 +41,13 @@
     <string name="about_version">نسخه %1$s</string>
     <string name="about_message">My Phizyo\nنسخه %1$s\n\nکاملاً محلی: همه داده‌ها و فایل‌های شما فقط روی دستگاهتان ذخیره می‌شود و هیچ اتصالی به اینترنت وجود ندارد.\n\n© همه حقوق محفوظ است - PT Slman</string>
     <string name="ui_ok">باشه</string>
+    <string name="bk_auto_title">پشتیبان‌گیری خودکار روزانه</string>
+    <string name="bk_auto_sub">هنگام باز شدن برنامه یک نسخه می‌سازد و ۷ نسخه آخر را نگه می‌دارد</string>
+    <string name="bk_share_title">اشتراک‌گذاری نسخه پشتیبان</string>
+    <string name="bk_share_sub">فایل را به تلگرام، واتساپ یا یک فضای ذخیره‌سازی بفرستید</string>
+    <string name="bk_folder_title">محل پشتیبان‌گیری خودکار</string>
+    <string name="bk_folder_default">پیش‌فرض: Documents/Myphizyo یا حافظه برنامه</string>
+    <string name="bk_folder_pick">انتخاب پوشه دیگر</string>
+    <string name="bk_folder_reset">بازگشت به محل پیش‌فرض</string>
+    <string name="bk_folder_set">پوشه تعیین شد و نسخه‌های خودکار در آن ذخیره می‌شوند</string>
 </resources>
