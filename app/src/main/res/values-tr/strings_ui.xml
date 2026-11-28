@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Strings moved out of layouts, menus and the manifest (UI consistency pass). -->
     <string name="ui_pdf_reader">PDF okuyucu</string>
     <string name="ui_more">Daha fazla</string>
     <string name="ui_zoom_out">Uzaklaştır</string>
@@ -210,4 +209,9 @@
     <string name="rs_pick">Yedek dosyası seç</string>
     <string name="rs_skip">Atla</string>
     <string name="rs_confirm">Mevcut veriler bu yedekle değiştirilecek</string>
+    <string name="rs_sub">Bu cihazda önceki bir sorunun izleri veya bir yedek bulundu. Verilerinizi şimdi geri yükleyebilir veya yeni olarak devam edebilirsiniz.</string>
+    <string name="rs_allow_sub">Cihazda kayıtlı yedekleri bulmak için</string>
+    <string name="rs_pick_sub">Depolamadan bir zip dosyası seçin</string>
+    <string name="rs_restore">Geri yükle</string>
+    <string name="ob_restore_hint">Veya geri yüklemeden devam etmek için İleri\'ye dokunun</string>
 </resources>

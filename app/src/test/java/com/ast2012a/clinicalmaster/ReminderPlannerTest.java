@@ -13,7 +13,6 @@ import java.util.Calendar;
 import java.util.List;
 
 public class ReminderPlannerTest {
-
     private static long ms(int y, int mo, int d, int h, int mi) {
         Calendar c = Calendar.getInstance();
         c.clear();
@@ -70,7 +69,7 @@ public class ReminderPlannerTest {
     @Test
     public void weekdayFilterSkipsDisabledDays() {
         ReminderPlanner.Config c = cfg();
-        // 2026-11-28 is a Saturday; allow only Sunday (bit 0)
+
         c.daysMask = 1;
         List<ReminderPlanner.Event> e = ReminderPlanner.plan(c, NONE, ms(2026, 11, 28, 0, 0), ms(2026, 12, 5, 23, 59));
         assertEquals(1, e.size());

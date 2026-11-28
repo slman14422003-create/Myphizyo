@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Strings moved out of layouts, menus and the manifest (UI consistency pass). -->
     <string name="ui_pdf_reader">PDF خوان</string>
     <string name="ui_more">بیشتر</string>
     <string name="ui_zoom_out">کوچک‌نمایی</string>
@@ -210,4 +209,9 @@
     <string name="rs_pick">انتخاب فایل پشتیبان</string>
     <string name="rs_skip">رد کردن</string>
     <string name="rs_confirm">داده‌های فعلی با این پشتیبان جایگزین می‌شود</string>
+    <string name="rs_sub">نشانه‌ای از مشکل قبلی یا یک نسخهٔ پشتیبان در این دستگاه پیدا شد. می‌توانید اکنون داده‌هایتان را بازیابی کنید یا به‌صورت جدید ادامه دهید.</string>
+    <string name="rs_allow_sub">برای یافتن پشتیبان‌های ذخیره‌شده در دستگاه</string>
+    <string name="rs_pick_sub">یک فایل zip از حافظه انتخاب کنید</string>
+    <string name="rs_restore">بازیابی</string>
+    <string name="ob_restore_hint">یا برای ادامه بدون بازیابی «بعدی» را بزنید</string>
 </resources>

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Strings moved out of layouts, menus and the manifest (UI consistency pass). -->
     <string name="ui_pdf_reader">PDF Reader</string>
     <string name="ui_more">More</string>
     <string name="ui_zoom_out">Zoom out</string>
@@ -210,4 +209,9 @@
     <string name="rs_pick">Pick a backup file</string>
     <string name="rs_skip">Skip</string>
     <string name="rs_confirm">Current data will be replaced by this backup</string>
+    <string name="rs_sub">We found signs of a previous problem or a backup on this device. Restore your data now, or continue as new.</string>
+    <string name="rs_allow_sub">To find backups saved on this device</string>
+    <string name="rs_pick_sub">Choose a zip file from storage</string>
+    <string name="rs_restore">Restore</string>
+    <string name="ob_restore_hint">Or tap Next to continue without restoring</string>
 </resources>

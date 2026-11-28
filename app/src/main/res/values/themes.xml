@@ -44,21 +44,12 @@
         <item name="android:windowActionModeOverlay">true</item>
         <item name="android:windowNoTitle">true</item>
         <item name="android:textColorHint">@color/text_tertiary</item>
-        <!-- التطبيق عربي بالكامل بمحتوى RTL؛ نفرض اتجاه التخطيط من اليمين
-             لليسار بغض النظر عن لغة/لوكيل الجهاز، بدل الاعتماد على لوكيل
-             النظام (اللي لو كان إنجليزي بيخلي الشريط السفلي وأيقونة البحث
-             وترتيب العناصر الأفقية كلها بترتيب معكوس/مقطوع). -->
         <item name="android:layoutDirection">rtl</item>
-        <!-- شكل زوايا Material 3 موحّد (Shape System): بطاقات متوسطة
-             الاستدارة، وأزرار/رقائق كاملة الاستدارة (Stadium/Pill) - نفس
-             نظام M3 القياسي بدل نصف قطر ثابت واحد للجميع. -->
         <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.M3.Corner.ExtraSmall</item>
         <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.M3.Corner.Small</item>
         <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.M3.Corner.Medium</item>
         <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.M3.Corner.Large</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.ClinicalMaster.Dialog</item>
-        <!-- انتقالات افتراضية سلسة لكل الشاشات (بما فيها زر الرجوع بالنظام)،
-             بدل الاعتماد على overridePendingTransition فقط. -->
         <item name="android:windowAnimationStyle">@style/Animation.ClinicalMaster.Activity</item>
         <item name="android:colorControlHighlight">?attr/cmHighlight</item>
         <item name="colorControlHighlight">?attr/cmHighlight</item>
@@ -68,7 +59,6 @@
         <item name="android:textCursorDrawable" tools:targetApi="q">@drawable/cursor_brand</item>
     </style>
 
-    <!-- انتقالات الشاشات الافتراضية: للأمام ينزلق من اليمين، وللخلف يعود بسلاسة -->
     <style name="Animation.ClinicalMaster.Activity" parent="@android:style/Animation.Activity">
         <item name="android:activityOpenEnterAnimation">@anim/nav_forward_enter</item>
         <item name="android:activityOpenExitAnimation">@anim/nav_forward_exit</item>
@@ -76,14 +66,11 @@
         <item name="android:activityCloseExitAnimation">@anim/nav_back_exit</item>
     </style>
 
-    <!-- حركة ظهور/اختفاء مربعات الحوار: تكبير ناعم بدل الظهور المفاجئ -->
     <style name="Animation.ClinicalMaster.Dialog" parent="@android:style/Animation.Dialog">
         <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
         <item name="android:windowExitAnimation">@anim/dialog_exit</item>
     </style>
 
-    <!-- شاشة splash بأسلوب Claude: خلفية بلون خلفية التطبيق (كريمية في النهاري،
-         ومقابلها الداكن في values-night/themes.xml). شريطا الحالة والتنقل بنفس اللون. -->
     <style name="Theme.ClinicalMaster.Splash" parent="Theme.Material3.Light.NoActionBar">
         <item name="cmAccent">@color/claude_orange</item>
         <item name="cmPrimary">@color/primary_cyan</item>
@@ -99,12 +86,10 @@
         <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
         <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">true</item>
         <item name="android:layoutDirection">rtl</item>
-        <!-- أندرويد 12+: شاشة النظام الأولى بلون الخلفية فقط وبلا أيقونة، فتظهر علامتنا المتحركة بسلاسة -->
         <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/bg_deep_1</item>
         <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/ic_splash_empty</item>
     </style>
 
-    <!-- نظام الأشكال (Shape System) الخاص بـ M3 -->
     <style name="ShapeAppearance.M3.Corner.ExtraSmall" parent="ShapeAppearance.Material3.Corner.ExtraSmall">
         <item name="cornerSize">10dp</item>
     </style>
@@ -118,8 +103,6 @@
         <item name="cornerSize">26dp</item>
     </style>
 
-    <!-- تخصيص مربعات حوار Material 3 (MaterialAlertDialogBuilder) بنفس
-         هوية التطبيق (خلفية بطاقة + زوايا كبيرة + ألوان الأزرار الطوبية) -->
     <style name="ThemeOverlay.ClinicalMaster.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="colorSurface">@color/glass_fill_strong</item>
         <item name="colorSurfaceContainerHigh">@color/glass_fill_strong</item>
@@ -135,9 +118,6 @@
         <item name="android:gravity">end</item>
     </style>
 
-    <!-- قوائم منبثقة (Toolbar overflow / PopupMenu) بأسلوب بطاقات التطبيق الزجاجية
-         بدل خلفية Material الرمادية الافتراضية - يُطبَّق عبر app:popupTheme على
-         أي Toolbar يحتاج قائمة إضافية متناسقة مع هوية التطبيق. -->
     <style name="ThemeOverlay.ClinicalMaster.PopupMenu" parent="">
         <item name="android:popupBackground">@drawable/bg_popup_menu</item>
         <item name="android:itemBackground">@android:color/transparent</item>
@@ -148,8 +128,6 @@
         <item name="android:dropDownVerticalOffset">6dp</item>
     </style>
 
-    <!-- عنوان قسم داخل شاشة الإعدادات (أو أي شاشة تحتاج تقسيم بصري لمجموعات
-         من الخيارات) - لون مميز، خط عريض، محاذاة لليمين للعربي. -->
     <style name="SectionHeader">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -162,7 +140,6 @@
         <item name="android:letterSpacing">0.03</item>
     </style>
 
-    <!-- شريحة اقتراح بحث سريع (أمثلة حقيقية من قاعدة البيانات) -->
     <style name="SuggestionChip">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -178,10 +155,6 @@
         <item name="android:textSize">12sp</item>
     </style>
 
-    <!-- صف إعدادات موحّد (شاشة الإعدادات) - سطر واحد كامل العرض، ارتفاع
-         مريح للمس، ومحاذاة لليمين بنفس روح صفوف قوائم Claude/iOS. نفس
-         عنصر Button القديم بالضبط (بدون أي تغيير في نوع العنصر) عشان
-         يفضل الكود في SettingsActivity.java شغّال بدون أي تعديل. -->
     <style name="SettingsRow" parent="Widget.Material3.Button.TextButton">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -196,7 +169,6 @@
         <item name="android:textSize">13.5sp</item>
     </style>
 
-    <!-- زر ثانوي عام (بطاقة بيضاء بحد رفيع) يُستخدم في شاشات التفاصيل والإعدادات -->
     <style name="GlassButton">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -211,9 +183,6 @@
         <item name="android:textSize">13.5sp</item>
     </style>
 
-    <!-- زر رئيسي (CTA) موحّد لكل التطبيق: تعبئة طوبية مسطحة، حواف مدوّرة
-         باعتدال (لا كبسولة) بنفس روح أزرار Claude — يُستخدم لأي إجراء
-         أساسي (حفظ، إرسال، إضافة). -->
     <style name="PrimaryButton" parent="Widget.Material3.Button">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">52dp</item>
@@ -227,7 +196,6 @@
         <item name="elevation">0dp</item>
         <item name="cornerRadius">26dp</item>
     </style>
-
 
     <style name="ScreenTitle">
         <item name="android:fontFamily">serif</item>

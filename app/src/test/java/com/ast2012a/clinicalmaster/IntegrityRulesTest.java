@@ -7,7 +7,6 @@ import static org.junit.Assert.assertTrue;
 import org.junit.Test;
 
 public class IntegrityRulesTest {
-
     private static final String RELEASE_SHA256 =
             "6C:8A:47:7D:8B:59:9C:C1:13:B6:10:10:1C:C1:19:19:10:49:B6:81:62:78:79:2B:5F:81:1D:1C:7D:1B:8D:74";
     private static final String P = IntegrityRules.PACKAGE;

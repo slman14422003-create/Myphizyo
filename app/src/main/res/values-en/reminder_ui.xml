@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Notification channels -->
     <string name="rm_ch_today_name">Today\'s sessions</string>
     <string name="rm_ch_today_desc">Alert listing the patients who have sessions today</string>
     <string name="rm_ch_before_name">Before each session</string>
@@ -10,7 +9,6 @@
     <string name="rm_ch_inactive_name">Patients with no sessions</string>
     <string name="rm_ch_inactive_desc">Alert listing patients with no session logged for two weeks</string>
 
-    <!-- Notification texts -->
     <string name="rm_today_title_one">Today\'s session</string>
     <string name="rm_today_text_one">%1$s has a session today.</string>
     <string name="rm_today_text_one_at">%1$s has a session today at %2$s.</string>
@@ -27,7 +25,6 @@
     <string name="rm_am">AM</string>
     <string name="rm_pm">PM</string>
 
-    <!-- Settings screen -->
     <string name="rm_title">Reminder settings</string>
     <string name="rm_master_title">Turn on alerts</string>
     <string name="rm_master_on">On</string>

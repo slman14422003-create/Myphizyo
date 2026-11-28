@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- ============================================================================
-     أنماط بأسلوب تطبيق Claude: صفوف الإعدادات (أيقونة + عنوان + وصف اختياري
-     + سهم/قيمة)، عنوان الشريط العلوي، وأزرار الأيقونات.
-     ============================================================================ -->
 <resources>
 
-    <!-- عنوان الشريط العلوي (يوسَّط تلقائيًا عبر app:titleCentered) -->
     <style name="TextAppearance.Phizyo.ToolbarTitle" parent="TextAppearance.Material3.TitleMedium">
         <item name="android:fontFamily">serif</item>
         <item name="android:textSize">18sp</item>
@@ -13,7 +8,6 @@
         <item name="android:textColor">@color/text_primary</item>
     </style>
 
-    <!-- شريط علوي موحّد -->
     <style name="Phizyo.Toolbar" parent="Widget.Material3.Toolbar">
         <item name="android:background">@drawable/bg_top_bar_modern</item>
         <item name="android:elevation">0dp</item>
@@ -24,7 +18,6 @@
         <item name="contentInsetStartWithNavigation">0dp</item>
     </style>
 
-    <!-- مجموعة صفوف داخل بطاقة واحدة (مثل مجموعات Claude في الإعدادات) -->
     <style name="Settings.Group" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -34,7 +27,6 @@
         <item name="android:orientation">vertical</item>
     </style>
 
-    <!-- صف واحد: أيقونة | عنوان + وصف | قيمة/سهم/مفتاح -->
     <style name="Settings.Row" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -93,7 +85,6 @@
         <item name="android:background">@color/glass_border_soft</item>
     </style>
 
-    <!-- عنوان قسم صغير فوق مجموعة -->
     <style name="Settings.SectionLabel" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -106,7 +97,6 @@
         <item name="android:textAlignment">viewStart</item>
     </style>
 
-    <!-- زر أيقونة في الشريط العلوي / الصفوف -->
     <style name="Phizyo.OverflowButton" parent="Widget.AppCompat.ActionButton.Overflow">
         <item name="srcCompat">@drawable/ic_more_vert</item>
         <item name="android:tint">@color/text_primary</item>
@@ -121,7 +111,6 @@
         <item name="android:tint">@color/text_primary</item>
     </style>
 
-    <!-- شريحة اختصار (أيقونة + نص) في رصيف الشاشة الرئيسية -->
     <style name="Phizyo.NavChip" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -142,13 +131,11 @@
         <item name="android:textDirection">rtl</item>
     </style>
 
-    <!-- نص زر صغير بأيقونة (تعديل / حذف / نسخ) داخل البطاقات -->
     <style name="Phizyo.ActionText" parent="Phizyo.Button.Text">
         <item name="android:drawablePadding">6dp</item>
         <item name="android:drawableTint">?attr/cmPrimaryDark</item>
     </style>
 
-    <!-- تسمية صغيرة أسفل أيقونة زر إجراء (فتح/تسمية/استبدال/حذف) في بطاقة الملف السحابي -->
     <style name="Phizyo.ActionLabel" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
@@ -158,7 +145,6 @@
         <item name="android:textDirection">rtl</item>
     </style>
 
-    <!-- صف اقتراح في الشاشة الفارغة (كبسولة بعرض كامل + أيقونة بحث) -->
     <style name="SuggestionRow" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -181,10 +167,8 @@
         <item name="android:textSize">15sp</item>
     </style>
 
-    <!-- لون زر الحذف/المسح الأحمر في مربعات الحوار (يشبه زر Log out في Claude) -->
     <color name="danger_pill">#D0403A</color>
 
-    <!-- ثيم مربعات الحوار المخصّصة (ClaudeDialog): خلفية شفافة والبطاقة ترسمها الـ layout نفسها -->
     <style name="ClaudeDialogTheme" parent="Theme.Material3.DayNight.Dialog">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:windowIsFloating">true</item>
@@ -199,9 +183,6 @@
         <item name="colorSurface">@color/glass_fill_strong</item>
     </style>
 
-    <!-- ======================= نماذج الإدخال (إضافة/تعديل) ======================= -->
-
-    <!-- عنوان صغير فوق بطاقة حقول (مثل عناوين مجموعات الإعدادات) -->
     <style name="Phizyo.FormSection" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -214,7 +195,6 @@
         <item name="android:textAlignment">viewStart</item>
     </style>
 
-    <!-- اسم الحقل فوق الحقل نفسه -->
     <style name="Phizyo.FormLabel" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -226,7 +206,6 @@
         <item name="android:textAlignment">viewStart</item>
     </style>
 
-    <!-- الحقل: مستطيل مدوّر بتعبئة هادئة (بدل الإطار البني القديم) -->
     <style name="Phizyo.FormInput" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
@@ -243,7 +222,6 @@
         <item name="android:textDirection">rtl</item>
     </style>
 
-    <!-- زر الحفظ (كبسولة معكوسة اللون) وزر الإلغاء (كبسولة بحدّ) -->
     <style name="Phizyo.PillPrimary" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">54dp</item>
@@ -273,7 +251,6 @@
         <item name="android:textSize">16sp</item>
     </style>
 
-    <!-- شريحة يوم في جدول الجلسات (تتوزع بالتساوي على الصف) -->
     <style name="Phizyo.DayChip" parent="">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">@dimen/touch_target_min</item>

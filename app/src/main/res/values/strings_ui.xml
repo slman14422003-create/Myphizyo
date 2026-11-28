@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Strings moved out of layouts, menus and the manifest (UI consistency pass). -->
     <string name="ui_pdf_reader">قارئ PDF</string>
     <string name="ui_more">المزيد</string>
     <string name="ui_zoom_out">تصغير</string>
@@ -210,6 +209,11 @@
     <string name="rs_pick">اختيار ملف نسخة</string>
     <string name="rs_skip">تخطي</string>
     <string name="rs_confirm">سيتم استبدال البيانات الحالية بهذه النسخة</string>
+    <string name="rs_sub">وجدنا ما يشير إلى مشكلة سابقة أو نسخة احتياطية على هذا الجهاز. يمكنك استعادة بياناتك الآن أو المتابعة كمستخدم جديد.</string>
+    <string name="rs_allow_sub">لإيجاد النسخ الاحتياطية المحفوظة على الجهاز</string>
+    <string name="rs_pick_sub">اختر ملف zip من التخزين</string>
+    <string name="rs_restore">استعادة</string>
+    <string name="ob_restore_hint">أو اضغط «التالي» للمتابعة بدون استعادة</string>
     <string name="ui_language_persian" translatable="false">فارسی</string>
     <string name="ui_language_turkish" translatable="false">Türkçe</string>
 </resources>

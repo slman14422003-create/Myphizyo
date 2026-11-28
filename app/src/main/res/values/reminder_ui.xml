@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Notification channels -->
     <string name="rm_ch_today_name">جلسات اليوم</string>
     <string name="rm_ch_today_desc">تنبيه بالمرضى الذين لديهم جلسات اليوم</string>
     <string name="rm_ch_before_name">قبل كل جلسة</string>
@@ -10,7 +9,6 @@
     <string name="rm_ch_inactive_name">مرضى بلا جلسات</string>
     <string name="rm_ch_inactive_desc">تنبيه بالمرضى الذين لم تُسجَّل لهم جلسة منذ أسبوعين</string>
 
-    <!-- Notification texts -->
     <string name="rm_today_title_one">جلسة اليوم</string>
     <string name="rm_today_text_one">المريض %1$s لديه جلسة اليوم.</string>
     <string name="rm_today_text_one_at">المريض %1$s لديه جلسة اليوم الساعة %2$s.</string>
@@ -27,7 +25,6 @@
     <string name="rm_am">ص</string>
     <string name="rm_pm">م</string>
 
-    <!-- Settings screen -->
     <string name="rm_title">إعدادات التذكير</string>
     <string name="rm_master_title">تفعيل التنبيهات</string>
     <string name="rm_master_on">مفعّلة</string>
