@@ -35,3 +35,4 @@
 - أخطاء ودّية: تالف، فارغ، ضخم (>250MB)، OutOfMemoryError (تحميل، رسم، بحث، فهرس، تصدير)، نفاد المساحة.
 - popup_pdf_more_menu.xml: صفوف جديدة + أيقونات duotone جديدة (ic_rotate, ic_paged, ic_spread, ic_crop, ic_list, ic_grid, ic_printer).
 - لم يُبنَ المشروع هنا (لا Android SDK)؛ فُحصت صياغة Java وXML وتطابق strings بين اللغات الأربع، ولا أخطاء بناء ظاهرة في الكود الحالي. يلزم assembleDebug.
+- إصلاح خطأ بناء CI: Intent.setClipData ترجع void فلا يصح تسلسلها مع addFlags في shareFile.
