@@ -28,6 +28,8 @@
 
     <FrameLayout
         android:id="@+id/ob_content"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"

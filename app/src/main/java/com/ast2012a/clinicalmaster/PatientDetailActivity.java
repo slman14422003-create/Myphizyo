@@ -859,7 +859,7 @@ public class PatientDetailActivity extends AppCompatActivity {
         try {
             java.io.File f = ReportPdf.createPatientReport(this, patient, currency);
             ReportPdf.share(this, f, getString(R.string.rp_share_report));
-        } catch (Exception e) {
+        } catch (Exception | OutOfMemoryError e) {
             Toast.makeText(this, R.string.rp_failed, Toast.LENGTH_SHORT).show();
         }
     }
@@ -869,7 +869,7 @@ public class PatientDetailActivity extends AppCompatActivity {
         try {
             java.io.File f = ReportPdf.createReceipt(this, patient, pay, currency);
             ReportPdf.share(this, f, getString(R.string.rp_share_receipt));
-        } catch (Exception e) {
+        } catch (Exception | OutOfMemoryError e) {
             Toast.makeText(this, R.string.rp_failed, Toast.LENGTH_SHORT).show();
         }
     }

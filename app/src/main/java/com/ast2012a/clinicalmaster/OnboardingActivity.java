@@ -1,5 +1,7 @@
 package com.ast2012a.clinicalmaster;
 
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -10,7 +12,10 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.animation.DecelerateInterpolator;
+import android.view.ViewTreeObserver;
+import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.Interpolator;
+import android.view.animation.PathInterpolator;
 import android.widget.Toast;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -19,6 +24,9 @@ import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * واجهة الترحيب ومعالج الإعداد لأول مرة (تظهر مرة واحدة بعد شاشة splash وتُخزَّن محليًا):
@@ -36,7 +44,9 @@ public class OnboardingActivity extends AppCompatActivity {
     private static final int PAGE_TERMS = 99;
     private static final int[] ORDER_FULL = {0, 1, 2, 3, PAGE_TERMS, 4};
     private static final int[] ORDER_TERMS_ONLY = {PAGE_TERMS};
-    private static final long ANIM_MS = 220;
+    private static final long ANIM_MS = 280;
+    /** Emphasized decelerate: quick start, long soft landing (the standard "smooth" curve). */
+    private static final Interpolator EASE = new PathInterpolator(0.2f, 0f, 0f, 1f);
 
     public static boolean isDone(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DONE, false);
@@ -56,6 +66,10 @@ public class OnboardingActivity extends AppCompatActivity {
     private boolean agreed = false;
     private boolean animating = false;
     private GestureDetector swipe;
+    private View currentPage;
+    private View leavingPage;
+    private View floatTarget;
+    private final List<ObjectAnimator> idleAnims = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -122,6 +136,7 @@ public class OnboardingActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        cancelIdle();
         if (mark != null) mark.stop();
     }
 
@@ -141,7 +156,7 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private void goTo(int target) {
-        if (animating) return;
+        if (animating) finishTransition(true); // a fast second tap settles the first move, never gets lost
         // Moving forward past the terms step (or finishing) needs the agreement.
         if (target > step && !agreed && target > termsIndex()
                 || target >= order.length && !agreed) {
@@ -177,46 +192,157 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private void showPage(int index, int dir) {
-        final View page = buildPage(index);
-        final View old = content.getChildCount() > 0 ? content.getChildAt(0) : null;
+        finishTransition(true);
+        cancelIdle();
+        floatTarget = null;
+        final boolean motion = Motion.animationsEnabled(this);
+        View built;
+        try {
+            built = buildPage(index);
+        } catch (Throwable t) {
+            // a page that fails to build must never stop the setup: show a plain welcome instead
+            LinearLayout col = column();
+            add(col, text(R.string.ob_welcome_title, 22, R.color.text_primary, true, false), 0);
+            built = col;
+        }
+        final View page = built;
+        final View old = currentPage;
+        currentPage = page;
         content.addView(page, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
-        if (old == null || dir == 0 || !Motion.animationsEnabled(this)) {
+        prepareItems(page, motion);
+
+        if (old == null || dir == 0 || !motion) {
             if (old != null) content.removeView(old);
-            if (dir == 0) page.setAlpha(1f);
-            animateIn(page);
+            runWhenLaidOut(page, () -> {
+                revealItems(page, 0, motion);
+                startIdle();
+            });
             return;
         }
-        // "للأمام" ينزلق للجهة المعاكسة لاتجاه القراءة
-        float shift = Ui.dp(this, 56) * dir * (isRtl() ? -1 : 1);
+
+        // "forward" slides against the reading direction
+        final float shift = Ui.dp(this, 48) * dir * (isRtl() ? -1 : 1);
+        leavingPage = old;
         animating = true;
         page.setAlpha(0f);
         page.setTranslationX(shift);
-        page.animate().alpha(1f).translationX(0f).setDuration(ANIM_MS)
-                .setInterpolator(new DecelerateInterpolator()).start();
-        old.animate().alpha(0f).translationX(-shift).setDuration(ANIM_MS)
-                .setInterpolator(new DecelerateInterpolator())
-                .withEndAction(() -> {
-                    content.removeView(old);
-                    animating = false;
-                    animateIn(page);
-                }).start();
+        // hardware layers keep the slide on the GPU: no re-drawing of the children on every frame
+        page.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        old.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        // start only after the new page has been measured and laid out, so the first frames are not lost
+        runWhenLaidOut(page, () -> {
+            if (isFinishing() || isDestroyed() || currentPage != page) return;
+            page.animate().alpha(1f).translationX(0f).setDuration(ANIM_MS).setInterpolator(EASE).start();
+            old.animate().alpha(0f).translationX(-shift * 0.5f).setDuration(ANIM_MS).setInterpolator(EASE)
+                    .withEndAction(() -> {
+                        if (currentPage == page) finishTransition(false);
+                    }).start();
+            revealItems(page, 80, true);
+            startIdle();
+        });
     }
 
-    /** يُظهر عناصر الصفحة التي تحمل وسم "ob_item" تباعًا بتأخير قصير. */
-    private void animateIn(View page) {
-        if (!Motion.animationsEnabled(this) || !(page instanceof ViewGroup)) return;
+    /** Ends a running slide at once (or normally): removes the old page, resets layers and transforms. */
+    private void finishTransition(boolean forced) {
+        if (!animating && leavingPage == null) return;
+        View old = leavingPage;
+        leavingPage = null;
+        animating = false;
+        if (old != null) {
+            old.animate().cancel();
+            old.setLayerType(View.LAYER_TYPE_NONE, null);
+            content.removeView(old);
+        }
+        View page = currentPage;
+        if (page != null) {
+            if (forced) page.animate().cancel();
+            page.setLayerType(View.LAYER_TYPE_NONE, null);
+            if (forced) {
+                page.setAlpha(1f);
+                page.setTranslationX(0f);
+                settleItems(page);
+            }
+        }
+    }
+
+    private void runWhenLaidOut(final View v, final Runnable r) {
+        final ViewTreeObserver vto = v.getViewTreeObserver();
+        if (!vto.isAlive()) {
+            v.post(r);
+            return;
+        }
+        vto.addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                ViewTreeObserver o = v.getViewTreeObserver();
+                if (o.isAlive()) o.removeOnPreDrawListener(this);
+                r.run();
+                return true;
+            }
+        });
+    }
+
+    /** Hides the items before the first frame (no flash of finished content that then fades out and in). */
+    private void prepareItems(View page, boolean motion) {
+        if (!motion || !(page instanceof ViewGroup)) return;
+        ViewGroup g = (ViewGroup) page;
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = g.getChildAt(i);
+            if (!"ob_item".equals(c.getTag())) continue;
+            c.setAlpha(0f);
+            c.setTranslationY(Ui.dp(this, 16));
+        }
+    }
+
+    /** Staggered rise of the page items, running together with the slide instead of after it. */
+    private void revealItems(View page, long baseDelay, boolean motion) {
+        if (!(page instanceof ViewGroup)) return;
         ViewGroup g = (ViewGroup) page;
         int n = 0;
         for (int i = 0; i < g.getChildCount(); i++) {
             View c = g.getChildAt(i);
             if (!"ob_item".equals(c.getTag())) continue;
-            c.setAlpha(0f);
-            c.setTranslationY(Ui.dp(this, 14));
-            c.animate().alpha(1f).translationY(0f).setStartDelay(n * 70L).setDuration(260)
-                    .setInterpolator(new DecelerateInterpolator()).start();
+            if (!motion) {
+                c.setAlpha(1f);
+                c.setTranslationY(0f);
+                continue;
+            }
+            c.animate().alpha(1f).translationY(0f).setStartDelay(baseDelay + n * 55L).setDuration(320)
+                    .setInterpolator(EASE).start();
             n++;
         }
+    }
+
+    private void settleItems(View page) {
+        if (!(page instanceof ViewGroup)) return;
+        ViewGroup g = (ViewGroup) page;
+        for (int i = 0; i < g.getChildCount(); i++) {
+            View c = g.getChildAt(i);
+            if (!"ob_item".equals(c.getTag())) continue;
+            c.animate().cancel();
+            c.setAlpha(1f);
+            c.setTranslationY(0f);
+        }
+    }
+
+    /** Gentle floating of the page icon; stopped whenever the page changes or the screen closes. */
+    private void startIdle() {
+        if (floatTarget == null || !Motion.animationsEnabled(this)) return;
+        ObjectAnimator a = ObjectAnimator.ofFloat(floatTarget, View.TRANSLATION_Y,
+                -Ui.dp(this, 4), Ui.dp(this, 4));
+        a.setDuration(2600);
+        a.setRepeatCount(ValueAnimator.INFINITE);
+        a.setRepeatMode(ValueAnimator.REVERSE);
+        a.setInterpolator(new AccelerateDecelerateInterpolator());
+        idleAnims.add(a);
+        a.start();
+    }
+
+    private void cancelIdle() {
+        for (ObjectAnimator a : idleAnims) a.cancel();
+        idleAnims.clear();
+        if (floatTarget != null) floatTarget.setTranslationY(0f);
     }
 
     private void refreshChrome() {
@@ -230,11 +356,27 @@ public class OnboardingActivity extends AppCompatActivity {
         for (int i = 0; i < dots.getChildCount(); i++) {
             View d = dots.getChildAt(i);
             boolean on = i == step;
-            ViewGroup.LayoutParams lp = d.getLayoutParams();
-            lp.width = Ui.dp(this, on ? 22 : 8);
-            d.setLayoutParams(lp);
             d.setBackground(dotBg(on));
+            animateDot(d, Ui.dp(this, on ? 22 : 8));
         }
+    }
+
+    private void animateDot(final View d, int to) {
+        final ViewGroup.LayoutParams lp = d.getLayoutParams();
+        if (lp.width == to) return;
+        if (!Motion.animationsEnabled(this) || !d.isAttachedToWindow()) {
+            lp.width = to;
+            d.setLayoutParams(lp);
+            return;
+        }
+        ValueAnimator va = ValueAnimator.ofInt(lp.width, to);
+        va.setDuration(240);
+        va.setInterpolator(EASE);
+        va.addUpdateListener(an -> {
+            lp.width = (Integer) an.getAnimatedValue();
+            d.setLayoutParams(lp);
+        });
+        va.start();
     }
 
     private void buildDots() {
@@ -305,18 +447,28 @@ public class OnboardingActivity extends AppCompatActivity {
         }
     }
 
-    /** نفس علامة splash المتحركة (أيقونة التطبيق) فوق اسم التطبيق. */
+    /** نفس علامة splash المتحركة (أيقونة التطبيق) داخل هالة ناعمة فوق اسم التطبيق. */
     private View welcomePage() {
         LinearLayout col = column();
         if (mark != null) mark.stop();
         mark = new SplashMarkView(this);
-        col.addView(mark, new LinearLayout.LayoutParams(Ui.dp(this, 150), Ui.dp(this, 150)));
-        mark.post(() -> mark.play(1100));
+        FrameLayout halo = new FrameLayout(this);
+        halo.setTag("ob_item");
+        halo.setBackgroundResource(R.drawable.bg_hero_halo);
+        FrameLayout.LayoutParams mlp = new FrameLayout.LayoutParams(Ui.dp(this, 150), Ui.dp(this, 150));
+        mlp.gravity = Gravity.CENTER;
+        halo.addView(mark, mlp);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(Ui.dp(this, 220), Ui.dp(this, 220));
+        hlp.gravity = Gravity.CENTER_HORIZONTAL;
+        col.addView(halo, hlp);
+        mark.post(() -> {
+            if (mark != null && !isFinishing()) mark.play(1100);
+        });
 
-        TextView name = text(R.string.app_name, 32, R.color.text_primary, true, true);
+        TextView name = text(R.string.app_name, 34, R.color.text_primary, true, true);
         name.setTextDirection(View.TEXT_DIRECTION_LTR);
-        add(col, name, 22);
-        add(col, text(R.string.ob_welcome_title, 20, R.color.text_primary, true, false), 14);
+        add(col, name, 8);
+        add(col, text(R.string.ob_welcome_title, 20, R.color.text_primary, true, false), 12);
         add(col, text(R.string.ob_welcome_sub, 14.5f, R.color.text_secondary, false, false), 10);
         return col;
     }
@@ -427,8 +579,10 @@ public class OnboardingActivity extends AppCompatActivity {
 
     private View featurePage(int iconRes, int titleRes, int... bullets) {
         LinearLayout col = column();
+        FrameLayout halo = new FrameLayout(this);
+        halo.setTag("ob_item");
+        halo.setBackgroundResource(R.drawable.bg_hero_halo);
         FrameLayout badge = new FrameLayout(this);
-        badge.setTag("ob_item");
         badge.setBackgroundResource(R.drawable.bg_icon_tint_soft);
         ImageView icon = new ImageView(this);
         icon.setImageResource(iconRes);
@@ -436,30 +590,41 @@ public class OnboardingActivity extends AppCompatActivity {
         int pad = Ui.dp(this, 22);
         icon.setPadding(pad, pad, pad, pad);
         badge.addView(icon, new FrameLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 96)));
-        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 96));
-        blp.gravity = Gravity.CENTER_HORIZONTAL;
-        col.addView(badge, blp);
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 96));
+        blp.gravity = Gravity.CENTER;
+        halo.addView(badge, blp);
+        floatTarget = badge;
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(Ui.dp(this, 150), Ui.dp(this, 150));
+        hlp.gravity = Gravity.CENTER_HORIZONTAL;
+        col.addView(halo, hlp);
 
-        add(col, text(titleRes, 25, R.color.text_primary, true, false), 22);
+        add(col, text(titleRes, 26, R.color.text_primary, true, false), 14);
         for (int i = 0; i < bullets.length; i++) {
             LinearLayout row = new LinearLayout(this);
             row.setTag("ob_item");
             row.setOrientation(LinearLayout.HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setBackgroundResource(R.drawable.bg_glass_card_soft);
+            row.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
+            FrameLayout dot = new FrameLayout(this);
+            dot.setBackgroundResource(R.drawable.bg_icon_tint_soft);
             ImageView ck = new ImageView(this);
             ck.setImageResource(R.drawable.ic_check);
             ck.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmPrimary)));
-            row.addView(ck, new LinearLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20)));
+            int cp = Ui.dp(this, 5);
+            ck.setPadding(cp, cp, cp, cp);
+            dot.addView(ck, new FrameLayout.LayoutParams(Ui.dp(this, 26), Ui.dp(this, 26)));
+            row.addView(dot, new LinearLayout.LayoutParams(Ui.dp(this, 26), Ui.dp(this, 26)));
             TextView t = new TextView(this);
             t.setText(bullets[i]);
-            t.setTextSize(15);
+            t.setTextSize(14.5f);
             t.setTextColor(getColor(R.color.text_secondary));
             t.setLineSpacing(Ui.dp(this, 2), 1f);
             t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             tlp.setMarginStart(Ui.dp(this, 12));
             row.addView(t, tlp);
-            add(col, row, i == 0 ? 20 : 12);
+            add(col, row, i == 0 ? 18 : 10);
         }
         return col;
     }

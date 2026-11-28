@@ -66,6 +66,7 @@ public class ClinicalMasterApp extends Application {
         AppLock.install(this);
         SelectionBar.install(this);
         CrashHandler.install(this);
+        SafeLoop.install(this);
         ThemeManager.applySavedTheme(this);
 
         // إعادة ضبط منبّه "جلسات اليوم" مع كل تشغيل (يغطي إيقاف التطبيق بالقوة)

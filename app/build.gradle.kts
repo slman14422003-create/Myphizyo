@@ -44,6 +44,11 @@ android {
         buildConfig = true
     }
 
+    // only Arabic and English are shipped: drops the other languages' strings that AppCompat/Material bring
+    androidResources {
+        localeFilters += listOf("ar", "en")
+    }
+
     buildTypes {
         debug {
             signingConfig = signingConfigs.findByName("release")

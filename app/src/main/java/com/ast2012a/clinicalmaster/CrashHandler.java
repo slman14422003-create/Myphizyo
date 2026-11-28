@@ -37,6 +37,26 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
 
     @Override
     public void uncaughtException(Thread thread, Throwable ex) {
+        // the system's finalizer watchdog timing out is not an app bug and must not take the app down
+        if (thread != null && "FinalizerWatchdogDaemon".equals(thread.getName())
+                && ex instanceof java.util.concurrent.TimeoutException) {
+            return;
+        }
+        boolean loop = false;
+        try {
+            SharedPreferences cp = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            long first = cp.getLong("burst_start", 0L);
+            int count = cp.getInt("burst_count", 0);
+            if (now - first > 20_000L) {
+                first = now;
+                count = 0;
+            }
+            count++;
+            cp.edit().putLong("burst_start", first).putInt("burst_count", count).commit();
+            loop = count > 3; // crashing again and again: stop relaunching screens, just end the process
+        } catch (Throwable ignored) {
+        }
         try {
             StringWriter sw = new StringWriter();
             ex.printStackTrace(new PrintWriter(sw));
@@ -46,9 +66,11 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
             editor.putLong(KEY_TIME, System.currentTimeMillis());
             editor.commit(); // commit متزامن مهم هنا: العملية على وشك الإنهاء
 
-            Intent intent = new Intent(appContext, CrashActivity.class);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-            appContext.startActivity(intent);
+            if (!loop) {
+                Intent intent = new Intent(appContext, CrashActivity.class);
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                appContext.startActivity(intent);
+            }
         } catch (Throwable ignored) {
             // لو فشل حتى هذا، نكمل لإنهاء العملية بالأسفل بدل ما تعلّق
         }

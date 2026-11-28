@@ -31,3 +31,20 @@
     public static int d(...);
     public static int i(...);
 }
+
+# ===== Size and speed =====
+# let R8 widen access and flatten packages: smaller dex, faster class loading
+-allowaccessmodification
+-repackageclasses ''
+-dontwarn java.lang.invoke.StringConcatFactory
+
+# release builds do not need warning/verbose logs either
+-assumenosideeffects class android.util.Log {
+    public static int w(...);
+}
+
+# enum values()/valueOf() are used by name by the platform
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
