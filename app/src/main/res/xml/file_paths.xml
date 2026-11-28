@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<paths>
-    <files-path name="library" path="library/" />
-    <cache-path name="shared" path="/" />
-    <external-path name="linked" path="." />
-</paths>
