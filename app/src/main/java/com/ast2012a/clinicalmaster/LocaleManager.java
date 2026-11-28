@@ -3,6 +3,7 @@ package com.ast2012a.clinicalmaster;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.core.os.LocaleListCompat;
@@ -21,11 +22,12 @@ public final class LocaleManager {
     private LocaleManager() {
     }
 
+    /** اللغة المختارة: أول تشغيل بدون اختيار = لغة الجهاز تلقائيًا. */
     public static String get(Context context) {
         SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        String value = p.getString(KEY_LANGUAGE, LANG_AR);
-        if (LANG_SYSTEM.equals(value) || LANG_EN.equals(value)) return value;
-        return LANG_AR;
+        String value = p.getString(KEY_LANGUAGE, LANG_SYSTEM);
+        if (LANG_AR.equals(value) || LANG_EN.equals(value)) return value;
+        return LANG_SYSTEM;
     }
 
     public static void set(Context context, String language) {
@@ -34,20 +36,29 @@ public final class LocaleManager {
         apply(language);
     }
 
+    /**
+     * اللغة الفعلية التي تُعرض: التطبيق يدعم العربية والإنجليزية فقط، فلغة الجهاز التلقائية
+     * تتحول إلى العربية إذا كان الجهاز بالعربية، وإلى الإنجليزية لأي لغة أخرى (بدل الوقوع
+     * على العربية الافتراضية لمن جهازه بالفرنسية أو غيرها).
+     */
+    public static String effective(String language) {
+        if (LANG_AR.equals(language) || LANG_EN.equals(language)) return language;
+        Locale sys = Resources.getSystem().getConfiguration().getLocales().get(0);
+        return "ar".equals(sys.getLanguage()) ? LANG_AR : LANG_EN;
+    }
+
     public static void applySaved(Context context) {
-        String language = get(context);
-        LocaleListCompat wanted = toList(language);
+        String eff = effective(get(context));
+        LocaleListCompat wanted = LocaleListCompat.forLanguageTags(eff);
         if (!AppCompatDelegate.getApplicationLocales().equals(wanted)) {
-            apply(language);
-        } else if (!LANG_SYSTEM.equals(language)) {
-            Locale.setDefault(Locale.forLanguageTag(language));
+            apply(get(context));
+        } else {
+            Locale.setDefault(Locale.forLanguageTag(eff));
         }
     }
 
     public static Context wrap(Context base) {
-        String language = get(base);
-        if (LANG_SYSTEM.equals(language)) return base;
-        Locale locale = Locale.forLanguageTag(language);
+        Locale locale = Locale.forLanguageTag(effective(get(base)));
         Locale.setDefault(locale);
         Configuration config = new Configuration(base.getResources().getConfiguration());
         config.setLocale(locale);
@@ -62,14 +73,8 @@ public final class LocaleManager {
     }
 
     private static void apply(String language) {
-        if (!LANG_SYSTEM.equals(language)) {
-            Locale.setDefault(Locale.forLanguageTag(language));
-        }
-        AppCompatDelegate.setApplicationLocales(toList(language));
-    }
-
-    private static LocaleListCompat toList(String language) {
-        if (LANG_SYSTEM.equals(language)) return LocaleListCompat.getEmptyLocaleList();
-        return LocaleListCompat.forLanguageTags(language);
+        String eff = effective(language);
+        Locale.setDefault(Locale.forLanguageTag(eff));
+        AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(eff));
     }
 }

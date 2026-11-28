@@ -39,6 +39,15 @@ public class ClinicalMasterApp extends Application {
     }
 
     @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // تغيّرت لغة الجهاز أثناء عمل التطبيق: في وضع "لغة الجهاز" نعيد حساب اللغة الفعلية فورًا
+        if (LocaleManager.LANG_SYSTEM.equals(LocaleManager.get(this))) {
+            LocaleManager.applySaved(this);
+        }
+    }
+
+    @Override
     public void onCreate() {
         super.onCreate();
         instance = this;
@@ -53,6 +62,7 @@ public class ClinicalMasterApp extends Application {
             @Override public void onActivityDestroyed(android.app.Activity a) { }
         });
         Motion.install(this);
+        AppLock.install(this);
         SelectionBar.install(this);
         CrashHandler.install(this);
         ThemeManager.applySavedTheme(this);

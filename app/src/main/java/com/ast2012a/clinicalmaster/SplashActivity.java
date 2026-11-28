@@ -72,7 +72,8 @@ public class SplashActivity extends AppCompatActivity {
                 .setInterpolator(new DecelerateInterpolator())
                 .withEndAction(() -> {
                     if (isFinishing()) return;
-                    startActivity(new Intent(this, MainActivity.class));
+                    startActivity(new Intent(this, OnboardingActivity.isDone(this)
+                            ? MainActivity.class : OnboardingActivity.class));
                     Motion.fade(this);
                     finish();
                 }).start();

@@ -36,6 +36,7 @@ public class DataManager {
     // كاش بسيط بالذاكرة يُحدَّث فقط عند فعلي تغيير (إضافة/تعديل/حذف/مسح)،
     // فبيقرأ القرص مرة واحدة فقط ثم يُعاد استخدامه.
     private static List<CaseItem> customCasesCache;
+    private static boolean userGuideEnglish;
 
     static final String CUSTOM_FILE = "custom_cases.json";
 
@@ -43,13 +44,15 @@ public class DataManager {
     // تحميل / حفظ
     // -----------------------------------------------------------------
 
-    /** يحمّل دليل استخدام الجهاز (مبني من دليل المستخدم الرسمي AST-2012A) -
-     *  مرجع ذاتي بالكامل داخل التطبيق (assets)، بدون الحاجة لاتصال إنترنت. */
+    /** يحمّل دليل استخدام التطبيق (عربي أو إنجليزي حسب لغة الواجهة) من ملفات الأصول - بدون إنترنت. */
     public static List<JSONObject> loadUserGuide(Context ctx) {
-        if (userGuideCache != null) return userGuideCache;
+        String lang = ctx.getResources().getConfiguration().getLocales().get(0).getLanguage();
+        boolean english = !"ar".equals(lang);
+        if (userGuideCache != null && userGuideEnglish == english) return userGuideCache;
         userGuideCache = new ArrayList<>();
+        userGuideEnglish = english;
         try {
-            String json = readAsset(ctx, "user_guide.json");
+            String json = readAsset(ctx, english ? "user_guide_en.json" : "user_guide.json");
             JSONArray arr = new JSONArray(json);
             for (int i = 0; i < arr.length(); i++) {
                 userGuideCache.add(arr.getJSONObject(i));

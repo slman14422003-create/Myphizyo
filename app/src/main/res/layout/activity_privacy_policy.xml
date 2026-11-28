@@ -87,52 +87,6 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_info"
-                        android:tint="@color/primary_cyan" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_12"
-                        android:layout_weight="1"
-                        android:text="@string/ui_pp_overview"
-                        android:textAlignment="viewStart"
-                        android:textColor="@color/text_primary"
-                        android:textDirection="rtl"
-                        android:textSize="@dimen/text_title"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_12"
-                    android:lineSpacingExtra="5dp"
-                    android:text="@string/ui_pp_overview_body"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/text_secondary"
-                    android:textDirection="rtl"
-                    android:textSize="@dimen/text_body" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_12"
-                android:background="@drawable/bg_settings_group"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:importantForAccessibility="no"
                         android:src="@drawable/ic_smartphone"
                         android:tint="@color/primary_cyan" />
 
@@ -155,52 +109,6 @@
                     android:layout_marginTop="@dimen/space_12"
                     android:lineSpacingExtra="5dp"
                     android:text="@string/ui_pp_local_body"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/text_secondary"
-                    android:textDirection="rtl"
-                    android:textSize="@dimen/text_body" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/space_12"
-                android:background="@drawable/bg_settings_group"
-                android:orientation="vertical"
-                android:padding="20dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal">
-
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:importantForAccessibility="no"
-                        android:src="@drawable/ic_wifi"
-                        android:tint="@color/primary_cyan" />
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/space_12"
-                        android:layout_weight="1"
-                        android:text="@string/ui_pp_online_title"
-                        android:textAlignment="viewStart"
-                        android:textColor="@color/text_primary"
-                        android:textDirection="rtl"
-                        android:textSize="@dimen/text_title"
-                        android:textStyle="bold" />
-                </LinearLayout>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_12"
-                    android:lineSpacingExtra="5dp"
-                    android:text="@string/ui_pp_online_body"
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_secondary"
                     android:textDirection="rtl"
@@ -271,7 +179,7 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_cloud"
+                        android:src="@drawable/ic_ban"
                         android:tint="@color/primary_cyan" />
 
                     <TextView
@@ -279,7 +187,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/space_12"
                         android:layout_weight="1"
-                        android:text="@string/ui_pp_worker_title"
+                        android:text="@string/ui_pp_noads_title"
                         android:textAlignment="viewStart"
                         android:textColor="@color/text_primary"
                         android:textDirection="rtl"
@@ -292,7 +200,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_12"
                     android:lineSpacingExtra="5dp"
-                    android:text="@string/ui_pp_worker_body"
+                    android:text="@string/ui_pp_noads_body"
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_secondary"
                     android:textDirection="rtl"
@@ -317,7 +225,7 @@
                         android:layout_width="22dp"
                         android:layout_height="22dp"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_ban"
+                        android:src="@drawable/ic_lock"
                         android:tint="@color/primary_cyan" />
 
                     <TextView
@@ -325,7 +233,7 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/space_12"
                         android:layout_weight="1"
-                        android:text="@string/ui_pp_noads_title"
+                        android:text="@string/ui_pp_security_title"
                         android:textAlignment="viewStart"
                         android:textColor="@color/text_primary"
                         android:textDirection="rtl"
@@ -338,7 +246,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_12"
                     android:lineSpacingExtra="5dp"
-                    android:text="@string/ui_pp_noads_body"
+                    android:text="@string/ui_pp_security_body"
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_secondary"
                     android:textDirection="rtl"
@@ -389,6 +297,24 @@
                     android:textColor="@color/text_secondary"
                     android:textDirection="rtl"
                     android:textSize="@dimen/text_body" />
+
+                <TextView
+                    android:id="@+id/pp_contact_whatsapp"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_12"
+                    android:background="@drawable/bg_glass_chip"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:paddingStart="@dimen/space_16"
+                    android:paddingEnd="@dimen/space_16"
+                    android:text="@string/ui_pp_contact_whatsapp"
+                    android:textAlignment="viewStart"
+                    android:textColor="@color/text_primary"
+                    android:textSize="@dimen/text_body"
+                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

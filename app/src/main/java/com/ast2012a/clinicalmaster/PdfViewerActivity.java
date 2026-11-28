@@ -1,65 +1,51 @@
 package com.ast2012a.clinicalmaster;
 
-import android.app.Dialog;
-import android.content.SharedPreferences;
-import android.view.GestureDetector;
-import android.view.KeyEvent;
-import android.view.animation.DecelerateInterpolator;
-import android.view.inputmethod.EditorInfo;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.SeekBar;
-import androidx.activity.OnBackPressedCallback;
-import java.util.TreeSet;
-import java.util.concurrent.LinkedBlockingDeque;
-import java.util.concurrent.ThreadPoolExecutor;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicInteger;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.Configuration;
 import android.database.Cursor;
 import android.graphics.Bitmap;
-import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
-import android.graphics.Paint;
+import android.graphics.Matrix;
 import android.graphics.RectF;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.pdf.PdfRenderer;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
-import android.provider.Settings;
 import android.text.InputType;
-import android.util.LruCache;
+import android.util.SparseArray;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
-import android.view.MotionEvent;
-import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
-import android.widget.HorizontalScrollView;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.PopupWindow;
-import android.widget.ProgressBar;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.TextInputEditText;
@@ -73,17 +59,19 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.CountDownLatch;
+import java.util.TreeSet;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * قارئ PDF داخل التطبيق (بدون أي مكتبة خارجية - يعتمد على android.graphics.pdf.PdfRenderer):
- * صفحات كبطاقات فوق خلفية التطبيق، مؤشر صفحة عائم، تكبير/تصغير مع تمرير جانبي،
- * انتقال لصفحة معيّنة، وفتح الملف بتطبيق آخر.
+ * قارئ PDF داخل التطبيق (بدون مكتبة خارجية - يعتمد على android.graphics.pdf.PdfRenderer).
+ * العرض والتمرير والتكبير كلها داخل PdfPagesView (منقولة من قارئ مدير الملفات): تكبير بإصبعين يتبع
+ * الأصابع، نقر مزدوج للتكبير حول نقطة النقر، تدوير الشاشة بدون فقدان الموضع، ورسم حاد لجزء الصفحة الظاهر،
+ * وشريط تمرير سريع. الشكل (الشريط العلوي، البحث، شريط التنقل، القائمة) كما هو.
  *
  * طرق الفتح:
- *  1) من الملفات السحابية: EXTRA_PATH (مسار ملف محلي داخل الكاش) + EXTRA_TITLE.
+ *  1) من الملفات المحلية: EXTRA_PATH (مسار ملف محلي) + EXTRA_TITLE.
  *  2) من تطبيق آخر: ACTION_VIEW برابط content:// لملف PDF (يُنسخ للكاش أولًا).
  *  3) بدون أي بيانات (زر "قارئ PDF" في الشاشة الرئيسية): يفتح منتقي الملفات مباشرة.
  */
@@ -92,23 +80,15 @@ public class PdfViewerActivity extends AppCompatActivity {
     public static final String EXTRA_PATH = "pdf_path";
     public static final String EXTRA_TITLE = "pdf_title";
 
-    /** حدود التكبير المتاحة (% من عرض الشاشة) - أدنى 60% وأقصى 300% لتجنّب
-     *  استهلاك الذاكرة، وخطوة أزرار +/- الثابتة 50% لكل ضغطة. التكبير نفسه
-     *  أصبح قيمة مستمرة (float) بدل درجات ثابتة (100/150/200) حتى يسمح
-     *  بالتكبير/التصغير بحركة إصبعين (Pinch) بأي نسبة بينهم، مش قفزات فقط. */
-    private static final float MIN_ZOOM_PERCENT = 60f;
-    private static final float MAX_ZOOM_PERCENT = 300f;
-    private static final float ZOOM_STEP_PERCENT = 50f;
-    private static final int MAX_BITMAP_WIDTH = 2400;
+    private static final float ZOOM_STEP = 0.5f;
     private static final long INDICATOR_HIDE_DELAY_MS = 1400;
-    /** نفس المجلد المُعرَّف في update_file_paths.xml حتى تعمل المشاركة عبر FileProvider. */
+    /** نفس المجلد المُعرَّف في file_paths.xml حتى تعمل المشاركة عبر FileProvider. */
     private static final String CACHE_DIR = "cloud_files";
 
     private TextView titleView;
     private TextView subtitleView;
-    private HorizontalScrollView hScroll;
-    private RecyclerView pages;
-    private LinearLayoutManager layoutManager;
+    private FrameLayout host;
+    private PdfPagesView view;
     private View loadingBox;
     private TextView loadingText;
     private View emptyBox;
@@ -133,53 +113,31 @@ public class PdfViewerActivity extends AppCompatActivity {
     private final AtomicInteger searchToken = new AtomicInteger();
     private final List<PdfSearchEngine.Hit> hits = new ArrayList<>();
     private int hitIndex = -1;
-    private GestureDetector tapDetector;
-    private boolean gestureTracking = false;
-    private boolean tapWasScrolling = false;
     private final Runnable savePositionRunnable = this::saveReadingPosition;
 
     private final ExecutorService loadExecutor = Executors.newSingleThreadExecutor();
-    /** طابور LIFO: آخر صفحة ظهرت على الشاشة تُرسم أولًا (بدل انتظار الصفحات التي تجاوزها المستخدم). */
-    private final ExecutorService renderExecutor = new ThreadPoolExecutor(1, 1, 0L, TimeUnit.MILLISECONDS,
-            new LinkedBlockingDeque<Runnable>() {
-                @Override
-                public boolean offer(Runnable r) {
-                    return offerFirst(r);
-                }
-            });
-    /** استخراج نص الصفحة (PdfBox) قبل إرسالها لخدمة الترجمة - منفصل عن renderExecutor
-     *  حتى لا تنتظر الترجمة دورها خلف رسم الصفحات. */
+    /** استخراج نص الصفحة (PdfBox) للبحث والقراءة الصوتية - منفصل عن الرسم. */
     private final ExecutorService textExecutor = Executors.newSingleThreadExecutor();
     /** PdfRenderer لا يدعم فتح أكثر من صفحة في نفس الوقت ولا الوصول من عدة خيوط. */
     private final Object renderLock = new Object();
     private final Handler uiHandler = new Handler(Looper.getMainLooper());
+    private volatile boolean destroyed = false;
 
     private PdfRenderer renderer;
     private ParcelFileDescriptor descriptor;
-    private float[] ratios = new float[0];
+    private int pageCount = 0;
     private File currentFile;
     private PdfReadAloud readAloud;
-    private int readingPage = -1;
-    private List<RectF> readingRects = new ArrayList<>();
-    private float zoomPercent = 100f;
-    /** آخر نسبة تكبير فعلية اترسمت بيها الصفحات (تتحدّث فقط لما applyZoom
-     *  فعليًا يعيد الرسم) - بيُستخدم أثناء حركة القرص (Pinch) لحساب مقياس
-     *  عرض مؤقت (scaleX/scaleY) بدون إعادة رسم الـ Bitmaps مع كل حركة
-     *  إصبع، فقط عند توقف الحركة. */
-    private float renderedZoomPercent = 100f;
-    private ScaleGestureDetector pinchDetector;
+
     /** الوضع الليلي لصفحات الـ PDF: يُفعَّل تلقائياً حسب مظهر النظام، ويمكن للمستخدم تبديله يدوياً من القائمة. */
     private static final int MODE_LIGHT = 0;
     private static final int MODE_NIGHT = 1;
     private static final int MODE_SEPIA = 2;
     private int pageMode = MODE_LIGHT;
     private boolean nightPagesUserOverride = false;
-    /** يزيد مع كل تغيير للتكبير؛ أي رسم قديم بجيل مختلف يُتجاهل. */
-    private volatile int generation = 0;
-    private LruCache<Long, Bitmap> cache;
-    private PageAdapter adapter;
+
     private ActivityResultLauncher<String[]> pickLauncher;
-    /** حفظ نسخة من أي PDF مفتوح حاليًا (الأصلي أو ناتج الترجمة) على الجهاز عبر منتقي حفظ النظام. */
+    /** حفظ نسخة من أي PDF مفتوح حاليًا على الجهاز عبر منتقي حفظ النظام. */
     private ActivityResultLauncher<String> createDocumentLauncher;
     private File pendingSaveSource;
 
@@ -189,14 +147,72 @@ public class PdfViewerActivity extends AppCompatActivity {
                 .withEndAction(() -> pageIndicator.setVisibility(View.GONE)).start();
     };
 
+    /** الرسم يجري على خيط PdfPagesView الخلفي؛ PdfRenderer نفسه يسمح بصفحة مفتوحة واحدة فقط. */
+    private final PdfPagesView.Source source = new PdfPagesView.Source() {
+        @Override
+        public Bitmap renderPage(int index, int width, float[] ratioOut) {
+            synchronized (renderLock) {
+                if (destroyed || renderer == null) return null;
+                PdfRenderer.Page p = null;
+                try {
+                    p = renderer.openPage(index);
+                    float ratio = (float) p.getHeight() / Math.max(1, p.getWidth());
+                    ratioOut[0] = ratio;
+                    int h = Math.max(1, Math.round(width * ratio));
+                    Bitmap b = Bitmap.createBitmap(Math.max(1, width), h, Bitmap.Config.ARGB_8888);
+                    b.eraseColor(Color.WHITE);
+                    p.render(b, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                    return b;
+                } catch (Throwable t) {
+                    return null;
+                } finally {
+                    if (p != null) {
+                        try {
+                            p.close();
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                }
+            }
+        }
+
+        @Override
+        public Bitmap renderTile(int index, int pageW, int l, int t, int r, int b) {
+            synchronized (renderLock) {
+                if (destroyed || renderer == null) return null;
+                PdfRenderer.Page p = null;
+                try {
+                    p = renderer.openPage(index);
+                    Bitmap bmp = Bitmap.createBitmap(Math.max(1, r - l), Math.max(1, b - t), Bitmap.Config.ARGB_8888);
+                    bmp.eraseColor(Color.WHITE);
+                    float scale = (float) pageW / Math.max(1, p.getWidth());
+                    Matrix m = new Matrix();
+                    m.setScale(scale, scale);
+                    m.postTranslate(-l, -t);
+                    p.render(bmp, null, m, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                    return bmp;
+                } catch (Throwable e) {
+                    return null;
+                } finally {
+                    if (p != null) {
+                        try {
+                            p.close();
+                        } catch (Throwable ignored) {
+                        }
+                    }
+                }
+            }
+        }
+    };
+
     // ------------------------------------------------------------------ دورة الحياة
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_pdf_viewer);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        // تفعيل الوضع الليلي للصفحات تلقائياً إذا كان النظام/التطبيق بالوضع الداكن.
         prefs = getSharedPreferences("pdf_reader", MODE_PRIVATE);
         int savedMode = prefs.getInt("page_mode", -1);
         if (savedMode >= MODE_LIGHT && savedMode <= MODE_SEPIA) {
@@ -209,9 +225,6 @@ public class PdfViewerActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
         toolbar.inflateMenu(R.menu.menu_pdf_viewer);
-        // القائمتان مبنيتان بالكامل كـ actionLayout مخصّص (بِسمة التكبير/
-        // التصغير وزر "المزيد") بدل عناصر قائمة Toolbar الافتراضية، فمفيش
-        // داعي لـ onMenuItemClickListener هنا - كل زر بيوصّل حدثه مباشرة.
         Menu menu = toolbar.getMenu();
         View zoomAction = menu.findItem(R.id.action_pdf_zoom).getActionView();
         if (zoomAction != null) {
@@ -228,38 +241,14 @@ public class PdfViewerActivity extends AppCompatActivity {
 
         titleView = findViewById(R.id.pdf_title);
         subtitleView = findViewById(R.id.pdf_subtitle);
-        hScroll = findViewById(R.id.pdf_hscroll);
-        pages = findViewById(R.id.pdf_pages);
+        host = findViewById(R.id.pdf_host);
         loadingBox = findViewById(R.id.pdf_loading);
         loadingText = findViewById(R.id.pdf_loading_text);
         emptyBox = findViewById(R.id.pdf_empty);
         pageIndicator = findViewById(R.id.pdf_page_indicator);
         bindChrome();
 
-        // ذاكرة مؤقتة للصفحات المرسومة: سدس الذاكرة المتاحة للتطبيق (حد أدنى 24 ميجا)
-        int maxKb = (int) (Runtime.getRuntime().maxMemory() / 1024);
-        cache = new LruCache<Long, Bitmap>(Math.max(24 * 1024, maxKb / 6)) {
-            @Override
-            protected int sizeOf(Long key, Bitmap value) {
-                return value.getByteCount() / 1024;
-            }
-        };
-
-        layoutManager = new LinearLayoutManager(this);
-        pages.setLayoutManager(layoutManager);
-        pages.setItemAnimator(null);
-        pages.setItemViewCacheSize(4);
-        adapter = new PageAdapter();
-        pages.setAdapter(adapter);
         readAloud = new PdfReadAloud(this, readHost, prefs);
-        setupPinchZoom();
-        pages.addOnScrollListener(new RecyclerView.OnScrollListener() {
-            @Override
-            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                if (dy != 0) updateIndicator();
-            }
-
-        });
         pageIndicator.setOnClickListener(v -> showGoToPageDialog());
         Ui.applyPressFeedback(pageIndicator);
 
@@ -282,7 +271,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         if (path != null) {
             File f = new File(path);
             String title = intent.getStringExtra(EXTRA_TITLE);
-            loadFile(f, title != null && !title.trim().isEmpty() ? title : f.getName());
+            loadFile(f, title != null && !title.trim().isEmpty() ? title : f.getName(), null);
             return;
         }
         Uri data = intent.getData();
@@ -302,16 +291,14 @@ public class PdfViewerActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onConfigurationChanged(@NonNull Configuration newConfig) {
+    public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
-        // تدوير الشاشة: نعيد حساب عرض الصفحات حسب العرض الجديد
-        if (ratios.length > 0) hScroll.post(this::applyZoom);
-        // إذا لم يتدخّل المستخدم يدوياً، نتابع تلقائياً أي تغيير بمظهر النظام (فاتح/داكن).
+        // تدوير الشاشة تتولاه PdfPagesView نفسها. هنا فقط نتابع مظهر النظام (فاتح/داكن) إذا لم يتدخّل المستخدم.
         if (!nightPagesUserOverride) {
             int want = isSystemNightMode() ? MODE_NIGHT : MODE_LIGHT;
             if (want != pageMode) {
                 pageMode = want;
-                refreshRenderedPages();
+                applyPaper();
             }
         }
     }
@@ -319,14 +306,6 @@ public class PdfViewerActivity extends AppCompatActivity {
     private boolean isSystemNightMode() {
         int mode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         return mode == Configuration.UI_MODE_NIGHT_YES;
-    }
-
-    /** يعيد رسم كل الصفحات الظاهرة بعد تبديل الوضع الليلي (يُبطل الذاكرة المؤقتة فقط، بدون تغيير التكبير). */
-    private void refreshRenderedPages() {
-        if (ratios.length == 0) return;
-        generation++;
-        cache.evictAll();
-        adapter.notifyDataSetChanged();
     }
 
     @Override
@@ -345,131 +324,40 @@ public class PdfViewerActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        destroyed = true;
         if (readAloud != null) readAloud.release();
         searchToken.incrementAndGet();
         uiHandler.removeCallbacksAndMessages(null);
+        if (view != null) view.destroy();
         loadExecutor.shutdownNow();
-        renderExecutor.shutdownNow();
         textExecutor.shutdownNow();
         releaseRenderer();
-        cache.evictAll();
     }
 
-    // ------------------------------------------------------------------ القائمة
+    // ------------------------------------------------------------------ التكبير
 
     private void changeZoom(int direction) {
-        if (ratios.length == 0) return;
-        setZoomPercent(zoomPercent + direction * ZOOM_STEP_PERCENT);
+        if (view == null || pageCount == 0) return;
+        view.zoomStep(direction * ZOOM_STEP);
     }
 
-    /** يضبط نسبة التكبير الفعلية (تُستخدم من أزرار +/- وحركة القرص بإصبعين
-     *  الاتنين) - تُحصر بين MIN/MAX_ZOOM_PERCENT ثم يُعاد رسم الصفحات فورًا. */
-    private void setZoomPercent(float percent) {
-        float clamped = Math.max(MIN_ZOOM_PERCENT, Math.min(MAX_ZOOM_PERCENT, percent));
-        if (Math.abs(clamped - zoomPercent) < 0.01f) return;
-        zoomPercent = clamped;
-        applyZoom();
-        updateZoomButtonsState();
-    }
-
-    /** يعكس حدود التكبير/التصغير (أقصى/أدنى نسبة) بإطفاء الزر المعني بدل
-     *  تركه يبدو فعّالًا وهو بلا تأثير. */
+    /** يعكس حدود التكبير/التصغير (أقصى/أدنى نسبة) بإطفاء الزر المعني. */
     private void updateZoomButtonsState() {
+        float z = view == null ? 1f : view.getZoom();
+        float max = view == null ? 5f : view.getMaxZoom();
         if (zoomOutBtn != null) {
-            boolean enabled = zoomPercent > MIN_ZOOM_PERCENT + 0.5f;
+            boolean enabled = z > 1.005f;
             zoomOutBtn.setEnabled(enabled);
             zoomOutBtn.setAlpha(enabled ? 1f : 0.35f);
         }
         if (zoomInBtn != null) {
-            boolean enabled = zoomPercent < MAX_ZOOM_PERCENT - 0.5f;
+            boolean enabled = z < max - 0.005f;
             zoomInBtn.setEnabled(enabled);
             zoomInBtn.setAlpha(enabled ? 1f : 0.35f);
         }
     }
 
-    /** يُنشئ كاشف حركة القرص بإصبعين (Pinch-to-zoom) على منطقة عرض الصفحات:
-     *  أثناء الحركة نطبّق مقياس عرض مؤقت (scaleX/scaleY) على pages مباشرة
-     *  للاستجابة الفورية الناعمة بدون أي إعادة رسم فعلي (رخيص جدًا)، وبس
-     *  لما تنتهي حركة الإصبعين (onScaleEnd) نحوّل المقياس المؤقت لنسبة
-     *  تكبير حقيقية عبر setZoomPercent() اللي بتعيد رسم الـ Bitmaps بدقة
-     *  مناسبة للعرض الجديد - بدل ما نعيد الرسم مع كل حدث لمس (بطيء جدًا
-     *  ومكلف للذاكرة مع صفحات PDF عالية الدقة). */
-    private void setupPinchZoom() {
-        pinchDetector = new ScaleGestureDetector(this, new ScaleGestureDetector.SimpleOnScaleGestureListener() {
-            @Override
-            public boolean onScaleBegin(@NonNull ScaleGestureDetector detector) {
-                return ratios.length > 0;
-            }
-
-            @Override
-            public boolean onScale(@NonNull ScaleGestureDetector detector) {
-                float liveScale = pages.getScaleX() * detector.getScaleFactor();
-                float minLive = MIN_ZOOM_PERCENT / renderedZoomPercent;
-                float maxLive = MAX_ZOOM_PERCENT / renderedZoomPercent;
-                liveScale = Math.max(minLive, Math.min(maxLive, liveScale));
-                pages.setPivotX(detector.getFocusX());
-                pages.setPivotY(detector.getFocusY());
-                pages.setScaleX(liveScale);
-                pages.setScaleY(liveScale);
-                return true;
-            }
-
-            @Override
-            public void onScaleEnd(@NonNull ScaleGestureDetector detector) {
-                float finalPercent = renderedZoomPercent * pages.getScaleX();
-                pages.setScaleX(1f);
-                pages.setScaleY(1f);
-                setZoomPercent(finalPercent);
-            }
-        });
-        tapDetector = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
-            @Override
-            public boolean onSingleTapConfirmed(@NonNull MotionEvent e) {
-                if (!tapWasScrolling) toggleChrome();
-                return true;
-            }
-
-            @Override
-            public boolean onDoubleTap(@NonNull MotionEvent e) {
-                if (ratios.length == 0) return false;
-                setZoomPercent(zoomPercent >= 150f ? 100f : 200f);
-                return true;
-            }
-        });
-    }
-
-    /**
-     * كان كاشف الـ Pinch مربوطًا بـ hScroll.setOnTouchListener، لكن RecyclerView (الابن) يستهلك
-     * اللمسات فلا تصل للأب - فكان التكبير بإصبعين لا يعمل بثبات. الحل: نغذّي الكاشفين من
-     * dispatchTouchEvent للنشاط نفسه (يرى كل اللمسات) مع استثناء الأشرطة العائمة.
-     */
-    @Override
-    public boolean dispatchTouchEvent(MotionEvent ev) {
-        if (pinchDetector != null && tapDetector != null && hScroll != null) {
-            int a = ev.getActionMasked();
-            if (a == MotionEvent.ACTION_DOWN) {
-                gestureTracking = hScroll.getVisibility() == View.VISIBLE && ratios.length > 0
-                        && hitView(hScroll, ev) && !hitView(topChrome, ev) && !hitView(navBar, ev)
-                        && !hitView(pageIndicator, ev);
-                tapWasScrolling = pages.getScrollState() != RecyclerView.SCROLL_STATE_IDLE;
-            }
-            if (gestureTracking) {
-                pinchDetector.onTouchEvent(ev);
-                tapDetector.onTouchEvent(ev);
-            }
-            if (a == MotionEvent.ACTION_UP || a == MotionEvent.ACTION_CANCEL) gestureTracking = false;
-        }
-        return super.dispatchTouchEvent(ev);
-    }
-
-    private static boolean hitView(View v, MotionEvent ev) {
-        if (v == null || v.getVisibility() != View.VISIBLE) return false;
-        int[] loc = new int[2];
-        v.getLocationOnScreen(loc);
-        float x = ev.getRawX();
-        float y = ev.getRawY();
-        return x >= loc[0] && x < loc[0] + v.getWidth() && y >= loc[1] && y < loc[1] + v.getHeight();
-    }
+    // ------------------------------------------------------------------ القائمة
 
     /** يعرض قائمة "المزيد" كـ PopupWindow مخصّص (popup_pdf_more_menu) بنفس
      *  أنماط صفوف الإعدادات (Settings.Row) بدل قائمة Toolbar الافتراضية -
@@ -480,7 +368,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         TextView modeLabel = content.findViewById(R.id.txt_pdf_night_pages);
         if (modeLabel != null) modeLabel.setText("وضع الصفحة: " + modeName(pageMode) + " (اضغط للتغيير)");
         TextView bmLabel = content.findViewById(R.id.txt_pdf_bookmark);
-        if (bmLabel != null && ratios.length > 0) {
+        if (bmLabel != null && pageCount > 0) {
             bmLabel.setText(bookmarks.contains(currentPageIndex())
                     ? "إزالة الإشارة المرجعية من هذه الصفحة" : "إضافة إشارة مرجعية لهذه الصفحة");
         }
@@ -529,7 +417,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         pageMode = (pageMode + 1) % 3;
         nightPagesUserOverride = true;
         prefs.edit().putInt("page_mode", pageMode).apply();
-        refreshRenderedPages();
+        applyPaper();
         Toast.makeText(this, "وضع الصفحة: " + modeName(pageMode), Toast.LENGTH_SHORT).show();
     }
 
@@ -582,14 +470,34 @@ public class PdfViewerActivity extends AppCompatActivity {
                     int n;
                     while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
                 }
-                runOnUiThread(() -> loadFile(dest, name));
+                runOnUiThread(() -> loadFile(dest, name, null));
             } catch (Exception e) {
                 runOnUiThread(() -> showError("تعذّر فتح الملف", errorText(e)));
             }
         });
     }
 
-    private void loadFile(File file, String title) {
+    /** Android 15+ يفتح الملفات المحمية بكلمة مرور: الباني الذي يقبل LoadParams يُستدعى بالانعكاس. */
+    private static PdfRenderer newRenderer(ParcelFileDescriptor fd, String pwd) throws IOException {
+        if (pwd == null) return new PdfRenderer(fd);
+        try {
+            Class<?> bc = Class.forName("android.graphics.pdf.LoadParams$Builder");
+            Object builder = bc.getConstructor().newInstance();
+            bc.getMethod("setPassword", String.class).invoke(builder, pwd);
+            Object params = bc.getMethod("build").invoke(builder);
+            return PdfRenderer.class.getConstructor(ParcelFileDescriptor.class, Class.forName("android.graphics.pdf.LoadParams"))
+                    .newInstance(fd, params);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            Throwable t = e.getCause();
+            if (t instanceof IOException) throw (IOException) t;
+            if (t instanceof SecurityException) throw (SecurityException) t;
+            throw new IOException(String.valueOf(t));
+        } catch (ReflectiveOperationException e) {
+            throw new IOException("password support missing");
+        }
+    }
+
+    private void loadFile(File file, String title, String password) {
         showLoading("جارٍ فتح الملف...");
         titleView.setText(title);
         subtitleView.setVisibility(View.GONE);
@@ -598,7 +506,7 @@ public class PdfViewerActivity extends AppCompatActivity {
             PdfRenderer r = null;
             try {
                 pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
-                r = new PdfRenderer(pfd);
+                r = newRenderer(pfd, password);
                 int n = r.getPageCount();
                 if (n <= 0) throw new IOException("الملف لا يحتوي على أي صفحات.");
                 // نسبة ارتفاع/عرض كل صفحة مسبقًا حتى لا تقفز المواضع أثناء الرسم
@@ -616,14 +524,47 @@ public class PdfViewerActivity extends AppCompatActivity {
                 runOnUiThread(() -> onLoaded(fr, fpfd, rt, file));
             } catch (SecurityException e) {
                 closeQuietly(r, pfd);
-                runOnUiThread(() -> showError("الملف محمي بكلمة مرور",
-                        "لا يمكن عرض ملفات PDF المحمية بكلمة مرور داخل التطبيق."));
+                final boolean wrong = password != null;
+                runOnUiThread(() -> {
+                    if (Build.VERSION.SDK_INT >= 35) askPassword(file, title, wrong);
+                    else showError("الملف محمي بكلمة مرور",
+                            "لا يمكن عرض ملفات PDF المحمية بكلمة مرور على هذا الإصدار من أندرويد.");
+                });
             } catch (Throwable t) {
                 closeQuietly(r, pfd);
                 runOnUiThread(() -> showError("تعذّر عرض الملف",
                         "الملف تالف أو ليس PDF صالحًا.\n" + errorText(t)));
             }
         });
+    }
+
+    private void askPassword(File file, String title, boolean wrong) {
+        if (isFinishing() || isDestroyed()) return;
+        loadingBox.setVisibility(View.GONE);
+        TextInputEditText input = new TextInputEditText(this);
+        input.setBackgroundResource(R.drawable.bg_input_field);
+        input.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        input.setGravity(Gravity.START);
+        input.setTextDirection(View.TEXT_DIRECTION_LTR);
+        input.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        input.setTextSize(15.5f);
+        input.setTextColor(getColor(R.color.text_primary));
+        input.setHintTextColor(getColor(R.color.text_tertiary));
+        input.setHint(R.string.ui_pdf_password_hint);
+
+        new ClaudeDialog(this)
+                .setTitle(getString(wrong ? R.string.ui_pdf_password_wrong : R.string.ui_pdf_password_title))
+                .setView(input)
+                .setPositiveButton(getString(R.string.ui_pdf_password_open), (d, w) -> {
+                    String pw = input.getText() == null ? "" : input.getText().toString();
+                    loadFile(file, title, pw);
+                })
+                .setNegativeButton(getString(R.string.ui_language_cancel), (d, w) -> {
+                    if (renderer == null) finish();
+                })
+                .show();
     }
 
     private void onLoaded(PdfRenderer r, ParcelFileDescriptor pfd, float[] rt, File file) {
@@ -641,136 +582,85 @@ public class PdfViewerActivity extends AppCompatActivity {
         resetSearchState();
         docKey = String.valueOf(titleView.getText()) + "|" + file.length();
         loadBookmarks();
-        ratios = rt;
-        zoomPercent = 100f;
-        renderedZoomPercent = 100f;
-        generation++;
-        cache.evictAll();
+        pageCount = rt.length;
+
+        ensureView();
+        view.setReadingHighlight(-1, null);
+        view.setSource(source, pageCount, rt[0]);
+        view.setRatios(rt);
+        applyPaper();
+        view.setBookmarks(bookmarks, getColor(R.color.primary_cyan));
+        updateZoomButtonsState();
 
         subtitleView.setText(BidiText.fix(rt.length == 1 ? "صفحة واحدة" : rt.length + " صفحة"));
         subtitleView.setVisibility(View.VISIBLE);
         loadingBox.setVisibility(View.GONE);
         emptyBox.setVisibility(View.GONE);
-        hScroll.setVisibility(View.VISIBLE);
-        hScroll.scrollTo(0, 0);
-        layoutManager.scrollToPositionWithOffset(0, 0);
-        // ننتظر اكتمال قياس الواجهة قبل حساب عرض الصفحات، ثم نكمل من آخر صفحة قُرئت
+        host.setVisibility(View.VISIBLE);
+
+        // نكمل من آخر صفحة قُرئت
         final int resume = prefs.getInt("pg_" + docKey, 0);
-        hScroll.post(this::applyZoom);
-        hScroll.post(() -> {
-            if (resume > 0 && resume < ratios.length) {
-                layoutManager.scrollToPositionWithOffset(resume, 0);
-                updateIndicator();
-                Toast.makeText(this, "تم الاستئناف من الصفحة " + (resume + 1), Toast.LENGTH_SHORT).show();
-            }
-        });
+        if (resume > 0 && resume < pageCount) {
+            view.scrollToPage(resume);
+            Toast.makeText(this, "تم الاستئناف من الصفحة " + (resume + 1), Toast.LENGTH_SHORT).show();
+        }
+        updateIndicator();
         chromeVisible = true;
         applyChrome();
     }
 
-    // ------------------------------------------------------------------ التكبير والرسم
+    private void ensureView() {
+        if (view != null) return;
+        long budget = Math.max(16L * 1024 * 1024, Math.min(64L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 6));
+        view = new PdfPagesView(this, (int) budget);
+        view.setTopInset(Ui.dp(this, 72));
+        view.setListener(new PdfPagesView.Listener() {
+            @Override
+            public void onPage(int index) {
+                updateIndicator();
+            }
 
-    private void applyZoom() {
-        if (isFinishing() || isDestroyed() || ratios.length == 0) return;
-        int base = hScroll.getWidth();
-        if (base <= 0) {
-            hScroll.post(this::applyZoom);
-            return;
-        }
-        int first = layoutManager.findFirstVisibleItemPosition();
-        ViewGroup.LayoutParams lp = pages.getLayoutParams();
-        lp.width = Math.round(base * zoomPercent / 100f);
-        pages.setLayoutParams(lp);
-        if (zoomPercent <= 100f) hScroll.scrollTo(0, 0);
+            @Override
+            public void onScrolled(float dy) {
+            }
 
-        renderedZoomPercent = zoomPercent;
-        generation++;
-        adapter.notifyDataSetChanged();
-        if (first > 0) layoutManager.scrollToPositionWithOffset(first, 0);
-        updateIndicator();
+            @Override
+            public void onTap() {
+                toggleChrome();
+            }
+
+            @Override
+            public void onZoom(float zoom) {
+                updateZoomButtonsState();
+                updateIndicator();
+            }
+
+            @Override
+            public void onTouch() {
+            }
+        });
+        host.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    // ------------------------------------------------------------------ ألوان الصفحة
+
+    private int paperColor() {
+        if (pageMode == MODE_NIGHT) return 0xFF161616;
+        if (pageMode == MODE_SEPIA) return 0xFFF4ECD8;
+        return Color.WHITE;
+    }
+
+    private void applyPaper() {
+        if (view == null) return;
+        view.setPaper(paperColor(), new ColorMatrixColorFilter(buildEnhanceMatrix(pageMode)));
     }
 
     /**
-     * عرض الصفحة بالبكسل = عرض المنطقة بعد التكبير - هوامش بطاقة الصفحة الفعلية.
-     * إصلاح: كانت القيمة المطروحة 24dp فقط بينما بطاقة item_pdf_page.xml تستهلك
-     * فعليًا 48dp (14dp هامش + 10dp حشوة من كل جهة) - الفرق (24dp) كان يخلي عرض
-     * البتمَاب المرسوم أوسع من عرض الصورة المعروضة الحقيقي، فيتمدّد/يتشوّه ارتفاع
-     * كل صفحة (scaleType="fitXY") بدل ما تناسق حجم الشاشة بشكل سليم.
+     * تحسين تلقائي لجودة النص (تباين أوضح للحروف الرفيعة)، مع قلب الألوان للوضع الليلي أو لون ورق دافئ.
+     * يُطبَّق كفلتر لونا أثناء الرسم، فتبديل الوضع فوري بدون إعادة رسم الصفحات.
      */
-    private static final int PAGE_CARD_HORIZONTAL_CHROME_DP = 26;
-
-    private int pageWidthPx() {
-        int w = Math.round(hScroll.getWidth() * zoomPercent / 100f) - Ui.dp(this, PAGE_CARD_HORIZONTAL_CHROME_DP);
-        return Math.max(1, w);
-    }
-
-    /** المفتاح يعتمد على عرض الرسم الفعلي (لا على درجة التكبير) فيبقى صحيحًا بعد تدوير الشاشة. */
-    private static long cacheKey(int page, int widthPx) {
-        return ((long) page << 32) | (widthPx & 0xFFFFFFFFL);
-    }
-
-
-    /** أبعاد صفحة أصلية بوحدة نقطة PDF (72dpi) - نفس الوحدة اللي PdfDocument
-     *  بيستخدمها لحجم الصفحة الناتجة، حتى تطابق أبعاد الصفحة الناتجة الأصل
-     *  تمامًا بدل حجم A4 ثابت بغض النظر عن حجم/اتجاه الصفحة الأصلية الفعلي. */
-    private float[] pagePointSize(int page) {
-        synchronized (renderLock) {
-            if (renderer == null || page < 0 || page >= renderer.getPageCount()) return null;
-            PdfRenderer.Page p = null;
-            try {
-                p = renderer.openPage(page);
-                return new float[]{p.getWidth(), p.getHeight()};
-            } catch (Exception e) {
-                return null;
-            } finally {
-                if (p != null) p.close();
-            }
-        }
-    }
-
-    private Bitmap renderPage(int page, int w, int h) {
-        int bw = w;
-        int bh = h;
-        if (bw > MAX_BITMAP_WIDTH) {
-            bh = Math.max(1, (int) ((long) bh * MAX_BITMAP_WIDTH / bw));
-            bw = MAX_BITMAP_WIDTH;
-        }
-        synchronized (renderLock) {
-            if (renderer == null || page < 0 || page >= renderer.getPageCount()) return null;
-            PdfRenderer.Page p = null;
-            try {
-                p = renderer.openPage(page);
-                Bitmap bmp = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888);
-                bmp.eraseColor(Color.WHITE); // صفحات PDF شفافة افتراضيًا
-                p.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
-                return enhancePage(bmp, pageMode);
-            } catch (OutOfMemoryError oom) {
-                cache.evictAll();
-                return null;
-            } catch (Exception e) {
-                return null;
-            } finally {
-                if (p != null) p.close();
-            }
-        }
-    }
-
-    /**
-     * تحسين تلقائي لجودة النص (تباين أوضح للحروف الرفيعة عند التصغير)، مع قلب الألوان
-     * اختيارياً لعرض الصفحة بالوضع الليلي (خلفية داكنة ونص فاتح) بدل الورقة البيضاء الأصلية.
-     */
-    private static Bitmap enhancePage(Bitmap src, int mode) {
-        Bitmap out = Bitmap.createBitmap(src.getWidth(), src.getHeight(), Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(out);
-        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
-        paint.setColorFilter(new ColorMatrixColorFilter(buildEnhanceMatrix(mode)));
-        canvas.drawBitmap(src, 0, 0, paint);
-        src.recycle();
-        return out;
-    }
-
     private static ColorMatrix buildEnhanceMatrix(int mode) {
-        // تباين أعلى قليلاً وتغميق نقطة الأسود: يبرز حروف النص الرفيعة بعد تصغير الصفحة لعرض الشاشة.
         float c = 1.12f;
         float t = -18f * c;
         ColorMatrix matrix = new ColorMatrix(new float[]{
@@ -780,7 +670,6 @@ public class PdfViewerActivity extends AppCompatActivity {
                 0, 0, 0, 1, 0
         });
         if (mode == MODE_SEPIA) {
-            // ورق دافئ: تخفيف الأزرق والأخضر قليلًا فيصير الأبيض بلون كريمي مريح للعين
             matrix.postConcat(new ColorMatrix(new float[]{
                     0.97f, 0, 0, 0, 0,
                     0, 0.92f, 0, 0, 0,
@@ -803,21 +692,18 @@ public class PdfViewerActivity extends AppCompatActivity {
     // ------------------------------------------------------------------ مؤشر الصفحة والانتقال
 
     private int currentPageIndex() {
-        if (layoutManager == null) return 0;
-        int pos = layoutManager.findFirstCompletelyVisibleItemPosition();
-        if (pos < 0) pos = layoutManager.findFirstVisibleItemPosition();
-        return Math.max(0, pos);
+        return view == null ? 0 : view.getCurrentPage();
     }
 
     private void updateIndicator() {
-        if (ratios.length == 0) return;
-        int pos = layoutManager.findFirstCompletelyVisibleItemPosition();
-        if (pos < 0) pos = layoutManager.findFirstVisibleItemPosition();
-        if (pos < 0) return;
-        String label = (pos + 1) + " / " + ratios.length;
+        if (pageCount == 0 || view == null) return;
+        int pos = view.getCurrentPage();
+        String label = (pos + 1) + " / " + pageCount;
+        float z = view.getZoom();
+        if (z > 1.02f) label += "  ·  " + Math.round(z * 100) + "%";
         if (navLabel != null) navLabel.setText(BidiText.fix(label));
         if (navSeek != null && !seekDragging) {
-            navSeek.setMax(Math.max(1, ratios.length - 1));
+            navSeek.setMax(Math.max(1, pageCount - 1));
             navSeek.setProgress(pos);
         }
         uiHandler.removeCallbacks(savePositionRunnable);
@@ -841,8 +727,8 @@ public class PdfViewerActivity extends AppCompatActivity {
     }
 
     private void showGoToPageDialog() {
-        final int total = ratios.length;
-        if (total == 0) return;
+        final int total = pageCount;
+        if (total == 0 || view == null) return;
         TextInputEditText input = new TextInputEditText(this);
         input.setBackgroundResource(R.drawable.bg_input_field);
         input.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
@@ -864,7 +750,7 @@ public class PdfViewerActivity extends AppCompatActivity {
                     try {
                         int p = Math.max(1, Math.min(total, Integer.parseInt(s)));
                         if (readAloud != null) readAloud.onUserJump();
-                        layoutManager.scrollToPositionWithOffset(p - 1, 0);
+                        view.scrollToPage(p - 1);
                         updateIndicator();
                     } catch (NumberFormatException ignored) {
                     }
@@ -875,8 +761,7 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ حفظ/تنزيل نسخة على الجهاز
 
-    /** يفتح منتقي حفظ النظام (Storage Access Framework) ليختار المستخدم مكان
-     *  واسم الحفظ بنفسه - يعمل مع أي PDF مفتوح حاليًا، الأصلي أو ناتج الترجمة. */
+    /** يفتح منتقي حفظ النظام (Storage Access Framework) ليختار المستخدم مكان واسم الحفظ بنفسه. */
     private void saveCurrentFileCopy() {
         if (currentFile == null || !currentFile.exists()) {
             Toast.makeText(this, "لا يوجد ملف مفتوح لحفظه.", Toast.LENGTH_SHORT).show();
@@ -918,7 +803,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         loadingText.setText(text);
         loadingBox.setVisibility(View.VISIBLE);
         emptyBox.setVisibility(View.GONE);
-        hScroll.setVisibility(View.GONE);
+        host.setVisibility(View.GONE);
         pageIndicator.setVisibility(View.GONE);
         applyChrome();
     }
@@ -926,7 +811,7 @@ public class PdfViewerActivity extends AppCompatActivity {
     private void showError(String title, String body) {
         if (isFinishing() || isDestroyed()) return;
         loadingBox.setVisibility(View.GONE);
-        hScroll.setVisibility(View.GONE);
+        host.setVisibility(View.GONE);
         pageIndicator.setVisibility(View.GONE);
         emptyBox.setVisibility(View.VISIBLE);
         ((ImageView) emptyBox.findViewById(R.id.empty_icon)).setImageResource(R.drawable.ic_pdf);
@@ -983,15 +868,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         return m == null || m.trim().isEmpty() ? t.getClass().getSimpleName() : m;
     }
 
-    // ------------------------------------------------------------------ المحوّل
-
     // ------------------------------------------------------------------ الشريط العلوي/السفلي + البحث + الإشارات
-
-    private int paperColor() {
-        if (pageMode == MODE_NIGHT) return 0xFF161616;
-        if (pageMode == MODE_SEPIA) return 0xFFF4ECD8;
-        return Color.WHITE;
-    }
 
     private void bindChrome() {
         topChrome = findViewById(R.id.top_chrome);
@@ -1018,11 +895,11 @@ public class PdfViewerActivity extends AppCompatActivity {
         navSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
-                if (!fromUser || ratios.length == 0) return;
-                int p = Math.max(0, Math.min(ratios.length - 1, progress));
+                if (!fromUser || pageCount == 0 || view == null) return;
+                int p = Math.max(0, Math.min(pageCount - 1, progress));
                 if (readAloud != null) readAloud.onUserJump();
-                layoutManager.scrollToPositionWithOffset(p, 0);
-                navLabel.setText(BidiText.fix((p + 1) + " / " + ratios.length));
+                view.scrollToPage(p);
+                navLabel.setText(BidiText.fix((p + 1) + " / " + pageCount));
             }
 
             @Override
@@ -1055,7 +932,7 @@ public class PdfViewerActivity extends AppCompatActivity {
     /** يحسب ظهور الشريط العلوي والسفلي حسب الحالة (وضع القراءة الهادئ، البحث). */
     private void applyChrome() {
         if (topChrome == null || navBar == null) return;
-        boolean docShown = hScroll.getVisibility() == View.VISIBLE && ratios.length > 0;
+        boolean docShown = host.getVisibility() == View.VISIBLE && pageCount > 0;
         boolean searchOn = searchBar.getVisibility() == View.VISIBLE;
         boolean topShow = chromeVisible || searchOn || !docShown;
         boolean navShow = docShown && chromeVisible && !searchOn;
@@ -1084,9 +961,9 @@ public class PdfViewerActivity extends AppCompatActivity {
     // ---- موضع القراءة + الإشارات المرجعية
 
     private void saveReadingPosition() {
-        if (prefs == null || docKey.isEmpty() || ratios.length == 0 || layoutManager == null) return;
+        if (prefs == null || docKey.isEmpty() || pageCount == 0 || view == null) return;
         int pos = currentPageIndex();
-        prefs.edit().putInt("pg_" + docKey, pos >= ratios.length - 1 ? 0 : pos).apply();
+        prefs.edit().putInt("pg_" + docKey, pos >= pageCount - 1 ? 0 : pos).apply();
     }
 
     private void loadBookmarks() {
@@ -1111,7 +988,7 @@ public class PdfViewerActivity extends AppCompatActivity {
     }
 
     private void toggleBookmark() {
-        if (ratios.length == 0) {
+        if (pageCount == 0) {
             Toast.makeText(this, "افتح ملف PDF أولًا.", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -1124,11 +1001,11 @@ public class PdfViewerActivity extends AppCompatActivity {
             Toast.makeText(this, "تمت إضافة إشارة مرجعية للصفحة " + (page + 1), Toast.LENGTH_SHORT).show();
         }
         saveBookmarks();
-        adapter.notifyItemChanged(page);
+        if (view != null) view.setBookmarks(bookmarks, getColor(R.color.primary_cyan));
     }
 
     private void showBookmarksDialog() {
-        if (ratios.length == 0) {
+        if (pageCount == 0) {
             Toast.makeText(this, "افتح ملف PDF أولًا.", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -1144,7 +1021,7 @@ public class PdfViewerActivity extends AppCompatActivity {
                 .setItems(labels, (d, which) -> {
                     int p = pagesList.get(which);
                     if (readAloud != null) readAloud.onUserJump();
-                    layoutManager.scrollToPositionWithOffset(p, 0);
+                    view.scrollToPage(p);
                     updateIndicator();
                 })
                 .setNegativeButton("إغلاق", null)
@@ -1154,7 +1031,7 @@ public class PdfViewerActivity extends AppCompatActivity {
     // ---- البحث داخل الملف
 
     private void showSearchBar() {
-        if (ratios.length == 0 || currentFile == null) {
+        if (pageCount == 0 || currentFile == null) {
             Toast.makeText(this, "افتح ملف PDF أولًا.", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -1269,27 +1146,41 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     /** ينتقل للنتيجة رقم i: يمرّر الصفحة بحيث يظهر التطابق في أعلى ثلث الشاشة ويلوّنه بالبرتقالي. */
     private void goToHit(int i) {
-        if (i < 0 || i >= hits.size()) return;
+        if (i < 0 || i >= hits.size() || view == null) return;
         hitIndex = i;
         if (readAloud != null) readAloud.onUserJump();
         PdfSearchEngine.Hit h = hits.get(i);
-        RectF r = h.rects.get(0);
-        int viewH = Math.max(1, pages.getHeight());
-        float pageH = pageWidthPx() * ratios[h.page];
-        float yIn = r.centerY() * pageH;
-        int offset = Math.round(Math.min(Ui.dp(this, 8), viewH * 0.32f - yIn - pages.getPaddingTop()));
-        layoutManager.scrollToPositionWithOffset(h.page, offset);
-        if (zoomPercent > 105f) {
-            int px = Math.round(r.centerX() * pages.getWidth()) - hScroll.getWidth() / 2;
-            hScroll.smoothScrollTo(Math.max(0, px), 0);
-        }
+        view.revealRect(h.page, h.rects.get(0));
         updateSearchCount(false);
         refreshSearchHighlights();
         updateIndicator();
     }
 
+    private void refreshSearchHighlights() {
+        if (view == null) return;
+        if (hits.isEmpty()) {
+            view.setSearchHighlights(null, null);
+            return;
+        }
+        SparseArray<List<RectF>> others = new SparseArray<>();
+        SparseArray<List<RectF>> current = new SparseArray<>();
+        for (int i = 0; i < hits.size(); i++) {
+            PdfSearchEngine.Hit h = hits.get(i);
+            SparseArray<List<RectF>> target = i == hitIndex ? current : others;
+            List<RectF> list = target.get(h.page);
+            if (list == null) {
+                list = new ArrayList<>();
+                target.put(h.page, list);
+            }
+            list.addAll(h.rects);
+        }
+        view.setSearchHighlights(others, current);
+    }
+
+    // ---- القراءة بصوت عالٍ
+
     private void startReadAloud() {
-        if (readAloud == null || ratios.length == 0 || currentFile == null) return;
+        if (readAloud == null || pageCount == 0 || currentFile == null) return;
         readAloud.startFromVisiblePage();
     }
 
@@ -1306,149 +1197,28 @@ public class PdfViewerActivity extends AppCompatActivity {
 
         @Override
         public int pageCount() {
-            return ratios.length;
+            return pageCount;
         }
 
         @Override
         public void showReading(int page, List<RectF> rects) {
-            readingPage = page;
-            readingRects = rects;
-            applyReadingHighlight();
+            if (view == null) return;
+            view.setReadingHighlight(page, rects);
             followReading(page, rects);
         }
 
         @Override
         public void clearReading() {
-            readingPage = -1;
-            readingRects = new ArrayList<>();
-            applyReadingHighlight();
+            if (view != null) view.setReadingHighlight(-1, null);
         }
     };
 
-    private void applyReadingHighlight() {
-        if (pages == null) return;
-        for (int i = 0; i < pages.getChildCount(); i++) {
-            RecyclerView.ViewHolder vh = pages.getChildViewHolder(pages.getChildAt(i));
-            if (vh instanceof PageAdapter.PageHolder) {
-                PageAdapter.PageHolder ph = (PageAdapter.PageHolder) vh;
-                ph.highlight.setReadingRects(ph.page == readingPage ? readingRects : null);
-            }
-        }
-    }
-
-    /** Scrolls only when the sentence being read is outside the visible part of the list. */
+    /** يمرّر فقط عندما تكون الجملة المقروءة خارج الجزء الظاهر من الشاشة. */
     private void followReading(int page, List<RectF> rects) {
-        if (rects.isEmpty() || page < 0 || page >= ratios.length || pages == null) return;
+        if (rects == null || rects.isEmpty() || page < 0 || page >= pageCount || view == null) return;
         RectF r = rects.get(0);
-        int viewH = Math.max(1, pages.getHeight());
-        float pageH = pageWidthPx() * ratios[page];
-        View v = layoutManager.findViewByPosition(page);
-        if (v != null) {
-            float top = v.getTop() + r.top * pageH;
-            float bottom = v.getTop() + r.bottom * pageH;
-            if (top >= pages.getPaddingTop() && bottom <= viewH - Ui.dp(this, 200)) return;
-        }
-        float yIn = r.centerY() * pageH;
-        int offset = Math.round(Math.min(Ui.dp(this, 8), viewH * 0.32f - yIn - pages.getPaddingTop()));
-        layoutManager.scrollToPositionWithOffset(page, offset);
+        if (view.isRectVisible(page, r, Ui.dp(this, 200))) return;
+        view.revealRect(page, r);
         updateIndicator();
-    }
-
-    private void applySearchHighlight(PageAdapter.PageHolder holder, int page) {
-        if (hits.isEmpty()) {
-            holder.highlight.setSearchHits(null, null);
-            return;
-        }
-        List<RectF> others = new ArrayList<>();
-        List<RectF> current = new ArrayList<>();
-        for (int i = 0; i < hits.size(); i++) {
-            PdfSearchEngine.Hit h = hits.get(i);
-            if (h.page != page) continue;
-            if (i == hitIndex) current.addAll(h.rects);
-            else others.addAll(h.rects);
-        }
-        holder.highlight.setSearchHits(others, current);
-    }
-
-    private void refreshSearchHighlights() {
-        if (pages == null) return;
-        for (int i = 0; i < pages.getChildCount(); i++) {
-            RecyclerView.ViewHolder vh = pages.getChildViewHolder(pages.getChildAt(i));
-            if (vh instanceof PageAdapter.PageHolder) {
-                PageAdapter.PageHolder ph = (PageAdapter.PageHolder) vh;
-                applySearchHighlight(ph, ph.page);
-            }
-        }
-    }
-
-    private final class PageAdapter extends RecyclerView.Adapter<PageAdapter.PageHolder> {
-
-        @NonNull
-        @Override
-        public PageHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_pdf_page, parent, false);
-            return new PageHolder(v);
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull PageHolder holder, int position) {
-            // لو نفس البطاقة كانت تعرض نفس الصفحة نُبقي صورتها القديمة (حتى وإن كانت بدقة أخرى)
-            // كعنصر نائب إلى أن تجهز الصورة الحادّة - بدل وميض أبيض عند كل تكبير/تغيير وضع.
-            boolean samePage = holder.page == position;
-            holder.page = position;
-            int w = pageWidthPx();
-            int h = Math.max(1, Math.round(w * ratios[position]));
-            ViewGroup.LayoutParams lp = holder.image.getLayoutParams();
-            if (lp.height != h) {
-                lp.height = h;
-                holder.image.setLayoutParams(lp);
-            }
-            holder.image.setBackgroundColor(paperColor());
-            boolean marked = bookmarks.contains(position);
-            holder.number.setText(marked ? "\u2605  " + (position + 1) : String.valueOf(position + 1));
-            holder.number.setTextColor(getColor(marked ? R.color.primary_cyan : R.color.text_tertiary));
-            applySearchHighlight(holder, position);
-            holder.highlight.setReadingRects(position == readingPage ? readingRects : null);
-            Bitmap cached = cache.get(cacheKey(position, w));
-            if (cached != null) {
-                holder.image.setImageBitmap(cached);
-            } else {
-                if (!samePage) holder.image.setImageDrawable(null);
-                requestRender(holder, position, w, h);
-            }
-        }
-
-        private void requestRender(PageHolder holder, int page, int w, int h) {
-            final int gen = generation;
-            renderExecutor.execute(() -> {
-                // الصفحة خرجت من الشاشة أو تغيّر التكبير قبل دورها: نتجاهلها
-                if (gen != generation || holder.page != page) return;
-                Bitmap bmp = renderPage(page, w, h);
-                if (bmp == null) return;
-                if (gen == generation) cache.put(cacheKey(page, w), bmp);
-                runOnUiThread(() -> {
-                    if (gen == generation && holder.page == page) holder.image.setImageBitmap(bmp);
-                });
-            });
-        }
-
-        @Override
-        public int getItemCount() {
-            return ratios.length;
-        }
-
-        final class PageHolder extends RecyclerView.ViewHolder {
-            final ImageView image;
-            final PdfHighlightView highlight;
-            final TextView number;
-            volatile int page = -1;
-
-            PageHolder(@NonNull View itemView) {
-                super(itemView);
-                image = itemView.findViewById(R.id.pdf_page_image);
-                highlight = itemView.findViewById(R.id.pdf_page_highlight);
-                number = itemView.findViewById(R.id.pdf_page_number);
-            }
-        }
     }
 }

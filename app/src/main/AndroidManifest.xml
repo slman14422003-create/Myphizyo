@@ -24,6 +24,10 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".OnboardingActivity" android:exported="false" />
+
+        <activity android:name=".UnlockActivity" android:exported="false" android:excludeFromRecents="true" />
+
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"

@@ -141,11 +141,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        setupSuggestionChip(R.id.chip_suggestion_1);
-        setupSuggestionChip(R.id.chip_suggestion_2);
-        setupSuggestionChip(R.id.chip_suggestion_3);
-        setupSuggestionChip(R.id.chip_suggestion_4);
-
         View fab = findViewById(R.id.fab_add);
         fab.setOnClickListener(v -> showAddChooser());
         Motion.fabIn(fab);
@@ -393,12 +388,6 @@ public class MainActivity extends AppCompatActivity {
             Motion.forward(this);
         });
         todayPatientsList.addView(row);
-    }
-
-    private void setupSuggestionChip(int viewId) {
-        TextView chip = findViewById(viewId);
-        chip.setOnClickListener(v -> searchField.setText(chip.getText()));
-        Ui.applyPressFeedback(chip);
     }
 
     @Override

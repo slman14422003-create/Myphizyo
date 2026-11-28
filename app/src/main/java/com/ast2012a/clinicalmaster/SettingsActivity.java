@@ -104,6 +104,25 @@ public class SettingsActivity extends AppCompatActivity {
             reduceSwitch.setChecked(on);
         });
 
+        final com.google.android.material.materialswitch.MaterialSwitch lockSwitch = findViewById(R.id.switch_app_lock);
+        lockSwitch.setChecked(AppLock.isLockEnabled(this) && AppLock.isDeviceSecure(this));
+        findViewById(R.id.btn_app_lock).setOnClickListener(v -> {
+            boolean on = !lockSwitch.isChecked();
+            if (on && !AppLock.isDeviceSecure(this)) {
+                Toast.makeText(this, R.string.lock_need_screen_lock, Toast.LENGTH_LONG).show();
+                return;
+            }
+            AppLock.setLockEnabled(this, on);
+            lockSwitch.setChecked(on);
+        });
+        final com.google.android.material.materialswitch.MaterialSwitch shotSwitch = findViewById(R.id.switch_block_shots);
+        shotSwitch.setChecked(AppLock.isSecureEnabled(this));
+        findViewById(R.id.btn_block_shots).setOnClickListener(v -> {
+            boolean on = !shotSwitch.isChecked();
+            AppLock.setSecureEnabled(this, on);
+            shotSwitch.setChecked(on);
+        });
+
         refreshLanguageRow();
         refreshThemeRow();
         refreshNotifRow();
