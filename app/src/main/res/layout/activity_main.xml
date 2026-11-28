@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Main screen, redesigned in the Claude app style: top bar (small logo + app name + settings icon button); welcome screen (large star, serif greeting, suggestions as pill rows); bottom area with icon shortcuts (instead of emoji) + pill search field + "+" button. All IDs used by MainActivity.java were kept. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -7,7 +6,6 @@
     android:background="@drawable/bg_app_gradient"
     android:orientation="vertical">
 
-    <!-- ============== Top bar ============== -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="60dp"
@@ -62,13 +60,11 @@
             android:src="@drawable/ic_sliders" />
     </LinearLayout>
 
-    <!-- ============== Content area (flexible) ============== -->
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1">
 
-        <!-- Home screen: greeting + assistant + today's patients + quick access + search examples -->
         <ScrollView
             android:id="@+id/empty_hint_container"
             android:layout_width="match_parent"
@@ -83,9 +79,8 @@
                 android:paddingStart="@dimen/space_16"
                 android:paddingTop="20dp"
                 android:paddingEnd="@dimen/space_16"
-                android:paddingBottom="@dimen/space_24">
+                android:paddingBottom="96dp">
 
-                <!-- Greeting + date -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -138,8 +133,6 @@
                     </FrameLayout>
                 </LinearLayout>
 
-                
-                <!-- Patients card (filled from MainActivity.loadPatientsPreview) -->
                 <LinearLayout
                     android:id="@+id/today_patients_card"
                     android:layout_width="match_parent"
@@ -200,7 +193,6 @@
                         android:orientation="vertical" />
                 </LinearLayout>
 
-                <!-- Start here (only with no patients and no cases) -->
                 <LinearLayout
                     android:id="@+id/start_here_card"
                     android:layout_width="match_parent"
@@ -250,29 +242,15 @@
                         android:layout_height="16dp" />
                 </LinearLayout>
 
-                <!-- Quick access -->
                 <TextView
                     style="@style/Phizyo.HomeSection"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="@string/ui_quick_access" />
-
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="0dp"
                     android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/btn_patients"
-                        style="@style/Phizyo.HomeTile"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:drawableStart="@drawable/ic_users"
-                        android:text="@string/ui_patients" />
-
-                    <Space android:layout_width="10dp" android:layout_height="match_parent" />
 
                     <TextView
                         android:id="@+id/btn_schedule"
@@ -283,13 +261,7 @@
                         android:drawableStart="@drawable/ic_calendar"
                         android:text="@string/ui_schedule" />
 
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:orientation="horizontal">
+                    <Space android:layout_width="10dp" android:layout_height="match_parent" />
 
                     <TextView
                         android:id="@+id/btn_my_cases"
@@ -299,17 +271,6 @@
                         android:layout_weight="1"
                         android:drawableStart="@drawable/ic_folder"
                         android:text="@string/ui_my_cases" />
-
-                    <Space android:layout_width="10dp" android:layout_height="match_parent" />
-
-                    <TextView
-                        android:id="@+id/btn_treatment_programs"
-                        style="@style/Phizyo.HomeTile"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:drawableStart="@drawable/ic_clipboard"
-                        android:text="@string/ui_treatment_programs" />
 
                 </LinearLayout>
 
@@ -370,7 +331,6 @@
             </LinearLayout>
         </ScrollView>
 
-        <!-- Results state / direct assistant reply -->
         <LinearLayout
             android:id="@+id/results_container"
             android:layout_width="match_parent"
@@ -416,9 +376,6 @@
                 android:textSize="13.5sp"
                 android:visibility="gone" />
 
-
-
-
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/results_list"
                 android:layout_width="match_parent"
@@ -433,8 +390,8 @@
         </LinearLayout>
     </FrameLayout>
 
-    <!-- ============== Bottom dock: shortcuts + search field ============== -->
     <LinearLayout
+        android:id="@+id/bottom_dock"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@drawable/bg_bottom_dock_modern"
@@ -448,7 +405,6 @@
             android:layout_marginBottom="10dp"
             android:background="@color/glass_border_soft" />
 
-        <!-- Search bar: round "+" button + pill search field (like the Claude bar) -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

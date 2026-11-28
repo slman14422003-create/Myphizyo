@@ -230,7 +230,8 @@ public final class Motion {
     }
 
     private static boolean skipGroup(ViewGroup g) {
-        return g instanceof androidx.appcompat.widget.Toolbar
+        return g instanceof FloatingNavBar
+                || g instanceof androidx.appcompat.widget.Toolbar
                 || g instanceof androidx.appcompat.widget.ActionMenuView
                 || g instanceof RecyclerView
                 || g instanceof AdapterView

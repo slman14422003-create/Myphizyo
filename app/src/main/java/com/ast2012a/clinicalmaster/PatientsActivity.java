@@ -63,11 +63,11 @@ public class PatientsActivity extends AppCompatActivity {
     private int currentTab = TAB_PATIENTS;
     private TextInputEditText searchField;
     private LayoutInflater inflater;
+    private FloatingNavBar navBar;
 
     private int sortMode = SORT_NEXT;
     private List<Patient> all = new ArrayList<>();
     private String currency = "";
-    /** جلسات اليوم: معرّف المريض ← وقت الجلسة بالدقائق (-1 = بدون ساعة). */
     private final Map<String, Integer> todayMinutes = new HashMap<>();
 
     private final Handler searchHandler = new Handler(Looper.getMainLooper());
@@ -131,6 +131,9 @@ public class PatientsActivity extends AppCompatActivity {
         if (savedInstanceState != null) startTab = savedInstanceState.getInt(STATE_TAB, startTab);
         currentTab = startTab == TAB_SCHEDULE ? TAB_SCHEDULE : TAB_PATIENTS;
         setupTabs();
+
+        navBar = BottomNavigator.attach(this, BottomNavigator.TAB_PATIENTS,
+                (View) container.getParent(), fab, container);
     }
 
     @Override
@@ -295,6 +298,7 @@ public class PatientsActivity extends AppCompatActivity {
     }
 
     private void reload() {
+        BottomNavigator.refreshBadge(this, navBar);
         all = PatientManager.loadPatients(this);
         currency = PatientManager.getCurrency(this);
         todayMinutes.clear();
@@ -361,7 +365,6 @@ public class PatientsActivity extends AppCompatActivity {
             }
         });
 
-        // في ترتيب "الأقرب موعدًا": جلسات اليوم أولًا (بحسب الساعة) ثم الباقي
         if (sortMode == SORT_NEXT) {
             Collections.sort(shown, new Comparator<Patient>() {
                 @Override

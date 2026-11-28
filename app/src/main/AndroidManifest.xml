@@ -44,13 +44,13 @@
 
         <activity android:name=".CaseDetailActivity" android:exported="false" />
         <activity android:name=".AddEditCaseActivity" android:exported="false" />
-        <activity android:name=".MyCasesActivity" android:exported="false" />
+        <activity android:name=".MyCasesActivity" android:exported="false" android:windowSoftInputMode="adjustPan" />
         <activity android:name=".FavoritesActivity" android:exported="false" />
         <activity android:name=".UserGuideActivity" android:exported="false" />
-        <activity android:name=".PatientsActivity" android:exported="false" />
+        <activity android:name=".PatientsActivity" android:exported="false" android:windowSoftInputMode="adjustPan" />
         <activity android:name=".AddEditPatientActivity" android:exported="false" />
         <activity android:name=".PatientDetailActivity" android:exported="false" />
-        <activity android:name=".TreatmentProgramsActivity" android:exported="false" />
+        <activity android:name=".TreatmentProgramsActivity" android:exported="false" android:windowSoftInputMode="adjustPan" />
         <activity android:name=".AddEditTreatmentProgramActivity" android:exported="false" />
         <activity android:name=".TreatmentProgramDetailActivity" android:exported="false" />
         <activity android:name=".SettingsActivity" android:exported="false" />

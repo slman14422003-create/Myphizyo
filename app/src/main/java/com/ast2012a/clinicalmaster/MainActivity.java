@@ -12,6 +12,8 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -36,19 +38,13 @@ public class MainActivity extends AppCompatActivity {
     private TextView suggestionNote;
     private RecyclerView resultsList;
     private CaseAdapter adapter;
-    // بطاقة "المرضى" الدائمة أعلى شاشة الترحيب (مرتّبين حسب المواعيد) - يُعبّئها loadPatientsPreview()
+
     private View todayPatientsCard;
     private LinearLayout todayPatientsList;
     private TextView todayPatientsTitle;
     private String lastQuery = "";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
-    // ملحوظة إصلاح "لاج" مربع البحث الرئيسي: doSearch() كانت تُستدعى مع كل
-    // حرف يكتبه المستخدم، وهي تعمل على UI thread (تحميل الحالات + محرك
-    // بحث فيه Levenshtein). مع الكتابة السريعة كانت تتراكم وتتزاحم مع رسم
-    // لوحة المفاتيح فيظهر تقطّع واضح. الحل: تأخير بسيط (بنفس أسلوب شريط
-    // بحث Claude) بحيث لا يُنفَّذ البحث الفعلي إلا بعد توقف الكتابة، مع
-    // تنفيذ البحث نفسه على خيط خلفية بدل UI thread.
     private static final long SEARCH_DEBOUNCE_MS = 200;
     private final Handler searchHandler = new Handler(Looper.getMainLooper());
     private Runnable pendingSearch;
@@ -56,7 +52,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // terms accepted for the current version? (e.g. launched from a shortcut, or the version changed)
+
         if (!Ownership.isAccepted(this)) {
             startActivity(new Intent(this, OnboardingActivity.class)
                     .putExtra(OnboardingActivity.EXTRA_TERMS_ONLY, true));
@@ -65,21 +61,14 @@ public class MainActivity extends AppCompatActivity {
         }
         setContentView(R.layout.activity_main);
 
-        // ملحوظة: زر تبديل الوضع الليلي/النهاري اتشال من هنا لأن نفس التحكم
-        // موجود فعلًا داخل شاشة الإعدادات ("المظهر") - مفيش داعي لتكراره في
-        // الشريط العلوي (نفس أسلوب تطبيقات زي Claude اللي بتسيب هذا التحكم
-        // داخل الإعدادات فقط بدل ما يكون زر منفصل طايف في كل شاشة).
         ImageButton settingsBtn = findViewById(R.id.btn_settings);
         settingsBtn.setOnClickListener(v -> navigateTo(SettingsActivity.class));
         Ui.applyPressFeedback(settingsBtn);
 
-        // quick access to the on-device file library
         ImageButton cloudStorageBtn = findViewById(R.id.btn_cloud_storage);
         cloudStorageBtn.setOnClickListener(v -> navigateTo(LocalFilesActivity.class));
         Ui.applyPressFeedback(cloudStorageBtn);
 
-        // عبارة ترحيب متغيّرة (صباح الخير/مساء الخير...) تظهر كعنوان الشاشة
-        // الترحيبية (بأسلوب Claude) بدل النص الثابت القديم.
         TextView heroTitle = findViewById(R.id.empty_hint_title);
         if (heroTitle != null) heroTitle.setText(GreetingProvider.randomGreeting());
         TextView homeDate = findViewById(R.id.home_date);
@@ -87,13 +76,7 @@ public class MainActivity extends AppCompatActivity {
 
         searchField = findViewById(R.id.search_field);
         emptyHintContainer = findViewById(R.id.empty_hint_container);
-        // ملحوظة إصلاح كراش/عطل تفاعلي مهم: هذا الـ LinearLayout (يحتوي
-        // نتائج البحث ورد المساعد) كان بلا id وبدون visibility مبدئي، فكان
-        // دايمًا VISIBLE ويملأ كل الشاشة فوق شاشة الترحيب الفارغة (لأنه
-        // معلن بعدها في FrameLayout فيرسم فوقها) - فيعترض كل لمسة حتى لو
-        // مافيهوش نتائج ظاهرة، وهو السبب الحقيقي وراء عدم عمل شرائح
-        // الاقتراحات ("بماذا تفكر؟") عند الضغط عليها. الحل: نعطيه id ونتحكم
-        // في ظهوره صراحة في doSearch() بدل ما يفضل ظاهر افتراضيًا دايمًا.
+
         resultsContainer = findViewById(R.id.results_container);
         recentSearchesContainer = findViewById(R.id.recent_searches_container);
         recentSearchesRow = findViewById(R.id.recent_searches_row);
@@ -121,23 +104,13 @@ public class MainActivity extends AppCompatActivity {
         startHereCard.setOnClickListener(v -> navigateTo(UserGuideActivity.class));
         Ui.applyPressFeedback(startHereCard);
 
-        TextView patientsBtn = findViewById(R.id.btn_patients);
-        patientsBtn.setOnClickListener(v -> navigateTo(PatientsActivity.class));
-
         TextView scheduleBtn = findViewById(R.id.btn_schedule);
         scheduleBtn.setOnClickListener(v -> navigateToPatientsTab(1));
 
-        TextView treatmentProgramsBtn = findViewById(R.id.btn_treatment_programs);
-        treatmentProgramsBtn.setOnClickListener(v -> navigateTo(TreatmentProgramsActivity.class));
-
-        // قارئ PDF: يفتح منتقي الملفات مباشرة ثم يعرض الملف بتنسيق التطبيق
         TextView pdfReaderBtn = findViewById(R.id.btn_pdf_reader);
         pdfReaderBtn.setOnClickListener(v -> navigateTo(PdfViewerActivity.class));
 
-        // تحسين انميشن: كبسولات التنقل السفلية بقت تدي إحساس ضغط فعلي
-        // (تصغير خفيف + نبضة رجوع) بدل ما تعتمد بس على تغيير لون الخلفية.
-        for (View chip : new View[]{favoritesBtn, myCasesBtn,
-                patientsBtn, scheduleBtn, treatmentProgramsBtn, pdfReaderBtn}) {
+        for (View chip : new View[]{favoritesBtn, myCasesBtn, scheduleBtn, pdfReaderBtn}) {
             Ui.applyPressFeedback(chip);
         }
 
@@ -152,6 +125,30 @@ public class MainActivity extends AppCompatActivity {
         View fab = findViewById(R.id.fab_add);
         fab.setOnClickListener(v -> showAddChooser());
         Motion.fabIn(fab);
+
+        navBar = BottomNavigator.attach(this, BottomNavigator.TAB_HOME,
+                findViewById(R.id.empty_hint_container), findViewById(R.id.bottom_dock), null);
+        searchField.setOnFocusChangeListener((v, hasFocus) -> {
+            if (navBar == null) return;
+            if (hasFocus) navBar.hide(true);
+            else navBar.show(true);
+        });
+        final boolean[] imeVisible = {false};
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, insets) -> {
+            boolean visible = insets.isVisible(WindowInsetsCompat.Type.ime());
+            if (visible != imeVisible[0]) {
+                imeVisible[0] = visible;
+                if (navBar != null) {
+                    if (visible) {
+                        navBar.hide(true);
+                    } else {
+                        searchField.clearFocus();
+                        navBar.show(true);
+                    }
+                }
+            }
+            return insets;
+        });
 
         searchField.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
@@ -176,16 +173,12 @@ public class MainActivity extends AppCompatActivity {
         handleReminderIntent(intent);
     }
 
-    /** لو النشاط اتفتح من إشعار "جلسات اليوم" (SessionReminder)، نعرض رسالة
-     *  فيها تفاصيل المرضى والساعات فورًا بدل ما نكتفي بفتح الشاشة فاضية. */
     private void handleReminderIntent(Intent intent) {
         if (intent == null || !intent.getBooleanExtra(SessionReminder.EXTRA_SHOW_TODAY, false)) return;
-        intent.removeExtra(SessionReminder.EXTRA_SHOW_TODAY); // منع إعادة العرض عند تدوير الشاشة مثلًا
+        intent.removeExtra(SessionReminder.EXTRA_SHOW_TODAY);
         showTodayPatientsDialog();
     }
 
-    /** يجيب مرضى اليوم (نفس منطق SessionReminder بالضبط) على خيط خلفية،
-     *  ويعرضهم في رسالة (ClaudeDialog) بالاسم + الساعة لكل مريض. */
     private void showTodayPatientsDialog() {
         executor.execute(() -> {
             List<SessionReminder.Entry> today = SessionReminder.patientsToday(this, System.currentTimeMillis());
@@ -215,20 +208,13 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    // ------------------------------------------------------------------
-    // بطاقة "المرضى" الدائمة: تظهر دائمًا في الشاشة الرئيسية (حتى لو لا توجد
-    // جلسات اليوم) وفيها المرضى مرتّبين حسب أقرب موعد: جلسات اليوم أولًا
-    // (المسجّلة فعلًا تُستثنى)، ثم المواعيد القادمة (يدوي أو من الجدول
-    // الأسبوعي)، وأخيرًا من ليس له موعد.
-    // ------------------------------------------------------------------
-
     private static final int PATIENTS_PREVIEW_MAX_ROWS = 6;
 
     private static final class PatientRow {
         final String id;
         final String name;
-        final long sortKey; // Long.MAX_VALUE = بلا موعد
-        final String when;  // "اليوم · 5:00 م" / "غدًا" / "" لو بلا موعد
+        final long sortKey;
+        final String when;
         final boolean today;
 
         PatientRow(String id, String name, long sortKey, String when, boolean today) {
@@ -241,6 +227,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private View startHereCard;
+    private FloatingNavBar navBar;
 
     private void loadPatientsPreview() {
         executor.execute(() -> {
@@ -270,7 +257,6 @@ public class MainActivity extends AppCompatActivity {
         List<PatientRow> out = new ArrayList<>();
         Set<String> todayIds = new HashSet<>();
 
-        // 1) جلسات اليوم (نفس منطق التذكير الصباحي بالضبط)
         for (SessionReminder.Entry e : SessionReminder.patientsToday(this, now)) {
             if (e.id != null) todayIds.add(e.id);
             long key = e.minutes >= 0 ? todayStart + e.minutes * 60_000L : tomorrowStart - 1;
@@ -278,7 +264,6 @@ public class MainActivity extends AppCompatActivity {
             out.add(new PatientRow(e.id, e.name, key, BidiText.fix(when), true));
         }
 
-        // 2) باقي المرضى: أقرب موعد بعد اليوم، أو بلا موعد
         for (Patient p : PatientManager.loadPatients(this)) {
             if (p.id != null && todayIds.contains(p.id)) continue;
             long t = p.effectiveNextAppointment(tomorrowStart);
@@ -365,7 +350,6 @@ public class MainActivity extends AppCompatActivity {
             row.setBackgroundResource(tv.resourceId);
         }
 
-        // دائرة بأول حرف من الاسم (نفس أسلوب قائمة المرضى)
         TextView avatar = new TextView(this);
         avatar.setText(Fmt.initial(entry.name));
         avatar.setBackgroundResource(R.drawable.bg_avatar_circle);
@@ -417,6 +401,11 @@ public class MainActivity extends AppCompatActivity {
             doSearch(searchField.getText().toString());
         }
         loadPatientsPreview();
+        if (navBar != null) {
+            navBar.setSelectedTab(BottomNavigator.TAB_HOME, false);
+            BottomNavigator.remember(this, BottomNavigator.TAB_HOME);
+            BottomNavigator.refreshBadge(this, navBar);
+        }
     }
 
     @Override
@@ -440,12 +429,6 @@ public class MainActivity extends AppCompatActivity {
         Motion.forward(this);
     }
 
-    /**
-     * زر "+" بقى يفتح خيارين بدل ما يروح مباشرة لإضافة حالة جهاز فقط:
-     * 1) حالة جديدة (بروتوكول مرتبط بجهاز AST-2012A - زي قبل).
-     * 2) برنامج علاج فيزيائي كامل (خطة علاج طبيعي عامة، مش مرتبطة بجهاز
-     *    معيّن - تشخيص، أهداف، مراحل، تمارين، احتياطات).
-     */
     private void showAddChooser() {
         String[] options = {Tr.s("حالة جديدة (بروتوكول جهاز)"), Tr.s("برنامج علاج فيزيائي كامل"), Tr.s("إضافة مريض")};
         new ClaudeDialog(this)
@@ -463,13 +446,10 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
-    /** يُظهر العنصر بتلاشي ناعم فقط عند انتقاله فعليًا من مخفي إلى ظاهر
-     *  (لا تُعاد الحركة مع كل حرف يكتبه المستخدم). */
     private void showSmooth(View v) {
         if (v.getVisibility() != View.VISIBLE) Ui.fadeInPlain(v, 220);
     }
 
-    /** يُخفي العنصر فورًا مع إعادة الشفافية لوضعها الطبيعي لو كانت حركة جارية. */
     private void hideNow(View v) {
         v.animate().cancel();
         v.setAlpha(1f);
@@ -492,14 +472,11 @@ public class MainActivity extends AppCompatActivity {
         hideNow(emptyHintContainer);
         showSmooth(resultsContainer);
 
-        // البحث نفسه (تحميل الحالات + محرك البحث بما فيه مطابقة Levenshtein
-        // للاقتراحات) ينتقل لخيط خلفية بدل UI thread، حتى لا يتجمّد الرسم
-        // أثناء الكتابة السريعة. النتيجة تُطبَّق على الواجهة بعدها فقط.
         executor.execute(() -> {
             List<CaseItem> allCases = DataManager.allCases(this);
             DataManager.SearchResult result = DataManager.search(query, allCases, FavoritesManager.getFavoriteTitles(this));
             runOnUiThread(() -> {
-                if (!query.equals(lastQuery)) return; // كتب المستخدم شيئًا آخر أثناء البحث
+                if (!query.equals(lastQuery)) return;
                 applySearchResult(query, result);
             });
         });
@@ -531,7 +508,6 @@ public class MainActivity extends AppCompatActivity {
         setResults(result.items);
     }
 
-    /** سطر ملاحظة صغير أعلى النتائج: أيقونة + نص بلون واحد (بدل الإيموجي القديمة). */
     private void showNote(int iconRes, int colorRes, String text) {
         int color = getColor(colorRes);
         resultNote.setVisibility(View.VISIBLE);
@@ -577,9 +553,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openDetail(CaseItem item) {
-        // ملحوظة إصلاح: حماية الضغط المزدوج تتم أصلًا داخل CaseAdapter؛ استدعاؤها
-        // هنا مرة ثانية كان يرجّع true دائمًا (لأن الاستدعاء الأول سجّل الوقت للتو)
-        // فيتجاهل التطبيق كل ضغطة على نتيجة البحث ولا يفتح البروتوكول.
+
         Intent i = new Intent(this, CaseDetailActivity.class);
         i.putExtra("case_id", item.id);
         i.putExtra("is_custom", item.custom);

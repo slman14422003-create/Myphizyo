@@ -94,6 +94,7 @@ dependencies {
     implementation("androidx.coordinatorlayout:coordinatorlayout:1.3.0")
     implementation("androidx.core:core:1.18.0")
     implementation("androidx.activity:activity:1.13.0")
+    implementation("androidx.dynamicanimation:dynamicanimation:1.0.0")
 
     // local PDF text extraction (search and read aloud)
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")

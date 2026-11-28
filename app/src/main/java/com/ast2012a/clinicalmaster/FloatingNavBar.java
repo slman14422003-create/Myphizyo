@@ -1,0 +1,660 @@
+package com.ast2012a.clinicalmaster;
+
+import android.animation.ArgbEvaluator;
+import android.content.Context;
+import android.graphics.PorterDuff;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
+import android.os.Parcel;
+import android.os.Parcelable;
+import android.util.AttributeSet;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.core.graphics.ColorUtils;
+import androidx.core.view.AccessibilityDelegateCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat;
+import androidx.dynamicanimation.animation.DynamicAnimation;
+import androidx.dynamicanimation.animation.FloatPropertyCompat;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+public class FloatingNavBar extends FrameLayout {
+
+    public interface OnTabSelectedListener {
+        void onTabSelected(int index, boolean fromUser);
+
+        default void onTabReselected(int index) {
+        }
+    }
+
+    public static final class Tab {
+        @DrawableRes
+        final int iconRes;
+        final CharSequence label;
+        final CharSequence description;
+
+        public Tab(@DrawableRes int iconRes, @NonNull CharSequence label) {
+            this(iconRes, label, null);
+        }
+
+        public Tab(@DrawableRes int iconRes, @NonNull CharSequence label, @Nullable CharSequence description) {
+            this.iconRes = iconRes;
+            this.label = label;
+            this.description = description == null ? label : description;
+        }
+    }
+
+    private static final class Holder {
+        View root;
+        ImageView icon;
+        TextView label;
+        TextView badge;
+        CharSequence description;
+        int lastColor = Integer.MIN_VALUE;
+    }
+
+    private static final float DAMPING_RATIO = 0.75f;
+    private static final float STIFFNESS_TRAILING = SpringForce.STIFFNESS_MEDIUM;
+    private static final float STIFFNESS_LEADING = SpringForce.STIFFNESS_MEDIUM * 1.7f;
+    private static final int INDICATOR_ALPHA = 36;
+    private static final int BADGE_CAP = 9;
+
+    private static final FloatPropertyCompat<FloatingNavBar> EDGE_LEFT =
+            new FloatPropertyCompat<FloatingNavBar>("navEdgeLeft") {
+                @Override
+                public float getValue(FloatingNavBar bar) {
+                    return bar.edgeLeft;
+                }
+
+                @Override
+                public void setValue(FloatingNavBar bar, float value) {
+                    bar.edgeLeft = value;
+                    bar.applyEdges();
+                }
+            };
+
+    private static final FloatPropertyCompat<FloatingNavBar> EDGE_RIGHT =
+            new FloatPropertyCompat<FloatingNavBar>("navEdgeRight") {
+                @Override
+                public float getValue(FloatingNavBar bar) {
+                    return bar.edgeRight;
+                }
+
+                @Override
+                public void setValue(FloatingNavBar bar, float value) {
+                    bar.edgeRight = value;
+                    bar.applyEdges();
+                }
+            };
+
+    private final View capsule;
+    private final View indicator;
+    private final LinearLayout tabsRow;
+    private final List<Holder> holders = new ArrayList<>();
+    private final List<View> followers = new ArrayList<>();
+    private final ArgbEvaluator evaluator = new ArgbEvaluator();
+    private final SpringAnimation springLeft;
+    private final SpringAnimation springRight;
+
+    private final int sideMargin;
+    private final int bottomMargin;
+    private final int tabsPadding;
+    private final int maxWidth;
+    private final int hideThreshold;
+    private final int showThreshold;
+
+    private int insetLeft;
+    private int insetRight;
+    private int insetBottom;
+
+    private int selectedIndex;
+    private int[] badgeCounts = new int[0];
+    private OnTabSelectedListener listener;
+
+    private int capsuleWidth;
+    private int tabWidth;
+    private boolean geometryReady;
+    private boolean geometryDirty = true;
+
+    private float edgeLeft;
+    private float edgeRight;
+    private int direction;
+    private int runningSprings;
+
+    private int accentColor;
+    private int inactiveColor;
+
+    private boolean barHidden;
+    private float scrollAccumulator;
+    private View scrollTarget;
+    private RecyclerView.OnScrollListener recyclerScrollListener;
+
+    public FloatingNavBar(@NonNull Context context) {
+        this(context, null);
+    }
+
+    public FloatingNavBar(@NonNull Context context, @Nullable AttributeSet attrs) {
+        this(context, attrs, 0);
+    }
+
+    public FloatingNavBar(@NonNull Context context, @Nullable AttributeSet attrs, int defStyleAttr) {
+        super(context, attrs, defStyleAttr);
+        LayoutInflater.from(context).inflate(R.layout.view_floating_nav, this, true);
+        capsule = findViewById(R.id.nav_capsule);
+        indicator = findViewById(R.id.nav_indicator);
+        tabsRow = findViewById(R.id.nav_tabs);
+
+        sideMargin = getResources().getDimensionPixelSize(R.dimen.nav_margin_side);
+        bottomMargin = getResources().getDimensionPixelSize(R.dimen.nav_margin_bottom);
+        tabsPadding = getResources().getDimensionPixelSize(R.dimen.nav_padding);
+        maxWidth = getResources().getDimensionPixelSize(R.dimen.nav_max_width);
+        hideThreshold = getResources().getDimensionPixelSize(R.dimen.nav_hide_threshold);
+        showThreshold = getResources().getDimensionPixelSize(R.dimen.nav_show_threshold);
+
+        setClipChildren(false);
+        setClipToPadding(false);
+        capsule.setSaveFromParentEnabled(false);
+        capsule.setContentDescription(getContext().getString(R.string.nav_bar_description));
+        indicator.setVisibility(INVISIBLE);
+        applyShadowColors();
+        refreshColors();
+        setPadding(sideMargin, 0, sideMargin, bottomMargin);
+
+        springLeft = createSpring(EDGE_LEFT);
+        springRight = createSpring(EDGE_RIGHT);
+
+        ViewCompat.setOnApplyWindowInsetsListener(this, (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            applyInsets(bars.left, bars.right, bars.bottom);
+            return insets;
+        });
+    }
+
+    private SpringAnimation createSpring(FloatPropertyCompat<FloatingNavBar> property) {
+        SpringAnimation animation = new SpringAnimation(this, property);
+        SpringForce force = new SpringForce();
+        force.setDampingRatio(DAMPING_RATIO);
+        force.setStiffness(STIFFNESS_TRAILING);
+        animation.setSpring(force);
+        animation.setMinimumVisibleChange(DynamicAnimation.MIN_VISIBLE_CHANGE_PIXELS);
+        animation.addEndListener((a, canceled, value, velocity) -> onSpringEnd());
+        return animation;
+    }
+
+    public void setTabs(@NonNull List<Tab> tabs) {
+        cancelSprings();
+        holders.clear();
+        tabsRow.removeAllViews();
+        LayoutInflater inflater = LayoutInflater.from(getContext());
+        for (int i = 0; i < tabs.size(); i++) {
+            final int index = i;
+            Tab tab = tabs.get(i);
+            Holder h = new Holder();
+            h.root = inflater.inflate(R.layout.item_floating_nav_tab, tabsRow, false);
+            h.icon = h.root.findViewById(R.id.nav_tab_icon);
+            h.label = h.root.findViewById(R.id.nav_tab_label);
+            h.badge = h.root.findViewById(R.id.nav_tab_badge);
+            h.description = tab.description;
+            h.icon.setImageResource(tab.iconRes);
+            h.label.setText(tab.label);
+            h.root.setTag(R.id.tag_motion, Boolean.TRUE);
+            h.root.setOnClickListener(v -> onTabClicked(index));
+            ViewCompat.setAccessibilityDelegate(h.root, new AccessibilityDelegateCompat() {
+                @Override
+                public void onInitializeAccessibilityNodeInfo(@NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
+                    super.onInitializeAccessibilityNodeInfo(host, info);
+                    info.setSelected(host.isSelected());
+                    info.setClassName("android.app.ActionBar$Tab");
+                }
+            });
+            holders.add(h);
+            tabsRow.addView(h.root);
+        }
+        if (badgeCounts.length < holders.size()) badgeCounts = Arrays.copyOf(badgeCounts, holders.size());
+        selectedIndex = holders.isEmpty() ? 0 : Math.max(0, Math.min(selectedIndex, holders.size() - 1));
+        indicator.setVisibility(holders.isEmpty() ? INVISIBLE : VISIBLE);
+        for (int i = 0; i < holders.size(); i++) renderBadge(i);
+        updateSelectionState();
+        geometryReady = false;
+        geometryDirty = true;
+        requestLayout();
+    }
+
+    public void setSelectedTab(int index, boolean animated) {
+        select(index, animated, false);
+    }
+
+    public int getSelectedTab() {
+        return selectedIndex;
+    }
+
+    public int getTabCount() {
+        return holders.size();
+    }
+
+    public void setOnTabSelectedListener(@Nullable OnTabSelectedListener listener) {
+        this.listener = listener;
+    }
+
+    public void setBadge(int index, int count) {
+        if (index < 0) return;
+        if (badgeCounts.length <= index) badgeCounts = Arrays.copyOf(badgeCounts, index + 1);
+        badgeCounts[index] = Math.max(0, count);
+        if (index < holders.size()) renderBadge(index);
+    }
+
+    public int getBadge(int index) {
+        return index >= 0 && index < badgeCounts.length ? badgeCounts[index] : 0;
+    }
+
+    public void addFollower(@Nullable View view) {
+        if (view != null && !followers.contains(view)) followers.add(view);
+    }
+
+    public void clearFollowers() {
+        followers.clear();
+    }
+
+    public void attachToScrollingView(@Nullable View view) {
+        detachFromScrollingView();
+        if (view == null) return;
+        scrollTarget = view;
+        scrollAccumulator = 0f;
+        if (view instanceof RecyclerView) {
+            final RecyclerView recycler = (RecyclerView) view;
+            recyclerScrollListener = new RecyclerView.OnScrollListener() {
+                @Override
+                public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                    onScrollDelta(dy, !rv.canScrollVertically(-1));
+                }
+            };
+            recycler.addOnScrollListener(recyclerScrollListener);
+        } else {
+            view.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) ->
+                    onScrollDelta(scrollY - oldScrollY, scrollY <= 0));
+        }
+    }
+
+    public void detachFromScrollingView() {
+        if (scrollTarget instanceof RecyclerView && recyclerScrollListener != null) {
+            ((RecyclerView) scrollTarget).removeOnScrollListener(recyclerScrollListener);
+        } else if (scrollTarget != null) {
+            scrollTarget.setOnScrollChangeListener(null);
+        }
+        recyclerScrollListener = null;
+        scrollTarget = null;
+    }
+
+    public void show(boolean animated) {
+        setBarHidden(false, animated);
+    }
+
+    public void hide(boolean animated) {
+        setBarHidden(true, animated);
+    }
+
+    public boolean isBarHidden() {
+        return barHidden;
+    }
+
+    public int getOccupiedHeight() {
+        return capsule.getHeight() + getPaddingBottom();
+    }
+
+    private void onScrollDelta(int dy, boolean atTop) {
+        if (atTop) {
+            scrollAccumulator = 0f;
+            show(true);
+            return;
+        }
+        if (dy == 0) return;
+        if ((dy > 0) != (scrollAccumulator > 0)) scrollAccumulator = 0f;
+        scrollAccumulator += dy;
+        if (scrollAccumulator > hideThreshold) {
+            hide(true);
+            scrollAccumulator = 0f;
+        } else if (scrollAccumulator < -showThreshold) {
+            show(true);
+            scrollAccumulator = 0f;
+        }
+    }
+
+    private void setBarHidden(boolean hide, boolean animated) {
+        if (barHidden == hide) return;
+        barHidden = hide;
+        setImportantForAccessibility(hide
+                ? IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+                : IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        float distance = hide ? getOccupiedHeight() + getResources().getDimension(R.dimen.nav_elevation) : 0f;
+        float followerDistance = hide ? getOccupiedHeight() : 0f;
+        float targetAlpha = hide ? 0f : 1f;
+        animate().cancel();
+        for (View f : followers) f.animate().cancel();
+        if (!animated || !isLaidOut() || !Motion.animationsEnabled(getContext())) {
+            setTranslationY(distance);
+            setAlpha(targetAlpha);
+            for (View f : followers) f.setTranslationY(followerDistance);
+            return;
+        }
+        long duration = MotionTokens.DUR_NORMAL;
+        android.view.animation.Interpolator interpolator = hide ? MotionTokens.EXIT : MotionTokens.ENTER;
+        animate().translationY(distance).alpha(targetAlpha).setDuration(duration).setInterpolator(interpolator).start();
+        for (View f : followers) {
+            f.animate().translationY(followerDistance).setDuration(duration).setInterpolator(interpolator).start();
+        }
+    }
+
+    private void applyInsets(int left, int right, int bottom) {
+        if (insetLeft == left && insetRight == right && insetBottom == bottom) return;
+        insetLeft = left;
+        insetRight = right;
+        insetBottom = bottom;
+        setPadding(sideMargin + left, 0, sideMargin + right, bottomMargin + bottom);
+    }
+
+    private void onTabClicked(int index) {
+        if (index == selectedIndex) {
+            if (listener != null) listener.onTabReselected(index);
+            return;
+        }
+        select(index, true, true);
+    }
+
+    private void select(int index, boolean animated, boolean fromUser) {
+        if (holders.isEmpty()) {
+            selectedIndex = Math.max(0, index);
+            return;
+        }
+        int clamped = Math.max(0, Math.min(index, holders.size() - 1));
+        boolean changed = clamped != selectedIndex;
+        selectedIndex = clamped;
+        updateSelectionState();
+        if (geometryReady) {
+            boolean slide = animated && changed && Motion.animationsEnabled(getContext());
+            moveIndicator(slide);
+        } else {
+            geometryDirty = true;
+        }
+        if (changed && listener != null) listener.onTabSelected(clamped, fromUser);
+    }
+
+    private void updateSelectionState() {
+        String selectedText = getContext().getString(R.string.nav_state_selected);
+        for (int i = 0; i < holders.size(); i++) {
+            Holder h = holders.get(i);
+            boolean selected = i == selectedIndex;
+            h.root.setSelected(selected);
+            ViewCompat.setStateDescription(h.root, selected ? selectedText : null);
+            updateDescription(i);
+        }
+    }
+
+    private void renderBadge(int index) {
+        Holder h = holders.get(index);
+        int count = index < badgeCounts.length ? badgeCounts[index] : 0;
+        if (count <= 0) {
+            h.badge.setVisibility(View.GONE);
+        } else {
+            CharSequence text = count > BADGE_CAP
+                    ? getContext().getString(R.string.nav_badge_overflow)
+                    : Integer.toString(count);
+            if (!text.toString().contentEquals(h.badge.getText())) h.badge.setText(text);
+            h.badge.setVisibility(View.VISIBLE);
+        }
+        updateDescription(index);
+    }
+
+    private void updateDescription(int index) {
+        Holder h = holders.get(index);
+        int count = index < badgeCounts.length ? badgeCounts[index] : 0;
+        h.root.setContentDescription(count > 0
+                ? getContext().getString(R.string.nav_badge_description, h.description, count)
+                : h.description);
+    }
+
+    private int slotOf(int index) {
+        boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
+        return rtl ? holders.size() - 1 - index : index;
+    }
+
+    private float slotLeft(int index) {
+        return tabsPadding + slotOf(index) * (float) tabWidth;
+    }
+
+    private void moveIndicator(boolean animated) {
+        float targetLeft = slotLeft(selectedIndex);
+        float targetRight = targetLeft + tabWidth;
+        if (!animated) {
+            cancelSprings();
+            snapTo(targetLeft, targetRight);
+            return;
+        }
+        if (targetLeft == edgeLeft && runningSprings == 0) return;
+        direction = targetLeft >= edgeLeft ? 1 : -1;
+        springLeft.getSpring().setStiffness(direction > 0 ? STIFFNESS_TRAILING : STIFFNESS_LEADING);
+        springRight.getSpring().setStiffness(direction > 0 ? STIFFNESS_LEADING : STIFFNESS_TRAILING);
+        startSpring(springLeft, targetLeft);
+        startSpring(springRight, targetRight);
+    }
+
+    private void startSpring(SpringAnimation spring, float target) {
+        if (!spring.isRunning()) {
+            runningSprings++;
+            if (runningSprings == 1) indicator.setLayerType(LAYER_TYPE_HARDWARE, null);
+        }
+        spring.animateToFinalPosition(target);
+    }
+
+    private void onSpringEnd() {
+        runningSprings = Math.max(0, runningSprings - 1);
+        if (runningSprings > 0) return;
+        indicator.setLayerType(LAYER_TYPE_NONE, null);
+        if (geometryReady && !holders.isEmpty()) {
+            float left = slotLeft(selectedIndex);
+            snapTo(left, left + tabWidth);
+        }
+    }
+
+    private void cancelSprings() {
+        if (springLeft.isRunning()) springLeft.cancel();
+        if (springRight.isRunning()) springRight.cancel();
+    }
+
+    private void snapTo(float left, float right) {
+        edgeLeft = left;
+        edgeRight = right;
+        direction = 0;
+        applyEdges();
+    }
+
+    private void applyEdges() {
+        if (tabWidth <= 0) return;
+        boolean moving = runningSprings > 0;
+        float scale = moving ? (edgeRight - edgeLeft) / tabWidth : 1f;
+        boolean pivotAtStart = direction >= 0;
+        float pivot = pivotAtStart ? 0f : tabWidth;
+        if (indicator.getPivotX() != pivot) indicator.setPivotX(pivot);
+        indicator.setScaleX(scale);
+        indicator.setTranslationX(pivotAtStart ? edgeLeft : edgeRight - tabWidth);
+        updateColors((edgeLeft + edgeRight) * 0.5f);
+    }
+
+    private void updateColors(float center) {
+        if (tabWidth <= 0) return;
+        for (int i = 0; i < holders.size(); i++) {
+            Holder h = holders.get(i);
+            float tabCenter = slotLeft(i) + tabWidth * 0.5f;
+            float closeness = 1f - Math.abs(center - tabCenter) / tabWidth;
+            if (closeness < 0f) closeness = 0f;
+            else if (closeness > 1f) closeness = 1f;
+            int color = (Integer) evaluator.evaluate(closeness, inactiveColor, accentColor);
+            if (color != h.lastColor) {
+                h.lastColor = color;
+                h.icon.setColorFilter(color, PorterDuff.Mode.SRC_IN);
+                h.label.setTextColor(color);
+            }
+        }
+    }
+
+    private void refreshColors() {
+        accentColor = Ui.attr(getContext(), R.attr.cmPrimary);
+        inactiveColor = getContext().getColor(R.color.nav_inactive);
+        Drawable background = indicator.getBackground();
+        if (background != null) {
+            Drawable mutated = background.mutate();
+            if (mutated instanceof GradientDrawable) {
+                ((GradientDrawable) mutated).setColor(ColorUtils.setAlphaComponent(accentColor, INDICATOR_ALPHA));
+            }
+        }
+        for (Holder h : holders) h.lastColor = Integer.MIN_VALUE;
+        if (geometryReady) applyEdges();
+    }
+
+    private void applyShadowColors() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            int shadow = getContext().getColor(R.color.nav_shadow);
+            capsule.setOutlineAmbientShadowColor(shadow);
+            capsule.setOutlineSpotShadowColor(shadow);
+        }
+    }
+
+    @Override
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        refreshColors();
+        ViewCompat.requestApplyInsets(this);
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        cancelSprings();
+        detachFromScrollingView();
+        animate().cancel();
+        super.onDetachedFromWindow();
+    }
+
+    @Override
+    public void onRtlPropertiesChanged(int layoutDirection) {
+        super.onRtlPropertiesChanged(layoutDirection);
+        geometryDirty = true;
+        if (geometryReady) requestLayout();
+    }
+
+    @Override
+    protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+        int available = MeasureSpec.getMode(widthMeasureSpec) == MeasureSpec.UNSPECIFIED
+                ? maxWidth
+                : MeasureSpec.getSize(widthMeasureSpec) - getPaddingLeft() - getPaddingRight();
+        capsuleWidth = Math.max(0, Math.min(available, maxWidth));
+        int count = Math.max(1, holders.size());
+        tabWidth = Math.max(0, (capsuleWidth - 2 * tabsPadding) / count);
+        ViewGroup.LayoutParams capsuleParams = capsule.getLayoutParams();
+        if (capsuleParams.width != capsuleWidth) capsuleParams.width = capsuleWidth;
+        ViewGroup.LayoutParams indicatorParams = indicator.getLayoutParams();
+        if (indicatorParams.width != tabWidth) indicatorParams.width = tabWidth;
+        super.onMeasure(widthMeasureSpec, heightMeasureSpec);
+    }
+
+    @Override
+    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+        super.onLayout(changed, left, top, right, bottom);
+        boolean ready = tabWidth > 0 && !holders.isEmpty();
+        boolean wasReady = geometryReady;
+        geometryReady = ready;
+        if (ready && (changed || !wasReady || geometryDirty)) {
+            geometryDirty = false;
+            cancelSprings();
+            float targetLeft = slotLeft(selectedIndex);
+            snapTo(targetLeft, targetLeft + tabWidth);
+        }
+    }
+
+    @Nullable
+    @Override
+    protected Parcelable onSaveInstanceState() {
+        SavedState state = new SavedState(super.onSaveInstanceState());
+        state.selected = selectedIndex;
+        state.badges = badgeCounts.clone();
+        return state;
+    }
+
+    @Override
+    protected void onRestoreInstanceState(Parcelable state) {
+        if (!(state instanceof SavedState)) {
+            super.onRestoreInstanceState(state);
+            return;
+        }
+        SavedState saved = (SavedState) state;
+        super.onRestoreInstanceState(saved.getSuperState());
+        if (saved.badges != null) {
+            badgeCounts = saved.badges.clone();
+            for (int i = 0; i < holders.size(); i++) renderBadge(i);
+        }
+        if (holders.isEmpty()) {
+            selectedIndex = Math.max(0, saved.selected);
+        } else {
+            int clamped = Math.max(0, Math.min(saved.selected, holders.size() - 1));
+            selectedIndex = clamped;
+            updateSelectionState();
+            if (geometryReady) {
+                cancelSprings();
+                float targetLeft = slotLeft(selectedIndex);
+                snapTo(targetLeft, targetLeft + tabWidth);
+            } else {
+                geometryDirty = true;
+            }
+        }
+    }
+
+    static final class SavedState extends BaseSavedState {
+        int selected;
+        int[] badges;
+
+        SavedState(Parcelable superState) {
+            super(superState);
+        }
+
+        private SavedState(Parcel in) {
+            super(in);
+            selected = in.readInt();
+            badges = in.createIntArray();
+        }
+
+        @Override
+        public void writeToParcel(Parcel out, int flags) {
+            super.writeToParcel(out, flags);
+            out.writeInt(selected);
+            out.writeIntArray(badges);
+        }
+
+        public static final Parcelable.Creator<SavedState> CREATOR = new Parcelable.Creator<SavedState>() {
+            @Override
+            public SavedState createFromParcel(Parcel in) {
+                return new SavedState(in);
+            }
+
+            @Override
+            public SavedState[] newArray(int size) {
+                return new SavedState[size];
+            }
+        };
+    }
+}

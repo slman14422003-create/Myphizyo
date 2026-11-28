@@ -21,11 +21,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * شاشة قائمة برامج العلاج الفيزيائي: بحث سريع، الأحدث أولًا، بطاقة لكل
- * برنامج (العنوان + التشخيص + معاينة الأهداف) تفتح شاشة التفاصيل، وزر إضافة
- * مباشر داخل الشاشة.
- */
 public class TreatmentProgramsActivity extends AppCompatActivity {
 
     private LinearLayout container;
@@ -36,11 +31,10 @@ public class TreatmentProgramsActivity extends AppCompatActivity {
     private TextView headerSubtitle;
     private TextInputEditText searchField;
     private LayoutInflater inflater;
+    private FloatingNavBar navBar;
 
     private List<TreatmentProgram> all = new ArrayList<>();
 
-    // نفس إصلاح "لاج" البحث المطبّق في شاشة المرضى: تأخير بسيط قبل إعادة
-    // بناء القائمة بدل إعادة بنائها مع كل حرف.
     private static final long SEARCH_DEBOUNCE_MS = 180;
     private final Handler searchHandler = new Handler(Looper.getMainLooper());
     private final Runnable renderListRunnable = this::renderList;
@@ -59,7 +53,6 @@ public class TreatmentProgramsActivity extends AppCompatActivity {
         emptyBox = findViewById(R.id.programs_empty_container);
         fab = findViewById(R.id.fab_add_program);
         noResults = findViewById(R.id.programs_no_results);
-        // حالة "لا نتائج للبحث" بالحالة الفارغة الموحّدة: العنوان فقط
         ((TextView) noResults.findViewById(R.id.empty_title)).setText(R.string.ui_empty_programs_search);
         noResults.findViewById(R.id.empty_body).setVisibility(View.GONE);
         noResults.findViewById(R.id.empty_action).setVisibility(View.GONE);
@@ -76,8 +69,6 @@ public class TreatmentProgramsActivity extends AppCompatActivity {
         emptyAction.setText(Tr.s("برنامج جديد"));
         emptyAction.setOnClickListener(v -> openAddProgram());
         fab.setOnClickListener(v -> openAddProgram());
-        // تحسين انميشن: دخول نابض (overshoot) للزر العائم، نفس أسلوب باقي
-        // شاشات التطبيق الرئيسية بدل ما يظهر فجأة بدون حركة.
         Motion.fabIn(fab);
 
         searchField.addTextChangedListener(new TextWatcher() {
@@ -95,12 +86,16 @@ public class TreatmentProgramsActivity extends AppCompatActivity {
                 searchHandler.postDelayed(renderListRunnable, SEARCH_DEBOUNCE_MS);
             }
         });
+
+        navBar = BottomNavigator.attach(this, BottomNavigator.TAB_PROGRAMS,
+                (View) container.getParent(), fab, container);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         reload();
+        BottomNavigator.refreshBadge(this, navBar);
     }
 
     @Override
@@ -122,7 +117,7 @@ public class TreatmentProgramsActivity extends AppCompatActivity {
 
     private void reload() {
         List<TreatmentProgram> loaded = new ArrayList<>(TreatmentProgramManager.loadPrograms(this));
-        Collections.reverse(loaded); // الأحدث أولًا
+        Collections.reverse(loaded);
         all = loaded;
 
         boolean empty = all.isEmpty();

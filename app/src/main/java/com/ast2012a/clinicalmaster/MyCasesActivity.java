@@ -18,13 +18,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/**
- * شاشة "حالاتي": الحالات التي أضافها المستخدم. الأحدث أولًا، مع بحث سريع،
- * وفتح التفاصيل بالضغط على البطاقة، وحالة فارغة فيها زر إضافة مباشر.
- *
- * ملحوظة: العنصر @id/empty_hint_container حاوية (LinearLayout) وليس TextView،
- * لذلك نتعامل معه كـ View فقط (سبب كراش سابق عند التصريح عنه كـ TextView).
- */
 public class MyCasesActivity extends AppCompatActivity implements CaseRowAdapter.Callback {
 
     private RecyclerView list;
@@ -35,6 +28,7 @@ public class MyCasesActivity extends AppCompatActivity implements CaseRowAdapter
     private TextView headerSubtitle;
     private TextInputEditText searchField;
     private CaseRowAdapter adapter;
+    private FloatingNavBar navBar;
 
     private List<CaseItem> all = new ArrayList<>();
 
@@ -51,7 +45,6 @@ public class MyCasesActivity extends AppCompatActivity implements CaseRowAdapter
         emptyBox = findViewById(R.id.empty_hint_container);
         fab = findViewById(R.id.fab_add_case);
         noResults = findViewById(R.id.cases_no_results);
-        // حالة "لا نتائج للبحث" بالحالة الفارغة الموحّدة: العنوان فقط
         ((TextView) noResults.findViewById(R.id.empty_title)).setText(R.string.ui_empty_cases_search);
         noResults.findViewById(R.id.empty_body).setVisibility(View.GONE);
         noResults.findViewById(R.id.empty_action).setVisibility(View.GONE);
@@ -88,17 +81,20 @@ public class MyCasesActivity extends AppCompatActivity implements CaseRowAdapter
                 applyFilter(false);
             }
         });
+
+        navBar = BottomNavigator.attach(this, BottomNavigator.TAB_PROTOCOLS, list, fab, null);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         reload();
+        BottomNavigator.refreshBadge(this, navBar);
     }
 
     private void reload() {
         List<CaseItem> loaded = new ArrayList<>(DataManager.loadCustomCases(this));
-        Collections.reverse(loaded); // الأحدث أولًا
+        Collections.reverse(loaded);
         all = loaded;
 
         boolean empty = all.isEmpty();

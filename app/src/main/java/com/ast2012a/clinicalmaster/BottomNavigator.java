@@ -1,0 +1,181 @@
+package com.ast2012a.clinicalmaster;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.Intent;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+
+import androidx.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+final class BottomNavigator {
+
+    static final String EXTRA_NAV_FROM = "nav_from_tab";
+
+    static final int TAB_HOME = 0;
+    static final int TAB_PATIENTS = 1;
+    static final int TAB_PROTOCOLS = 2;
+    static final int TAB_PROGRAMS = 3;
+
+    private static final Class<?>[] TARGETS = {
+            MainActivity.class,
+            PatientsActivity.class,
+            MyCasesActivity.class,
+            TreatmentProgramsActivity.class
+    };
+
+    private static final String PREFS = "nav_state";
+    private static final String KEY_TAB = "tab";
+
+    private static final ExecutorService BADGE_EXECUTOR = Executors.newSingleThreadExecutor();
+
+    private BottomNavigator() {
+    }
+
+    static int lastTab(Context context) {
+        int tab = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(KEY_TAB, TAB_HOME);
+        return tab >= 0 && tab < TARGETS.length ? tab : TAB_HOME;
+    }
+
+    static void remember(Context context, int tab) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt(KEY_TAB, tab).apply();
+    }
+
+    static FloatingNavBar attach(final Activity activity, final int selectedTab,
+                                 @Nullable View scrollingView, @Nullable View fab, @Nullable View paddedContent) {
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        if (content == null || content.getChildCount() == 0) return null;
+        View root = content.getChildAt(0);
+        FloatingNavBar existing = root.findViewById(R.id.floating_nav);
+        if (existing != null) return existing;
+
+        content.removeViewAt(0);
+        FrameLayout host = new FrameLayout(activity);
+        host.addView(root, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        LayoutInflater.from(activity).inflate(R.layout.include_floating_nav, host, true);
+        content.addView(host, 0, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+
+        final FloatingNavBar bar = host.findViewById(R.id.floating_nav);
+        bar.setTabs(defaultTabs(activity));
+
+        Intent intent = activity.getIntent();
+        int from = intent != null ? intent.getIntExtra(EXTRA_NAV_FROM, -1) : -1;
+        if (intent != null) intent.removeExtra(EXTRA_NAV_FROM);
+        boolean slideIn = from >= 0 && from < TARGETS.length && from != selectedTab
+                && lastTab(activity) == from;
+        remember(activity, selectedTab);
+        bar.setSelectedTab(slideIn ? from : selectedTab, false);
+        if (slideIn) bar.post(() -> bar.setSelectedTab(selectedTab, true));
+
+        bar.setOnTabSelectedListener((index, fromUser) -> {
+            if (!fromUser || index == selectedTab) return;
+            if (Ui.isDoubleClick()) {
+                bar.setSelectedTab(selectedTab, true);
+                return;
+            }
+            open(activity, selectedTab, index);
+        });
+
+        bar.addFollower(fab);
+        bar.attachToScrollingView(scrollingView);
+        reserveSpace(bar, fab, paddedContent);
+        refreshBadge(activity, bar);
+        return bar;
+    }
+
+    static void refreshBadge(Activity activity, @Nullable final FloatingNavBar bar) {
+        if (bar == null) return;
+        final Context app = activity.getApplicationContext();
+        BADGE_EXECUTOR.execute(() -> {
+            int remaining;
+            try {
+                remaining = SessionReminder.patientsToday(app, System.currentTimeMillis()).size();
+            } catch (Throwable t) {
+                remaining = 0;
+            }
+            final int count = remaining;
+            bar.post(() -> bar.setBadge(TAB_PATIENTS, count));
+        });
+    }
+
+    private static List<FloatingNavBar.Tab> defaultTabs(Context context) {
+        List<FloatingNavBar.Tab> tabs = new ArrayList<>();
+        tabs.add(new FloatingNavBar.Tab(R.drawable.ic_nav_home, context.getString(R.string.nav_tab_home)));
+        tabs.add(new FloatingNavBar.Tab(R.drawable.ic_nav_patients, context.getString(R.string.nav_tab_patients)));
+        tabs.add(new FloatingNavBar.Tab(R.drawable.ic_nav_protocols, context.getString(R.string.nav_tab_protocols)));
+        tabs.add(new FloatingNavBar.Tab(R.drawable.ic_nav_programs, context.getString(R.string.nav_tab_programs)));
+        return tabs;
+    }
+
+    private static void open(Activity activity, int from, int to) {
+        Intent intent = new Intent(activity, TARGETS[to]);
+        intent.putExtra(EXTRA_NAV_FROM, from);
+        if (to == TAB_HOME) {
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            activity.startActivity(intent);
+            activity.finish();
+            Motion.back(activity);
+            return;
+        }
+        activity.startActivity(intent);
+        if (from == TAB_HOME) {
+            Motion.forward(activity);
+            return;
+        }
+        activity.finish();
+        if (Motion.animationsEnabled(activity)) {
+            activity.overridePendingTransition(R.anim.nav_fade_in, R.anim.nav_fade_out);
+        } else {
+            activity.overridePendingTransition(0, 0);
+        }
+    }
+
+    private static void reserveSpace(final FloatingNavBar bar, @Nullable final View fab, @Nullable final View padded) {
+        final int[] lastHeight = {-1};
+        bar.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            int height = bar.getOccupiedHeight();
+            if (height == lastHeight[0]) return;
+            lastHeight[0] = height;
+            if (fab != null && fab.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) fab.getLayoutParams();
+                Object tag = fab.getTag(R.id.nav_base_value);
+                int base;
+                if (tag instanceof Integer) {
+                    base = (Integer) tag;
+                } else {
+                    base = lp.bottomMargin;
+                    fab.setTag(R.id.nav_base_value, base);
+                }
+                int target = base + height;
+                if (lp.bottomMargin != target) {
+                    lp.bottomMargin = target;
+                    fab.setLayoutParams(lp);
+                }
+            }
+            if (padded != null) {
+                Object tag = padded.getTag(R.id.nav_base_value);
+                int base;
+                if (tag instanceof Integer) {
+                    base = (Integer) tag;
+                } else {
+                    base = padded.getPaddingBottom();
+                    padded.setTag(R.id.nav_base_value, base);
+                }
+                int target = base + height;
+                if (padded.getPaddingBottom() != target) {
+                    padded.setPadding(padded.getPaddingLeft(), padded.getPaddingTop(),
+                            padded.getPaddingRight(), target);
+                }
+            }
+        });
+    }
+}
