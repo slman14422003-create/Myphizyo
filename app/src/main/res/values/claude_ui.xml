@@ -107,6 +107,11 @@
     </style>
 
     <!-- زر أيقونة في الشريط العلوي / الصفوف -->
+    <style name="Phizyo.OverflowButton" parent="Widget.AppCompat.ActionButton.Overflow">
+        <item name="srcCompat">@drawable/ic_more_vert</item>
+        <item name="android:tint">@color/text_primary</item>
+    </style>
+
     <style name="Phizyo.IconButton" parent="">
         <item name="android:layout_width">@dimen/touch_target_min</item>
         <item name="android:layout_height">@dimen/touch_target_min</item>

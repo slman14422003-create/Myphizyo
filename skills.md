@@ -64,3 +64,11 @@
 - حذف التعليقات من PatientsActivity وMyCasesActivity وTreatmentProgramsActivity.
 - الفحص: كل مراجع R.* و@ في Java وXML موجودة، تحليل XML سليم، مفاتيح values وen وfa وtr متطابقة ومعاملات التنسيق متطابقة (opt_outcomes مصطلحات لاتينية ثابتة فلا ترجمة)، وصياغة Java سليمة بلا أخطاء نحوية.
 - لم يُبنَ المشروع هنا (لا Android SDK)؛ يلزم assembleDebug واختبار الدوران والتابلت على جهاز.
+
+## تحديث: التركيز على البحث، الأيقونات، السبلاش، شارة المدة
+- MainActivity: لم يعد حقل البحث يأخذ التركيز عند الرجوع للرئيسية (جذر activity_main قابل للتركيز، clearFocus في onResume، وwindowSoftInputMode=stateAlwaysHidden|adjustResize في المانيفست).
+- أيقونات: ic_settings جديدة (ترس بأسنان مدورة بأسلوب duotone) بدل ic_sliders في الشاشة الرئيسية وشاشة الملفات ومشاهد الدليل؛ ic_share وic_share_out بأسلوب الصندوق والسهم؛ ic_arrow_back شيفرون ناعم؛ ic_more_vert بنقاط أصغر مع Phizyo.OverflowButton كنمط زر القائمة في الثيمين الفاتح والداكن.
+- شاشة المريض: أزرار الاتصال والرسالة وواتساب بعرض متساوٍ (weight) فلا ينقطع الأخير.
+- item_session_row: شارة المدة (مثل 90 دقيقة) في سطر مستقل مع الأجرة، سطر واحد بحد أدنى للعرض، فلا تنكسر على ثلاثة أسطر ولا تتداخل مع الوقت.
+- السبلاش: حذف سطر PT Slman المكرر وبقاء سطر © All rights reserved - PT Slman مرة واحدة.
+- الفحص: مراجع الموارد وXML ومفاتيح اللغات الأربع وصياغة Java سليمة. لم يُبنَ المشروع هنا؛ يلزم assembleDebug.
