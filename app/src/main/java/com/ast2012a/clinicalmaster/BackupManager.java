@@ -1,0 +1,127 @@
+package com.ast2012a.clinicalmaster;
+
+import android.content.Context;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+import java.util.zip.ZipOutputStream;
+
+/** Full on-device backup: patient data files plus the document library, packed in one zip. */
+final class BackupManager {
+    private static final String DATA = "data/";
+    private static final String LIB = "library/";
+    private static final String MARKER = "myphizyo.marker";
+
+    private BackupManager() {}
+
+    private static String[] dataFiles() {
+        return new String[]{PatientManager.FILE, TreatmentProgramManager.FILE, DataManager.CUSTOM_FILE};
+    }
+
+    static void export(Context ctx, OutputStream raw) throws IOException {
+        try (ZipOutputStream zip = new ZipOutputStream(raw)) {
+            zip.putNextEntry(new ZipEntry(MARKER));
+            zip.write(new byte[]{1});
+            zip.closeEntry();
+            for (String name : dataFiles()) {
+                File f = new File(ctx.getFilesDir(), name);
+                if (f.isFile()) addFile(zip, DATA + name, f);
+            }
+            for (LocalFile lf : LocalFileStore.list(ctx)) {
+                addFile(zip, LIB + lf.name, LocalFileStore.file(ctx, lf.name));
+            }
+            zip.finish();
+        }
+    }
+
+    private static void addFile(ZipOutputStream zip, String entry, File f) throws IOException {
+        zip.putNextEntry(new ZipEntry(entry));
+        try (InputStream in = new FileInputStream(f)) {
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buf)) > 0) zip.write(buf, 0, n);
+        }
+        zip.closeEntry();
+    }
+
+    /** Validates and applies a backup. Throws IOException("invalid") when the file is not a valid backup. */
+    static void restore(Context ctx, InputStream raw) throws IOException {
+        List<String> dataNames = new ArrayList<>();
+        List<byte[]> dataBytes = new ArrayList<>();
+        File stage = new File(ctx.getCacheDir(), "restore_stage");
+        deleteTree(stage);
+        stage.mkdirs();
+        boolean marker = false;
+        try (ZipInputStream zip = new ZipInputStream(raw)) {
+            ZipEntry e;
+            while ((e = zip.getNextEntry()) != null) {
+                String n = e.getName();
+                if (e.isDirectory()) continue;
+                if (MARKER.equals(n)) {
+                    marker = true;
+                } else if (n.startsWith(DATA)) {
+                    String name = n.substring(DATA.length());
+                    if (!isAllowedData(name)) continue;
+                    dataNames.add(name);
+                    dataBytes.add(readAll(zip));
+                } else if (n.startsWith(LIB)) {
+                    String name = n.substring(LIB.length());
+                    if (name.isEmpty() || name.contains("/") || name.contains("\\") || name.contains("..")) continue;
+                    File out = new File(stage, name);
+                    try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                        byte[] buf = new byte[64 * 1024];
+                        int c;
+                        while ((c = zip.read(buf)) > 0) fos.write(buf, 0, c);
+                    }
+                }
+            }
+        }
+        if (!marker) {
+            deleteTree(stage);
+            throw new IOException("invalid");
+        }
+        for (int i = 0; i < dataNames.size(); i++) {
+            LocalIo.writeAtomic(ctx, dataNames.get(i), dataBytes.get(i));
+        }
+        File lib = LocalFileStore.dir(ctx);
+        File[] old = lib.listFiles();
+        if (old != null) for (File f : old) f.delete();
+        File[] staged = stage.listFiles();
+        if (staged != null) {
+            for (File f : staged) {
+                if (!f.renameTo(new File(lib, f.getName()))) {
+                    throw new IOException("move failed");
+                }
+            }
+        }
+        deleteTree(stage);
+    }
+
+    private static boolean isAllowedData(String name) {
+        for (String n : dataFiles()) if (n.equals(name)) return true;
+        return false;
+    }
+
+    private static byte[] readAll(InputStream in) throws IOException {
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        byte[] buf = new byte[16 * 1024];
+        int n;
+        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+        return bo.toByteArray();
+    }
+
+    private static void deleteTree(File f) {
+        if (f == null || !f.exists()) return;
+        File[] kids = f.listFiles();
+        if (kids != null) for (File k : kids) deleteTree(k);
+        f.delete();
+    }
+}

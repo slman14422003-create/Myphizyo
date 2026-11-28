@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Actions at the bottom of the case details -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginTop="8dp"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/btn_log_session"
+        style="@style/Phizyo.Button.Primary"
+        android:text="@string/ui_log_session_for_patient" />
+
+
+
+    <LinearLayout
+        android:id="@+id/custom_row"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/btn_edit_case"
+            style="@style/Phizyo.Button.Secondary"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="5dp"
+            android:drawableStart="@drawable/ic_edit"
+            android:drawablePadding="8dp"
+            android:drawableTint="@color/text_secondary"
+            android:text="@string/ui_edit" />
+
+        <TextView
+            android:id="@+id/btn_delete_case"
+            style="@style/Phizyo.Button.Secondary"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_marginStart="5dp"
+            android:drawableStart="@drawable/ic_trash"
+            android:drawablePadding="8dp"
+            android:drawableTint="@color/accent_red"
+            android:text="@string/ui_delete"
+            android:textColor="@color/accent_red" />
+    </LinearLayout>
+</LinearLayout>
