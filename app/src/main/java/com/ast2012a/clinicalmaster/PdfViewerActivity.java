@@ -1440,11 +1440,11 @@ public class PdfViewerActivity extends AppCompatActivity {
     private void shareFile(File f) {
         try {
             Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f);
-            Intent send = new Intent(Intent.ACTION_SEND)
-                    .setType("application/pdf")
-                    .putExtra(Intent.EXTRA_STREAM, uri)
-                    .setClipData(ClipData.newRawUri("", uri))
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent send = new Intent(Intent.ACTION_SEND);
+            send.setType("application/pdf");
+            send.putExtra(Intent.EXTRA_STREAM, uri);
+            send.setClipData(ClipData.newRawUri("", uri));
+            send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(Intent.createChooser(send, getString(R.string.pdfv_share_chooser)));
         } catch (ActivityNotFoundException e) {
             toastLong(R.string.pdfv_link_no_app);
