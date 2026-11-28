@@ -330,6 +330,7 @@
   ],
   "bullets": [
    "Uygulamayı her açtığınızda günlük yedek alınır ve son 7 yedek saklanır (dosya erişimiyle Documents/Myphizyo içinde).",
+   "Günlük otomatik yedekleme Ayarlar'dan açılıp kapatılabilir. \"Yedeği paylaş\" yedek dosyasını Telegram'a, WhatsApp'a veya bir depolama alanına gönderir. \"Otomatik yedek konumu\" ile cihazdaki veya depolama sağlayıcısındaki herhangi bir klasörü seçebilirsiniz.",
    "Ayarlar’dan zip yedek de dışa aktarabilirsiniz.",
    "Geri yükleme mevcut verilerin yerine geçer. Bağlı dosyalar dahil değildir."
   ]

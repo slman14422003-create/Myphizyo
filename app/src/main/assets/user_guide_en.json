@@ -330,6 +330,7 @@
   ],
   "bullets": [
    "A daily backup is made when you open the app and the last 7 are kept (in Documents/Myphizyo with file access).",
+   "Daily automatic backup can be switched on or off in Settings. \"Share a backup\" sends the backup file to Telegram, WhatsApp or a storage service. \"Automatic backup location\" lets you pick any folder on the device or a storage provider.",
    "You can also export a zip backup from Settings.",
    "Restoring replaces current data. Linked files are not included."
   ]

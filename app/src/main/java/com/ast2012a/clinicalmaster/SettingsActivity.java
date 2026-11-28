@@ -33,6 +33,7 @@ public class SettingsActivity extends AppCompatActivity {
     private MaterialSwitch notifSwitch;
     private ActivityResultLauncher<String> backupLauncher;
     private ActivityResultLauncher<String[]> restoreLauncher;
+    private ActivityResultLauncher<android.net.Uri> folderLauncher;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
     @Override
@@ -71,6 +72,50 @@ public class SettingsActivity extends AppCompatActivity {
         findViewById(R.id.btn_export).setOnClickListener(v -> backupLauncher.launch(
                 "my_phizyo_backup_" + new java.text.SimpleDateFormat("yyyyMMdd_HHmm", java.util.Locale.US).format(new java.util.Date()) + ".zip"));
         findViewById(R.id.btn_restore).setOnClickListener(v -> restoreLauncher.launch(new String[]{"application/zip", "application/octet-stream"}));
+        final com.google.android.material.materialswitch.MaterialSwitch autoBackupSwitch = findViewById(R.id.switch_auto_backup);
+        autoBackupSwitch.setChecked(AutoBackup.isEnabled(this));
+        findViewById(R.id.btn_auto_backup).setOnClickListener(v -> {
+            boolean on = !autoBackupSwitch.isChecked();
+            AutoBackup.setEnabled(this, on);
+            autoBackupSwitch.setChecked(on);
+        });
+        folderLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
+            if (uri == null) return;
+            try {
+                getContentResolver().takePersistableUriPermission(uri,
+                        Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+            } catch (Exception e) {
+                Toast.makeText(this, R.string.bk_backup_failed, Toast.LENGTH_LONG).show();
+                return;
+            }
+            android.net.Uri old = AutoBackup.treeUri(this);
+            if (old != null && !old.equals(uri)) releaseTree(old);
+            AutoBackup.setTree(this, uri);
+            refreshBackupFolderRow();
+            Toast.makeText(this, R.string.bk_folder_set, Toast.LENGTH_LONG).show();
+            AutoBackup.runDaily(this);
+        });
+        findViewById(R.id.btn_backup_folder).setOnClickListener(v -> {
+            if (AutoBackup.treeUri(this) == null) {
+                folderLauncher.launch(null);
+                return;
+            }
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle(R.string.bk_folder_title)
+                    .setItems(new CharSequence[]{getString(R.string.bk_folder_pick), getString(R.string.bk_folder_reset)}, (d, which) -> {
+                        if (which == 0) {
+                            folderLauncher.launch(null);
+                        } else {
+                            android.net.Uri old = AutoBackup.treeUri(this);
+                            if (old != null) releaseTree(old);
+                            AutoBackup.setTree(this, null);
+                            refreshBackupFolderRow();
+                        }
+                    })
+                    .show();
+        });
+        refreshBackupFolderRow();
+        findViewById(R.id.btn_share_backup).setOnClickListener(v -> shareBackup());
         findViewById(R.id.btn_clear_all).setOnClickListener(v -> confirmClearAll());
 
         findViewById(R.id.btn_cloud_files).setOnClickListener(v -> {
@@ -341,6 +386,37 @@ public class SettingsActivity extends AppCompatActivity {
     // -----------------------------------------------------------------
     // عن التطبيق
     // -----------------------------------------------------------------
+
+    private void releaseTree(android.net.Uri uri) {
+        try {
+            getContentResolver().releasePersistableUriPermission(uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        } catch (Exception ignored) {
+        }
+    }
+
+    private void refreshBackupFolderRow() {
+        String label = AutoBackup.treeLabel(this);
+        ((android.widget.TextView) findViewById(R.id.backup_folder_sub)).setText(label == null ? getString(R.string.bk_folder_default) : label);
+    }
+
+    private void shareBackup() {
+        executor.execute(() -> {
+            try {
+                java.io.File f = AutoBackup.createShareFile(this);
+                android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f);
+                runOnUiThread(() -> {
+                    Intent send = new Intent(Intent.ACTION_SEND);
+                    send.setType("application/zip");
+                    send.putExtra(Intent.EXTRA_STREAM, uri);
+                    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    startActivity(Intent.createChooser(send, getString(R.string.bk_share_title)));
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, R.string.bk_backup_failed, Toast.LENGTH_LONG).show());
+            }
+        });
+    }
 
     private void runBackup(android.net.Uri uri) {
         executor.execute(() -> {

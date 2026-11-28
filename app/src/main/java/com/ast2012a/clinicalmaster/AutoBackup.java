@@ -1,6 +1,10 @@
 package com.ast2012a.clinicalmaster;
 
+import android.content.ContentResolver;
 import android.content.Context;
+import android.database.Cursor;
+import android.net.Uri;
+import android.provider.DocumentsContract;
 import android.os.Environment;
 
 import java.io.File;
@@ -14,6 +18,88 @@ import java.util.Locale;
 
 final class AutoBackup {
     private static final int KEEP = 7;
+    private static final String PREFS = "auto_backup_prefs";
+    private static final String KEY_ENABLED = "enabled";
+
+    static boolean isEnabled(Context c) {
+        return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, true);
+    }
+
+    static void setEnabled(Context c, boolean on) {
+        c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ENABLED, on).apply();
+    }
+
+    private static final String KEY_TREE = "tree_uri";
+
+    static Uri treeUri(Context c) {
+        String s = c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_TREE, null);
+        return s == null ? null : Uri.parse(s);
+    }
+
+    static void setTree(Context c, Uri uri) {
+        c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putString(KEY_TREE, uri == null ? null : uri.toString()).apply();
+    }
+
+    static String treeLabel(Context c) {
+        Uri t = treeUri(c);
+        if (t == null) return null;
+        try {
+            String id = DocumentsContract.getTreeDocumentId(t);
+            int i = id.indexOf(':');
+            String path = i >= 0 ? id.substring(i + 1) : id;
+            return path.isEmpty() ? "/" : path;
+        } catch (Exception e) {
+            return t.getLastPathSegment();
+        }
+    }
+
+    private static boolean runToTree(Context app, Uri tree, String name) {
+        try {
+            ContentResolver cr = app.getContentResolver();
+            String rootId = DocumentsContract.getTreeDocumentId(tree);
+            Uri root = DocumentsContract.buildDocumentUriUsingTree(tree, rootId);
+            Uri children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, rootId);
+            List<String[]> found = new ArrayList<>();
+            try (Cursor q = cr.query(children, new String[]{DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                    DocumentsContract.Document.COLUMN_DISPLAY_NAME}, null, null, null)) {
+                if (q != null) while (q.moveToNext()) {
+                    String n = q.getString(1);
+                    if (n != null && n.startsWith("auto_") && n.endsWith(".zip")) found.add(new String[]{q.getString(0), n});
+                }
+            }
+            for (String[] f : found) if (f[1].equals(name)) return true;
+            Uri doc = DocumentsContract.createDocument(cr, root, "application/zip", name);
+            if (doc == null) return false;
+            try (java.io.OutputStream os = cr.openOutputStream(doc)) {
+                if (os == null) return false;
+                BackupManager.export(app, os);
+            }
+            found.add(new String[]{DocumentsContract.getDocumentId(doc), name});
+            Collections.sort(found, (a, b) -> b[1].compareTo(a[1]));
+            for (int i = KEEP; i < found.size(); i++) {
+                try {
+                    DocumentsContract.deleteDocument(cr, DocumentsContract.buildDocumentUriUsingTree(tree, found.get(i)[0]));
+                } catch (Exception ignored) {
+                }
+            }
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    static File createShareFile(Context c) throws java.io.IOException {
+        File dir = new File(c.getCacheDir(), "backup_share");
+        dir.mkdirs();
+        File[] old = dir.listFiles();
+        if (old != null) for (File f : old) f.delete();
+        File out = new File(dir, "my_phizyo_backup_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date()) + ".zip");
+        try (java.io.FileOutputStream os = new java.io.FileOutputStream(out)) {
+            BackupManager.export(c, os);
+        }
+        return out;
+    }
 
     private static File internalDir(Context c) {
         return new File(c.getFilesDir(), "auto_backup");
@@ -24,9 +110,13 @@ final class AutoBackup {
     }
 
     static void runDaily(Context c) {
+        if (!isEnabled(c)) return;
         Context app = c.getApplicationContext();
         new Thread(() -> {
             try {
+                String day0 = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
+                Uri tree = treeUri(app);
+                if (tree != null && runToTree(app, tree, "auto_" + day0 + ".zip")) return;
                 File dir = StorageAccess.granted(app) ? publicDir() : internalDir(app);
                 dir.mkdirs();
                 String day = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
