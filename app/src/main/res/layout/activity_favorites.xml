@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Standalone "Favorites" screen: top bar with back button + title and case count, and the list of favorite cases (same card as the main search results), or an empty state if there are no favorites yet. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"

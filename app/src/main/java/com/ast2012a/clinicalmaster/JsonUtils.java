@@ -9,13 +9,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * تحويل بين org.json (اللي تستخدمه Patient/CaseItem محليًا) و Map/List
- * (اللي يقبلها Firestore مباشرة عبر document.set(Object)). Firestore
- * لا يقبل JSONObject/JSONArray كنوع مباشر، فنحوّلها لهياكل عامة أولًا.
- */
 final class JsonUtils {
-
     private JsonUtils() {}
 
     static Map<String, Object> toMap(JSONObject o) {
@@ -45,7 +39,6 @@ final class JsonUtils {
         return value;
     }
 
-    /** يحوّل Map راجع من Firestore (getData()) رجوعًا لـ JSONObject متوافق مع fromJson() الحالية. */
     @SuppressWarnings("unchecked")
     static JSONObject fromMap(Map<String, Object> map) throws JSONException {
         JSONObject o = new JSONObject();
@@ -65,15 +58,10 @@ final class JsonUtils {
             return arr;
         }
         if (value == null) return JSONObject.NULL;
-        // Firestore يرجّع الأرقام الصحيحة كـ Long دايمًا؛ متوافق تمامًا مع
-        // optLong/optInt الموجودة في Patient.fromJson.
+
         return value;
     }
 
-    /** يحوّل نص تاريخ ISO-8601 (زي اللي يرجعه Cloudflare R2: "2026-09-21T10:00:00.000Z")
-     *  لميلي ثانية Unix، أو 0 لو النص فاضي/غير صالح. minSdk 24 هنا فمفيش
-     *  java.time.Instant.parse متاح بدون desugaring، فبنجرب صيغتين شائعتين
-     *  بـ SimpleDateFormat بدل كده. */
     static long parseIsoOrZero(String iso) {
         if (iso == null || iso.trim().isEmpty()) return 0;
         String[] patterns = {
@@ -87,7 +75,6 @@ final class JsonUtils {
                 sdf.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
                 return sdf.parse(iso).getTime();
             } catch (Exception ignored) {
-                // نجرّب الصيغة التالية
             }
         }
         return 0;

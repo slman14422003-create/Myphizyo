@@ -27,7 +27,6 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public final class Motion {
-
     public static final String PREFS = "settings_prefs";
     public static final String KEY_REDUCE_MOTION = "reduce_motion";
 

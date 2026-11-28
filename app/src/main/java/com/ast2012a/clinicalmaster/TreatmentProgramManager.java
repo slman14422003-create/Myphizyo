@@ -6,7 +6,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.io.BufferedReader;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -14,9 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/** تخزين برامج العلاج الفيزيائي محليًا، بنفس نمط تخزين الحالات المخصصة. */
 public class TreatmentProgramManager {
-
     static final String FILE = "treatment_programs.json";
 
     public static List<TreatmentProgram> loadPrograms(Context ctx) {
@@ -73,5 +70,4 @@ public class TreatmentProgramManager {
         for (TreatmentProgram t : list) if (!id.equals(t.id)) filtered.add(t);
         savePrograms(ctx, filtered);
     }
-
 }

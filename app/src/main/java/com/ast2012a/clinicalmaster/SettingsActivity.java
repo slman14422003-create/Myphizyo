@@ -21,9 +21,7 @@ import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Settings: language, theme, reminders, local backup and restore, local file library, about. */
 public class SettingsActivity extends AppCompatActivity {
-
     private static final String PREFS = "settings_prefs";
 
     private TextView themeValue;
@@ -61,7 +59,6 @@ public class SettingsActivity extends AppCompatActivity {
         TextView versionLabel = findViewById(R.id.settings_version_label);
         versionLabel.setText(getString(R.string.about_version, getVersionLabel()));
 
-        // عام
         findViewById(R.id.btn_language).setOnClickListener(v -> showLanguageDialog());
         findViewById(R.id.btn_theme_mode).setOnClickListener(v -> showThemeDialog());
         findViewById(R.id.btn_notif).setOnClickListener(v -> {
@@ -69,7 +66,6 @@ public class SettingsActivity extends AppCompatActivity {
             Motion.forward(this);
         });
 
-        // البيانات
         backupLauncher = registerForActivityResult(new ActivityResultContracts.CreateDocument("application/zip"), uri -> {
             if (uri != null) runBackup(uri);
         });
@@ -131,7 +127,6 @@ public class SettingsActivity extends AppCompatActivity {
             Motion.forward(this);
         });
 
-        // عن التطبيق
         findViewById(R.id.btn_about).setOnClickListener(v -> showAboutDialog());
         findViewById(R.id.btn_user_guide).setOnClickListener(v -> {
             startActivity(new Intent(this, UserGuideActivity.class));
@@ -177,10 +172,6 @@ public class SettingsActivity extends AppCompatActivity {
         refreshThemeRow();
         refreshNotifRow();
     }
-
-    // -----------------------------------------------------------------
-    // المظهر
-    // -----------------------------------------------------------------
 
     private void refreshLanguageRow() {
         languageValue.setText(LocaleManager.labelRes(LocaleManager.get(this)));
@@ -334,22 +325,12 @@ public class SettingsActivity extends AppCompatActivity {
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();
                     if (!modes[which].equals(current)) {
-                        // AppCompat recreates every open screen itself when the mode changes;
-                        // a second recreate() here made the switch run twice and look slow.
                         ThemeManager.setMode(this, modes[which]);
                     }
                 })
                 .setNegativeButton(Tr.s("إلغاء"), null)
                 .show();
     }
-
-    // -----------------------------------------------------------------
-    // Semo AI
-    // -----------------------------------------------------------------
-
-    // -----------------------------------------------------------------
-    // الإشعارات
-    // -----------------------------------------------------------------
 
     private SharedPreferences prefs() {
         return getSharedPreferences(PREFS, MODE_PRIVATE);
@@ -362,15 +343,10 @@ public class SettingsActivity extends AppCompatActivity {
         refreshNotifRow();
     }
 
-    /** The row only shows the state; the details are edited in NotificationSettingsActivity. */
     private void refreshNotifRow() {
         notifSwitch.setChecked(SessionReminder.isEnabled(this));
         notifStatus.setText(ReminderConfig.summary(this));
     }
-
-    // -----------------------------------------------------------------
-    // البيانات
-    // -----------------------------------------------------------------
 
     private void confirmClearAll() {
         new ClaudeDialog(this)
@@ -383,18 +359,6 @@ public class SettingsActivity extends AppCompatActivity {
                 .setNegativeButton(Tr.s("إلغاء"), null)
                 .show();
     }
-
-    // -----------------------------------------------------------------
-    // Local backup
-    // -----------------------------------------------------------------
-
-    // -----------------------------------------------------------------
-    // حساب النسخ السحابي (بريد + كلمة مرور)
-    // -----------------------------------------------------------------
-
-    // -----------------------------------------------------------------
-    // عن التطبيق
-    // -----------------------------------------------------------------
 
     private void releaseTree(android.net.Uri uri) {
         try {
@@ -491,8 +455,6 @@ public class SettingsActivity extends AppCompatActivity {
                 .show();
     }
 
-    /** اسم الإصدار الفعلي من معلومات الحزمة بدل رقم ثابت مكتوب باليد، حتى
-     *  يفضل دقيقًا تلقائيًا مع كل رفعة جديدة بدون تعديل يدوي في الكود. */
     private String getVersionLabel() {
         try {
             PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);

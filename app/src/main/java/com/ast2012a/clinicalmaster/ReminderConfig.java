@@ -5,12 +5,7 @@ import android.content.SharedPreferences;
 
 import java.util.Locale;
 
-/**
- * Stores the user's reminder settings (same prefs file and master key as before, so
- * existing users keep their 8:00 morning reminder until they change something).
- */
 final class ReminderConfig {
-
     private ReminderConfig() {}
 
     static final String PREFS = "settings_prefs";
@@ -38,7 +33,6 @@ final class ReminderConfig {
         return ctx.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** Settings as the planner needs them. {@code enabled} also requires the notification permission. */
     static ReminderPlanner.Config load(Context ctx) {
         SharedPreferences p = sp(ctx);
         ReminderPlanner.Config c = new ReminderPlanner.Config();
@@ -58,7 +52,6 @@ final class ReminderConfig {
         return c;
     }
 
-    /** Writes every field (the settings screen edits a Config and saves it here). */
     static void save(Context ctx, ReminderPlanner.Config c) {
         SharedPreferences.Editor e = sp(ctx).edit();
         e.putInt(K_COUNT, clamp(c.count, 1, 3));
@@ -91,7 +84,6 @@ final class ReminderConfig {
         sp(ctx).edit().putLong(K_LAST, ms).apply();
     }
 
-    /** Once-per-day guard for the overdue (type 1) and inactive (type 2) alerts. */
     static boolean alreadySentToday(Context ctx, int type, int dayKey) {
         return sp(ctx).getInt(type == 1 ? K_SENT_OVERDUE_DAY : K_SENT_INACTIVE_DAY, -1) == dayKey;
     }
@@ -104,7 +96,6 @@ final class ReminderConfig {
         return Math.max(lo, Math.min(hi, v));
     }
 
-    /** 12-hour clock with Latin digits and localized AM/PM, e.g. "8:00 AM" / "8:00 ص". */
     static String timeLabel(Context ctx, int minutesOfDay) {
         int h24 = (minutesOfDay / 60) % 24;
         int m = minutesOfDay % 60;
@@ -114,7 +105,6 @@ final class ReminderConfig {
                 + ctx.getString(h24 < 12 ? R.string.rm_am : R.string.rm_pm);
     }
 
-    /** One-line state for the Settings row, e.g. "On · 8:00 AM, 6:00 PM". */
     static String summary(Context ctx) {
         ReminderPlanner.Config c = load(ctx);
         if (!c.enabled) return ctx.getString(R.string.rm_summary_off);

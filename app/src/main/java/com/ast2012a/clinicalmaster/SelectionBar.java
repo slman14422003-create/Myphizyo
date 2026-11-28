@@ -32,17 +32,7 @@ import androidx.core.content.ContextCompat;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * شريط "قص / نسخ / لصق / تحديد الكل / مشاركة" خاص بالتطبيق بدل شريط النظام
- * (الذي كان يظهر ضيّقًا وملتصقًا بمقابض التحديد في الواجهة العربية).
- *
- * الفكرة: نُبقي وضع التحديد الأصلي (فتبقى مقابض السحب شغّالة) لكن نُفرغ قائمته
- * فيختفي شريط النظام، ونعرض بدله PopupWindow بأزرار عربية بتباعد مضبوط فوق التحديد.
- * يُركَّب تلقائيًا على كل EditText ونص قابل للتحديد داخل أي شاشة (Activity).
- * ملاحظة: النوافذ الحوارية (Dialog) غير مشمولة حاليًا.
- */
 final class SelectionBar {
-
     private SelectionBar() {}
 
     static void install(Application app) {
@@ -65,7 +55,7 @@ final class SelectionBar {
         TextView tv = (TextView) v;
         if (!(tv instanceof EditText) && !tv.isTextSelectable()) return;
         if (tv.getCustomSelectionActionModeCallback() instanceof Callback) return;
-        if (tv.getCustomSelectionActionModeCallback() != null) return; // لا نكسر شريطًا مخصصًا موجودًا
+        if (tv.getCustomSelectionActionModeCallback() != null) return;
         tv.setCustomSelectionActionModeCallback(new Callback(tv));
     }
 
@@ -91,7 +81,7 @@ final class SelectionBar {
 
         @Override
         public boolean onPrepareActionMode(ActionMode m, Menu menu) {
-            menu.clear(); // قائمة فارغة = شريط النظام لا يظهر، والمقابض تبقى
+            menu.clear();
             return true;
         }
 
@@ -105,8 +95,6 @@ final class SelectionBar {
             dismiss();
             mode = null;
         }
-
-        // ---------------------------------------------------------------- الواجهة
 
         private int dp(float v) {
             return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v,
@@ -169,7 +157,6 @@ final class SelectionBar {
             boolean allSelected = Math.min(tv.getSelectionStart(), tv.getSelectionEnd()) <= 0
                     && Math.max(tv.getSelectionStart(), tv.getSelectionEnd()) >= len;
 
-            // الإجراءات بنفس الترتيب القديم: قص، نسخ، لصق، تحديد الكل، مشاركة
             List<String> labels = new ArrayList<>();
             List<Runnable> actions = new ArrayList<>();
             if (editable && hasSel) {
@@ -197,7 +184,7 @@ final class SelectionBar {
                 labels.add(Tr.s("تحديد الكل"));
                 actions.add(() -> {
                     tv.onTextContextMenuItem(android.R.id.selectAll);
-                    // نعيد بناء الشريط ليعكس الحالة الجديدة
+
                     if (mode != null) show();
                 });
             }
@@ -209,7 +196,6 @@ final class SelectionBar {
             int n = labels.size();
             if (n == 0) return row;
 
-            // عرض متساوٍ لكل العناصر: الأعرض نصًا، بحد أدنى 56dp، وبحيث يتسع الشريط للشاشة
             Resources res = ctx.getResources();
             int hPad = res.getDimensionPixelSize(R.dimen.space_12);
             int minW = res.getDimensionPixelSize(R.dimen.selection_item_min_width);
@@ -219,7 +205,6 @@ final class SelectionBar {
             float sizePx = res.getDimension(R.dimen.text_body);
             int itemW = equalItemWidth(labels, sizePx, hPad, minW);
             if (itemW * n > avail) {
-                // لا يتسع بالحجم العادي: ننتقل لحجم الخط الأصغر من الرموز ثم نقيّد العرض بالمتاح
                 sizePx = res.getDimension(R.dimen.text_caption);
                 itemW = Math.min(equalItemWidth(labels, sizePx, hPad, minW), Math.max(minW, avail / n));
             }
@@ -294,9 +279,6 @@ final class SelectionBar {
             if (mode != null) mode.finish();
         }
 
-        // ---------------------------------------------------------------- الموضع
-
-        /** يحسب موضع الشريط (إحداثيات الشاشة) فوق بداية التحديد، أو تحته لو ما في مساحة. */
         private int[] computePosition() {
             Layout layout = tv.getLayout();
             int[] loc = new int[2];
@@ -328,7 +310,7 @@ final class SelectionBar {
             Rect vis = new Rect();
             tv.getWindowVisibleDisplayFrame(vis);
             if (y < vis.top + margin) {
-                y = bottomY + dp(44); // تحت التحديد مع ترك مجال لمقبض السحب
+                y = bottomY + dp(44);
             }
             return new int[]{x, y};
         }

@@ -9,9 +9,7 @@ import android.os.Bundle;
 import android.os.SystemClock;
 import android.view.WindowManager;
 
-/** قفل التطبيق (ببصمة/رمز الجهاز) ومنع لقطات الشاشة. اختياريان من الإعدادات. */
 public final class AppLock {
-
     public static final String KEY_LOCK = "app_lock";
     public static final String KEY_SECURE = "block_screenshots";
     private static final long RELOCK_AFTER_MS = 30_000L;
@@ -33,7 +31,7 @@ public final class AppLock {
 
     public static void setLockEnabled(Context c, boolean on) {
         c.getSharedPreferences(Motion.PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_LOCK, on).apply();
-        unlocked = true; // المستخدم داخل التطبيق الآن
+        unlocked = true;
     }
 
     public static void setSecureEnabled(Activity a, boolean on) {

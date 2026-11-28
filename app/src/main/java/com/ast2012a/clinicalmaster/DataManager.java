@@ -8,7 +8,6 @@ import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -21,30 +20,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * طبقة البيانات: تحميل قاعدة البيانات السريرية المدمجة مع التطبيق (أصول
- * assets)، إدارة الحالات المخصصة (تُحفظ في ملف JSON داخل تخزين التطبيق
- * الخاص)، ومحرك بحث مطابق تمامًا لخوارزمية البحث الأصلية (نفس الأوزان،
- * نفس المرادفات، نفس التطابق الضبابي لتصحيح الأخطاء الإملائية).
- */
 public class DataManager {
-
     private static List<JSONObject> userGuideCache;
-    // ملحوظة إصلاح "لاج" مربع البحث الرئيسي: allCases() كان يقرأ ملف
-    // custom_cases.json من القرص (فتح ملف + قراءة + تحليل JSON) في كل مرة،
-    // أي مع كل حرف يكتبه المستخدم في البحث، لأنه يعمل على UI thread. الحل:
-    // كاش بسيط بالذاكرة يُحدَّث فقط عند فعلي تغيير (إضافة/تعديل/حذف/مسح)،
-    // فبيقرأ القرص مرة واحدة فقط ثم يُعاد استخدامه.
+
     private static List<CaseItem> customCasesCache;
     private static String userGuideLang;
 
     static final String CUSTOM_FILE = "custom_cases.json";
 
-    // -----------------------------------------------------------------
-    // تحميل / حفظ
-    // -----------------------------------------------------------------
-
-    /** يحمّل دليل استخدام التطبيق (عربي أو إنجليزي حسب لغة الواجهة) من ملفات الأصول - بدون إنترنت. */
     public static List<JSONObject> loadUserGuide(Context ctx) {
         String lang = ctx.getResources().getConfiguration().getLocales().get(0).getLanguage();
         boolean english = !"ar".equals(lang);
@@ -118,10 +101,6 @@ public class DataManager {
         return new ArrayList<>(loadCustomCases(ctx));
     }
 
-    // -----------------------------------------------------------------
-    // إدارة الحالات المخصصة (إضافة / تعديل / حذف)
-    // -----------------------------------------------------------------
-
     public static CaseItem addCustomCase(Context ctx, CaseItem fields) {
         List<CaseItem> cases = loadCustomCases(ctx);
         fields.id = UUID.randomUUID().toString().substring(0, 12);
@@ -155,10 +134,6 @@ public class DataManager {
     public static void clearAllCustomCases(Context ctx) {
         saveCustomCases(ctx, new ArrayList<>());
     }
-
-    // -----------------------------------------------------------------
-    // محرك البحث (منقول بالكامل من منطق JS الأصلي في التطبيق)
-    // -----------------------------------------------------------------
 
     private static final Map<String, String[]> SYNONYMS = new HashMap<>();
     static {
@@ -204,10 +179,7 @@ public class DataManager {
         SYNONYMS.put("الرسغ", new String[]{"المعصم", "wrist", "النفق الرسغي", "carpal tunnel"});
         SYNONYMS.put("قاع الحوض", new String[]{"pelvic floor", "عضلات الحوض"});
         SYNONYMS.put("رباعية الرؤوس", new String[]{"quadriceps", "الفخذ الامامي"});
-        // إصلاح "ما يقدر يجاوب عن تيارات الجهاز": مرادفات "تيار" بمختلف
-        // صياغاتها الشائعة (سؤال عن نوع/أنواع تيار الجهاز، أو بالإنجليزي)
-        // عشان أي صياغة قريبة توصل لنفس مقال دليل التيارات في القاعدة حتى
-        // لو مش مطابقة حرفيًا لأي كلمة مفتاحية مُدرجة فيه.
+
         SYNONYMS.put("تيار", new String[]{"تيارات", "التيار", "التيارات", "current",
                 "electrical current", "نوع التيار", "انواع التيار", "الموجة الكهربائية"});
     }
@@ -221,10 +193,6 @@ public class DataManager {
         return text;
     }
 
-    /** كانت private - بقت مرئية على مستوى الحزمة (Package-private) عشان
-     *  same synonym logic as used by the search engine
-     *  ده في بحث مستندات السحابة كمان، بدل ما يفضل بحث تطابق نصي بسيط بلا
-     *  وعي بالمرادفات - نفس محرك البحث في كل أنحاء التطبيق. */
     static Set<String> expandWithSynonyms(String term) {
         Set<String> expanded = new HashSet<>();
         expanded.add(term);
@@ -344,10 +312,6 @@ public class DataManager {
             if (termMatched) matchedTerms++;
         }
 
-        // تحسين ذكاء البحث: تعزيز إضافي لو العبارة الكاملة اللي كتبها
-        // المستخدم (مش كلمة بمفردها) موجودة حرفيًا في العنوان أو ضمن إحدى
-        // الكلمات المفتاحية - ده بيرفع الحالة الأدق دلاليًا لأعلى النتائج
-        // حتى لو حالات تانية جمعت نفس عدد الكلمات المطابقة بالمصادفة.
         if (rawKeyword.length() > 2) {
             if (normTitle.contains(rawKeyword)) score += 40;
             for (String k : normKeywords) {
@@ -355,8 +319,6 @@ public class DataManager {
             }
         }
 
-        // تعزيز بسيط للحالات المفضّلة عند المستخدم - تظهر أولًا عند تساوي درجة
-        // التطابق مع حالات أخرى، دون أن تفسد ترتيب التطابق الدقيق نفسه.
         if (favoriteTitles != null && favoriteTitles.contains(item.title) && score > 0) {
             score += 4;
         }
@@ -371,7 +333,7 @@ public class DataManager {
     public static class SearchResult {
         public List<CaseItem> items;
         public boolean isFallback;
-        /** أقرب عنوان في قاعدة البيانات لو مفيش أي نتيجة على الإطلاق - "هل تقصد؟" */
+
         public String closestTitleSuggestion;
     }
 
@@ -417,11 +379,6 @@ public class DataManager {
         return result;
     }
 
-    /**
-     * لو محرك البحث مش لاقي أي تطابق نهائيًا، نبحث عن أقرب عنوان في القاعدة
-     * بمسافة Levenshtein (على مستوى الكلمات) عشان نقترح "هل تقصد؟" بدل ما
-     * نسيب المستخدم بشاشة فاضية بدون أي توجيه.
-     */
     private static String findClosestTitle(String normalizedKeyword, List<CaseItem> cases) {
         String bestTitle = null;
         int bestDist = Integer.MAX_VALUE;
@@ -444,7 +401,7 @@ public class DataManager {
                 }
             }
         }
-        // لا نقترح لو الفرق كبير جدًا (يبقى مش قريب فعلًا، اقتراح مضلل)
+
         if (bestTitle != null && bestDist <= Math.max(2, normalizedKeyword.length() / 2)) {
             return bestTitle;
         }

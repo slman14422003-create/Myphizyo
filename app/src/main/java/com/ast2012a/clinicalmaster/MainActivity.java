@@ -28,7 +28,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MainActivity extends AppCompatActivity {
-
     private TextInputEditText searchField;
     private View emptyHintContainer;
     private View resultsContainer;
@@ -554,7 +553,6 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openDetail(CaseItem item) {
-
         Intent i = new Intent(this, CaseDetailActivity.class);
         i.putExtra("case_id", item.id);
         i.putExtra("is_custom", item.custom);

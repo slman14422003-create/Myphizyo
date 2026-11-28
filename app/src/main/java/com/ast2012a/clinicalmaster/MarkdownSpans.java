@@ -14,7 +14,6 @@ import android.text.style.TypefaceSpan;
 import androidx.core.content.ContextCompat;
 
 final class MarkdownSpans {
-
     private MarkdownSpans() {}
 
     static CharSequence render(Context ctx, String raw) {

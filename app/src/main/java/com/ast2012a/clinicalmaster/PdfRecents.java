@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class PdfRecents {
-
     private static final int MAX = 12;
     private static final long MAX_COPY = 25L * 1024 * 1024;
 

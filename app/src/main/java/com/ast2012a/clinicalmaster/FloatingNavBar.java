@@ -36,7 +36,6 @@ import java.util.Arrays;
 import java.util.List;
 
 public class FloatingNavBar extends FrameLayout {
-
     public interface OnTabSelectedListener {
         void onTabSelected(int index, boolean fromUser);
 

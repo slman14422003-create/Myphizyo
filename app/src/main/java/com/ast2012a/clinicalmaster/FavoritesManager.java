@@ -8,13 +8,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/**
- * إدارة "الحالات المفضلة": نخزن مجموعة عناوين الحالات المفضّلة محليًا في
- * SharedPreferences (يعمل لكل من الحالات المدمجة والمخصصة لأن العنوان
- * فريد داخل قاعدة البيانات). لا حاجة لخادم أو قاعدة بيانات إضافية.
- */
 public class FavoritesManager {
-
     private static final String PREFS = "favorites_prefs";
     private static final String KEY_FAVORITES = "favorite_titles";
 

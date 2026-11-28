@@ -7,13 +7,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-/**
- * سجل آخر عمليات البحث (محليًا فقط) - يُعرض كاقتراحات سريعة في الشاشة
- * الرئيسية قبل ما المستخدم يكتب أي حاجة، لتسريع الوصول لأكثر الحالات
- * التي يبحث عنها المستخدم تكرارًا.
- */
 public class RecentSearchManager {
-
     private static final String PREFS = "recent_search_prefs";
     private static final String KEY_RECENT = "recent_queries";
     private static final int MAX_ITEMS = 6;

@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 final class OcrEngine {
-
     private static final float DPI_SCALE = 300f / 72f;
     private static final long MAX_PIXELS = 12_000_000L;
     private static String cachedKey;

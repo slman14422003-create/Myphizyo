@@ -33,7 +33,6 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-
     <TextView
         android:id="@+id/splash_rights"
         android:layout_width="wrap_content"

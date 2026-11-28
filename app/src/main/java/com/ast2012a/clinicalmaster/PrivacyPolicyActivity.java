@@ -10,12 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
-/**
- * شاشة سياسة الخصوصية: النص داخل res/layout/activity_privacy_policy.xml،
- * وهنا شريط الرجوع وزر التواصل مع المطوّر عبر واتساب.
- */
 public class PrivacyPolicyActivity extends AppCompatActivity {
-
     private static final String WHATSAPP_NUMBER = "963932934273";
 
     @Override

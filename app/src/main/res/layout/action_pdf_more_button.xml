@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "More" button in the same style as the round icon buttons (Phizyo.IconButton) used in other screen headers; opens popup_pdf_more_menu instead of the default Toolbar menu. -->
 <ImageButton xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/btn_pdf_more"
     style="@style/Phizyo.IconButton"

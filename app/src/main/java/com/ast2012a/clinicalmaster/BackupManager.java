@@ -14,7 +14,6 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import java.util.zip.ZipOutputStream;
 
-/** Full on-device backup: patient data files plus the document library, packed in one zip. */
 final class BackupManager {
     private static final String DATA = "data/";
     private static final String LIB = "library/";
@@ -72,7 +71,6 @@ final class BackupManager {
         zip.closeEntry();
     }
 
-    /** Validates and applies a backup. Throws IOException("invalid") when the file is not a valid backup. */
     static void restore(Context ctx, InputStream raw) throws IOException {
         List<String> dataNames = new ArrayList<>();
         List<byte[]> dataBytes = new ArrayList<>();

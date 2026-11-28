@@ -21,7 +21,6 @@ import java.util.Collections;
 import java.util.List;
 
 public class SchedulePanel {
-
     private static final int[] PALETTE = {
             R.color.primary_cyan, R.color.accent_green, R.color.accent_gold,
             R.color.accent_violet, R.color.accent_red

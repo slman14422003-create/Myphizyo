@@ -5,7 +5,6 @@ import android.graphics.Matrix;
 import android.graphics.RectF;
 
 final class PdfGeometry {
-
     final int rotation;
     final RectF crop;
 

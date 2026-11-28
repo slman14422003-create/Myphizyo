@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Privacy policy screen, redesigned in the Claude style: welcome header with a shield icon, then each section in a rounded card (icon + title + text). The text itself did not change. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -30,7 +29,6 @@
             android:paddingEnd="@dimen/space_16"
             android:paddingBottom="28dp">
 
-            <!-- Welcome header -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

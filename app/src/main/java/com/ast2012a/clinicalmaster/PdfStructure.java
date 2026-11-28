@@ -30,7 +30,6 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 final class PdfStructure {
-
     static final class Link {
         final RectF box;
         final int page;

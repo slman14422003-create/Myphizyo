@@ -17,7 +17,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class FormKit {
-
     private final Context ctx;
     private final LinearLayout root;
     private LinearLayout card;

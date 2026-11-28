@@ -7,7 +7,6 @@ import org.json.JSONArray;
 import org.json.JSONException;
 
 import java.io.BufferedReader;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -15,13 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * تخزين قائمة المرضى محليًا (ملف JSON داخل تخزين التطبيق الخاص)، بنفس
- * نمط تخزين الحالات المخصصة تمامًا في DataManager. كل عمليات الجلسات
- * والمدفوعات والربط تمر من هنا: تحميل ← تعديل مريض واحد ← حفظ.
- */
 public class PatientManager {
-
     static final String FILE = "patients.json";
     private static final String PREFS = "patients_prefs";
     private static final String KEY_CURRENCY = "currency";
@@ -93,9 +86,6 @@ public class PatientManager {
         savePatients(ctx, filtered);
     }
 
-    // ---------------------------------------------------------------- الجلسات
-
-    /** يضيف الجلسة أو يستبدل الموجودة بنفس المعرّف. */
     public static void saveSession(Context ctx, String patientId, Patient.Session session) {
         List<Patient> list = loadPatients(ctx);
         for (Patient p : list) {
@@ -128,8 +118,6 @@ public class PatientManager {
         }
     }
 
-    // -------------------------------------------------------------- المدفوعات
-
     public static void addPayment(Context ctx, String patientId, Patient.Payment payment) {
         List<Patient> list = loadPatients(ctx);
         for (Patient p : list) {
@@ -154,9 +142,6 @@ public class PatientManager {
         }
     }
 
-    // ------------------------------------------------------ البرامج المرتبطة
-
-    /** يربط برنامجًا بالمريض؛ يتجاهل التكرار. يعيد false لو كان مربوطًا مسبقًا. */
     public static boolean addAssignment(Context ctx, String patientId, Patient.Assignment a) {
         List<Patient> list = loadPatients(ctx);
         for (Patient p : list) {
@@ -185,8 +170,6 @@ public class PatientManager {
         }
     }
 
-    // ------------------------------------------------------------------ الموعد
-
     public static void setNextAppointment(Context ctx, String patientId, long millis) {
         List<Patient> list = loadPatients(ctx);
         for (Patient p : list) {
@@ -198,26 +181,10 @@ public class PatientManager {
         }
     }
 
-    // ---------------------------------------------------------- تأريض المساعد الذكي
-    // -----------------------------------------------------------------
-    // Semo AI بقى له حق الوصول لحالات المرضى (تشخيص، جلسات، تطور الألم،
-    // ملاحظات، البرامج المرتبطة) عشان يقدر فعلًا يساعد في متابعة حالة
-    // مريض معيّن أو يدي نظرة عامة على كل المرضى - لكن بشرط صارم: الاسم
-    // ورقم الهاتف ممنوع نهائيًا يوصلوا لأي نص بيتبعت لأي نموذج خارجي (حتى
-    // لو الووركر نفسه موثوق) - الطريقتين تحت أصلًا لا يقرآن الحقلين دول
-    // من كائن Patient نفسه إطلاقًا، فمفيش احتمال تسريب حتى بالخطأ.
-    // -----------------------------------------------------------------
-
-    /** حد أقصى لعدد المرضى المُرفَقين في نظرة عامة، تجنبًا لتضخيم الطلب
-     *  عند عيادات فيها عدد كبير من المرضى. */
-
-    // ------------------------------------------------------------------ العملة
-
     private static SharedPreferences prefs(Context ctx) {
         return ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** رمز العملة المعروض بجانب المبالغ (فارغ افتراضيًا: تُعرض الأرقام فقط). */
     public static String getCurrency(Context ctx) {
         return prefs(ctx).getString(KEY_CURRENCY, "");
     }

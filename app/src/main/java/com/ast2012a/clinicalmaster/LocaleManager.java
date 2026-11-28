@@ -11,7 +11,6 @@ import androidx.core.os.LocaleListCompat;
 import java.util.Locale;
 
 public final class LocaleManager {
-
     public static final String LANG_AR = "ar";
     public static final String LANG_EN = "en";
 

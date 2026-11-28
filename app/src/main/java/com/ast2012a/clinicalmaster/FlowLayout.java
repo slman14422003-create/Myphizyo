@@ -6,7 +6,6 @@ import android.view.View;
 import android.view.ViewGroup;
 
 public class FlowLayout extends ViewGroup {
-
     private int hGap;
     private int vGap;
 

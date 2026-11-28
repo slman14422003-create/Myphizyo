@@ -26,7 +26,6 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 final class PdfTranslator {
-
     static final int MAX_CHARS = 4000;
     static final int ERR_NONE = 0;
     static final int ERR_OFFLINE = 1;

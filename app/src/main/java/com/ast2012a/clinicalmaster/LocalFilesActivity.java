@@ -28,7 +28,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
-import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -38,7 +37,6 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** On-device document library: import from the system file manager, open, rename, share, delete. */
 public class LocalFilesActivity extends AppCompatActivity {
     private static final int SORT_DATE = 0;
     private static final int SORT_NAME = 1;

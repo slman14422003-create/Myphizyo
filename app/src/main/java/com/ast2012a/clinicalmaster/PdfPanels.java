@@ -24,7 +24,6 @@ import java.util.List;
 import java.util.concurrent.ExecutorService;
 
 final class PdfPanels {
-
     interface IntAction {
         void run(int value);
     }

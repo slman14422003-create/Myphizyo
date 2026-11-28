@@ -1,7 +1,6 @@
 package com.ast2012a.clinicalmaster;
 
 import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 final class Tr {

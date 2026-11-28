@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Case (protocol) details screen, fully redesigned. The title is now visible (android:title was ignored by MaterialToolbar so the bar looked empty) and the content is built in clear layers: title + device settings + pole mode + explanation + safety + actions, all aligned correctly. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"

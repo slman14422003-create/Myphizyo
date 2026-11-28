@@ -8,12 +8,9 @@ import android.view.View;
 import android.view.animation.Interpolator;
 import android.view.animation.PathInterpolator;
 
-/** أدوات واجهة صغيرة مشتركة بين الشاشات: تفاعل لمسي، حركات دخول/خروج، ومنع الضغط المزدوج. */
 public final class Ui {
-
     private Ui() {}
 
-    /** Resolves a theme color attribute (e.g. R.attr.cmPrimary) from the context's theme. */
     public static int attr(Context context, int attrRes) {
         android.util.TypedValue tv = new android.util.TypedValue();
         context.getTheme().resolveAttribute(attrRes, tv, true);
@@ -24,32 +21,15 @@ public final class Ui {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 
-    // =====================================================================
-    // منحنيات الحركة الموحّدة (Material motion): كل حركات التطبيق تستخدم نفس
-    // المنحنيات كي يشعر المستخدم بإيقاع واحد متناسق بدل حركات متفرقة.
-    // =====================================================================
-
-    /** الحركة القياسية: بداية سريعة ونهاية ناعمة. */
     private static final Interpolator STANDARD = new PathInterpolator(0.4f, 0f, 0.2f, 1f);
-    /** للعناصر الداخلة إلى الشاشة: تتباطأ عند الوصول. */
-    private static final Interpolator ENTER = new PathInterpolator(0f, 0f, 0.2f, 1f);
-    /** للعناصر الخارجة من الشاشة: تتسارع أثناء المغادرة. */
-    private static final Interpolator EXIT = new PathInterpolator(0.4f, 0f, 1f, 1f);
 
-    // =====================================================================
-    // تفاعل لمسي (press feedback) موحّد لأي عنصر قابل للضغط.
-    // التحسين: مقدار التصغير يتناسب عكسيًا مع حجم العنصر - الأزرار الصغيرة
-    // (أيقونات/نجوم) تصغر حتى 6% لتشعر بالضغط، أما البطاقات العريضة فتصغر
-    // نحو 2-3% فقط، فلا "ترتجّ" ولا تبدو مبالغًا فيها (كان التصغير ثابتًا
-    // 6% لكل شيء حتى البطاقات الكاملة العرض). الرجوع بارتداد خفيف بدل
-    // الارتداد القوي القديم الذي كان يظهر كاهتزاز.
-    // =====================================================================
+    private static final Interpolator ENTER = new PathInterpolator(0f, 0f, 0.2f, 1f);
+
+    private static final Interpolator EXIT = new PathInterpolator(0.4f, 0f, 1f, 1f);
 
     private static final float MIN_PRESS_SCALE = 0.94f;
     private static final float MAX_PRESS_SCALE = 0.98f;
 
-    /** يضيف حركة "ضغط" بصرية خفيفة (تصغير/تكبير) لأي View قابل للنقر، من
-     *  غير ما يمسّ أي OnClickListener مُركّب عليه سواء قبل أو بعد النداء. */
     public static void applyPressFeedback(final View view) {
         if (view == null) return;
         view.setOnTouchListener((v, event) -> {
@@ -78,13 +58,11 @@ public final class Ui {
                 default:
                     break;
             }
-            // نرجّع false دايمًا عشان الحدث يكمّل مساره الطبيعي لأي
-            // OnClickListener/OnLongClickListener مركّب على نفس الـ View.
+
             return false;
         });
     }
 
-    /** مقدار التصغير المناسب لحجم العنصر (الكبير يصغر أقل). */
     private static float pressScaleFor(View v) {
         int size = Math.max(v.getWidth(), v.getHeight());
         if (size <= 0) return MIN_PRESS_SCALE;
@@ -95,9 +73,6 @@ public final class Ui {
         return scale;
     }
 
-    /** نبضة صغيرة (pop) تُستخدم عند تبديل حالة (زي تفعيل نجمة المفضلة)
-     *  لإبراز التغيير بصريًا بدل ما يتغير الأيقونة فجأة بلا أي حركة،
-     *  مع اهتزاز لمسي خفيف (يحترم إعدادات الجهاز). */
     public static void popAnimation(final View view) {
         if (view == null) return;
         view.animate().cancel();
@@ -116,26 +91,17 @@ public final class Ui {
         tick(view);
     }
 
-    /** اهتزاز لمسي خفيف جدًا عند تبديل حالة (يحترم إعداد "ردود الفعل اللمسية" بالنظام). */
     public static void tick(View view) {
         if (view == null) return;
         try {
             view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK);
         } catch (Exception ignored) {
-            // بعض الأجهزة قد ترفض الاهتزاز - الحركة البصرية كافية.
         }
     }
-
-    // =====================================================================
-    // منع الضغط المزدوج: الضغط مرتين بسرعة على بطاقة/زر تنقّل كان يفتح
-    // نفس الشاشة مرتين (شاشتان فوق بعض + حركة انتقال متداخلة) وهو أوضح
-    // سبب لإحساس "التقطّع". نتجاهل أي نقرة تالية خلال فترة قصيرة.
-    // =====================================================================
 
     private static final long CLICK_GUARD_MS = 500;
     private static long lastGuardedClickAt = 0;
 
-    /** يرجّع true إذا كانت هذه النقرة تكرارًا سريعًا يجب تجاهله. */
     public static boolean isDoubleClick() {
         long now = SystemClock.elapsedRealtime();
         if (now - lastGuardedClickAt < CLICK_GUARD_MS) return true;
@@ -143,12 +109,6 @@ public final class Ui {
         return false;
     }
 
-    // =====================================================================
-    // إظهار/إخفاء ناعم: بدل تبديل setVisibility المفاجئ الذي يجعل المحتوى
-    // "يقفز"، نُظهر العنصر بتلاشي مع صعود بسيط، ونخفيه بتلاشي سريع.
-    // =====================================================================
-
-    /** يُظهر العنصر بتلاشي مع صعود بسيط (8dp). */
     public static void fadeIn(final View view, long durationMs) {
         if (view == null) return;
         view.animate().cancel();
@@ -163,7 +123,6 @@ public final class Ui {
                 .start();
     }
 
-    /** يُظهر العنصر بتلاشي فقط (بدون حركة عمودية) - مناسب للعناصر الكبيرة. */
     public static void fadeInPlain(final View view, long durationMs) {
         if (view == null) return;
         view.animate().cancel();
@@ -176,5 +135,4 @@ public final class Ui {
                 .setInterpolator(STANDARD)
                 .start();
     }
-
 }

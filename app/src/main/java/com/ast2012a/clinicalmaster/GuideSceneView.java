@@ -19,7 +19,6 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 public class GuideSceneView extends View {
-
     public interface Listener {
         void onTarget(int index);
     }
@@ -193,8 +192,6 @@ public class GuideSceneView extends View {
         setMeasuredDimension(w, h + Ui.dp(getContext(), 4));
     }
 
-    // ------------------------------------------------------------------
-
     private float ease(float t) {
         t = Math.max(0f, Math.min(1f, t));
         return t * t * (3f - 2f * t);
@@ -269,7 +266,6 @@ public class GuideSceneView extends View {
             if (listener != null) listener.onTarget(k);
         }
 
-        // screen background
         rect.set(ox, oy, ox + drawW, oy + sh);
         float corner = 6f * u;
         fill.setStyle(Paint.Style.FILL);
@@ -314,7 +310,6 @@ public class GuideSceneView extends View {
             drawEl(c, e, tmp, u, a);
         }
 
-        // highlight + badges + finger
         if (n > 0 && introP >= 1f) {
             if (k >= 0) {
                 El te = targetEl(k);
@@ -415,7 +410,6 @@ public class GuideSceneView extends View {
     }
 
     private void bar(Canvas c, RectF r, float from, float len, float cy, float h, int color) {
-        // horizontal bar measured from the start edge
         float l;
         float rr;
         if (rtl) {
@@ -675,10 +669,6 @@ public class GuideSceneView extends View {
             default:
         }
     }
-
-    // ------------------------------------------------------------------
-    // scenes (coordinates in a 100-unit wide screen, authored left-to-right)
-    // ------------------------------------------------------------------
 
     private static Scene build(String id) {
         Scene s;

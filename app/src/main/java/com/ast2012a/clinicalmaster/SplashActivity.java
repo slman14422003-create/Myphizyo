@@ -10,14 +10,7 @@ import android.view.animation.DecelerateInterpolator;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-/**
- * شاشة splash: علامة التطبيق (نفس أيقونة التطبيق) تُرسم بالحركة — شارة تقفز، خط نبضة
- * يُرسم، نجمة Semo AI تظهر مع موجة ضوء — ثم اسم التطبيق يصعد وحروفه تتقارب،
- * ثم اسم المطوّر. بعد اكتمال الحركة تنتقل لـ MainActivity بتلاشي مع تكبير خفيف.
- * ألوان الخلفية تتبع الوضع الليلي/النهاري (Theme.ClinicalMaster.Splash).
- */
 public class SplashActivity extends AppCompatActivity {
-
     private static final long REVEAL_MS = 1700;
     private static final long AUTO_NAVIGATE_DELAY_MS = 2250;
 
@@ -75,7 +68,6 @@ public class SplashActivity extends AppCompatActivity {
                 }).start();
     }
 
-    /** Intro first on a fresh install; the terms step alone when the terms version changed; otherwise Main. */
     private Intent nextScreen() {
         if (!OnboardingActivity.isDone(this)) return new Intent(this, OnboardingActivity.class);
         if (!Ownership.isAccepted(this)) {

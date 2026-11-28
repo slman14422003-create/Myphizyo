@@ -25,13 +25,7 @@ import androidx.core.app.ActivityCompat;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
-/**
- * Reminder settings: master switch, alerts per day and their times, a reminder before each session,
- * allowed weekdays, quiet hours, and the three reminder types. Every change is saved at once and the
- * next alarm is set again.
- */
 public class NotificationSettingsActivity extends AppCompatActivity {
-
     private LinearLayout container;
     private ReminderPlanner.Config cfg;
     private ActivityResultLauncher<String> permissionLauncher;
@@ -63,12 +57,10 @@ public class NotificationSettingsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // also refreshes the exact-alarm row after coming back from the system screen
+
         render();
         ReminderEngine.reschedule(this);
     }
-
-    // ------------------------------------------------------------------ state
 
     private boolean hasNotificationPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -95,8 +87,6 @@ public class NotificationSettingsActivity extends AppCompatActivity {
         render();
     }
 
-    // ---------------------------------------------------------------- building
-
     private void render() {
         cfg = ReminderConfig.load(this);
         container.removeAllViews();
@@ -122,7 +112,6 @@ public class NotificationSettingsActivity extends AppCompatActivity {
         container.addView(master);
         if (!masterOn()) return;
 
-        // ---- when
         container.addView(sectionLabel(getString(R.string.rm_sec_when)));
         LinearLayout when = group();
 
@@ -195,7 +184,6 @@ public class NotificationSettingsActivity extends AppCompatActivity {
         }
         container.addView(when);
 
-        // ---- types
         container.addView(sectionLabel(getString(R.string.rm_sec_types)));
         LinearLayout types = group();
         types.addView(switchRow(0, getString(R.string.rm_type_today), getString(R.string.rm_type_today_sub),
@@ -224,11 +212,8 @@ public class NotificationSettingsActivity extends AppCompatActivity {
             Intent i = new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + getPackageName()));
             startActivity(i);
         } catch (RuntimeException e) {
-            // some devices do not have this screen; nothing else to do
         }
     }
-
-    // --------------------------------------------------------------- pickers
 
     private interface IntConsumer {
         void accept(int value);
@@ -238,8 +223,6 @@ public class NotificationSettingsActivity extends AppCompatActivity {
         new TimePickerDialog(this, (view, h, m) -> onPicked.accept(h * 60 + m),
                 minutes / 60, minutes % 60, DateFormat.is24HourFormat(this)).show();
     }
-
-    // ----------------------------------------------------------------- views
 
     private LinearLayout group() {
         LinearLayout g = new LinearLayout(this, null, 0, R.style.Settings_Group);
@@ -391,7 +374,6 @@ public class NotificationSettingsActivity extends AppCompatActivity {
         return row;
     }
 
-    /** Seven day chips in the app's week order (Saturday first). */
     private View daysRow() {
         int[] names = {R.string.rm_d1, R.string.rm_d2, R.string.rm_d3, R.string.rm_d4,
                 R.string.rm_d5, R.string.rm_d6, R.string.rm_d7};

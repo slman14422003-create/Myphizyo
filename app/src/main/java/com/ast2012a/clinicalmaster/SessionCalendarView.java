@@ -15,7 +15,6 @@ import java.util.List;
 import java.util.Locale;
 
 public class SessionCalendarView extends View {
-
     public interface OnDayClickListener {
         void onDayClick(long dayStart);
     }

@@ -10,9 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
-/** Terms and conditions screen, same structure as PrivacyPolicyActivity. Text lives in the layout and terms_ui.xml. */
 public class TermsActivity extends AppCompatActivity {
-
     private static final String WHATSAPP_NUMBER = "963932934273";
 
     @Override

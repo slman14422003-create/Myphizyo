@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- First-run welcome and quick setup (shown once after the splash): welcome with the animated app mark, language choice, three short feature slides. The pages are built in OnboardingActivity; this file holds the fixed chrome (skip, dots, button). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/ob_root"
     android:layout_width="match_parent"

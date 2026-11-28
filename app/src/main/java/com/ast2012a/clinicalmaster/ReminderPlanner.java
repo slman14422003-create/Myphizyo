@@ -6,29 +6,22 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Pure planning logic for reminders (no Android classes, so it can be unit-tested on the JVM).
- * Given the user's settings and a source of appointments, it lists every alert that should
- * fire inside a time window. ReminderEngine fires them and schedules the next alarm.
- */
 final class ReminderPlanner {
-
     private ReminderPlanner() {}
 
-    static final int KIND_SLOT = 1;    // daily alert at a user-chosen time
-    static final int KIND_BEFORE = 2;  // alert N minutes before a session
+    static final int KIND_SLOT = 1;
+    static final int KIND_BEFORE = 2;
 
-    /** Immutable-by-convention copy of the user's reminder settings. */
     static final class Config {
         boolean enabled;
-        /** Alerts per day: 1, 2 or 3. */
+
         int count = 1;
-        /** Minutes since midnight for alert 1..3. */
+
         int[] slotMin = {8 * 60, 13 * 60, 18 * 60};
         boolean beforeOn;
-        /** 15, 30 or 60. */
+
         int beforeMin = 30;
-        /** Bit (Calendar.DAY_OF_WEEK - 1) per allowed weekday. */
+
         int daysMask = 0x7F;
         boolean quietOn;
         int quietStart = 22 * 60;
@@ -45,7 +38,7 @@ final class ReminderPlanner {
     static final class Appt {
         final String patientId;
         final String name;
-        /** Minutes since midnight of the appointment day. */
+
         final int minutes;
 
         Appt(String patientId, String name, int minutes) {
@@ -55,7 +48,6 @@ final class ReminderPlanner {
         }
     }
 
-    /** Supplies the sessions that happen on the day starting at dayStartMs. */
     interface AppointmentSource {
         List<Appt> on(long dayStartMs);
     }
@@ -63,11 +55,11 @@ final class ReminderPlanner {
     static final class Event {
         final long at;
         final int kind;
-        /** 0..2 for KIND_SLOT. */
+
         final int slot;
         final String patientId;
         final String name;
-        /** Appointment start (millis) for KIND_BEFORE. */
+
         final long sessionAt;
 
         Event(long at, int kind, int slot, String patientId, String name, long sessionAt) {
@@ -117,12 +109,10 @@ final class ReminderPlanner {
         return c.getTimeInMillis();
     }
 
-    /** All events with fromExclusive < time <= toInclusive, sorted by time. */
     static List<Event> plan(Config c, AppointmentSource src, long fromExclusive, long toInclusive) {
         List<Event> out = new ArrayList<>();
         if (c == null || !c.enabled || !c.anyType() || toInclusive <= fromExclusive) return out;
 
-        // start one day early: a "before session" alert can fall on the previous day
         Calendar cur = Calendar.getInstance();
         cur.setTimeInMillis(dayStart(fromExclusive));
         cur.add(Calendar.DAY_OF_YEAR, -1);
@@ -167,7 +157,6 @@ final class ReminderPlanner {
         return out;
     }
 
-    /** First event strictly after `after`, searching up to `days` days ahead; null if none. */
     static Event next(Config c, AppointmentSource src, long after, int days) {
         List<Event> list = plan(c, src, after, after + days * 86_400_000L);
         return list.isEmpty() ? null : list.get(0);

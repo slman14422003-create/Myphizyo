@@ -32,7 +32,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class PdfExport {
-
     private PdfExport() {
     }
 

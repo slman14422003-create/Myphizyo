@@ -4,18 +4,7 @@ import java.util.Calendar;
 import java.util.Locale;
 import java.util.Random;
 
-/**
- * يبني عبارة ترحيب قصيرة تظهر أسفل عنوان الشاشة الرئيسية مباشرة، بدل
- * النص الثابت القديم ("دليل جهاز AST-2012A · مساعد العلاج الطبيعي
- * الشامل") اللي كان بيربك المستخدم لأنه بيوحي إن التطبيق مرتبط حصريًا
- * بجهاز معيّن باسم غريب، رغم إن اسم المنتج الفعلي هو Phizyo بس.
- *
- * العبارة تتغيّر حسب وقت اليوم (صباح/بعد الظهر/مساء/ليل) وتُختار عشوائيًا
- * من مجموعة صياغات مختلفة لكل فترة - فتبان مختلفة غالبًا في كل مرة يُفتح
- * فيها التطبيق بدل نص جامد ثابت مكرر.
- */
 public final class GreetingProvider {
-
     private GreetingProvider() {}
 
     private static final String[] MORNING = {
@@ -64,7 +53,6 @@ public final class GreetingProvider {
             "Working late? Check tomorrow's sessions.",
     };
 
-    /** يختار عبارة عشوائية مناسبة لوقت اليوم الحالي على جهاز المستخدم. */
     public static String randomGreeting() {
         int hour = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
         String[] pool;

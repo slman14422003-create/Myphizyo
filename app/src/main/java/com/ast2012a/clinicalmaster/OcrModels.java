@@ -13,7 +13,6 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 final class OcrModels {
-
     private static final String BASE = "https://huggingface.co/lm-kit/tessdata-best/resolve/75169ec3b1830a3e7e80cfa25bd88c5c2dfb4cf4/";
 
     private static final String MIRROR = "https://hf-mirror.com/lm-kit/tessdata-best/resolve/75169ec3b1830a3e7e80cfa25bd88c5c2dfb4cf4/";

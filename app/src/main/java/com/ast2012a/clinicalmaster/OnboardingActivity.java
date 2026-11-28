@@ -4,7 +4,6 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.view.Gravity;
@@ -28,24 +27,21 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * واجهة الترحيب ومعالج الإعداد لأول مرة (تظهر مرة واحدة بعد شاشة splash وتُخزَّن محليًا):
- * ترحيب بعلامة التطبيق المتحركة، اختيار اللغة، ثم ثلاث شرائح سريعة بميزات التطبيق.
- * الانتقال بحركة انزلاق قصيرة (تتبع اتجاه اللغة) أو بالسحب.
- */
 public class OnboardingActivity extends AppCompatActivity {
-
     private static final String PREFS = "onboarding_prefs";
     private static final String KEY_DONE = "done";
     private static final String STATE_STEP = "step";
     private static final String STATE_AGREED = "agreed";
-    /** Launched only to ask for (re)acceptance of the terms: a single step, no skip. */
+
     static final String EXTRA_TERMS_ONLY = "terms_only";
+    private static final String STATE_RESTORE = "restore_step";
     private static final int PAGE_TERMS = 99;
+    private static final int PAGE_RESTORE = 98;
     private static final int[] ORDER_FULL = {0, 1, 2, 3, PAGE_TERMS, 4};
+    private static final int[] ORDER_WITH_RESTORE = {0, 1, PAGE_RESTORE, 2, 3, PAGE_TERMS, 4};
     private static final int[] ORDER_TERMS_ONLY = {PAGE_TERMS};
     private static final long ANIM_MS = 280;
-    /** Emphasized decelerate: quick start, long soft landing (the standard "smooth" curve). */
+
     private static final Interpolator EASE = new PathInterpolator(0.2f, 0f, 0f, 1f);
 
     public static boolean isDone(Context c) {
@@ -64,6 +60,11 @@ public class OnboardingActivity extends AppCompatActivity {
     private int step = 0;
     private int[] order = ORDER_FULL;
     private boolean agreed = false;
+    private boolean lastStorageGranted;
+    private final androidx.activity.result.ActivityResultLauncher<String[]> restorePicker =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), uri -> {
+                if (uri != null) RestoreKit.confirm(this, uri);
+            });
     private boolean animating = false;
     private GestureDetector swipe;
     private View currentPage;
@@ -74,13 +75,16 @@ public class OnboardingActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (!getIntent().getBooleanExtra(EXTRA_TERMS_ONLY, false)
-                && !getSharedPreferences("restore_prefs", MODE_PRIVATE).getBoolean("offered", false)) {
-            getSharedPreferences("restore_prefs", MODE_PRIVATE).edit().putBoolean("offered", true).commit();
-            getWindow().getDecorView().post(() -> startActivity(new Intent(this, RestoreActivity.class)));
-        }
         setContentView(R.layout.activity_onboarding);
-        if (getIntent().getBooleanExtra(EXTRA_TERMS_ONLY, false)) order = ORDER_TERMS_ONLY;
+        if (getIntent().getBooleanExtra(EXTRA_TERMS_ONLY, false)) {
+            order = ORDER_TERMS_ONLY;
+        } else {
+            boolean withRestore = savedInstanceState != null
+                    ? savedInstanceState.getBoolean(STATE_RESTORE, false)
+                    : RestoreKit.needed(this);
+            order = withRestore ? ORDER_WITH_RESTORE : ORDER_FULL;
+        }
+        lastStorageGranted = StorageAccess.granted(this);
         agreed = Ownership.isAccepted(this);
         if (savedInstanceState != null) {
             step = savedInstanceState.getInt(STATE_STEP, 0);
@@ -95,7 +99,7 @@ public class OnboardingActivity extends AppCompatActivity {
         Ui.applyPressFeedback(nextBtn);
 
         nextBtn.setOnClickListener(v -> goTo(step + 1));
-        // Skip never bypasses the terms: it jumps to the terms step until they are accepted.
+
         skipBtn.setOnClickListener(v -> {
             if (agreed) finishSetup();
             else goTo(termsIndex());
@@ -105,7 +109,7 @@ public class OnboardingActivity extends AppCompatActivity {
             @Override
             public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
                 if (e1 == null || Math.abs(vx) < 900 || Math.abs(vx) < Math.abs(vy) * 1.5f) return false;
-                // الاتجاه "للأمام" هو السحب نحو بداية الاتجاه المعاكس لاتجاه اللغة
+
                 boolean forward = isRtl() ? vx > 0 : vx < 0;
                 goTo(forward ? step + 1 : step - 1);
                 return true;
@@ -130,6 +134,17 @@ public class OnboardingActivity extends AppCompatActivity {
         super.onSaveInstanceState(out);
         out.putInt(STATE_STEP, step);
         out.putBoolean(STATE_AGREED, agreed);
+        out.putBoolean(STATE_RESTORE, order == ORDER_WITH_RESTORE);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        boolean granted = StorageAccess.granted(this);
+        if (granted != lastStorageGranted) {
+            lastStorageGranted = granted;
+            if (step < order.length && order[step] == PAGE_RESTORE && content != null) showPage(step, 0);
+        }
     }
 
     @Override
@@ -149,8 +164,6 @@ public class OnboardingActivity extends AppCompatActivity {
         return getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
     }
 
-    // ------------------------------------------------------------------ التنقل
-
     private int termsIndex() {
         for (int i = 0; i < order.length; i++) if (order[i] == PAGE_TERMS) return i;
         return 0;
@@ -161,8 +174,8 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private void goTo(int target) {
-        if (animating) finishTransition(true); // a fast second tap settles the first move, never gets lost
-        // Moving forward past the terms step (or finishing) needs the agreement.
+        if (animating) finishTransition(true);
+
         if (target > step && !agreed && target > termsIndex()
                 || target >= order.length && !agreed) {
             if (atTermsStep()) {
@@ -185,12 +198,11 @@ public class OnboardingActivity extends AppCompatActivity {
 
     private void finishSetup() {
         if (!agreed) {
-            // defensive: nothing may finish the setup without the terms being accepted
             if (!atTermsStep()) goTo(termsIndex());
             return;
         }
         Ownership.accept(this);
-        if (order == ORDER_FULL) markDone(this); // terms-only launches must not skip the intro pages
+        if (order != ORDER_TERMS_ONLY) markDone(this);
         startActivity(new Intent(this, MainActivity.class));
         Motion.fade(this);
         finish();
@@ -205,7 +217,6 @@ public class OnboardingActivity extends AppCompatActivity {
         try {
             built = buildPage(index);
         } catch (Throwable t) {
-            // a page that fails to build must never stop the setup: show a plain welcome instead
             LinearLayout col = column();
             add(col, text(R.string.ob_welcome_title, 22, R.color.text_primary, true, false), 0);
             built = col;
@@ -226,16 +237,15 @@ public class OnboardingActivity extends AppCompatActivity {
             return;
         }
 
-        // "forward" slides against the reading direction
         final float shift = Ui.dp(this, 48) * dir * (isRtl() ? -1 : 1);
         leavingPage = old;
         animating = true;
         page.setAlpha(0f);
         page.setTranslationX(shift);
-        // hardware layers keep the slide on the GPU: no re-drawing of the children on every frame
+
         page.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         old.setLayerType(View.LAYER_TYPE_HARDWARE, null);
-        // start only after the new page has been measured and laid out, so the first frames are not lost
+
         runWhenLaidOut(page, () -> {
             if (isFinishing() || isDestroyed() || currentPage != page) return;
             page.animate().alpha(1f).translationX(0f).setDuration(ANIM_MS).setInterpolator(EASE).start();
@@ -248,7 +258,6 @@ public class OnboardingActivity extends AppCompatActivity {
         });
     }
 
-    /** Ends a running slide at once (or normally): removes the old page, resets layers and transforms. */
     private void finishTransition(boolean forced) {
         if (!animating && leavingPage == null) return;
         View old = leavingPage;
@@ -288,7 +297,6 @@ public class OnboardingActivity extends AppCompatActivity {
         });
     }
 
-    /** Hides the items before the first frame (no flash of finished content that then fades out and in). */
     private void prepareItems(View page, boolean motion) {
         if (!motion || !(page instanceof ViewGroup)) return;
         ViewGroup g = (ViewGroup) page;
@@ -300,7 +308,6 @@ public class OnboardingActivity extends AppCompatActivity {
         }
     }
 
-    /** Staggered rise of the page items, running together with the slide instead of after it. */
     private void revealItems(View page, long baseDelay, boolean motion) {
         if (!(page instanceof ViewGroup)) return;
         ViewGroup g = (ViewGroup) page;
@@ -331,7 +338,6 @@ public class OnboardingActivity extends AppCompatActivity {
         }
     }
 
-    /** Gentle floating of the page icon; stopped whenever the page changes or the screen closes. */
     private void startIdle() {
         if (floatTarget == null || !Motion.animationsEnabled(this)) return;
         ObjectAnimator a = ObjectAnimator.ofFloat(floatTarget, View.TRANSLATION_Y,
@@ -355,7 +361,7 @@ public class OnboardingActivity extends AppCompatActivity {
         nextBtn.setText(last ? R.string.ob_start : R.string.ob_next);
         boolean gated = atTermsStep() && !agreed;
         nextBtn.setAlpha(gated ? 0.45f : 1f);
-        // no skip on the last step, on the terms step itself, or when launched for terms only
+
         skipBtn.setVisibility(last || atTermsStep() || order.length == 1 ? View.INVISIBLE : View.VISIBLE);
         dots.setVisibility(order.length == 1 ? View.INVISIBLE : View.VISIBLE);
         for (int i = 0; i < dots.getChildCount(); i++) {
@@ -403,8 +409,6 @@ public class OnboardingActivity extends AppCompatActivity {
         return g;
     }
 
-    // ------------------------------------------------------------------ الصفحات
-
     private LinearLayout column() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
@@ -440,6 +444,8 @@ public class OnboardingActivity extends AppCompatActivity {
                 return languagePage();
             case PAGE_TERMS:
                 return termsPage();
+            case PAGE_RESTORE:
+                return restorePage();
             case 2:
                 return featurePage(R.drawable.ic_book, R.string.ob_f1_title,
                         R.string.ob_f1_1, R.string.ob_f1_2, R.string.ob_f1_3);
@@ -452,7 +458,6 @@ public class OnboardingActivity extends AppCompatActivity {
         }
     }
 
-    /** نفس علامة splash المتحركة (أيقونة التطبيق) داخل هالة ناعمة فوق اسم التطبيق. */
     private View welcomePage() {
         LinearLayout col = column();
         if (mark != null) mark.stop();
@@ -512,7 +517,7 @@ public class OnboardingActivity extends AppCompatActivity {
             Ui.applyPressFeedback(card);
             card.setOnClickListener(v -> {
                 if (code.equals(LocaleManager.get(this))) return;
-                // تغيير اللغة يعيد إنشاء الشاشة؛ الخطوة الحالية محفوظة وتُستعاد
+
                 LocaleManager.set(this, code);
             });
             add(col, card, i == 0 ? 22 : 10);
@@ -520,7 +525,6 @@ public class OnboardingActivity extends AppCompatActivity {
         return col;
     }
 
-    /** Terms step: short summary, link to the full text, and the "I agree" checkbox that gates Next/Start. */
     private View termsPage() {
         LinearLayout col = column();
         FrameLayout badge = new FrameLayout(this);
@@ -579,6 +583,39 @@ public class OnboardingActivity extends AppCompatActivity {
             refreshChrome();
         });
         add(col, row, 14);
+        return col;
+    }
+
+    private View restorePage() {
+        LinearLayout col = column();
+        FrameLayout halo = new FrameLayout(this);
+        halo.setTag("ob_item");
+        halo.setBackgroundResource(R.drawable.bg_hero_halo);
+        FrameLayout badge = new FrameLayout(this);
+        badge.setBackgroundResource(R.drawable.bg_icon_tint_soft);
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.drawable.ic_refresh);
+        icon.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmAccent)));
+        int pad = Ui.dp(this, 22);
+        icon.setPadding(pad, pad, pad, pad);
+        badge.addView(icon, new FrameLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 96)));
+        FrameLayout.LayoutParams blp = new FrameLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 96));
+        blp.gravity = Gravity.CENTER;
+        halo.addView(badge, blp);
+        floatTarget = badge;
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(Ui.dp(this, 150), Ui.dp(this, 150));
+        hlp.gravity = Gravity.CENTER_HORIZONTAL;
+        col.addView(halo, hlp);
+
+        add(col, text(R.string.rs_title, 26, R.color.text_primary, true, false), 10);
+        add(col, text(R.string.rs_sub, 14, R.color.text_secondary, false, false), 10);
+        boolean first = true;
+        for (View row : RestoreKit.rows(this, restorePicker)) {
+            row.setTag("ob_item");
+            add(col, row, first ? 20 : 10);
+            first = false;
+        }
+        add(col, text(R.string.ob_restore_hint, 12.5f, R.color.text_tertiary, false, false), 16);
         return col;
     }
 

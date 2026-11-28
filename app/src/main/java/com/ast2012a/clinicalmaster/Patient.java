@@ -10,54 +10,41 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 
-/**
- * ملف المريض: البيانات الأساسية + سجل الجلسات + المدفوعات + البروتوكولات
- * والبرامج المرتبطة. التخزين متوافق للخلف: الحقول الجديدة اختيارية عند القراءة
- * (ملفات patients.json القديمة تُقرأ بدون أي مشكلة).
- */
 public class Patient {
-
     public String id;
     public String name = "";
     public String phone = "";
     public String notes = "";
     public long createdAt;
 
-    /** 0 = غير محدد */
     public int age;
-    /** "ذكر" أو "أنثى" أو "" */
+
     public String gender = "";
-    /** الشكوى الرئيسية / التشخيص */
+
     public String diagnosis = "";
-    /** سعر الجلسة الافتراضي (0 = غير محدد) */
+
     public double sessionFee;
-    /** موعد الجلسة القادمة بالميلي ثانية (0 = غير محدد) */
+
     public long nextAppointment;
 
-    /** أيام الجلسات الأسبوعية: bit (Calendar.DAY_OF_WEEK - 1) لكل يوم (0 = غير محدد). */
     public int sessionDaysMask;
-    /** وقت الجلسة المعتاد بالدقائق منذ منتصف الليل (-1 = غير محدد). */
+
     public int sessionTimeMin = -1;
 
     public List<Session> sessions = new ArrayList<>();
     public List<Payment> payments = new ArrayList<>();
     public List<Assignment> assignments = new ArrayList<>();
 
-    // =====================================================================
-    // أنواع فرعية
-    // =====================================================================
-
-    /** جلسة علاج واحدة. */
     public static class Session {
         public String id;
         public long date;
-        /** عنوان البروتوكول المستخدم (نص حر أو عنوان حالة موجودة) */
+
         public String protocol = "";
         public int durationMin;
-        /** شدة الألم 0-10 قبل/بعد الجلسة، -1 = غير مسجّلة */
+
         public int painBefore = -1;
         public int painAfter = -1;
-        /** المبلغ المستحق عن هذه الجلسة */
+
         public double fee;
         public String notes = "";
 
@@ -99,7 +86,6 @@ public class Patient {
         }
     }
 
-    /** دفعة مالية مستلمة من المريض. */
     public static class Payment {
         public String id;
         public long date;
@@ -132,7 +118,6 @@ public class Patient {
         }
     }
 
-    /** برنامج علاج (أو حالة) مرتبط بالمريض يدويًا. */
     public static class Assignment {
         public static final String TYPE_PROGRAM = "program";
 
@@ -172,10 +157,6 @@ public class Patient {
             return o;
         }
     }
-
-    // =====================================================================
-    // JSON
-    // =====================================================================
 
     static String newId() {
         return UUID.randomUUID().toString().substring(0, 12);
@@ -253,15 +234,6 @@ public class Patient {
         return o;
     }
 
-    // =====================================================================
-    // حسابات مشتقة
-    // =====================================================================
-
-    // =====================================================================
-    // جدول الجلسات الأسبوعي (أيام + وقت)
-    // =====================================================================
-
-    /** ترتيب عرض الأيام (الأسبوع العربي): السبت أولًا ثم الجمعة آخرًا. */
     public static final int[] WEEK_ORDER = {
             java.util.Calendar.SATURDAY, java.util.Calendar.SUNDAY, java.util.Calendar.MONDAY,
             java.util.Calendar.TUESDAY, java.util.Calendar.WEDNESDAY, java.util.Calendar.THURSDAY,
@@ -282,7 +254,6 @@ public class Patient {
         return sessionDaysMask != 0;
     }
 
-    /** مثال: "السبت · الثلاثاء · 5:00 م" أو "" لو لا يوجد جدول. */
     public String scheduleLabel() {
         if (!hasSchedule()) return "";
         StringBuilder sb = new StringBuilder();
@@ -295,10 +266,6 @@ public class Patient {
         return sb.toString();
     }
 
-    /**
-     * أقرب جلسة قادمة حسب الجدول الأسبوعي (بالميلي ثانية)، أو 0 لو لا يوجد جدول.
-     * لو لم يُحدَّد وقت نعتبر اليوم كله صالحًا (تُرجَع بداية اليوم).
-     */
     public long nextScheduledSession(long now) {
         if (!hasSchedule()) return 0;
         for (int d = 0; d <= 7; d++) {
@@ -315,14 +282,13 @@ public class Patient {
             } else {
                 c.set(java.util.Calendar.HOUR_OF_DAY, 0);
                 c.set(java.util.Calendar.MINUTE, 0);
-                // اليوم نفسه ما زال صالحًا (لا وقت محدد)، والأيام التالية بديهيًا صالحة
+
                 return c.getTimeInMillis();
             }
         }
         return 0;
     }
 
-    /** نص "الجلسة القادمة": اليوم / غدًا / اسم اليوم مع التاريخ، مع الوقت لو محدد. */
     public String nextScheduledLabel(long now) {
         long next = nextScheduledSession(now);
         if (next <= 0) return "";
@@ -336,27 +302,19 @@ public class Patient {
         return sessionTimeMin >= 0 ? day + " · " + Fmt.minutesToTime(sessionTimeMin) : day;
     }
 
-    /**
-     * الموعد القادم الفعلي (تلقائي): لو فيه موعد يدوي مستقبلي يُستخدم هو، وإلا أقرب جلسة
-     * حسب الجدول الأسبوعي (أيام + وقت). يرجع 0 لو لا يوجد أي منهما.
-     * لو الجدول بدون وقت تُرجَع بداية اليوم (انظر nextScheduledSession).
-     */
     public long effectiveNextAppointment(long now) {
         if (nextAppointment > now) return nextAppointment;
         return nextScheduledSession(now);
     }
 
-    /** هل الموعد القادم محسوب تلقائيًا من الجدول (لا موعد يدوي مستقبلي)؟ */
     public boolean isNextAppointmentAuto(long now) {
         return nextAppointment <= now && nextScheduledSession(now) > 0;
     }
 
-    /** هل للموعد القادم وقت محدد (يدوي، أو جدول له وقت)؟ */
     public boolean nextAppointmentHasTime(long now) {
         return nextAppointment > now || sessionTimeMin >= 0;
     }
 
-    /** نص الموعد القادم: "الثلاثاء 22/09/2026، 5:00 م" أو "الثلاثاء 22/09" لو بلا وقت. */
     public String nextAppointmentLabel(long now) {
         long t = effectiveNextAppointment(now);
         if (t <= 0) return "";
@@ -371,7 +329,6 @@ public class Patient {
         return Math.round(v * 100.0) / 100.0;
     }
 
-    /** إجمالي رسوم الجلسات المسجلة. */
     public double totalCharged() {
         double t = 0;
         for (Session s : sessions) t += s.fee;
@@ -384,7 +341,6 @@ public class Patient {
         return round2(t);
     }
 
-    /** موجب = على المريض مستحقات (دين)، سالب = رصيد لصالح المريض. */
     public double balance() {
         return round2(totalCharged() - totalPaid());
     }
@@ -419,7 +375,6 @@ public class Patient {
         return best;
     }
 
-    /** متوسط انخفاض الألم (قبل − بعد) عبر الجلسات المسجّل فيها الألم، أو -1000 لو لا توجد بيانات. */
     public double averagePainDrop() {
         double sum = 0;
         int n = 0;
@@ -438,7 +393,6 @@ public class Patient {
         return n;
     }
 
-    /** آخر نشاط (إنشاء الملف أو آخر جلسة) للترتيب بالأحدث. */
     public long lastActivity() {
         long t = createdAt;
         for (Session s : sessions) if (s.date > t) t = s.date;

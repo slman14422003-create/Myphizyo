@@ -18,7 +18,6 @@ import android.view.View;
 import android.view.animation.LinearInterpolator;
 
 public class IllustrationView extends View {
-
     public static final int PULSE = 0;
     public static final int SPINE = 1;
     public static final int EXERCISE = 2;

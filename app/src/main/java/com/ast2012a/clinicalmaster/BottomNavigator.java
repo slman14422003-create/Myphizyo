@@ -16,7 +16,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 final class BottomNavigator {
-
     static final String EXTRA_NAV_FROM = "nav_from_tab";
 
     static final int TAB_HOME = 0;

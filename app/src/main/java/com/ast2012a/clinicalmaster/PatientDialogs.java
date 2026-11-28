@@ -29,13 +29,7 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
-/**
- * نوافذ ملف المريض المشتركة بين الشاشات: تسجيل/تعديل جلسة، تسجيل دفعة،
- * اختيار مريض، اختيار تاريخ ووقت، وإدخال نص واحد. تُستدعى من شاشة المريض
- * ومن شاشة تفاصيل الحالة ومن شاشة تفاصيل برنامج العلاج.
- */
 public final class PatientDialogs {
-
     private PatientDialogs() {}
 
     public interface TextResult {
@@ -50,11 +44,6 @@ public final class PatientDialogs {
         void onPatient(Patient patient);
     }
 
-    // =====================================================================
-    // اختيار التاريخ والوقت
-    // =====================================================================
-
-    /** يختار تاريخًا ثم وقتًا ويعيد الميلي ثانية. */
     public static void pickDateTime(final Activity activity, final long initial, final TimeResult result) {
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(initial);
@@ -72,7 +61,6 @@ public final class PatientDialogs {
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
     }
 
-    /** يختار تاريخًا فقط (يُحتفظ بوقت اليوم من القيمة الابتدائية). */
     public static void pickDate(final Activity activity, final long initial, final TimeResult result) {
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(initial);
@@ -83,10 +71,6 @@ public final class PatientDialogs {
             result.onTime(chosen.getTimeInMillis());
         }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
     }
-
-    // =====================================================================
-    // اختيار مريض
-    // =====================================================================
 
     public static void pickPatient(final Activity activity, String title, final PatientResult result) {
         final List<Patient> patients = PatientManager.loadPatients(activity);
@@ -101,10 +85,6 @@ public final class PatientDialogs {
                 .setItems(names, (dialog, which) -> result.onPatient(patients.get(which)))
                 .show();
     }
-
-    // =====================================================================
-    // إدخال نص واحد
-    // =====================================================================
 
     public static void showTextInput(final Activity activity, String title, String hint, String message,
                                      String initial, final TextResult result) {
@@ -130,14 +110,6 @@ public final class PatientDialogs {
         dialog.show();
     }
 
-    // =====================================================================
-    // جلسة
-    // =====================================================================
-
-    /**
-     * يعرض نافذة تسجيل جلسة جديدة (existing = null) أو تعديل جلسة موجودة.
-     * presetProtocol يُملأ مسبقًا عند التسجيل من شاشة تفاصيل الحالة.
-     */
     public static void showSession(final Activity activity, final String patientId,
                                    final Patient.Session existing, String presetProtocol,
                                    final Runnable onSaved) {
@@ -225,16 +197,6 @@ public final class PatientDialogs {
         dialog.show();
     }
 
-    // =====================================================================
-    // اختيار البروتوكول (نافذة بحث)
-    // =====================================================================
-
-    /**
-     * نافذة اختيار بروتوكول/حالة: حقل بحث في الأعلى وقائمة تتصفّى فورًا أثناء
-     * الكتابة. الضغط على أي عنصر يختاره مباشرة، ويمكن أيضًا كتابة اسم غير موجود
-     * في القاعدة واعتماده كنص حر. (بديل عن AutoCompleteTextView الذي كان لا يعرض
-     * أي شيء عند الضغط عليه).
-     */
     private static void showProtocolPicker(final Activity activity, final String current,
                                            final TextResult result) {
         final List<String> titles = new ArrayList<>();
@@ -396,10 +358,6 @@ public final class PatientDialogs {
         return c;
     }
 
-    // =====================================================================
-    // دفعة
-    // =====================================================================
-
     public static void showPayment(final Activity activity, final String patientId, final Runnable onSaved) {
         final Patient patient = PatientManager.getPatient(activity, patientId);
         if (patient == null) return;
@@ -444,15 +402,10 @@ public final class PatientDialogs {
         dialog.show();
     }
 
-    // =====================================================================
-    // أدوات مساعدة
-    // =====================================================================
-
     private static String textOf(android.widget.EditText field) {
         return field.getText() == null ? "" : field.getText().toString().trim();
     }
 
-    /** يقرأ رقمًا عشريًا (يقبل الفاصلة العربية والأرقام الهندية)؛ الفارغ = 0. */
     private static double parseNumber(android.widget.EditText field) {
         String t = textOf(field);
         if (t.isEmpty()) return 0;
@@ -471,7 +424,6 @@ public final class PatientDialogs {
         }
     }
 
-    /** -1 = فارغ، -2 = غير صالح (خارج 0..10)، وإلا القيمة. */
     private static int parsePain(android.widget.EditText field) {
         String t = textOf(field);
         if (t.isEmpty()) return -1;

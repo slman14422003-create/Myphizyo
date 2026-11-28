@@ -27,14 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/**
- * Builds the patient report PDF and the payment receipt PDF locally with PdfDocument (A4),
- * writes them to the cache folder and hands them to the share sheet. Nothing leaves the device
- * unless the user picks a target in the share sheet. All texts come from resources, so the files
- * follow the app language (RTL for Arabic, LTR for English).
- */
 public final class ReportPdf {
-
     private static final int PAGE_W = 595;
     private static final int PAGE_H = 842;
     private static final int MARGIN = 40;
@@ -52,18 +45,12 @@ public final class ReportPdf {
     private ReportPdf() {
     }
 
-    // =====================================================================
-    // Public API
-    // =====================================================================
-
-    /** Generates the full patient report and returns the PDF file (in cache/reports). */
     public static File createPatientReport(Context ctx, Patient p, String currency) throws IOException {
         Doc d = new Doc(ctx);
         d.newPage();
         d.header(ctx.getString(R.string.rp_title));
         d.keyValueCard(patientRows(ctx, p, currency));
 
-        // Pain chart
         List<Patient.Session> oldest = p.sessionsOldestFirst();
         List<Patient.Session> withPain = new ArrayList<>();
         for (Patient.Session s : oldest) if (s.hasPain()) withPain.add(s);
@@ -79,7 +66,6 @@ public final class ReportPdf {
             d.paragraph(ctx.getString(R.string.rp_pain_none), d.muted, false);
         }
 
-        // Sessions table
         d.section(ctx.getString(R.string.rp_sec_sessions));
         if (oldest.isEmpty()) {
             d.paragraph(ctx.getString(R.string.rp_sessions_none), d.muted, false);
@@ -106,7 +92,6 @@ public final class ReportPdf {
             }
         }
 
-        // Account
         d.section(ctx.getString(R.string.rp_sec_account));
         d.keyValueCard(accountRows(ctx, p, currency));
         if (!p.payments.isEmpty()) {
@@ -132,7 +117,6 @@ public final class ReportPdf {
         return d.finish(fileName("report", p.displayName()));
     }
 
-    /** Generates a one-page receipt for a single payment. */
     public static File createReceipt(Context ctx, Patient p, Patient.Payment pay, String currency)
             throws IOException {
         Doc d = new Doc(ctx);
@@ -172,7 +156,6 @@ public final class ReportPdf {
         return d.finish(fileName("receipt", p.displayName()));
     }
 
-    /** Opens the share sheet for a generated PDF. */
     public static void share(Context ctx, File pdf, String chooserTitle) {
         Uri uri = FileProvider.getUriForFile(ctx, ctx.getPackageName() + ".fileprovider", pdf);
         Intent send = new Intent(Intent.ACTION_SEND);
@@ -181,10 +164,6 @@ public final class ReportPdf {
         send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         ctx.startActivity(Intent.createChooser(send, chooserTitle));
     }
-
-    // =====================================================================
-    // Content helpers
-    // =====================================================================
 
     private static List<String[]> patientRows(Context ctx, Patient p, String currency) {
         List<String[]> rows = new ArrayList<>();
@@ -232,10 +211,6 @@ public final class ReportPdf {
         if (safe.isEmpty() || safe.matches("_+")) safe = "patient";
         return kind + "_" + safe + "_" + System.currentTimeMillis() + ".pdf";
     }
-
-    // =====================================================================
-    // Drawing engine
-    // =====================================================================
 
     private static final class Doc {
         final Context ctx;
@@ -289,8 +264,6 @@ public final class ReportPdf {
             }
         }
 
-        // ---- pages ----
-
         void newPage() {
             closePage();
             pageNo++;
@@ -299,7 +272,6 @@ public final class ReportPdf {
             canvas = page.getCanvas();
             y = MARGIN;
             if (pageNo > 1) {
-                // slim running header on continuation pages
                 String name = ctx.getString(R.string.app_name);
                 drawLine(name, small, MARGIN, CONTENT_W, y);
                 y += 16;
@@ -320,7 +292,7 @@ public final class ReportPdf {
             canvas.drawLine(MARGIN, fy - 10, PAGE_W - MARGIN, fy - 10, linePaint);
             String rights = ctx.getString(R.string.rights_footer);
             String pn = String.valueOf(pageNo);
-            // rights on the leading side, page number on the trailing side
+
             drawLine(rights, small, MARGIN, CONTENT_W * 0.8f, fy);
             TextPaint p = small;
             float w = p.measureText(pn);
@@ -336,7 +308,7 @@ public final class ReportPdf {
             closePage();
             File dir = new File(ctx.getCacheDir(), "reports");
             if (!dir.exists() && !dir.mkdirs()) throw new IOException("mkdir failed");
-            // keep the cache tidy: drop older generated files
+
             File[] old = dir.listFiles();
             if (old != null) {
                 long cutoff = System.currentTimeMillis() - 24L * 3600L * 1000L;
@@ -353,8 +325,6 @@ public final class ReportPdf {
             return out;
         }
 
-        // ---- text ----
-
         private StaticLayout layout(String text, TextPaint p, int width) {
             return StaticLayout.Builder.obtain(text, 0, text.length(), p, Math.max(1, width))
                     .setAlignment(Layout.Alignment.ALIGN_NORMAL)
@@ -364,7 +334,6 @@ public final class ReportPdf {
                     .build();
         }
 
-        /** Draws one block of wrapped text at (x, top) in the given width; returns its height. */
         private float drawBlock(String text, TextPaint p, float x, int width, float top) {
             if (text == null || text.isEmpty()) return 0;
             StaticLayout sl = layout(text, p, width);
@@ -397,8 +366,6 @@ public final class ReportPdf {
         void spacer(float h) {
             y += h;
         }
-
-        // ---- blocks ----
 
         void header(String title) {
             float top = y;
@@ -466,7 +433,7 @@ public final class ReportPdf {
             TextPaint lp = paint(11f, MUTED, false);
             TextPaint ap = paint(26f, GREEN, true);
             drawBlock(label, lp, MARGIN + 16, CONTENT_W - 32, y + 10);
-            // amounts are always shown left-to-right so digits and currency keep their order
+
             StaticLayout sl = StaticLayout.Builder.obtain(amount, 0, amount.length(), ap, CONTENT_W - 32)
                     .setAlignment(Layout.Alignment.ALIGN_NORMAL)
                     .setTextDirection(rtl ? TextDirectionHeuristics.RTL : TextDirectionHeuristics.LTR)
@@ -486,8 +453,6 @@ public final class ReportPdf {
             drawBlock(label, muted, x1, (int) w, y + 34);
             y += 60;
         }
-
-        // ---- tables ----
 
         private float[] columnXs(float[] weights, float[] outWidths) {
             float total = 0;
@@ -544,8 +509,6 @@ public final class ReportPdf {
             canvas.drawLine(MARGIN, y, PAGE_W - MARGIN, y, linePaint);
         }
 
-        // ---- pain chart ----
-
         void painChart(List<Patient.Session> list) {
             float h = 150;
             ensure(h + 36);
@@ -565,14 +528,12 @@ public final class ReportPdf {
             int n = list.size();
             float[] px = new float[n];
             for (int i = 0; i < n; i++) {
-                // oldest first on the leading side of the page
                 float frac = n == 1 ? 0.5f : i / (float) (n - 1);
                 px[i] = rtl ? right - (right - left) * frac : left + (right - left) * frac;
             }
             drawSeries(list, px, top, bottom, true, RED);
             drawSeries(list, px, top, bottom, false, GREEN);
 
-            // x labels: first and last session date
             TextPaint dl = paint(8f, MUTED, false);
             String first = Fmt.date(list.get(0).date);
             String last = Fmt.date(list.get(n - 1).date);
@@ -584,7 +545,7 @@ public final class ReportPdf {
             if (n > 1) canvas.drawText(last, lastX, bottom + 12, dl);
 
             y += h + 4;
-            // legend
+
             float lx = rtl ? PAGE_W - MARGIN : MARGIN;
             lx = legendItem(lx, RED, ctx.getString(R.string.rp_legend_before));
             legendItem(lx, GREEN, ctx.getString(R.string.rp_legend_after));

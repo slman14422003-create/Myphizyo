@@ -3,20 +3,6 @@ package com.ast2012a.clinicalmaster;
 import android.app.Application;
 import android.content.Context;
 
-
-/**
- * 1) يطبّق وضع الليلي/النهاري المحفوظ قبل رسم أي شاشة، لمنع أي وميض بصري.
- *    ملحوظة إصلاح: هذا الكلاس كان موجودًا لكنه لم يكن مسجّلًا في
- *    AndroidManifest.xml (بدون android:name على وسم application)، فكانت
- *    applySavedTheme() لا تُستدعى إطلاقًا عند فتح التطبيق من جديد - يعني
- *    اختيار "دائمًا ليلي/نهاري" من الإعدادات كان يُفقد فور إغلاق التطبيق
- *    وإعادة فتحه (يرجع لوضع النظام تلقائيًا). تم تسجيله الآن في المانفست.
- *
- * 2) يفعّل "Material You" الحقيقي (الألوان الديناميكية المستخرجة من خلفية
- *    شاشة المستخدم) على أندرويد 12 فأحدث. على الأجهزة الأقدم أو لو النظام
- *    لا يدعمها، يبقى التطبيق على هويته اللونية الطوبية الدافئة المعرّفة
- *    يدويًا في themes.xml بدون أي تغيير.
- */
 public class ClinicalMasterApp extends Application {
     private static Application instance;
 
@@ -26,7 +12,6 @@ public class ClinicalMasterApp extends Application {
 
     private static int startedActivities = 0;
 
-    /** true لو أي شاشة من التطبيق ظاهرة الآن (لتقرير فتح المُثبّت مباشرة أو بإشعار). */
     static boolean isInForeground() {
         return startedActivities > 0;
     }
@@ -55,7 +40,7 @@ public class ClinicalMasterApp extends Application {
             @Override public void onActivityDestroyed(android.app.Activity a) { }
         });
         Motion.install(this);
-        // integrity first: an unofficial copy must never reach any other screen
+
         IntegrityGuard.install(this);
         Ownership.installGate(this);
         AppLock.install(this);
@@ -64,7 +49,6 @@ public class ClinicalMasterApp extends Application {
         SafeLoop.install(this);
         ThemeManager.applySavedTheme(this);
 
-        // إعادة ضبط منبّه "جلسات اليوم" مع كل تشغيل (يغطي إيقاف التطبيق بالقوة)
         try {
             if (IntegrityGuard.isTrusted(this)) SessionReminder.schedule(this);
         } catch (Throwable ignored) {

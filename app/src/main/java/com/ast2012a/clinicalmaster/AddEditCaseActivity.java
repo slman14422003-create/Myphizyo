@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class AddEditCaseActivity extends AppCompatActivity {
-
     private EditText fKeywords, fTitle, fExplanation, fSymptoms, fAssessment, fGoals, fDosage,
             fSessionsPlan, fHome, fPrecautions, fProgression, fTip;
     private FormKit.Choice cCategory, cRegion, cStage, cSeverity, cModalities, cDuration;

@@ -22,7 +22,6 @@ import java.util.Collections;
 import java.util.List;
 
 public class TreatmentProgramsActivity extends AppCompatActivity {
-
     private LinearLayout container;
     private View content;
     private View emptyBox;

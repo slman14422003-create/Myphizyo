@@ -19,36 +19,15 @@ import java.io.FileReader;
 import java.security.MessageDigest;
 import java.util.Locale;
 
-/**
- * Checks that this install is the official build, once per process, from a lifecycle hook in
- * ClinicalMasterApp (so no screen has to remember to call it).
- *
- * Hard failures (the "Unofficial copy" screen, then exit):
- *   - the signing certificate is not the release certificate, or there is more than one signer
- *   - the app is debuggable
- *   - the app runs inside a clone or virtual container (wrong package, process, data or code path)
- *
- * Soft signal (a single toast, never blocking): hooking/debugger markers. The installer name is not
- * checked because sideloaded APKs come from many different installers.
- *
- * What this CANNOT prevent: someone who patches the smali/dex to delete these checks and re-signs
- * (they then fail the certificate check only if the patched code still runs it, which they removed),
- * hooking frameworks (Frida, Xposed/LSPosed) that make the checks return the expected values,
- * and root. It raises the effort needed to pass off a copy; it is not a lock.
- *
- * Debug builds skip everything (BuildConfig.ENFORCE_INTEGRITY is false there).
- */
 public final class IntegrityGuard {
-
     private static final Object LOCK = new Object();
-    private static Boolean trusted;     // hard result, computed once
-    private static int softReason;      // 0 none, 1 installer, 2 hooking/debugger markers
+    private static Boolean trusted;
+    private static int softReason;
     private static boolean softShown;
 
     private IntegrityGuard() {
     }
 
-    /** true when every hard check passed (or enforcement is off in this build). Cached per process. */
     public static boolean isTrusted(Context c) {
         synchronized (LOCK) {
             if (trusted == null) {
@@ -56,7 +35,6 @@ public final class IntegrityGuard {
                 try {
                     ok = !BuildConfig.ENFORCE_INTEGRITY || runHardChecks(c.getApplicationContext());
                 } catch (Throwable t) {
-                    // fail closed: a check that cannot run is not a pass
                     ok = false;
                 }
                 trusted = ok;
@@ -106,8 +84,6 @@ public final class IntegrityGuard {
         a.finish();
     }
 
-    // ------------------------------------------------------------------ hard checks
-
     private static boolean runHardChecks(Context c) throws Exception {
         if (!IntegrityRules.PACKAGE.equals(BuildConfig.APPLICATION_ID)) return false;
         if (!c.getPackageName().equals(IntegrityRules.PACKAGE)) return false;
@@ -115,7 +91,6 @@ public final class IntegrityGuard {
         ApplicationInfo ai = c.getApplicationInfo();
         if ((ai.flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0) return false;
 
-        // clone / virtual container: our data and code must be at the normal system locations
         File files = c.getFilesDir();
         if (!IntegrityRules.isNormalDataDir(files.getAbsolutePath())) return false;
         if (!IntegrityRules.isNormalDataDir(files.getCanonicalPath())) return false;
@@ -139,7 +114,7 @@ public final class IntegrityGuard {
             PackageInfo pi = pm.getPackageInfo(c.getPackageName(), PackageManager.GET_SIGNATURES);
             sigs = pi.signatures;
         }
-        if (sigs == null || sigs.length != 1) return false; // exactly one signer, the release key
+        if (sigs == null || sigs.length != 1) return false;
         byte[] hash = MessageDigest.getInstance("SHA-256").digest(sigs[0].toByteArray());
         return IntegrityRules.certMatches(hash);
     }
@@ -159,12 +134,7 @@ public final class IntegrityGuard {
         }
     }
 
-    // ------------------------------------------------------------------ soft checks
-
     private static int runSoftChecks(Context c) {
-        // The installer is deliberately not checked: APKs are sideloaded from browsers, file managers,
-        // chat apps and GitHub, so the installer name says nothing about authenticity (the signing
-        // certificate check above is what protects the build) and the warning only confused users.
         if (hasHookingMarkers()) return 2;
         return 0;
     }
@@ -181,7 +151,6 @@ public final class IntegrityGuard {
         }
     }
 
-    /** Best effort and easy to evade: known hooking classes and library names, or an attached debugger. */
     private static boolean hasHookingMarkers() {
         if (android.os.Debug.isDebuggerConnected()) return true;
         try {

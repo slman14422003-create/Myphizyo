@@ -8,14 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-/**
- * بحث نصي داخل ملف PDF: يمرّ على الصفحات صفحةً صفحة (عبر PdfTextSource الذي يعطي كل كلمة
- * بموضعها كنسبة من الصفحة) ويُرجع كل تطابق كمستطيلات جاهزة للتظليل فوق الصفحة.
- * البحث يتجاهل التشكيل وفروق الهمزات (أ/إ/آ) والتاء المربوطة والألف المقصورة وحالة الأحرف اللاتينية.
- * يُنادى على خيط خلفي؛ الإلغاء عبر تغيير قيمة token.
- */
 final class PdfSearchEngine {
-
     private PdfSearchEngine() {
     }
 

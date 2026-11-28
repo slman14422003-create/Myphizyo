@@ -18,7 +18,6 @@ import org.json.JSONObject;
 import java.util.List;
 
 public class UserGuideActivity extends AppCompatActivity {
-
     private LayoutInflater inflater;
 
     @Override

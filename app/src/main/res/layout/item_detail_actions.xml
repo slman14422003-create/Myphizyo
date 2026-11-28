@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Actions at the bottom of the case details -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
@@ -10,8 +9,6 @@
         android:id="@+id/btn_log_session"
         style="@style/Phizyo.Button.Primary"
         android:text="@string/ui_log_session_for_patient" />
-
-
 
     <LinearLayout
         android:id="@+id/custom_row"

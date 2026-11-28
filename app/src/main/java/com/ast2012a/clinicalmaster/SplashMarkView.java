@@ -5,7 +5,6 @@ import android.animation.AnimatorListenerAdapter;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -19,14 +18,7 @@ import android.view.animation.DecelerateInterpolator;
 import android.view.animation.LinearInterpolator;
 import android.view.animation.OvershootInterpolator;
 
-/**
- * علامة التطبيق المتحركة (نفس تصميم أيقونة التطبيق تمامًا): شارة داكنة دافئة،
- * خط نبضة برتقالي يُرسم تدريجيًا، ثم نجمة Semo AI تظهر بقفزة مع موجة ضوء.
- * بعد اكتمال الظهور تبقى حيّة: النجمة تدور ببطء والنبضة تتنفس.
- * إحداثيات الرسم بنفس فضاء 108×108 المستخدم في ic_launcher.
- */
 public class SplashMarkView extends View {
-
     private static final float V = 108f;
     private static final float STAR_X = 72f, STAR_Y = 36f;
 
@@ -49,8 +41,8 @@ public class SplashMarkView extends View {
     private final OvershootInterpolator overshoot = new OvershootInterpolator(1.7f);
     private final DecelerateInterpolator decel = new DecelerateInterpolator(1.6f);
 
-    private float t = 0f;     // تقدّم الظهور 0..1
-    private float idle = 0f;  // دورة الحركة الحيّة 0..1
+    private float t = 0f;
+    private float idle = 0f;
     private ValueAnimator reveal, idleAnim;
     private Runnable onRevealEnd;
 
@@ -100,7 +92,6 @@ public class SplashMarkView extends View {
         onRevealEnd = r;
     }
 
-    /** يبدأ حركة الظهور ثم الحركة الحيّة. */
     public void play(long durationMs) {
         stop();
         t = 0f;
@@ -168,12 +159,10 @@ public class SplashMarkView extends View {
 
         float breathe = 1f + 0.012f * (float) Math.sin(idle * Math.PI * 2);
 
-        // هالة خلف الشارة
         float haloP = clamp(t / 0.35f);
         halo.setAlpha((int) (255 * haloP));
         c.drawCircle(54, 54, 52, halo);
 
-        // الشارة: قفزة بتجاوز بسيط
         float bp = clamp(t / 0.28f);
         float bs = (0.55f + 0.45f * overshoot.getInterpolation(bp)) * breathe;
         badge.setAlpha((int) (255 * clamp(bp * 1.6f)));
@@ -183,7 +172,6 @@ public class SplashMarkView extends View {
         rim.setAlpha((int) (102 * clamp(bp * 1.6f)));
         c.drawRoundRect(rect, 28, 28, rim);
 
-        // خط النبضة يُرسم تدريجيًا
         float lp = decel.getInterpolation(clamp((t - 0.2f) / 0.42f));
         if (lp > 0f) {
             seg.reset();
@@ -199,7 +187,6 @@ public class SplashMarkView extends View {
             }
         }
 
-        // النجمة: تظهر بقفزة ودوران
         float sp = clamp((t - 0.58f) / 0.22f);
         if (sp > 0f) {
             float ss = overshoot.getInterpolation(sp);
@@ -215,7 +202,6 @@ public class SplashMarkView extends View {
             c.restore();
         }
 
-        // موجة ضوء تنطلق من النجمة
         float rp = clamp((t - 0.62f) / 0.33f);
         if (rp > 0f && rp < 1f) {
             ring.setAlpha((int) (150 * (1f - rp)));

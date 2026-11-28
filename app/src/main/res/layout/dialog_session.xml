@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Record / edit a session dialog -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
@@ -28,7 +27,6 @@
             style="@style/Phizyo.Button.Secondary"
             android:layout_marginBottom="@dimen/space_12" />
 
-        <!-- Protocol field: tapping it (or the arrow) opens a searchable picker instead of the old dropdown, which only appeared after typing. -->
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/dlg_protocol_layout"
             style="@style/Phizyo.Field"

@@ -10,7 +10,6 @@ import android.graphics.Shader;
 import android.util.AttributeSet;
 
 public class AmbientView extends TickerView {
-
     private static final int N = 16;
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();

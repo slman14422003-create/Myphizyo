@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- بطاقة بإحساس رفع خفيف: تعبئة + حد رفيع + شريط ظل ناعم أسفلها (بدل بطاقة مسطحة تمامًا). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:top="2dp">
         <shape android:shape="rectangle">

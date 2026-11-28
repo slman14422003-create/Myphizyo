@@ -23,9 +23,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/** شبكة أسبوعية: الأيام أعمدة (السبت من اليمين) والساعات صفوف، وكل جلسة مربع في خانتها. */
 public class WeeklyScheduleView extends View {
-
     public static final class Entry {
         final Patient patient;
         final int dow;
@@ -288,7 +286,6 @@ public class WeeklyScheduleView extends View {
                 .build();
     }
 
-    /** السبت = العمود 0 من اليمين. */
     private static int indexOfDow(int dow) {
         for (int i = 0; i < Patient.WEEK_ORDER.length; i++) if (Patient.WEEK_ORDER[i] == dow) return i;
         return 0;

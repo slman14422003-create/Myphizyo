@@ -13,12 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
-/**
- * تفاصيل برنامج علاج فيزيائي: العنوان والتشخيص ثم الأهداف والمراحل والتمارين
- * والاحتياطات وخطة الجلسات والملاحظات، مع مشاركة نصية وإسناد لمريض.
- */
 public class TreatmentProgramDetailActivity extends AppCompatActivity {
-
     private String programId;
     private TreatmentProgram program;
     private LinearLayout container;
@@ -184,7 +179,6 @@ public class TreatmentProgramDetailActivity extends AppCompatActivity {
         values.addView(v);
     }
 
-    /** نص من سطر واحد = فقرة؛ عدة أسطر = قائمة نقطية. */
     private void addSection(int titleRes, String text, boolean warning) {
         if (!notEmpty(text)) return;
         String title = getString(titleRes);
@@ -241,8 +235,6 @@ public class TreatmentProgramDetailActivity extends AppCompatActivity {
         send.putExtra(Intent.EXTRA_TEXT, Ownership.withFooter(this, program.toShareText(this)));
         startActivity(Intent.createChooser(send, "\u0645\u0634\u0627\u0631\u0643\u0629 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c"));
     }
-
-
 
     private void confirmDelete() {
         new ClaudeDialog(this)

@@ -13,17 +13,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/**
- * مربع حوار بأسلوب تطبيق Claude: بطاقة مدوّرة بعنوان عريض ونص، وأزرار كبسولة
- * (إلغاء بحدّ رفيع + تأكيد؛ ويتحول التأكيد للأحمر تلقائيًا لو كان حذفًا/مسحًا).
- *
- * واجهته مطابقة لـ MaterialAlertDialogBuilder في الدوال المستخدمة بالتطبيق
- * (setTitle / setMessage / setItems / setSingleChoiceItems / setView /
- * setPositiveButton / setNegativeButton / setNeutralButton / show) حتى يكون
- * الاستبدال مباشرًا.
- */
 public class ClaudeDialog {
-
     private final Context context;
     private CharSequence title;
     private CharSequence message;
@@ -67,7 +57,6 @@ public class ClaudeDialog {
         return this;
     }
 
-    /** أيقونات اختيارية بجانب عناصر setItems (بنفس ترتيب العناصر). */
     public ClaudeDialog setItemIcons(int... iconRes) {
         this.itemIcons = iconRes;
         return this;
@@ -99,7 +88,6 @@ public class ClaudeDialog {
         return this;
     }
 
-    /** فرض لون زر التأكيد (أحمر/عادي) بدل الاكتشاف التلقائي من نص الزر. */
     public ClaudeDialog setDestructive(boolean value) {
         this.destructive = value;
         return this;
@@ -239,7 +227,6 @@ public class ClaudeDialog {
         return dialog;
     }
 
-    /** أزرار الحذف/المسح/الإزالة تظهر بالأحمر تلقائيًا. */
     private static boolean looksDestructive(CharSequence text) {
         String s = text.toString().trim();
         return s.startsWith(Tr.s("حذف")) || s.startsWith(Tr.s("مسح")) || s.startsWith(Tr.s("إزالة"));

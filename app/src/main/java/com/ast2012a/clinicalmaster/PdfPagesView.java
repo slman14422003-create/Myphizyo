@@ -7,7 +7,6 @@ import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Paint;
 import android.graphics.RectF;
@@ -35,40 +34,22 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/**
- * One view that lays out, scrolls, zooms and draws every page of a PDF itself (no ListView / ScrollView /
- * view scaling involved), so:
- * <ul>
- *   <li>pinch zoom keeps the exact document point under the fingers (and follows them while they move),</li>
- *   <li>rotation keeps the same position in the document and re-fits pages to the new width without stretching,</li>
- *   <li>sharpness comes from a per-page base bitmap plus a high-resolution tile of only the visible region.</li>
- * </ul>
- * Rendering itself is delegated to a {@link Source}; its methods are called on a background thread.
- */
 public class PdfPagesView extends View {
-
     public interface Source {
-        /** Background thread. Renders the whole page into a bitmap {@code width} px wide; writes height / width to {@code ratioOut[0]}. */
         Bitmap renderPage(int index, int width, float[] ratioOut);
 
-        /** Background thread. Renders the region [l,t,r,b] (px) of the page laid out {@code pageW} px wide. */
         Bitmap renderTile(int index, int pageW, int l, int t, int r, int b);
     }
 
     public interface Listener {
-        /** The page at the top of the screen changed. */
         void onPage(int index);
 
-        /** The content moved by {@code dy} px (positive = towards the end of the document). */
         void onScrolled(float dy);
 
-        /** A single tap (not part of a double tap). */
         void onTap();
 
-        /** The zoom changed (1 = fit width). */
         void onZoom(float zoom);
 
-        /** A finger touched down or lifted. */
         void onTouch();
     }
 
@@ -214,7 +195,7 @@ public class PdfPagesView extends View {
     private final SparseArray<Tile> tiles = new SparseArray<>();
     private final HashSet<Integer> tilePending = new HashSet<>();
     private volatile int gen = 0;
-    /** Changes only when a different document is set (stale bitmaps from the old one are dropped). */
+
     private volatile int docGen = 0;
 
     private final Paint pagePaint = new Paint();
@@ -394,8 +375,6 @@ public class PdfPagesView extends View {
         gestureDetector.setIsLongpressEnabled(false);
     }
 
-    // ------------------------------------------------------------------ public API
-
     public void setListener(Listener l) {
         listener = l;
     }
@@ -454,7 +433,6 @@ public class PdfPagesView extends View {
         scheduleWork();
     }
 
-    /** Real page shapes (height / width, 0 = unknown), read in the background; keeps the reading position. */
     public void setRatios(float[] found) {
         if (count == 0 || found == null) return;
         boolean changed = false;
@@ -467,7 +445,6 @@ public class PdfPagesView extends View {
         if (changed) relayoutKeepingAnchor();
     }
 
-    /** Paper colour and the colour filter applied to the rendered page bitmaps (normal, night, warm). */
     public void setPaper(int paperColor, ColorMatrixColorFilter filter) {
         clearSelection();
         pagePaint.setColor(paperColor);
@@ -475,7 +452,6 @@ public class PdfPagesView extends View {
         invalidate();
     }
 
-    /** Height of the header drawn over the top of the view, so the first page starts below it. */
     public void setTopInset(int px) {
         int v = Math.max(0, px) + Math.round(4 * density);
         if (v == padTop) return;
@@ -544,10 +520,6 @@ public class PdfPagesView extends View {
         va.start();
     }
 
-
-    // ------------------------------------------------------------------ highlights, bookmarks, reveal
-
-    /** Search results (fractions 0..1 of each page): all results, and the selected one. */
     public void setSearchHighlights(SparseArray<List<RectF>> others, SparseArray<List<RectF>> current) {
         hlOthers = others;
         hlCurrent = current;
@@ -597,12 +569,10 @@ public class PdfPagesView extends View {
         return maxZoom;
     }
 
-    /** Zooms by {@code delta} (1 = 100%) around the centre of the screen. */
     public void zoomStep(float delta) {
         animateZoom(zoom + delta, getWidth() / 2f, getHeight() / 2f);
     }
 
-    /** Scrolls so the box sits in the upper third of the screen (and centres it sideways when zoomed in). */
     public void revealRect(int page, RectF original) {
         if (count == 0) return;
         int p = Math.max(0, Math.min(count - 1, page));
@@ -652,8 +622,6 @@ public class PdfPagesView extends View {
         io.shutdownNow();
         textIo.shutdownNow();
     }
-
-    // ------------------------------------------------------------------ geometry
 
     private float ratioOf(int i) {
         return ratios[i] > 0 ? ratios[i] : defaultRatio;
@@ -786,7 +754,7 @@ public class PdfPagesView extends View {
         if (w != ow) clearSelection();
         int ap = 0;
         float af = 0f, xf = 0.5f;
-        if (widthChanged) {   // remember what is at the top of the screen and which part of the width is centred
+        if (widthChanged) {
             ap = pageAtY(scrollY);
             af = fracIn(ap, scrollY);
             xf = (scrollX + ow / 2f) / Math.max(1f, ow * zoom);
@@ -813,12 +781,6 @@ public class PdfPagesView extends View {
         scheduleWork();
     }
 
-    // ------------------------------------------------------------------ zoom & scroll
-
-    /**
-     * Applies a new zoom keeping the document point that was under (oldFx, oldFy) under (newFx, newFy):
-     * the focus point moving while the fingers move pans the page, exactly like a map.
-     */
     private void setZoomAround(float newZoom, float oldFx, float oldFy, float newFx, float newFy) {
         if (count == 0 || getWidth() == 0) return;
         float nz = clamp(newZoom, 1f, maxZoom);
@@ -877,8 +839,6 @@ public class PdfPagesView extends View {
             if (listener != null) listener.onPage(p);
         }
     }
-
-    // ------------------------------------------------------------------ touch
 
     @Override
     public boolean onTouchEvent(MotionEvent ev) {
@@ -1330,8 +1290,6 @@ public class PdfPagesView extends View {
         ui.postDelayed(hideThumb, 1100);
     }
 
-    // ------------------------------------------------------------------ drawing
-
     private int baseWidth(int page, boolean low) {
         int w = Math.max(1, Math.min(Math.round(widths[page]), MAX_BASE_W));
         return low ? Math.max(1, w / 2) : w;
@@ -1506,7 +1464,7 @@ public class PdfPagesView extends View {
             if (r <= l || b <= t) continue;
             if (have != null && have.bmp != null && have.pageW == pw && have.l == l && have.t == t
                     && have.bmp.getWidth() == r - l && have.bmp.getHeight() == b - t) {
-                continue;   // already the best tile this size allows
+                continue;
             }
             final int fi = i, fl = l, ft = t, fr = r, fb = b;
             final int g = gen;

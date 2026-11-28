@@ -7,15 +7,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 
-/**
- * Terms acceptance and the ownership notice.
- *
- * Raise TERMS_VERSION whenever the terms text changes: every user who accepted an older
- * version is asked to accept again (SplashActivity, MainActivity and the central gate in
- * ClinicalMasterApp all check isAccepted()).
- */
 public final class Ownership {
-
     public static final int TERMS_VERSION = 1;
 
     private static final String PREFS = "terms_prefs";
@@ -29,7 +21,6 @@ public final class Ownership {
         return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    /** true only if the user accepted exactly the current terms version. */
     public static boolean isAccepted(Context c) {
         return prefs(c).getInt(KEY_VERSION, 0) == TERMS_VERSION;
     }
@@ -41,22 +32,16 @@ public final class Ownership {
                 .apply();
     }
 
-    /** Millis of the last acceptance, or 0 if never accepted. */
     public static long acceptedAt(Context c) {
         return prefs(c).getLong(KEY_DATE, 0L);
     }
 
-    /** Appends the ownership notice to any text the app shares. */
     public static String withFooter(Context c, String text) {
         String t = text == null ? "" : text.trim();
         String footer = c.getString(R.string.rights_footer);
         return t.isEmpty() ? footer : t + "\n\n" + footer;
     }
 
-    /**
-     * Central gate: no screen except the intro, the terms and the safety screens opens before the
-     * current terms version is accepted (covers shortcuts and "Open with" PDF launches too).
-     */
     public static void installGate(Application app) {
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override

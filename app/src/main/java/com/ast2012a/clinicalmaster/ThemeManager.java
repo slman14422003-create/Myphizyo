@@ -5,14 +5,7 @@ import android.content.SharedPreferences;
 
 import androidx.appcompat.app.AppCompatDelegate;
 
-/**
- * يدير الوضع الليلي/النهاري للتطبيق كله من مكان واحد.
- * ثلاث حالات: "light" (نهاري دائمًا) - "dark" (ليلي دائمًا) - "system" (حسب إعداد الجهاز).
- * القيمة تُحفظ في SharedPreferences وتُطبَّق فورًا عند بدء التطبيق (من ClinicalMasterApp)
- * وأيضًا عند أي تبديل يدوي من المستخدم (من شاشة الإعدادات أو زر التبديل السريع).
- */
 public class ThemeManager {
-
     private static final String PREFS = "settings_prefs";
     private static final String KEY_THEME_MODE = "theme_mode";
 
@@ -20,7 +13,6 @@ public class ThemeManager {
     public static final String MODE_DARK = "dark";
     public static final String MODE_SYSTEM = "system";
 
-    /** يُستدعى مرة واحدة من Application.onCreate() قبل ما تُفتح أي شاشة. */
     public static void applySavedTheme(Context context) {
         AppCompatDelegate.setDefaultNightMode(modeToConstant(getCurrentMode(context)));
     }

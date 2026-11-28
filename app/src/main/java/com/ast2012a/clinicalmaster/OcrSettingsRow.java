@@ -7,7 +7,6 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 final class OcrSettingsRow {
-
     private final Activity activity;
     private final TextView sub;
     private final TextView action;

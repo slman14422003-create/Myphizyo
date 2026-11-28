@@ -14,24 +14,13 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Entry point for the session reminders. The scheduling and notifications live in
- * {@link ReminderEngine}, the user's settings in {@link ReminderConfig}, and the timing rules in
- * {@link ReminderPlanner}. This class keeps the small API the rest of the app already uses
- * (enabled state, schedule/cancel, and the list of today's patients).
- */
 final class SessionReminder {
-
     private SessionReminder() {}
 
     static final String ACTION_FIRE = "com.ast2012a.clinicalmaster.action.SESSION_REMINDER";
 
-    /** Extra on the intent opened from a notification: asks MainActivity to show today's patients. */
     static final String EXTRA_SHOW_TODAY = "show_today_reminder";
 
-    // ------------------------------------------------------------------ state
-
-    /** Master switch on and (Android 13+) notification permission granted. */
     static boolean isEnabled(Context ctx) {
         SharedPreferences sp = ctx.getApplicationContext().getSharedPreferences(
                 ReminderConfig.PREFS, Context.MODE_PRIVATE);
@@ -43,7 +32,6 @@ final class SessionReminder {
         return true;
     }
 
-    /** Sets the next alarm from the saved settings (or clears it when reminders are off). */
     static void schedule(Context ctx) {
         ReminderEngine.reschedule(ctx);
     }
@@ -52,12 +40,10 @@ final class SessionReminder {
         ReminderEngine.cancel(ctx);
     }
 
-    // ---------------------------------------------------------- today's patients
-
     static final class Entry {
         final String id;
         final String name;
-        /** Minutes since midnight, or -1 when there is no time. */
+
         final int minutes;
 
         Entry(String id, String name, int minutes) {
@@ -71,10 +57,6 @@ final class SessionReminder {
         return patientsOnDay(PatientManager.loadPatients(ctx), Fmt.startOfDay(now));
     }
 
-    /**
-     * Patients with a session on the day starting at dayStartMs (weekly schedule or a manual
-     * appointment that day), skipping those who already have a session logged that day.
-     */
     static List<Entry> patientsOnDay(List<Patient> patients, long dayStartMs) {
         Calendar c = Calendar.getInstance();
         c.setTimeInMillis(dayStartMs);

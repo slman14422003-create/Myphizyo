@@ -8,14 +8,7 @@ import android.os.Process;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 
-/**
- * ملتقط أعطال شامل: بدل شاشة النظام السوداء "توقف التطبيق" (بدون أي تفاصيل
- * مفيدة)، يحفظ نص الخطأ الكامل (Stack Trace) في SharedPreferences ثم يفتح
- * CrashActivity التي تعرضه بشكل قابل للنسخ (لإرساله هنا للمساعدة في تشخيصه)
- * مع زر "إعادة تشغيل التطبيق". يُسجَّل مرة واحدة في ClinicalMasterApp.onCreate.
- */
 public final class CrashHandler implements Thread.UncaughtExceptionHandler {
-
     static final String PREFS = "crash_prefs";
     static final String KEY_TRACE = "last_crash_trace";
     static final String KEY_TIME = "last_crash_time";
@@ -28,7 +21,6 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
         this.previous = previous;
     }
 
-    /** يُستدعى مرة واحدة عند بدء التطبيق. آمن الاستدعاء المتكرر (لن يضاعف المعالج). */
     static void install(Context ctx) {
         Thread.UncaughtExceptionHandler current = Thread.getDefaultUncaughtExceptionHandler();
         if (current instanceof CrashHandler) return;
@@ -37,7 +29,6 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
 
     @Override
     public void uncaughtException(Thread thread, Throwable ex) {
-        // the system's finalizer watchdog timing out is not an app bug and must not take the app down
         if (thread != null && "FinalizerWatchdogDaemon".equals(thread.getName())
                 && ex instanceof java.util.concurrent.TimeoutException) {
             return;
@@ -54,7 +45,7 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
             }
             count++;
             cp.edit().putLong("burst_start", first).putInt("burst_count", count).commit();
-            loop = count > 3; // crashing again and again: stop relaunching screens, just end the process
+            loop = count > 3;
         } catch (Throwable ignored) {
         }
         try {
@@ -64,7 +55,7 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
                     .getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
             editor.putString(KEY_TRACE, sw.toString());
             editor.putLong(KEY_TIME, System.currentTimeMillis());
-            editor.commit(); // commit متزامن مهم هنا: العملية على وشك الإنهاء
+            editor.commit();
 
             if (!loop) {
                 Intent intent = new Intent(appContext, CrashActivity.class);
@@ -72,7 +63,6 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
                 appContext.startActivity(intent);
             }
         } catch (Throwable ignored) {
-            // لو فشل حتى هذا، نكمل لإنهاء العملية بالأسفل بدل ما تعلّق
         }
         Process.killProcess(Process.myPid());
         System.exit(10);

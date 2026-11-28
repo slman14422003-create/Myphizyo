@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class CaseAdapter extends RecyclerView.Adapter<CaseAdapter.ViewHolder> {
-
     public interface OnCaseClickListener {
         void onCaseClick(CaseItem item);
     }

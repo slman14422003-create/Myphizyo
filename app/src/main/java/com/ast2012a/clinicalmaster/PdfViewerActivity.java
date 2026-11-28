@@ -73,7 +73,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class PdfViewerActivity extends AppCompatActivity {
-
     public static final String EXTRA_PATH = "pdf_path";
     public static final String EXTRA_TITLE = "pdf_title";
 

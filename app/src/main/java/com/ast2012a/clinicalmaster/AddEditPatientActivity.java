@@ -12,14 +12,7 @@ import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.timepicker.TimeFormat;
 
-/**
- * نموذج إضافة/تعديل بيانات المريض الأساسية: الاسم، الهاتف، العمر، الجنس،
- * الشكوى/التشخيص، سعر الجلسة الافتراضي، الملاحظات، وجدول الجلسات الأسبوعي
- * (أيام + وقت). عند التعديل نحدّث حقول المريض الحالي فقط فتبقى جلساته
- * ودفعاته كما هي.
- */
 public class AddEditPatientActivity extends AppCompatActivity {
-
     private static final String MALE = "ذكر";
     private static final String FEMALE = "أنثى";
 
@@ -41,7 +34,6 @@ public class AddEditPatientActivity extends AppCompatActivity {
     private TextView genderMale;
     private TextView genderFemale;
 
-    // جدول الجلسات الأسبوعي: ترتيب المعرّفات = Patient.WEEK_ORDER (السبت ... الجمعة)
     private final int[] dayIds = {R.id.day_sat, R.id.day_sun, R.id.day_mon, R.id.day_tue,
             R.id.day_wed, R.id.day_thu, R.id.day_fri};
     private int sessionDaysMask;

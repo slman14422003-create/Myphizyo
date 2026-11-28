@@ -1,9 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- أيقونة شريط الحالة الموحّدة لكل إشعارات التطبيق: نفس خط النبضة
-     (Pulse/EMS waveform) المستخدم في أيقونة التطبيق نفسها (ic_launcher_
-     foreground) بدل جرس أندرويد الافتراضي - عشان الإشعار يبان منسجم مع
-     هوية Phizyo Studio البصرية فورًا من شريط الحالة. أحادية اللون
-     (أبيض/شفاف) زي ما يتطلب أندرويد لأيقونات الإشعارات. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"

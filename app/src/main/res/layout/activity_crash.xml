@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Unexpected crash screen: alert icon + simple explanation, then a card showing the full error text (selectable/copyable) to help diagnosis, with copy and restart buttons. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -69,6 +68,17 @@
         android:drawableStart="@drawable/ic_share_out"
         android:padding="12dp"
         android:text="@string/ui_crash_copy" />
+
+    <TextView
+        android:id="@+id/crash_restore"
+        style="@style/Phizyo.ActionText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/bg_glass_chip"
+        android:drawableStart="@drawable/ic_refresh"
+        android:padding="12dp"
+        android:text="@string/rs_title" />
 
     <TextView
         android:id="@+id/crash_restart"

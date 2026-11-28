@@ -8,7 +8,6 @@ import android.os.Build;
 import android.os.Bundle;
 import android.util.TypedValue;
 
-/** Color palettes: persisted choice, applied as a style overlay to every activity. */
 public final class ThemePalette {
     public static final String[] IDS = {"terracotta", "ocean", "emerald", "violet", "rose", "graphite", "device"};
     private static final int[] STYLES = {R.style.Pal_Terracotta, R.style.Pal_Ocean, R.style.Pal_Emerald,
@@ -28,7 +27,6 @@ public final class ThemePalette {
         return 0;
     }
 
-    /** Bumped on every palette change; screens built with an older value recreate when they come back. */
     private static int version = 0;
     private static final java.util.WeakHashMap<Activity, Integer> BUILT_WITH = new java.util.WeakHashMap<>();
 
@@ -39,7 +37,6 @@ public final class ThemePalette {
 
     public static int nameRes(int i) { return NAMES[i]; }
 
-    /** Resolves the palette's primary color for preview swatches (light or dark per current config). */
     public static int previewColor(Context c, int i) {
         Resources.Theme t = c.getResources().newTheme();
         t.setTo(c.getTheme());

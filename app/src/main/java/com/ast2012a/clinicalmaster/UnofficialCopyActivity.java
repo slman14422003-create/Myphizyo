@@ -11,9 +11,7 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
-/** Shown by IntegrityGuard when this is not the official build. Offers contact and exit only. */
 public class UnofficialCopyActivity extends AppCompatActivity {
-
     private static final String WHATSAPP_NUMBER = "963932934273";
 
     @Override
@@ -39,7 +37,7 @@ public class UnofficialCopyActivity extends AppCompatActivity {
 
     private void exit() {
         finishAffinity();
-        // drop the process so nothing of the untrusted run stays in memory
+
         new Handler(Looper.getMainLooper()).postDelayed(
                 () -> android.os.Process.killProcess(android.os.Process.myPid()), 250);
     }

@@ -22,7 +22,6 @@ import android.widget.Toast;
 import java.util.Locale;
 
 final class PdfSelectionUi {
-
     interface Actions {
         void onSearch(String text);
 

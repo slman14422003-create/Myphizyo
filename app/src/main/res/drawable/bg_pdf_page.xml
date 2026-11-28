@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- بطاقة صفحة PDF: ورقة بحدّ شعري وظل ناعم أسفلها (تعتمد ألوان الهوية فتتبدّل مع الوضع الداكن) -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:top="2dp">
         <shape android:shape="rectangle">

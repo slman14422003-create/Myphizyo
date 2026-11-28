@@ -19,7 +19,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 final class PdfDocs {
-
     private static final Map<String, String> HASHES = new ConcurrentHashMap<>();
     private static final Map<String, String> PASSWORDS = new ConcurrentHashMap<>();
     private static final List<Bitmap> POOL = new ArrayList<>();

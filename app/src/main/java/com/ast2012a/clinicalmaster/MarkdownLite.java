@@ -6,7 +6,6 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 final class MarkdownLite {
-
     static final int BOLD = 1;
     static final int ITALIC = 2;
     static final int HEADING = 3;

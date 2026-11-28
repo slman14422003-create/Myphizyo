@@ -31,7 +31,6 @@ import java.util.Locale;
 import java.util.Map;
 
 public class PatientDetailActivity extends AppCompatActivity {
-
     private static final int SESSIONS_PREVIEW = 5;
 
     private String patientId;

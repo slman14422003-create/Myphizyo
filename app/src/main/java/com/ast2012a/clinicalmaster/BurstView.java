@@ -13,7 +13,6 @@ import java.util.List;
 import java.util.Random;
 
 public class BurstView extends TickerView {
-
     private static final class P {
         float x, y, vx, vy, life, max, size;
         boolean star;

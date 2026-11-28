@@ -13,13 +13,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.List;
 
-/**
- * شاشة "المفضلة": منفصلة تمامًا عن الشاشة الرئيسية (زر رجوع في الشريط
- * العلوي)، بدل الأسلوب القديم اللي كان بيبدّل نتائج شاشة البحث الرئيسية في
- * مكانها بدون أي طريقة واضحة للرجوع لواجهة الترحيب الأصلية.
- */
 public class FavoritesActivity extends AppCompatActivity {
-
     private RecyclerView list;
     private View emptyBox;
     private TextView headerSubtitle;
@@ -45,7 +39,7 @@ public class FavoritesActivity extends AppCompatActivity {
 
         adapter = new CaseAdapter(this::openDetail);
         adapter.setOnFavoriteToggleListener((item, nowFavorite) -> {
-            if (!nowFavorite) reload(); // إزالة العنصر فورًا من القائمة عند إلغاء التفضيل من هنا
+            if (!nowFavorite) reload();
         });
         list.setLayoutManager(new LinearLayoutManager(this));
         list.setItemViewCacheSize(8);

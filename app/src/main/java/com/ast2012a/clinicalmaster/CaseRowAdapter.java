@@ -14,12 +14,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * بطاقات "حالاتي": العنوان + شارات النمط (TENS/EMS مع رقم النمط) + ملخص
- * المدة والتردد + نجمة المفضلة + تعديل/حذف. الضغط على البطاقة يفتح التفاصيل.
- */
 public class CaseRowAdapter extends RecyclerView.Adapter<CaseRowAdapter.ViewHolder> {
-
     public interface Callback {
         void onOpen(CaseItem item);
         void onEdit(CaseItem item);

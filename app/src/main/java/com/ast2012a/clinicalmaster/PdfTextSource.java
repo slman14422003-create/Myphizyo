@@ -17,9 +17,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 
-/** استخراج نص صفحة PDF كلمة-كلمة مع موضع كل كلمة (نسبة من أبعاد الصفحة) للبحث والترجمة. */
 final class PdfTextSource {
-
     private PdfTextSource() {
     }
 
@@ -103,20 +101,6 @@ final class PdfTextSource {
         return (c >= 0x064B && c <= 0x065F) || c == 0x0670;
     }
 
-    // ------------------------------------------------------------------ الاستخراج
-    //
-    // الاستخراج هنا يعتمد على *مواضع الأحرف الفعلية* في الصفحة فقط، لا على ترتيب ورود النص في
-    // الملف ولا على تجميع PdfBox للأسطر (الذي يعيد ترتيب/عكس الحروف العربية أحيانًا ويجعل القراءة
-    // تقفز بين طرفي السطر). الخطوات:
-    //   1) نجمع كل حرف بموضعه (Glyph) ونطبّع أشكال العرض العربية (ﻻ / ﻣ ...) إلى حروفها الأصلية.
-    //   2) نجمع الأحرف في "أسطر" بحسب خط الأساس، ثم نقطّع السطر إلى مقاطع (Seg) عند الفجوات الكبيرة
-    //      (عمود آخر / خلية جدول).
-    //   3) داخل كل مقطع نبني الكلمات من الفجوات الأفقية، ونحدد ترتيب القراءة (يمين->يسار للعربي
-    //      مع إبقاء الكلمات اللاتينية/الأرقام المتتالية بترتيبها الطبيعي).
-    //   4) نرتّب المقاطع على مستوى الصفحة بخوارزمية XY-cut: أعمدة (العربي من اليمين) ثم أسطر من الأعلى،
-    //      وبدون تحويل الجداول إلى أعمدة (الجدول يُقرأ صفًا صفًا).
-
-    /** حرف واحد من الصفحة بموضعه الفعلي (بالنقطة، Y من الأعلى). */
     private static final class Glyph {
         String u;
         float x0, x1, base, top, bottom, font;
@@ -132,13 +116,12 @@ final class PdfTextSource {
         String text;
         RectF box;
         int line;
-        /** L = لاتيني، R = عربي/عبري، N = أرقام/رموز فقط. */
+
         char cls;
-        /** علامة ترقيم جملة منفصلة (، , . ؛ ؟ ...): تُلصق بالكلمة قبلها في القراءة ولا تُهمل. */
+
         boolean punct;
     }
 
-    /** مقطع سطر متصل (سطر كامل، أو جزء منه إذا كان في الصفحة أعمدة/خلايا). */
     private static final class Seg {
         final List<RawWord> words = new ArrayList<>();
         float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
@@ -155,9 +138,8 @@ final class PdfTextSource {
         }
     }
 
-    /** فجوة (كمضاعف لحجم الخط) أكبر منها = نهاية كلمة. */
     private static final float WORD_GAP_EM = 0.20f;
-    /** فجوة (كمضاعف لحجم الخط) أكبر منها = عمود/خلية أخرى. */
+
     private static final float SEG_GAP_EM = 2.5f;
 
     private static final class GlyphCollector extends PDFTextStripper {
@@ -200,7 +182,7 @@ final class PdfTextSource {
                     g.mark = t == Character.NON_SPACING_MARK || t == Character.ENCLOSING_MARK
                             || t == Character.COMBINING_SPACING_MARK;
                 }
-                // نص خارج حدود الصفحة (مخفي) لا يُقرأ
+
                 if (pw > 0f && (g.x1 < -2f || g.x0 > pw + 2f)) continue;
                 if (ph > 0f && (g.base < -2f || g.base > ph + 2f)) continue;
                 glyphs.add(g);
@@ -216,7 +198,6 @@ final class PdfTextSource {
         return true;
     }
 
-    /** ينظّف نص حرف واحد: يحذف محارف التحكم/التطويل ويفكّ أشكال العرض العربية واللاتينية المركّبة. */
     private static String cleanGlyph(String u) {
         if (u == null || u.isEmpty()) return null;
         StringBuilder sb = null;
@@ -249,16 +230,12 @@ final class PdfTextSource {
         return r.isEmpty() ? null : r;
     }
 
-    /**
-     * أشكال العرض المعزولة لعلامات التشكيل (ﹰ ﹲ ﹷ ﱞ ﱟ ﱠ...) تتفكك بـ NFKC إلى "فراغ + علامة": كان الفراغ يجعل العلامة
-     * تُعامل كحرف عادي فلا تلتصق بحرفها وتضيع الشدّة/الحركة. نحذف الفراغ لتبقى العلامة علامةً.
-     */
     private static String dropSpaceBeforeMark(String r) {
         if (r.indexOf(' ') < 0 && r.indexOf('\u0640') < 0) return r;
         StringBuilder sb = null;
         for (int i = 0; i < r.length(); i++) {
             char c = r.charAt(i);
-            // التطويل الناتج عن NFKC لأشكال العلامات الوسطية (ﹽ = ـّ) لا يُنطق أبدًا: نحذفه أيضًا
+
             boolean junk = c == '\u0640' || (c == ' ' && i + 1 < r.length() && isMark(r.charAt(i + 1)));
             if (junk) {
                 if (sb == null) {
@@ -276,9 +253,6 @@ final class PdfTextSource {
         return Math.max(0f, Math.min(1f, v));
     }
 
-    // ---- 1) من الأحرف إلى مقاطع
-
-    /** يدمج علامات التشكيل/الحركات مع حرفها الأساسي (لا تدخل في ترتيب الكلمات). */
     private static List<Glyph> attachMarks(List<Glyph> all) {
         List<Glyph> bases = new ArrayList<>(all.size());
         List<Glyph> marks = new ArrayList<>();
@@ -294,14 +268,14 @@ final class PdfTextSource {
             float mc = m.cx();
             for (Glyph b : bases) {
                 if (b.space) continue;
-                // علامة عربية (شدّة/فتحة/كسرة/ضمّة/سكون/تنوين) لا تلتصق إلا بحرف عربي (لا رقم ولا علامة ترقيم)
+
                 if (arMark && !hasArabicLetterIn(b.u)) continue;
                 float dy = Math.abs(b.base - m.base);
                 if (dy > b.font * 1.2f) continue;
                 float d;
                 if (mc >= b.x0 && mc <= b.x1) d = 0f;
                 else d = Math.min(Math.abs(mc - b.x0), Math.abs(mc - b.x1));
-                // أقرب حرف أفقيًا أولًا، ثم الأقرب لمركز الحرف، ثم الأقرب رأسيًا (كي لا تقفز علامة لسطر مجاور)
+
                 float score = d + 0.15f * Math.abs(mc - (b.x0 + b.x1) / 2f) + 0.35f * dy;
                 if (score < bestScore) {
                     bestScore = score;
@@ -309,7 +283,7 @@ final class PdfTextSource {
                     best = b;
                 }
             }
-            // الحدّ كان 0.6 من حجم الخط فتضيع الشدّة/الحركة المزاحة عن حرفها (خطوط تشكيل واسعة): رفعناه
+
             if (best != null && bestD <= best.font * 0.9f) appendMark(best, m);
         }
         return bases;
@@ -329,10 +303,6 @@ final class PdfTextSource {
         return false;
     }
 
-    /**
-     * يلصق العلامة بحرفها. في مركّب "لا" (لام+ألف في glyph واحد) العلامة تخصّ اللام (لَا) لا الألف، فندرجها بعد
-     * اللام بدل آخر المركّب (كانت "لاَ" فتنقلب الحركة).
-     */
     private static void appendMark(Glyph b, Glyph m) {
         String u = b.u;
         if (u.length() >= 2 && u.charAt(0) == '\u0644' && isArabicMarkGlyph(m.u)) {
@@ -416,8 +386,6 @@ final class PdfTextSource {
                 }
             }
             if (!has) {
-                // فاصلة/نقطة انفصلت عن كلمتها بفجوة (تبرير السطر): كانت تُهمل فتضيع الوقفة وحدود الجملة.
-                // نحتفظ بها ثم نلصقها بالكلمة السابقة في ترتيب القراءة. غير ذلك (نقاط تعداد/أيقونات) يُهمل.
                 if (!isSentencePunct(text)) continue;
                 RawWord pw0 = new RawWord();
                 float px0 = Float.MAX_VALUE, py0 = Float.MAX_VALUE, px1 = -Float.MAX_VALUE, py1 = -Float.MAX_VALUE;
@@ -473,7 +441,6 @@ final class PdfTextSource {
 
     private static final String SENTENCE_PUNCT = ".,;:!?\u060C\u061B\u061F\u2026";
 
-    /** كلمة (مجموعة أحرف) كلها علامات ترقيم جملة وقصيرة: فاصلة/نقطة/نقطتان/؟... (بلا أقواس ولا رموز). */
     private static boolean isSentencePunct(String t) {
         if (t.isEmpty() || t.length() > 3) return false;
         for (int i = 0; i < t.length(); i++) {
@@ -482,11 +449,6 @@ final class PdfTextSource {
         return true;
     }
 
-    /**
-     * يُلصق علامات الترقيم المنفصلة بالكلمة التي تسبقها في اتجاه القراءة: في السطر العربي العلامة تقع بصريًا يسار
-     * كلمتها (فالهدف أقرب كلمة على اليمين)، وفي اللاتيني يمينها (الهدف أقرب كلمة على اليسار). علامة بلا كلمة قبلها
-     * (بداية السطر) تُهمل، ولا تُكرَّر علامة انتهت بها الكلمة أصلًا.
-     */
     private static List<RawWord> attachPunct(List<RawWord> words, boolean rtl) {
         boolean any = false;
         for (RawWord w : words) {
@@ -517,7 +479,6 @@ final class PdfTextSource {
         return kept;
     }
 
-    /** يقسّم أحرف المقطع (مرتبة بصريًا) إلى كلمات: عند الفراغ الفعلي أو عند فجوة أفقية بعرض مسافة. */
     private static List<List<Glyph>> splitWords(List<Glyph> glyphs) {
         List<List<Glyph>> out = new ArrayList<>();
         List<Glyph> w = new ArrayList<>();
@@ -546,10 +507,6 @@ final class PdfTextSource {
         return out;
     }
 
-    /**
-     * يحوّل أحرف كلمة مرتّبة بصريًا (يسار->يمين) إلى نصها المنطقي. الكلمة العربية تُقرأ من اليمين،
-     * لكن مقاطع الأرقام/الحروف اللاتينية داخلها تبقى بترتيبها الطبيعي (مثل "ج2" أو "mA").
-     */
     private static String logicalWord(List<Glyph> gs) {
         boolean anyRtl = false;
         for (Glyph g : gs) {
@@ -593,7 +550,6 @@ final class PdfTextSource {
         return false;
     }
 
-    /** خلية (حرف) لاتينية/رقمية: تُقرأ من اليسار لليمين حتى داخل الكلمة العربية. */
     private static boolean isLtrCell(String u) {
         boolean ltr = false;
         for (int i = 0; i < u.length(); i++) {
@@ -628,11 +584,6 @@ final class PdfTextSource {
         return false;
     }
 
-    /**
-     * يرتّب كلمات مقطع واحد (تصل بترتيبها البصري يسار->يمين) إلى ترتيب القراءة.
-     * سطر عربي: من اليمين لليسار، ومجموعات الكلمات اللاتينية المتتالية تبقى بترتيبها الطبيعي.
-     * سطر لاتيني: من اليسار لليمين، ومجموعات الكلمات العربية المتتالية تُقرأ من اليمين.
-     */
     private static List<RawWord> orderWords(List<RawWord> v, boolean rtl) {
         int n = v.size();
         if (n < 2) return v;
@@ -654,7 +605,7 @@ final class PdfTextSource {
                     }
                     if (x.cls == 'N') {
                         boolean between = j + 1 < n && v.get(j + 1).cls == runCls;
-                        // رقم يلي كلمة لاتينية في سطر عربي (TENS 2) يتبعها، إلا لو كانت وحدة قياس (20 Hz)
+
                         boolean trailing = rtl && v.get(j - 1).cls == 'L' && !isUnitToken(v.get(j - 1).text);
                         if (between || trailing) {
                             u.add(x);
@@ -680,8 +631,6 @@ final class PdfTextSource {
         return out;
     }
 
-    // ---- 2) ترتيب المقاطع على مستوى الصفحة (XY-cut)
-
     private static boolean blockRtl(List<Seg> segs) {
         int r = 0, l = 0;
         for (Seg s : segs) {
@@ -706,7 +655,6 @@ final class PdfTextSource {
         sortRows(segs, out);
     }
 
-    /** أسطر بترتيب من الأعلى للأسفل، وداخل كل سطر مقاطعه بحسب اتجاه السطر. */
     private static void sortRows(List<Seg> segs, List<Seg> out) {
         List<Seg> s = new ArrayList<>(segs);
         Collections.sort(s, (a, b) -> Float.compare(a.base, b.base));
@@ -734,12 +682,6 @@ final class PdfTextSource {
         }
     }
 
-    /**
-     * يكتشف أعمدة نص حقيقية: ممر عمودي فارغ (تقريبًا) بين مقاطع الصفحة. المقاطع التي تعبر الممر
-     * (عناوين/تذييلات بعرض الصفحة) تبقى كتلًا مستقلة بترتيبها الرأسي؛ وبين الكتل تُقرأ الأعمدة عمودًا
-     * عمودًا (العربي من اليمين). لو بدا التخطيط جدولًا (خلايا قصيرة متحاذية) لا نقطّعه لأعمدة، فيُقرأ صفًا صفًا.
-     * يرجع null لو لا توجد أعمدة.
-     */
     private static List<List<Seg>> splitColumns(List<Seg> segs, float pw) {
         int n = segs.size();
         if (n < 6) return null;
@@ -783,7 +725,7 @@ final class PdfTextSource {
         List<Seg> left = new ArrayList<>();
         List<Seg> right = new ArrayList<>();
         for (Seg s : segs) {
-            if (s.x0 < gs && s.x1 > ge) continue; // يعبر الممر
+            if (s.x0 < gs && s.x1 > ge) continue;
             if (s.cx() < mid) left.add(s);
             else right.add(s);
         }
@@ -835,7 +777,6 @@ final class PdfTextSource {
         }
     }
 
-    /** جدول: خلايا قصيرة تتحاذى أفقيًا مع خلايا العمود الآخر (صفوف). النص المتعدد الأعمدة أسطره طويلة. */
     private static boolean looksLikeTable(List<Seg> left, List<Seg> right, float pw) {
         List<Seg> small = left.size() <= right.size() ? left : right;
         List<Seg> other = small == left ? right : left;
@@ -857,7 +798,6 @@ final class PdfTextSource {
         return frac >= 0.7f && medianW < 0.25f * pw;
     }
 
-    /** يجمع كل شيء: أحرف الصفحة -> كلمات مرتبة بترتيب القراءة (line = رقم المقطع). */
     private static List<Word> assemble(List<Glyph> all, float pw, float ph) {
         List<Word> out = new ArrayList<>();
         if (all == null || all.isEmpty() || pw <= 0f || ph <= 0f) return out;

@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- A single glass pill (same bg_glass_chip used by the other chips) holding the zoom-out and zoom-in buttons in one container; each button uses the round icon-button ripple (bg_icon_button) used in screen headers. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="wrap_content"
     android:layout_height="40dp"

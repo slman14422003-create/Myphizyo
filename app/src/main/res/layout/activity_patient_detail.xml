@@ -551,7 +551,6 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
-
             <TextView
                 android:id="@+id/sessions_empty"
                 style="@style/Phizyo.Body.Secondary"
@@ -561,13 +560,11 @@
                 android:padding="@dimen/space_16"
                 android:text="@string/pt_sessions_empty" />
 
-
             <TextView
                 android:id="@+id/btn_more_sessions"
                 style="@style/Phizyo.Button.Secondary"
                 android:layout_marginTop="@dimen/space_4"
                 android:visibility="gone" />
-
 
             </LinearLayout>
 
@@ -605,7 +602,6 @@
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
 
-
             <TextView
                 android:id="@+id/history_empty"
                 style="@style/Phizyo.Body.Secondary"
@@ -614,7 +610,6 @@
                 android:background="@drawable/bg_glass_card_soft"
                 android:padding="@dimen/space_16"
                 android:text="@string/pt_history_empty" />
-
 
             </LinearLayout>
 

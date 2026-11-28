@@ -20,7 +20,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 final class PdfMarks {
-
     static final int HIGHLIGHT = 0;
     static final int UNDERLINE = 1;
     static final int PEN = 2;

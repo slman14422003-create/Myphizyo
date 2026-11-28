@@ -8,14 +8,7 @@ import android.view.WindowManager;
 
 import java.util.concurrent.RejectedExecutionException;
 
-/**
- * Keeps the UI thread alive after a small set of harmless, well-known exceptions (a dialog or toast shown
- * after its screen closed, a missing external app, a fragment/window action after state was saved).
- * Anything else, and any burst of repeated errors, is rethrown so that CrashHandler shows the crash
- * screen as before: this is a safety net for known-benign failures, not a way to hide real bugs.
- */
 final class SafeLoop {
-
     private static final int MAX_SWALLOWED = 6;
     private static final long WINDOW_MS = 10_000L;
 
@@ -34,7 +27,7 @@ final class SafeLoop {
             while (true) {
                 try {
                     Looper.loop();
-                    return; // the looper was quit normally
+                    return;
                 } catch (Throwable t) {
                     if (!isHarmless(t) || tooMany()) {
                         if (t instanceof Error) throw (Error) t;

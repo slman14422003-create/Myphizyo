@@ -5,21 +5,8 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/**
- * محلّل نصوص البروتوكول (Java خالص بدون أي اعتماد على Android).
- *
- * قاعدة البيانات تخزّن كل شيء كنصوص حرة (النمط، التردد، مواضع الأقطاب...).
- * هذا المحلّل يحوّلها إلى بنية واضحة لتعرضها الشاشة كعناصر منفصلة
- * (شارات أنماط، أسطر ترددات، بطاقات قنوات بأقطاب موجبة/سالبة) بدل جدار
- * نص واحد. أي نص لا يمكن فهمه بثقة يُعاد كما هو (لا يضيع شيء أبدًا).
- */
 public final class ProtocolParser {
-
     private ProtocolParser() {}
-
-    // =====================================================================
-    // العنوان
-    // =====================================================================
 
     public static final class TitleParts {
         public final String main;
@@ -34,7 +21,6 @@ public final class ProtocolParser {
             Pattern.compile("^(.*?)\\s*\\(([^()]*[A-Za-z][^()]*)\\)\\s*$", Pattern.DOTALL);
     private static final Pattern ARABIC = Pattern.compile("[\\u0600-\\u06FF]");
 
-    /** يفصل "العنوان العربي (English Term)" إلى جزأين عندما يكون الجزء الإنجليزي نقيًا. */
     public static TitleParts splitTitle(String title) {
         if (title == null) return new TitleParts("", "");
         String t = title.trim();
@@ -55,7 +41,6 @@ public final class ProtocolParser {
             Pattern.compile("النمط\\s*\\d+\\s*:\\s*([A-Za-z][A-Za-z \\-/&']*?)\\s*\\((TENS|EMS)\\)");
     private static final Pattern LATIN_WORDS = Pattern.compile("[A-Za-z][A-Za-z'\\-]+");
 
-    /** مصطلح البحث في Physiopedia/PubMed. فارغ لو مفيش أي كلمة إنجليزية (فالبحث بالعربي بلا فائدة). */
     public static String searchTerm(String title) {
         if (title == null) return "";
         TitleParts tp = splitTitle(title);
@@ -71,10 +56,6 @@ public final class ProtocolParser {
         return sb.toString().trim();
     }
 
-    // =====================================================================
-    // النمط
-    // =====================================================================
-
     public static boolean isElectrodeProtocol(String mode) {
         if (mode == null) return false;
         return mode.contains("TENS") || mode.contains("EMS");
@@ -85,12 +66,11 @@ public final class ProtocolParser {
     public static boolean hasEms(String mode) { return mode != null && mode.contains("EMS"); }
 
     public static final class ModeChip {
-        /** "TENS" أو "EMS" أو "TENS/EMS" أو "" */
         public final String type;
         public final int number;
-        /** الاسم الإنجليزي للنمط (مثل Tapping) أو "" */
+
         public final String name;
-        /** غرض/ملاحظة النمط (مثل "للتسكين المبكر" أو "بشدة منخفضة") أو "" */
+
         public final String purpose;
         ModeChip(String type, int number, String name, String purpose) {
             this.type = type;
@@ -105,7 +85,6 @@ public final class ProtocolParser {
         public String raw = "";
     }
 
-    /** جدول أنماط الجهاز (رقم النمط -> النوع، الاسم) كما في موسوعة الأنماط داخل قاعدة البيانات. */
     private static final String[][] DEVICE_MODES = {
             {"1", "TENS", "Acupuncture Pushing"}, {"2", "TENS", "Acupuncture"},
             {"3", "TENS", "Acupuncture Kneading"}, {"4", "TENS", "Acupuncture Tapping"},
@@ -246,16 +225,11 @@ public final class ProtocolParser {
         return result;
     }
 
-    // =====================================================================
-    // التردد
-    // =====================================================================
-
     public static final class FreqLine {
-        /** "TENS" / "EMS" أو "" */
         public final String label;
-        /** القيمة الرقمية بصيغة مقروءة مثل "2–10 Hz" أو "" لو مفيش قيمة */
+
         public final String value;
-        /** الوصف/الغرض بجانب القيمة */
+
         public final String note;
         FreqLine(String label, String value, String note) {
             this.label = label;
@@ -277,7 +251,7 @@ public final class ProtocolParser {
         for (String part : FREQ_SPLIT.split(freq.trim())) {
             String p = part.trim();
             if (p.isEmpty()) continue;
-            // تقسيم ثانوي عند "ثم"/"إلى" لو الطرفان فيهما Hz
+
             boolean split = false;
             Matcher sm = FREQ_SECOND_SPLIT.matcher(p);
             while (sm.find()) {
@@ -315,16 +289,12 @@ public final class ProtocolParser {
 
     private static String cleanNote(String s) {
         String t = s.replaceAll("\\s+", " ").trim();
-        // لو الملاحظة كلها بين قوسين نشيل القوسين
+
         if (t.startsWith("(") && t.endsWith(")") && t.indexOf(')') == t.length() - 1) {
             t = t.substring(1, t.length() - 1).trim();
         }
         return t;
     }
-
-    // =====================================================================
-    // مواضع الأقطاب
-    // =====================================================================
 
     public static final class Terminal {
         public final boolean positive;
@@ -353,7 +323,6 @@ public final class ProtocolParser {
                     + "(?:\\s*\\(([^)]*)\\))?\\s*[:\\uFF1A]\\s*");
     private static final Pattern CHANNEL_TAG = Pattern.compile("^(?:CH\\s?\\d|القناة\\s+\\S+)$");
 
-    /** يحوّل قائمة أسطر الأقطاب إلى بطاقات (قناة/مرحلة/غرض) بأقطاب موجبة وسالبة. */
     public static List<PoleCard> parsePoles(List<String> poles) {
         List<PoleCard> cards = new ArrayList<>();
         if (poles == null) return cards;
@@ -361,7 +330,7 @@ public final class ProtocolParser {
             if (raw == null || raw.trim().isEmpty()) continue;
             PoleCard entry = parseEntry(raw.trim());
             PoleCard last = cards.isEmpty() ? null : cards.get(cards.size() - 1);
-            // سطر وصفي بدون عنوان ولا أقطاب: يلتحق بالبطاقة السابقة كملاحظة إضافية
+
             if (last != null && entry.label.isEmpty() && entry.terminals.isEmpty() && !entry.notes.isEmpty()) {
                 last.notes.addAll(entry.notes);
                 continue;
@@ -380,8 +349,7 @@ public final class ProtocolParser {
     private static PoleCard parseEntry(String s) {
         PoleCard card = new PoleCard();
 
-        // 1) مواضع العلامات: (+) و(-) الصريحة أولًا، وإلا الكلمات (الموجب/السالب/قطب موجب...)
-        List<int[]> marks = new ArrayList<>(); // {start, end, positive?1:0}
+        List<int[]> marks = new ArrayList<>();
         Matcher em = EXPLICIT_MARK.matcher(s);
         while (em.find()) {
             marks.add(new int[]{em.start(), em.end(), em.group(1).equals("+") ? 1 : 0});
@@ -398,7 +366,6 @@ public final class ProtocolParser {
         int firstMark = marks.isEmpty() ? s.length() : marks.get(0)[0];
         String head = s.substring(0, firstMark);
 
-        // 2) العنوان (label): أول نقطتين على المستوى الأعلى قبل أول علامة
         int colon = topLevelColon(head);
         String label = "";
         String lead;
@@ -410,7 +377,6 @@ public final class ProtocolParser {
         }
 
         if (marks.isEmpty()) {
-            // نص وصفي بدون علامات
             if (!label.isEmpty()) {
                 card.label = label;
                 if (!lead.isEmpty()) card.notes.add(lead);
@@ -427,12 +393,11 @@ public final class ProtocolParser {
             label = label + " \u00B7 " + lead;
             lead = "";
         } else if (lead.length() <= 12) {
-            lead = ""; // مثل "يتم وضع" - مجرد فعل تمهيدي
+            lead = "";
         }
         card.label = label;
         if (!lead.isEmpty()) card.notes.add(lead);
 
-        // 3) الأقطاب
         boolean pendPos = false, pendNeg = false;
         for (int i = 0; i < marks.size(); i++) {
             int[] mk = marks.get(i);
@@ -448,7 +413,7 @@ public final class ProtocolParser {
             String text = cleanTerminal(seg);
             if (mk[2] == 1) pendPos = true; else pendNeg = true;
             if (text.isEmpty() && i + 1 < marks.size()) {
-                continue; // "(+) و (-) على ..." -> قطبان معًا
+                continue;
             }
             if (!text.isEmpty()) {
                 card.terminals.add(new Terminal(pendPos, pendNeg, text));
@@ -481,11 +446,6 @@ public final class ProtocolParser {
         return t.trim();
     }
 
-    // =====================================================================
-    // ملخصات قصيرة للقوائم
-    // =====================================================================
-
-    /** أول قيمة تردد مقروءة (مثل "77.3 Hz") أو "" */
     public static String shortFrequency(String freq) {
         for (FreqLine f : parseFrequency(freq)) {
             if (!f.value.isEmpty()) return f.value;

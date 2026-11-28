@@ -35,7 +35,6 @@ import java.util.Locale;
 import java.util.Map;
 
 public class PatientsActivity extends AppCompatActivity {
-
     private static final int SORT_RECENT = 0;
     private static final int SORT_NAME = 1;
     private static final int SORT_DUES = 2;

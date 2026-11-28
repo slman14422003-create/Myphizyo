@@ -15,17 +15,10 @@ import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.List;
 
-/**
- * Runs the reminders: keeps exactly one alarm set for the next alert, fires the alerts that are due
- * (with a short catch-up window after a reboot), then sets the alarm for the one after.
- * Exact alarms are used when the user allowed them; otherwise the alarm is inexact and the
- * settings screen says so.
- */
 final class ReminderEngine {
-
     private ReminderEngine() {}
 
-    static final String CH_TODAY = "session_reminders"; // same id as the old single channel
+    static final String CH_TODAY = "session_reminders";
     static final String CH_BEFORE = "session_before";
     static final String CH_PAYMENTS = "payment_reminders";
     static final String CH_INACTIVE = "inactive_patients";
@@ -40,15 +33,12 @@ final class ReminderEngine {
     static final long CATCH_UP_MS = 3L * 60 * 60 * 1000;
     private static final long INACTIVE_MS = 14L * 24 * 60 * 60 * 1000;
 
-    // ---------------------------------------------------------------- alarm
-
     private static PendingIntent alarmIntent(Context ctx) {
         Intent i = new Intent(ctx, SessionReminderReceiver.class).setAction(SessionReminder.ACTION_FIRE);
         return PendingIntent.getBroadcast(ctx, REQUEST_CODE, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** True when the app may set exact alarms (always true before Android 12). */
     static boolean canExact(Context ctx) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return true;
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
@@ -61,7 +51,6 @@ final class ReminderEngine {
         if (am != null) am.cancel(alarmIntent(ctx));
     }
 
-    /** Sets (or clears) the single alarm for the next alert. Safe to call any time. */
     static void reschedule(Context ctxIn) {
         Context ctx = ctxIn.getApplicationContext();
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
@@ -95,13 +84,10 @@ final class ReminderEngine {
         }
     }
 
-    /** Call after the user changes any reminder setting: nothing in the past fires, the alarm is reset. */
     static void onSettingsChanged(Context ctx) {
         ReminderConfig.setLastProcessed(ctx, System.currentTimeMillis());
         reschedule(ctx);
     }
-
-    // ----------------------------------------------------------- appointments
 
     private static ReminderPlanner.AppointmentSource source(final List<Patient> patients) {
         return new ReminderPlanner.AppointmentSource() {
@@ -116,9 +102,6 @@ final class ReminderEngine {
         };
     }
 
-    // -------------------------------------------------------------- firing
-
-    /** Fires every alert that came due since the last run (up to catchUpMs back). */
     static void processDue(Context ctxIn, long now, long catchUpMs) {
         Context ctx = ctxIn.getApplicationContext();
         ReminderPlanner.Config c = ReminderConfig.load(ctx);
@@ -134,7 +117,6 @@ final class ReminderEngine {
                     if (e.kind == ReminderPlanner.KIND_BEFORE) fireBefore(ctx, lc, c, e, now);
                     else fireSlot(ctx, lc, c, patients, now);
                 } catch (RuntimeException ignored) {
-                    // one bad alert must not stop the others
                 }
             }
         }
@@ -164,7 +146,7 @@ final class ReminderEngine {
     }
 
     private static void fireBefore(Context ctx, Context lc, ReminderPlanner.Config c, ReminderPlanner.Event e, long now) {
-        if (e.sessionAt <= now) return; // the session already started
+        if (e.sessionAt <= now) return;
         ensureChannel(lc, CH_BEFORE, R.string.rm_ch_before_name, R.string.rm_ch_before_desc);
         String title = lc.getString(R.string.rm_before_title, c.beforeMin);
         String text = lc.getString(R.string.rm_before_text, e.name,
@@ -241,8 +223,6 @@ final class ReminderEngine {
         return sb.toString();
     }
 
-    // ------------------------------------------------------- notification
-
     static void ensureChannel(Context lc, String id, int nameRes, int descRes) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager nm = lc.getSystemService(NotificationManager.class);
@@ -252,7 +232,6 @@ final class ReminderEngine {
         nm.createNotificationChannel(ch);
     }
 
-    /** Creates all four channels so they appear in the system settings even before the first alert. */
     static void ensureAllChannels(Context ctx) {
         Context lc = LocaleManager.wrap(ctx.getApplicationContext());
         ensureChannel(lc, CH_TODAY, R.string.rm_ch_today_name, R.string.rm_ch_today_desc);
@@ -291,7 +270,6 @@ final class ReminderEngine {
         try {
             NotificationManagerCompat.from(ctx).notify(id, b.build());
         } catch (SecurityException ignored) {
-            // notification permission was revoked
         }
     }
 }

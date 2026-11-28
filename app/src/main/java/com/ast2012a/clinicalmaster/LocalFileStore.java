@@ -15,7 +15,6 @@ import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-/** On-device document library. Files are imported from the system file manager into private app storage. */
 final class LocalFileStore {
     static final String DIR = "library";
     private static final int MAX_FOLDER_DEPTH = 6;
@@ -150,7 +149,6 @@ final class LocalFileStore {
         }
     }
 
-    /** Imports every file under a picked folder (recursive, capped). Returns the number imported. */
     static int importTree(Context ctx, Uri treeUri) {
         String rootId = DocumentsContract.getTreeDocumentId(treeUri);
         int[] count = {0};
@@ -191,7 +189,6 @@ final class LocalFileStore {
         return file(ctx, name).delete();
     }
 
-    /** Returns null when renamed, or a reason code: "exists" / "invalid" / "failed". */
     static String rename(Context ctx, String from, String to) {
         String clean = sanitize(to);
         if (clean.isEmpty()) return "invalid";

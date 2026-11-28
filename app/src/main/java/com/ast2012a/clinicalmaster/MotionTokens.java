@@ -7,7 +7,6 @@ import android.view.animation.Interpolator;
 import android.view.animation.OvershootInterpolator;
 
 public final class MotionTokens {
-
     public static final int DUR_FAST = 150;
     public static final int DUR_NORMAL = 250;
     public static final int DUR_SLOW = 400;

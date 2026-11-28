@@ -61,7 +61,6 @@
         <activity android:name=".LocalFilesActivity" android:exported="false" />
         <activity android:name=".CrashActivity" android:exported="false" />
 
-        <!-- PDF reader: opened from the local library, from the "PDF Reader" button, or as an "Open with" choice for any PDF file. -->
         <activity
             android:name=".PdfViewerActivity"
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"
@@ -75,7 +74,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Sharing library files and cached PDFs with other apps -->
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
@@ -86,7 +84,6 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- Morning alert listing today's session patients: daily alarm plus rescheduling after reboot or app update. -->
         <receiver android:name=".SessionReminderReceiver" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />

@@ -11,12 +11,7 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-/**
- * تُفتح تلقائيًا من CrashHandler بعد أي عطل غير متوقع، بدل شاشة النظام
- * السوداء بلا تفاصيل. تعرض نص الخطأ الكامل (قابل للنسخ) وزر إعادة تشغيل.
- */
 public class CrashActivity extends AppCompatActivity {
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -43,10 +38,10 @@ public class CrashActivity extends AppCompatActivity {
             }
         });
 
-        android.widget.Button restore = new android.widget.Button(this);
-        restore.setText(R.string.rs_title);
-        restore.setOnClickListener(v -> startActivity(new Intent(this, RestoreActivity.class)));
-        addContentView(restore, new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.END));
+        findViewById(R.id.crash_restore).setOnClickListener(v -> {
+            startActivity(new Intent(this, RestoreActivity.class));
+            Motion.forward(this);
+        });
 
         findViewById(R.id.crash_restart).setOnClickListener(v -> {
             Intent intent = new Intent(this, SplashActivity.class);

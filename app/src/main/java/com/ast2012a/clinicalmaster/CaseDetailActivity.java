@@ -1,8 +1,6 @@
 package com.ast2012a.clinicalmaster;
 
-import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -21,16 +19,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.List;
 
-/**
- * شاشة تفاصيل الحالة (البروتوكول) — إعادة تصميم كاملة.
- *
- * الترتيب: عنوان وشارات النوع ← إعدادات الجهاز (النمط/التردد/القناة/المدة)
- * ← وضع الأقطاب كبطاقات قنوات بعلامات (+) و(−) ← الشرح السريري ← الأعراض
- * والخطة والنصيحة ← ملاحظات السلامة ← الإجراءات. النصوص الحرة في قاعدة
- * البيانات تُحلَّل عبر ProtocolParser، وأي نص لا يُفهم بثقة يُعرض كما هو.
- */
 public class CaseDetailActivity extends AppCompatActivity {
-
     private CaseItem currentCase;
     private LinearLayout container;
     private MaterialToolbar toolbar;
@@ -77,7 +66,7 @@ public class CaseDetailActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // إعادة التحميل عند الرجوع من شاشة التعديل حتى تنعكس التغييرات فورًا
+
         loadCaseFromIntent();
     }
 
@@ -101,10 +90,6 @@ public class CaseDetailActivity extends AppCompatActivity {
         refreshFavoriteIcon(FavoritesManager.isFavorite(this, currentCase.title));
         render();
     }
-
-    // =====================================================================
-    // البناء
-    // =====================================================================
 
     private void render() {
         container.removeAllViews();
@@ -199,8 +184,6 @@ public class CaseDetailActivity extends AppCompatActivity {
         container.addView(t);
     }
 
-    // ---------------------------------------------------------------- الرأس
-
     private void addHero() {
         View hero = inflater.inflate(R.layout.item_detail_hero, container, false);
         LinearLayout badges = hero.findViewById(R.id.hero_badges);
@@ -246,7 +229,6 @@ public class CaseDetailActivity extends AppCompatActivity {
         container.addView(hero);
     }
 
-    /** يضيف شارة صغيرة؛ type = "TENS" أو "EMS" يحدد اللون، وأي قيمة أخرى تعني لون TENS. */
     private TextView addBadge(LinearLayout parent, String text, String type) {
         TextView badge = (TextView) inflater.inflate(R.layout.item_badge, parent, false);
         badge.setText(text);
@@ -266,8 +248,6 @@ public class CaseDetailActivity extends AppCompatActivity {
             badge.setTextColor(getColor(R.color.m3_on_secondary_container));
         }
     }
-
-    // ------------------------------------------------------- إعدادات الجهاز
 
     private void addSpecCard() {
         View card = inflater.inflate(R.layout.item_spec_card, container, false);
@@ -401,8 +381,6 @@ public class CaseDetailActivity extends AppCompatActivity {
         values.addView(row);
     }
 
-    // --------------------------------------------------------------- الأقطاب
-
     private void addElectrodes() {
         List<ProtocolParser.PoleCard> cards = ProtocolParser.parsePoles(currentCase.poles);
         if (cards.isEmpty()) return;
@@ -450,7 +428,6 @@ public class CaseDetailActivity extends AppCompatActivity {
         box.addView(b);
     }
 
-    /** للحالات غير المرتبطة بأقطاب (مواصفات، أمان، استكشاف أخطاء): قائمة نقطية بسيطة. */
     private void addPlainDetails() {
         if (currentCase.poles == null || currentCase.poles.isEmpty()) return;
         addSectionTitle(Tr.s("التفاصيل"));
@@ -478,8 +455,6 @@ public class CaseDetailActivity extends AppCompatActivity {
         ((TextView) row.findViewById(R.id.bullet_text)).setText(BidiText.fix(text));
         list.addView(row);
     }
-
-    // ------------------------------------------------------ نصوص وسلامة
 
     private void addTextCard(String label, String body, boolean tip) {
         if (!notEmpty(body)) return;
@@ -515,8 +490,6 @@ public class CaseDetailActivity extends AppCompatActivity {
         for (String n : notes) addBullet(list, n);
         container.addView(card);
     }
-
-    // ------------------------------------------------------------- الإجراءات
 
     private void addActions() {
         View actions = inflater.inflate(R.layout.item_detail_actions, container, false);
