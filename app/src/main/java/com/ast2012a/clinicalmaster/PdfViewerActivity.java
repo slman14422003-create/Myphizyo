@@ -1,0 +1,1997 @@
+package com.ast2012a.clinicalmaster;
+
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Matrix;
+import android.graphics.RectF;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.pdf.PdfRenderer;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.ParcelFileDescriptor;
+import android.os.SystemClock;
+import android.provider.OpenableColumns;
+import android.system.ErrnoException;
+import android.system.OsConstants;
+import android.text.InputType;
+import android.text.format.Formatter;
+import android.util.SparseArray;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.view.animation.DecelerateInterpolator;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageButton;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.PopupWindow;
+import android.widget.ScrollView;
+import android.widget.SeekBar;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.activity.OnBackPressedCallback;
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.FileProvider;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.textfield.TextInputEditText;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.TreeSet;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class PdfViewerActivity extends AppCompatActivity {
+
+    public static final String EXTRA_PATH = "pdf_path";
+    public static final String EXTRA_TITLE = "pdf_title";
+
+    private static final float ZOOM_STEP = 0.5f;
+    private static final long INDICATOR_HIDE_DELAY_MS = 1400;
+    private static final String CACHE_DIR = "cloud_files";
+    private static final long MAX_FILE_BYTES = 250L * 1024 * 1024;
+    private static final long RECENT_COPY_LIMIT = 25L * 1024 * 1024;
+    private static final long SPACE_MARGIN = 8L * 1024 * 1024;
+    private static final int CROP_SAMPLES = 8;
+    private static final int CROP_SAMPLE_WIDTH = 240;
+    private static final int THUMB_WIDTH = 240;
+    private static final int SPREAD_MIN_DP = 600;
+    private static final long MEMORY_WARN_GAP_MS = 5000;
+
+    private TextView titleView;
+    private TextView subtitleView;
+    private FrameLayout host;
+    private PdfPagesView view;
+    private View loadingBox;
+    private TextView loadingText;
+    private View emptyBox;
+    private TextView pageIndicator;
+    private ImageButton zoomOutBtn;
+    private ImageButton zoomInBtn;
+
+    private View topChrome;
+    private View searchBar;
+    private EditText searchInput;
+    private TextView searchCount;
+    private View navBar;
+    private SeekBar navSeek;
+    private TextView navLabel;
+    private boolean seekDragging = false;
+    private boolean chromeVisible = true;
+    private OnBackPressedCallback backCallback;
+    private SharedPreferences prefs;
+    private String docKey = "";
+    private final TreeSet<Integer> bookmarks = new TreeSet<>();
+    private final AtomicInteger searchToken = new AtomicInteger();
+    private final List<PdfSearchEngine.Hit> hits = new ArrayList<>();
+    private int hitIndex = -1;
+    private final Runnable savePositionRunnable = this::saveReadingPosition;
+
+    private final ExecutorService loadExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService textExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService structureExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService thumbExecutor = Executors.newSingleThreadExecutor();
+    private final ExecutorService workExecutor = Executors.newSingleThreadExecutor();
+    private final Object renderLock = new Object();
+    private final Handler uiHandler = new Handler(Looper.getMainLooper());
+    private volatile boolean destroyed = false;
+    private volatile int docGeneration = 0;
+    private volatile long lastMemoryWarn = 0;
+
+    private PdfRenderer renderer;
+    private ParcelFileDescriptor descriptor;
+    private int pageCount = 0;
+    private float[] baseRatios = new float[0];
+    private volatile File currentFile;
+    private String sourceUri;
+    private PdfSelectionUi selectionUi;
+    private PdfTranslator translator;
+    private OnBackPressedCallback selectionBack;
+    private final Object selectionLock = new Object();
+    private PdfTextSource.Source selectionSource;
+    private File selectionFile;
+
+    private volatile PdfGeometry geometry = PdfGeometry.identity();
+    private int rotation = 0;
+    private RectF cropRect;
+    private boolean cropOn = false;
+    private boolean pagedMode = false;
+    private boolean spreadPref = false;
+    private boolean appliedSpread = false;
+    private boolean appliedRtl = false;
+    private boolean cropBusy = false;
+    private final AtomicBoolean exportBusy = new AtomicBoolean(false);
+
+    private volatile PdfStructure structure;
+    private int structureState = 0;
+    private boolean structureMemory = false;
+    private Runnable pendingStructureAction;
+    private AtomicBoolean structureCancel = new AtomicBoolean(false);
+
+    private static final int MODE_LIGHT = 0;
+    private static final int MODE_NIGHT = 1;
+    private static final int MODE_SEPIA = 2;
+    private int pageMode = MODE_LIGHT;
+    private boolean nightPagesUserOverride = false;
+
+    private ActivityResultLauncher<String[]> pickLauncher;
+    private ActivityResultLauncher<String> createDocumentLauncher;
+    private File pendingSaveSource;
+
+    private static final class FileTooLargeException extends IOException {
+    }
+
+    private final Runnable hideIndicatorRunnable = () -> {
+        if (pageIndicator == null) return;
+        if (!Motion.animationsEnabled(this)) {
+            pageIndicator.setVisibility(View.GONE);
+            return;
+        }
+        pageIndicator.animate().alpha(0f).setDuration(250)
+                .withEndAction(() -> pageIndicator.setVisibility(View.GONE)).start();
+    };
+
+    private final PdfPagesView.Source source = new PdfPagesView.Source() {
+        @Override
+        public Bitmap renderPage(int index, int width, float[] ratioOut) {
+            synchronized (renderLock) {
+                if (destroyed || renderer == null) return null;
+                PdfRenderer.Page p = null;
+                try {
+                    p = renderer.openPage(index);
+                    PdfGeometry g = geometry;
+                    float ratio = g.viewRatio((float) p.getHeight() / Math.max(1, p.getWidth()));
+                    ratioOut[0] = ratio;
+                    int w = Math.max(1, width);
+                    int h = Math.max(1, Math.round(w * ratio));
+                    Bitmap b = PdfDocs.obtain(w, h);
+                    b.eraseColor(Color.WHITE);
+                    p.render(b, null, g.matrix(p.getWidth(), p.getHeight(), w), PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                    return b;
+                } catch (OutOfMemoryError e) {
+                    PdfDocs.clearPool();
+                    warnMemory(R.string.pdfv_err_memory_render);
+                    return null;
+                } catch (Throwable t) {
+                    return null;
+                } finally {
+                    closePage(p);
+                }
+            }
+        }
+
+        @Override
+        public Bitmap renderTile(int index, int pageW, int l, int t, int r, int b) {
+            synchronized (renderLock) {
+                if (destroyed || renderer == null) return null;
+                PdfRenderer.Page p = null;
+                try {
+                    p = renderer.openPage(index);
+                    Bitmap bmp = Bitmap.createBitmap(Math.max(1, r - l), Math.max(1, b - t), Bitmap.Config.ARGB_8888);
+                    bmp.eraseColor(Color.WHITE);
+                    Matrix m = geometry.matrix(p.getWidth(), p.getHeight(), pageW);
+                    m.postTranslate(-l, -t);
+                    p.render(bmp, null, m, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                    return bmp;
+                } catch (OutOfMemoryError e) {
+                    PdfDocs.clearPool();
+                    warnMemory(R.string.pdfv_err_memory_render);
+                    return null;
+                } catch (Throwable e) {
+                    return null;
+                } finally {
+                    closePage(p);
+                }
+            }
+        }
+    };
+
+    private final PdfPagesView.PageHooks pageHooks = new PdfPagesView.PageHooks() {
+        @Override
+        public void paint(android.graphics.Canvas c, int page, RectF pageRect) {
+        }
+
+        @Override
+        public boolean onTap(int page, float x, float y) {
+            return openLinkAt(page, x, y);
+        }
+
+        @Override
+        public boolean toolActive() {
+            return false;
+        }
+
+        @Override
+        public void toolStart(int page, float x, float y) {
+        }
+
+        @Override
+        public void toolMove(float x, float y) {
+        }
+
+        @Override
+        public void toolEnd(boolean commit) {
+        }
+    };
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_pdf_viewer);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+
+        prefs = getSharedPreferences("pdf_reader", MODE_PRIVATE);
+        pagedMode = prefs.getBoolean("paged", false);
+        spreadPref = prefs.getBoolean("spread", false);
+        int savedMode = prefs.getInt("page_mode", -1);
+        if (savedMode >= MODE_LIGHT && savedMode <= MODE_SEPIA) {
+            pageMode = savedMode;
+            nightPagesUserOverride = true;
+        } else {
+            pageMode = isSystemNightMode() ? MODE_NIGHT : MODE_LIGHT;
+        }
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
+        toolbar.inflateMenu(R.menu.menu_pdf_viewer);
+        Menu menu = toolbar.getMenu();
+        View zoomAction = menu.findItem(R.id.action_pdf_zoom).getActionView();
+        if (zoomAction != null) {
+            zoomOutBtn = zoomAction.findViewById(R.id.btn_pdf_zoom_out);
+            zoomInBtn = zoomAction.findViewById(R.id.btn_pdf_zoom_in);
+            if (zoomOutBtn != null) zoomOutBtn.setOnClickListener(v -> changeZoom(-1));
+            if (zoomInBtn != null) zoomInBtn.setOnClickListener(v -> changeZoom(+1));
+            updateZoomButtonsState();
+        }
+        View moreAction = menu.findItem(R.id.action_pdf_more).getActionView();
+        if (moreAction != null) {
+            moreAction.setOnClickListener(this::showMoreMenu);
+        }
+
+        titleView = findViewById(R.id.pdf_title);
+        subtitleView = findViewById(R.id.pdf_subtitle);
+        host = findViewById(R.id.pdf_host);
+        loadingBox = findViewById(R.id.pdf_loading);
+        loadingText = findViewById(R.id.pdf_loading_text);
+        emptyBox = findViewById(R.id.pdf_empty);
+        pageIndicator = findViewById(R.id.pdf_page_indicator);
+        bindChrome();
+
+        prefs.edit().remove("read_rate").apply();
+        translator = new PdfTranslator();
+        selectionUi = new PdfSelectionUi(this, findViewById(R.id.pdf_root), prefs, translator, selectionActions);
+        selectionBack = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                dismissSelection();
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, selectionBack);
+        pageIndicator.setOnClickListener(v -> showGoToPageDialog());
+        Ui.applyPressFeedback(pageIndicator);
+
+        pickLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
+            if (uri != null) {
+                importAndLoad(uri, true);
+            } else if (renderer == null) {
+                finish();
+            }
+        });
+
+        createDocumentLauncher = registerForActivityResult(
+                new ActivityResultContracts.CreateDocument("application/pdf"), this::onSaveDestinationChosen);
+
+        handleIntent(getIntent());
+    }
+
+    private void handleIntent(Intent intent) {
+        String path = intent.getStringExtra(EXTRA_PATH);
+        if (path != null) {
+            File f = new File(path);
+            String title = intent.getStringExtra(EXTRA_TITLE);
+            sourceUri = null;
+            loadFile(f, title != null && !title.trim().isEmpty() ? title : f.getName(), null);
+            return;
+        }
+        Uri data = intent.getData();
+        if (Intent.ACTION_VIEW.equals(intent.getAction()) && data != null) {
+            importAndLoad(data, false);
+            return;
+        }
+        showRecents(true);
+    }
+
+    private void launchPicker() {
+        try {
+            pickLauncher.launch(new String[]{"application/pdf"});
+        } catch (ActivityNotFoundException e) {
+            showError(getString(R.string.pdfv_pick_failed_title), getString(R.string.pdfv_pick_failed_body));
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (!nightPagesUserOverride) {
+            int want = isSystemNightMode() ? MODE_NIGHT : MODE_LIGHT;
+            if (want != pageMode) {
+                pageMode = want;
+                applyPaper();
+            }
+        }
+        if (view != null && pageCount > 0 && (spreadActive() != appliedSpread || isRtl() != appliedRtl)) {
+            applyGeometry();
+        }
+    }
+
+    private boolean isSystemNightMode() {
+        int mode = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return mode == Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    private boolean isRtl() {
+        return getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+    }
+
+    private boolean spreadAvailable() {
+        return getResources().getConfiguration().smallestScreenWidthDp >= SPREAD_MIN_DP;
+    }
+
+    private boolean spreadActive() {
+        return spreadAvailable() && spreadPref;
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        Motion.back(this);
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        saveReadingPosition();
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        destroyed = true;
+        searchToken.incrementAndGet();
+        structureCancel.set(true);
+        pendingStructureAction = null;
+        if (translator != null) translator.shutdown();
+        if (selectionUi != null) selectionUi.release();
+        uiHandler.removeCallbacksAndMessages(null);
+        if (view != null) view.destroy();
+        loadExecutor.shutdownNow();
+        textExecutor.shutdownNow();
+        structureExecutor.shutdownNow();
+        thumbExecutor.shutdownNow();
+        workExecutor.shutdownNow();
+        closeSelectionSourceAsync();
+        releaseRenderer();
+        PdfDocs.clearPool();
+    }
+
+    private void toast(int res) {
+        Toast.makeText(this, res, Toast.LENGTH_SHORT).show();
+    }
+
+    private void toastLong(int res) {
+        Toast.makeText(this, res, Toast.LENGTH_LONG).show();
+    }
+
+    private void ui(Runnable r) {
+        runOnUiThread(() -> {
+            if (destroyed || isFinishing() || isDestroyed()) return;
+            r.run();
+        });
+    }
+
+    private void warnMemory(int res) {
+        long now = SystemClock.uptimeMillis();
+        if (now - lastMemoryWarn < MEMORY_WARN_GAP_MS) return;
+        lastMemoryWarn = now;
+        uiHandler.post(() -> {
+            if (!destroyed) toastLong(res);
+        });
+    }
+
+    private static void closePage(PdfRenderer.Page p) {
+        if (p == null) return;
+        try {
+            p.close();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static boolean isNoSpace(Throwable t) {
+        for (Throwable c = t; c != null; c = c.getCause()) {
+            if (c instanceof ErrnoException && ((ErrnoException) c).errno == OsConstants.ENOSPC) return true;
+            String m = c.getMessage();
+            if (m != null) {
+                String low = m.toLowerCase(Locale.ROOT);
+                if (low.contains("enospc") || low.contains("no space left")) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean looksLikeMemory(String m) {
+        if (m == null) return false;
+        String low = m.toLowerCase(Locale.ROOT);
+        return low.contains("outofmemory") || low.contains("failed to allocate") || low.contains("memory");
+    }
+
+    private void changeZoom(int direction) {
+        if (view == null || pageCount == 0) return;
+        view.zoomStep(direction * ZOOM_STEP);
+    }
+
+    private void updateZoomButtonsState() {
+        float z = view == null ? 1f : view.getZoom();
+        float max = view == null ? 5f : view.getMaxZoom();
+        if (zoomOutBtn != null) {
+            boolean enabled = z > 1.005f;
+            zoomOutBtn.setEnabled(enabled);
+            zoomOutBtn.setAlpha(enabled ? 1f : 0.35f);
+        }
+        if (zoomInBtn != null) {
+            boolean enabled = z < max - 0.005f;
+            zoomInBtn.setEnabled(enabled);
+            zoomInBtn.setAlpha(enabled ? 1f : 0.35f);
+        }
+    }
+
+    private void setRowText(View root, int id, CharSequence text) {
+        TextView t = root.findViewById(id);
+        if (t != null) t.setText(text);
+    }
+
+    private void setRowVisible(View root, int id, boolean visible) {
+        View v = root.findViewById(id);
+        if (v != null) v.setVisibility(visible ? View.VISIBLE : View.GONE);
+    }
+
+    private String stateName(boolean on) {
+        return getString(on ? R.string.pdfv_on : R.string.pdfv_off);
+    }
+
+    private void showMoreMenu(View anchor) {
+        View content = LayoutInflater.from(this).inflate(R.layout.popup_pdf_more_menu, null);
+
+        setRowText(content, R.id.txt_pdf_night_pages, getString(R.string.pdfv_page_mode_hint, modeName(pageMode)));
+        if (pageCount > 0) {
+            setRowText(content, R.id.txt_pdf_bookmark, getString(bookmarks.contains(currentPageIndex())
+                    ? R.string.pdfv_bm_remove : R.string.pdfv_bm_add));
+        }
+        setRowText(content, R.id.txt_pdf_rotate, getString(R.string.pdfv_rotate_state, geometry.rotation));
+        setRowText(content, R.id.txt_pdf_paged, getString(R.string.pdfv_paged_state, stateName(pagedMode)));
+        setRowText(content, R.id.txt_pdf_crop, getString(R.string.pdfv_crop_state, stateName(cropOn)));
+        boolean spreadOk = spreadAvailable();
+        setRowVisible(content, R.id.row_pdf_spread, spreadOk);
+        setRowVisible(content, R.id.div_pdf_spread, spreadOk);
+        if (spreadOk) {
+            setRowText(content, R.id.txt_pdf_spread, getString(R.string.pdfv_spread_state, stateName(spreadPref)));
+        }
+
+        int widthPx = Ui.dp(this, 264);
+        content.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int maxH = Math.round(getResources().getDisplayMetrics().heightPixels * 0.70f);
+        int height = Math.min(content.getMeasuredHeight(), maxH);
+
+        PopupWindow popup = new PopupWindow(content, widthPx, height, true);
+        popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        popup.setOutsideTouchable(true);
+        popup.setElevation(Ui.dp(this, 8));
+
+        bindMoreMenuRow(content, popup, R.id.row_pdf_search, this::showSearchBar);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_outline, this::showOutline);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_thumbnails, this::showThumbnails);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_bookmark, this::toggleBookmark);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_bookmarks, this::showBookmarksDialog);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_goto, this::showGoToPageDialog);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_rotate, this::rotateClockwise);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_paged, this::togglePaged);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_spread, this::toggleSpread);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_crop, this::toggleCrop);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_night_pages, this::cyclePageMode);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_print_range, () -> askRange(false, "1", String.valueOf(pageCount)));
+        bindMoreMenuRow(content, popup, R.id.row_pdf_share_range, () -> askRange(true, "1", String.valueOf(pageCount)));
+        bindMoreMenuRow(content, popup, R.id.row_pdf_info, this::showInfo);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_recent, () -> showRecents(false));
+        bindMoreMenuRow(content, popup, R.id.row_pdf_save_copy, this::saveCurrentFileCopy);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_open_external, this::openExternally);
+        bindMoreMenuRow(content, popup, R.id.row_pdf_pick_another, this::launchPicker);
+
+        popup.showAsDropDown(anchor, 0, Ui.dp(this, 4), Gravity.END);
+        if (Motion.animationsEnabled(this)) {
+            content.setAlpha(0f);
+            content.setScaleX(0.94f);
+            content.setScaleY(0.94f);
+            content.setPivotX(isRtl() ? 0f : widthPx);
+            content.setPivotY(0f);
+            content.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(160)
+                    .setInterpolator(new DecelerateInterpolator()).start();
+        }
+    }
+
+    private String modeName(int mode) {
+        if (mode == MODE_NIGHT) return getString(R.string.pdfv_mode_night);
+        if (mode == MODE_SEPIA) return getString(R.string.pdfv_mode_warm);
+        return getString(R.string.pdfv_mode_normal);
+    }
+
+    private void cyclePageMode() {
+        pageMode = (pageMode + 1) % 3;
+        nightPagesUserOverride = true;
+        prefs.edit().putInt("page_mode", pageMode).apply();
+        applyPaper();
+        Toast.makeText(this, getString(R.string.pdfv_page_mode_toast, modeName(pageMode)), Toast.LENGTH_SHORT).show();
+    }
+
+    private void bindMoreMenuRow(View root, PopupWindow popup, int rowId, Runnable action) {
+        View row = root.findViewById(rowId);
+        if (row == null) return;
+        row.setOnClickListener(v -> {
+            popup.dismiss();
+            action.run();
+        });
+    }
+
+    private void openExternally() {
+        if (currentFile == null || !currentFile.exists()) {
+            toast(R.string.pdfv_no_file);
+            return;
+        }
+        try {
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", currentFile);
+            Intent i = new Intent(Intent.ACTION_VIEW)
+                    .setDataAndType(uri, "application/pdf")
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (ActivityNotFoundException e) {
+            toastLong(R.string.pdfv_no_external);
+        } catch (Exception e) {
+            toast(R.string.pdfv_external_failed);
+        }
+    }
+
+    private String displayTitle() {
+        CharSequence t = titleView == null ? null : titleView.getText();
+        return t == null || t.length() == 0 ? getString(R.string.ui_pdf_file) : t.toString();
+    }
+
+    private void importAndLoad(Uri uri, boolean persist) {
+        showLoading(getString(R.string.pdfv_preparing));
+        loadExecutor.execute(() -> {
+            File dest = null;
+            try {
+                String name = queryDisplayName(uri);
+                long declared = querySize(uri);
+                if (declared > MAX_FILE_BYTES) {
+                    throw new FileTooLargeException();
+                }
+                File dir = new File(getCacheDir(), CACHE_DIR);
+                dir.mkdirs();
+                File[] old = dir.listFiles((d, n) -> n.startsWith("imported_"));
+                if (old != null) for (File f : old) deleteQuietly(f);
+                if (declared > 0 && dir.getUsableSpace() < declared + SPACE_MARGIN) {
+                    runOnUiThread(() -> showError(getString(R.string.pdfv_open_failed_title), getString(R.string.pdfv_err_no_space)));
+                    return;
+                }
+                dest = new File(dir, "imported_" + System.currentTimeMillis() + ".pdf");
+                long total = 0;
+                try (InputStream in = getContentResolver().openInputStream(uri);
+                     OutputStream out = new FileOutputStream(dest)) {
+                    if (in == null) throw new IOException("stream");
+                    byte[] buf = new byte[16 * 1024];
+                    int n;
+                    while ((n = in.read(buf)) != -1) {
+                        total += n;
+                        if (total > MAX_FILE_BYTES) throw new FileTooLargeException();
+                        out.write(buf, 0, n);
+                    }
+                }
+                String recentUri = null;
+                if (persist) {
+                    try {
+                        getContentResolver().takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        recentUri = uri.toString();
+                    } catch (Exception ignored) {
+                    }
+                }
+                final File fd = dest;
+                final String ru = recentUri;
+                runOnUiThread(() -> {
+                    sourceUri = ru;
+                    loadFile(fd, name, null);
+                });
+            } catch (FileTooLargeException e) {
+                deleteQuietly(dest);
+                runOnUiThread(() -> showTooLarge(MAX_FILE_BYTES + 1));
+            } catch (OutOfMemoryError e) {
+                deleteQuietly(dest);
+                runOnUiThread(() -> showError(getString(R.string.pdfv_open_failed_title), getString(R.string.pdfv_err_memory_load)));
+            } catch (Exception e) {
+                deleteQuietly(dest);
+                final boolean space = isNoSpace(e);
+                runOnUiThread(() -> showError(getString(R.string.pdfv_open_failed_title),
+                        getString(space ? R.string.pdfv_err_no_space : R.string.pdfv_read_failed)));
+            }
+        });
+    }
+
+    private static void deleteQuietly(File f) {
+        if (f != null && f.exists() && !f.delete()) f.deleteOnExit();
+    }
+
+    private void showTooLarge(long size) {
+        showError(getString(R.string.pdfv_open_failed_title), getString(R.string.pdfv_too_large,
+                Formatter.formatFileSize(this, size), Formatter.formatFileSize(this, MAX_FILE_BYTES)));
+    }
+
+    private void loadFile(File file, String title, String password) {
+        showLoading(getString(R.string.pdfv_opening));
+        titleView.setText(title);
+        subtitleView.setVisibility(View.GONE);
+        if (!file.isFile()) {
+            showError(getString(R.string.pdfv_open_failed_title), getString(R.string.pdfv_read_failed));
+            return;
+        }
+        long len = file.length();
+        if (len <= 0) {
+            showError(getString(R.string.pdfv_display_failed_title), getString(R.string.pdfv_empty_file));
+            return;
+        }
+        if (len > MAX_FILE_BYTES) {
+            showTooLarge(len);
+            return;
+        }
+        loadExecutor.execute(() -> {
+            ParcelFileDescriptor pfd = null;
+            PdfRenderer r = null;
+            try {
+                pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
+                r = PdfDocs.newRenderer(pfd, password);
+                PdfDocs.setPassword(file, password);
+                int n = r.getPageCount();
+                if (n <= 0) throw new IOException("pages");
+                float[] rt = new float[n];
+                for (int i = 0; i < n; i++) {
+                    PdfRenderer.Page p = r.openPage(i);
+                    try {
+                        rt[i] = p.getWidth() > 0 ? p.getHeight() / (float) p.getWidth() : 1.414f;
+                    } finally {
+                        p.close();
+                    }
+                }
+                final PdfRenderer fr = r;
+                final ParcelFileDescriptor fpfd = pfd;
+                runOnUiThread(() -> onLoaded(fr, fpfd, rt, file));
+            } catch (SecurityException e) {
+                closeQuietly(r, pfd);
+                final boolean wrong = password != null;
+                runOnUiThread(() -> {
+                    if (Build.VERSION.SDK_INT >= 35) askPassword(file, title, wrong);
+                    else showError(getString(R.string.ui_pdf_password_title), getString(R.string.pdfv_protected_unsupported));
+                });
+            } catch (OutOfMemoryError e) {
+                closeQuietly(r, pfd);
+                PdfDocs.clearPool();
+                runOnUiThread(() -> showError(getString(R.string.pdfv_open_failed_title), getString(R.string.pdfv_err_memory_load)));
+            } catch (Throwable t) {
+                closeQuietly(r, pfd);
+                final boolean noPages = t instanceof IOException && "pages".equals(t.getMessage());
+                runOnUiThread(() -> showError(getString(R.string.pdfv_display_failed_title),
+                        getString(noPages ? R.string.pdfv_no_pages : R.string.pdfv_corrupt)));
+            }
+        });
+    }
+
+    private EditText newInput(int inputType, CharSequence hint) {
+        TextInputEditText input = new TextInputEditText(this);
+        input.setBackgroundResource(R.drawable.bg_input_field);
+        input.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
+        input.setSingleLine(true);
+        input.setInputType(inputType);
+        input.setGravity(Gravity.START);
+        input.setTextDirection(View.TEXT_DIRECTION_LTR);
+        input.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        input.setTextSize(15.5f);
+        input.setTextColor(getColor(R.color.text_primary));
+        input.setHintTextColor(getColor(R.color.text_tertiary));
+        input.setHint(hint);
+        return input;
+    }
+
+    private void askPassword(File file, String title, boolean wrong) {
+        if (isFinishing() || isDestroyed()) return;
+        loadingBox.setVisibility(View.GONE);
+        EditText input = newInput(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD,
+                getString(R.string.ui_pdf_password_hint));
+
+        new ClaudeDialog(this)
+                .setTitle(getString(wrong ? R.string.ui_pdf_password_wrong : R.string.ui_pdf_password_title))
+                .setView(input)
+                .setPositiveButton(getString(R.string.ui_pdf_password_open), (d, w) -> {
+                    String pw = input.getText() == null ? "" : input.getText().toString();
+                    loadFile(file, title, pw);
+                })
+                .setNegativeButton(getString(R.string.ui_language_cancel), (d, w) -> {
+                    if (renderer == null) finish();
+                })
+                .show();
+    }
+
+    private void loadGeometryPrefs() {
+        int rot = prefs.getInt("rot_" + docKey, 0);
+        rotation = (((rot % 360) + 360) % 360) / 90 * 90;
+        cropRect = parseRect(prefs.getString("crop_" + docKey, null));
+        cropOn = cropRect != null && prefs.getBoolean("cropon_" + docKey, false);
+        rebuildGeometry();
+    }
+
+    private void rebuildGeometry() {
+        geometry = new PdfGeometry(rotation, cropOn && cropRect != null ? cropRect : null);
+    }
+
+    private static RectF parseRect(String raw) {
+        if (raw == null) return null;
+        String[] parts = raw.split(",");
+        if (parts.length != 4) return null;
+        try {
+            float l = Float.parseFloat(parts[0]);
+            float t = Float.parseFloat(parts[1]);
+            float r = Float.parseFloat(parts[2]);
+            float b = Float.parseFloat(parts[3]);
+            if (l < 0f || t < 0f || r > 1f || b > 1f || r - l < 0.05f || b - t < 0.05f) return null;
+            return new RectF(l, t, r, b);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private void saveGeometryPrefs() {
+        SharedPreferences.Editor e = prefs.edit();
+        e.putInt("rot_" + docKey, rotation);
+        if (cropRect != null) {
+            e.putString("crop_" + docKey, String.format(Locale.ROOT, "%.4f,%.4f,%.4f,%.4f",
+                    cropRect.left, cropRect.top, cropRect.right, cropRect.bottom));
+        }
+        e.putBoolean("cropon_" + docKey, cropOn);
+        e.apply();
+    }
+
+    private float[] viewRatios() {
+        PdfGeometry g = geometry;
+        float[] out = new float[baseRatios.length];
+        for (int i = 0; i < out.length; i++) out[i] = baseRatios[i] > 0 ? g.viewRatio(baseRatios[i]) : 0f;
+        return out;
+    }
+
+    private void applyGeometry() {
+        if (view == null || pageCount == 0) return;
+        int page = currentPageIndex();
+        dismissSelection();
+        appliedSpread = spreadActive();
+        appliedRtl = isRtl();
+        view.configure(geometry, pagedMode, appliedSpread, appliedRtl);
+        view.setSource(source, pageCount, geometry.viewRatio(baseRatios[0]));
+        view.setRatios(viewRatios());
+        applyPaper();
+        view.setBookmarks(bookmarks, Ui.attr(this, R.attr.cmPrimary));
+        refreshSearchHighlights();
+        updateZoomButtonsState();
+        view.scrollToPage(page);
+        updateIndicator();
+    }
+
+    private void rotateClockwise() {
+        if (pageCount == 0 || view == null) {
+            toast(R.string.pdfv_open_first);
+            return;
+        }
+        rotation = (rotation + 90) % 360;
+        rebuildGeometry();
+        saveGeometryPrefs();
+        applyGeometry();
+    }
+
+    private void togglePaged() {
+        if (pageCount == 0 || view == null) {
+            toast(R.string.pdfv_open_first);
+            return;
+        }
+        pagedMode = !pagedMode;
+        prefs.edit().putBoolean("paged", pagedMode).apply();
+        applyGeometry();
+    }
+
+    private void toggleSpread() {
+        if (pageCount == 0 || view == null) {
+            toast(R.string.pdfv_open_first);
+            return;
+        }
+        if (!spreadAvailable()) return;
+        spreadPref = !spreadPref;
+        prefs.edit().putBoolean("spread", spreadPref).apply();
+        applyGeometry();
+    }
+
+    private void toggleCrop() {
+        if (pageCount == 0 || view == null || currentFile == null) {
+            toast(R.string.pdfv_open_first);
+            return;
+        }
+        if (cropBusy) return;
+        if (cropOn) {
+            cropOn = false;
+            rebuildGeometry();
+            saveGeometryPrefs();
+            applyGeometry();
+            return;
+        }
+        if (cropRect != null) {
+            cropOn = true;
+            rebuildGeometry();
+            saveGeometryPrefs();
+            applyGeometry();
+            return;
+        }
+        analyzeCrop();
+    }
+
+    private void analyzeCrop() {
+        cropBusy = true;
+        toast(R.string.pdfv_crop_working);
+        final int gen = docGeneration;
+        final int total = pageCount;
+        workExecutor.execute(() -> {
+            RectF union = null;
+            boolean memory = false;
+            try {
+                int samples = Math.min(CROP_SAMPLES, total);
+                for (int i = 0; i < samples; i++) {
+                    if (destroyed || gen != docGeneration) return;
+                    int index = samples == 1 ? 0 : Math.round(i * (total - 1) / (float) (samples - 1));
+                    Bitmap b = renderPageBitmap(index, CROP_SAMPLE_WIDTH, PdfGeometry.identity());
+                    if (b == null) continue;
+                    RectF r = PdfGeometry.contentBounds(b);
+                    b.recycle();
+                    if (r == null) continue;
+                    if (union == null) union = new RectF(r);
+                    else union.union(r);
+                }
+            } catch (OutOfMemoryError e) {
+                memory = true;
+            } catch (Throwable t) {
+                union = null;
+            }
+            final RectF found = union == null ? null : new RectF(
+                    Math.max(0f, union.left - 0.01f), Math.max(0f, union.top - 0.01f),
+                    Math.min(1f, union.right + 0.01f), Math.min(1f, union.bottom + 0.01f));
+            final boolean fm = memory;
+            ui(() -> {
+                cropBusy = false;
+                if (gen != docGeneration) return;
+                if (fm) {
+                    toastLong(R.string.pdfv_err_memory_render);
+                    return;
+                }
+                if (found == null || found.width() < 0.05f || found.height() < 0.05f
+                        || (found.width() > 0.97f && found.height() > 0.97f)) {
+                    toastLong(R.string.pdfv_crop_none);
+                    return;
+                }
+                cropRect = found;
+                cropOn = true;
+                rebuildGeometry();
+                saveGeometryPrefs();
+                applyGeometry();
+            });
+        });
+    }
+
+    private Bitmap renderPageBitmap(int index, int width, PdfGeometry g) {
+        synchronized (renderLock) {
+            if (destroyed || renderer == null) return null;
+            PdfRenderer.Page p = null;
+            try {
+                p = renderer.openPage(index);
+                float ratio = g.viewRatio((float) p.getHeight() / Math.max(1, p.getWidth()));
+                int w = Math.max(1, width);
+                int h = Math.max(1, Math.round(w * ratio));
+                Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                b.eraseColor(Color.WHITE);
+                p.render(b, null, g.matrix(p.getWidth(), p.getHeight(), w), PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                return b;
+            } catch (OutOfMemoryError e) {
+                throw e;
+            } catch (Throwable t) {
+                return null;
+            } finally {
+                closePage(p);
+            }
+        }
+    }
+
+    private void onLoaded(PdfRenderer r, ParcelFileDescriptor pfd, float[] rt, File file) {
+        if (isFinishing() || isDestroyed()) {
+            closeQuietly(r, pfd);
+            return;
+        }
+        releaseRenderer();
+        synchronized (renderLock) {
+            renderer = r;
+            descriptor = pfd;
+        }
+        currentFile = file;
+        docGeneration++;
+        cropBusy = false;
+        dismissSelection();
+        resetSearchState();
+        docKey = String.valueOf(titleView.getText()) + "|" + file.length();
+        loadBookmarks();
+        loadGeometryPrefs();
+        pagedMode = prefs.getBoolean("paged", false);
+        spreadPref = prefs.getBoolean("spread", false);
+        pageCount = rt.length;
+        baseRatios = rt;
+
+        ensureView();
+        appliedSpread = spreadActive();
+        appliedRtl = isRtl();
+        view.configure(geometry, pagedMode, appliedSpread, appliedRtl);
+        view.setSource(source, pageCount, geometry.viewRatio(rt[0]));
+        view.setRatios(viewRatios());
+        applyPaper();
+        view.setBookmarks(bookmarks, Ui.attr(this, R.attr.cmPrimary));
+        updateZoomButtonsState();
+
+        subtitleView.setText(BidiText.fix(rt.length == 1 ? getString(R.string.pdfv_page_one)
+                : getString(R.string.pdfv_pages_n, rt.length)));
+        subtitleView.setVisibility(View.VISIBLE);
+        loadingBox.setVisibility(View.GONE);
+        emptyBox.setVisibility(View.GONE);
+        host.setVisibility(View.VISIBLE);
+
+        final int resume = prefs.getInt("pg_" + docKey, 0);
+        if (resume > 0 && resume < pageCount) {
+            view.scrollToPage(resume);
+            Toast.makeText(this, getString(R.string.pdfv_resumed, resume + 1), Toast.LENGTH_SHORT).show();
+        }
+        updateIndicator();
+        chromeVisible = true;
+        applyChrome();
+        startStructure(file);
+        saveRecent(file, displayTitle(), sourceUri);
+    }
+
+    private void ensureView() {
+        if (view != null) return;
+        long budget = Math.max(16L * 1024 * 1024, Math.min(64L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 6));
+        view = new PdfPagesView(this, (int) budget);
+        view.setTopInset(Ui.dp(this, 72));
+        view.setHooks(pageHooks);
+        view.setListener(new PdfPagesView.Listener() {
+            @Override
+            public void onPage(int index) {
+                updateIndicator();
+            }
+
+            @Override
+            public void onScrolled(float dy) {
+            }
+
+            @Override
+            public void onTap() {
+                toggleChrome();
+            }
+
+            @Override
+            public void onZoom(float zoom) {
+                updateZoomButtonsState();
+                updateIndicator();
+            }
+
+            @Override
+            public void onTouch() {
+            }
+        });
+        view.setTextProvider(selectionTextProvider);
+        view.setSelectionListener(new PdfPagesView.SelectionListener() {
+            @Override
+            public void onSelectionChanged(String text, RectF screenBounds) {
+                selectionUi.onSelectionChanged(text, screenBounds);
+                if (selectionBack != null) selectionBack.setEnabled(text != null);
+            }
+
+            @Override
+            public void onSelectionMoved(RectF screenBounds) {
+                selectionUi.onSelectionMoved(screenBounds);
+            }
+
+            @Override
+            public void onSelectionDrag(boolean active) {
+                selectionUi.onSelectionDrag(active);
+            }
+        });
+        host.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+    }
+
+    private int paperColor() {
+        if (pageMode == MODE_NIGHT) return 0xFF161616;
+        if (pageMode == MODE_SEPIA) return 0xFFF4ECD8;
+        return Color.WHITE;
+    }
+
+    private void applyPaper() {
+        if (view == null) return;
+        view.setPaper(paperColor(), new ColorMatrixColorFilter(buildEnhanceMatrix(pageMode)));
+    }
+
+    private static ColorMatrix buildEnhanceMatrix(int mode) {
+        float c = 1.12f;
+        float t = -18f * c;
+        ColorMatrix matrix = new ColorMatrix(new float[]{
+                c, 0, 0, 0, t,
+                0, c, 0, 0, t,
+                0, 0, c, 0, t,
+                0, 0, 0, 1, 0
+        });
+        if (mode == MODE_SEPIA) {
+            matrix.postConcat(new ColorMatrix(new float[]{
+                    0.97f, 0, 0, 0, 0,
+                    0, 0.92f, 0, 0, 0,
+                    0, 0, 0.78f, 0, 0,
+                    0, 0, 0, 1, 0
+            }));
+        }
+        if (mode == MODE_NIGHT) {
+            ColorMatrix invert = new ColorMatrix(new float[]{
+                    -1, 0, 0, 0, 255,
+                    0, -1, 0, 0, 255,
+                    0, 0, -1, 0, 255,
+                    0, 0, 0, 1, 0
+            });
+            matrix.postConcat(invert);
+        }
+        return matrix;
+    }
+
+    private int currentPageIndex() {
+        return view == null ? 0 : Math.max(0, view.getCurrentPage());
+    }
+
+    private void goToPage(int page) {
+        if (view == null || pageCount == 0) return;
+        view.scrollToPage(Math.max(0, Math.min(pageCount - 1, page)));
+        updateIndicator();
+    }
+
+    private void updateIndicator() {
+        if (pageCount == 0 || view == null) return;
+        int pos = view.getCurrentPage();
+        String label = (pos + 1) + " / " + pageCount;
+        float z = view.getZoom();
+        if (z > 1.02f) label += "  ·  " + Math.round(z * 100) + "%";
+        if (navLabel != null) navLabel.setText(BidiText.fix(label));
+        if (navSeek != null && !seekDragging) {
+            navSeek.setMax(Math.max(1, pageCount - 1));
+            navSeek.setProgress(pos);
+        }
+        uiHandler.removeCallbacks(savePositionRunnable);
+        uiHandler.postDelayed(savePositionRunnable, 900);
+        if (navBar != null && navBar.getVisibility() == View.VISIBLE) {
+            pageIndicator.animate().cancel();
+            pageIndicator.setVisibility(View.GONE);
+            uiHandler.removeCallbacks(hideIndicatorRunnable);
+            return;
+        }
+        pageIndicator.setText(BidiText.fix(label));
+        pageIndicator.animate().cancel();
+        if (Motion.animationsEnabled(this)) {
+            if (pageIndicator.getVisibility() != View.VISIBLE) {
+                pageIndicator.setAlpha(0f);
+                pageIndicator.setVisibility(View.VISIBLE);
+            }
+            pageIndicator.animate().alpha(1f).setDuration(120).start();
+        } else {
+            pageIndicator.setAlpha(1f);
+            pageIndicator.setVisibility(View.VISIBLE);
+        }
+        uiHandler.removeCallbacks(hideIndicatorRunnable);
+        uiHandler.postDelayed(hideIndicatorRunnable, INDICATOR_HIDE_DELAY_MS);
+    }
+
+    private void showGoToPageDialog() {
+        final int total = pageCount;
+        if (total == 0 || view == null) return;
+        EditText input = newInput(InputType.TYPE_CLASS_NUMBER, "1 - " + total);
+
+        new ClaudeDialog(this)
+                .setTitle(getString(R.string.ui_go_to_page))
+                .setView(input)
+                .setPositiveButton(getString(R.string.pdfv_goto_go), (dialog, which) -> {
+                    String s = input.getText() == null ? "" : input.getText().toString().trim();
+                    try {
+                        int p = Math.max(1, Math.min(total, Integer.parseInt(s)));
+                        goToPage(p - 1);
+                    } catch (NumberFormatException ignored) {
+                    }
+                })
+                .setNegativeButton(getString(R.string.ui_language_cancel), null)
+                .show();
+    }
+
+    private void startStructure(File file) {
+        structureCancel.set(true);
+        final AtomicBoolean cancel = new AtomicBoolean(false);
+        structureCancel = cancel;
+        structure = null;
+        structureState = 0;
+        structureMemory = false;
+        pendingStructureAction = null;
+        final int gen = docGeneration;
+        structureExecutor.execute(() -> {
+            PdfStructure s = null;
+            boolean memory = false;
+            try {
+                s = PdfStructure.read(getApplicationContext(), file, cancel);
+            } catch (OutOfMemoryError e) {
+                memory = true;
+            } catch (Throwable ignored) {
+            }
+            final PdfStructure fs = s;
+            final boolean fm = memory;
+            ui(() -> {
+                if (cancel.get() || gen != docGeneration) return;
+                structure = fs;
+                structureState = fs != null ? 1 : 2;
+                structureMemory = fm;
+                if (fm) toastLong(R.string.pdfv_err_memory_outline);
+                Runnable r = pendingStructureAction;
+                pendingStructureAction = null;
+                if (r != null) {
+                    if (fs != null) r.run();
+                    else if (!fm) toastLong(R.string.pdfv_err_structure);
+                }
+            });
+        });
+    }
+
+    private void whenStructure(Runnable r) {
+        if (pageCount == 0 || currentFile == null) {
+            toast(R.string.pdfv_open_first);
+            return;
+        }
+        if (structureState == 1 && structure != null) {
+            r.run();
+        } else if (structureState == 2) {
+            toastLong(structureMemory ? R.string.pdfv_err_memory_outline : R.string.pdfv_err_structure);
+        } else {
+            toast(R.string.pdfv_structure_wait);
+            pendingStructureAction = r;
+        }
+    }
+
+    private boolean openLinkAt(int page, float x, float y) {
+        PdfStructure s = structure;
+        if (s == null) return false;
+        List<PdfStructure.Link> list = s.links.get(page);
+        if (list == null) return false;
+        for (int i = list.size() - 1; i >= 0; i--) {
+            PdfStructure.Link link = list.get(i);
+            RectF box = new RectF(link.box);
+            box.inset(-0.004f, -0.004f);
+            if (box.contains(x, y)) {
+                followLink(link);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void followLink(PdfStructure.Link link) {
+        if (link.url != null) {
+            confirmExternalLink(link.url);
+        } else if (link.page >= 0 && link.page < pageCount) {
+            goToPage(link.page);
+        }
+    }
+
+    private void confirmExternalLink(String raw) {
+        final String url = raw == null ? "" : raw.trim();
+        Uri parsed;
+        try {
+            parsed = Uri.parse(url);
+        } catch (Exception e) {
+            toast(R.string.pdfv_link_bad);
+            return;
+        }
+        String scheme = parsed.getScheme();
+        scheme = scheme == null ? "" : scheme.toLowerCase(Locale.ROOT);
+        boolean web = scheme.equals("http") || scheme.equals("https");
+        boolean mail = scheme.equals("mailto");
+        if (!web && !mail) {
+            toastLong(R.string.pdfv_link_blocked);
+            return;
+        }
+        if ((web && (parsed.getHost() == null || parsed.getHost().isEmpty()))
+                || (mail && (parsed.getSchemeSpecificPart() == null || parsed.getSchemeSpecificPart().isEmpty()))) {
+            toast(R.string.pdfv_link_bad);
+            return;
+        }
+        final Uri target = parsed;
+        final boolean mailTo = mail;
+
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.addView(PdfPanels.text(this, getString(R.string.pdfv_link_confirm), 14f, false),
+                new LinearLayout.LayoutParams(-1, -2));
+        TextView address = PdfPanels.text(this, url, 15f, true);
+        address.setTextDirection(View.TEXT_DIRECTION_LTR);
+        address.setTextIsSelectable(true);
+        address.setPadding(0, Ui.dp(this, 10), 0, 0);
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(address);
+        box.addView(scroll, new LinearLayout.LayoutParams(-1,
+                Math.min(Ui.dp(this, 220), getResources().getDisplayMetrics().heightPixels / 3)));
+
+        new ClaudeDialog(this)
+                .setTitle(getString(R.string.pdfv_link_title))
+                .setView(box)
+                .setPositiveButton(getString(R.string.pdfv_link_open), (d, w) -> {
+                    try {
+                        Intent i = new Intent(mailTo ? Intent.ACTION_SENDTO : Intent.ACTION_VIEW, target);
+                        if (!mailTo) i.addCategory(Intent.CATEGORY_BROWSABLE);
+                        startActivity(i);
+                    } catch (ActivityNotFoundException e) {
+                        toastLong(R.string.pdfv_link_no_app);
+                    } catch (Exception e) {
+                        toast(R.string.pdfv_link_bad);
+                    }
+                })
+                .setNegativeButton(getString(R.string.ui_language_cancel), null)
+                .show();
+    }
+
+    private void showOutline() {
+        whenStructure(() -> PdfPanels.outline(this, structure.outline, this::goToPage));
+    }
+
+    private void showThumbnails() {
+        if (pageCount == 0 || view == null) {
+            toast(R.string.pdfv_open_first);
+            return;
+        }
+        PdfPanels.thumbnails(this, pageCount, currentPageIndex(), thumbExecutor, (page, width) -> {
+            try {
+                return renderPageBitmap(page, width, geometry);
+            } catch (OutOfMemoryError e) {
+                warnMemory(R.string.pdfv_err_memory_render);
+                return null;
+            } catch (Throwable t) {
+                return null;
+            }
+        }, this::goToPage);
+    }
+
+    private void showInfo() {
+        whenStructure(() -> {
+            PdfStructure s = structure;
+            File f = currentFile;
+            List<String[]> rows = new ArrayList<>();
+            rows.add(new String[]{getString(R.string.pdfv_info_title), s.title});
+            rows.add(new String[]{getString(R.string.pdfv_info_name), displayTitle()});
+            rows.add(new String[]{getString(R.string.pdfv_info_size), f == null ? null : Formatter.formatFileSize(this, f.length())});
+            rows.add(new String[]{getString(R.string.pdfv_info_pages), String.valueOf(pageCount)});
+            String size = null;
+            if (s.widthPt > 0 && s.heightPt > 0) {
+                size = getString(R.string.pdfv_page_size_fmt,
+                        Math.round(s.widthPt * 25.4f / 72f), Math.round(s.heightPt * 25.4f / 72f));
+            }
+            rows.add(new String[]{getString(R.string.pdfv_info_page_size), size});
+            rows.add(new String[]{getString(R.string.pdfv_info_author), s.author});
+            rows.add(new String[]{getString(R.string.pdfv_info_subject), s.subject});
+            String maker = s.creator;
+            if (s.producer != null && !s.producer.trim().isEmpty()
+                    && (maker == null || !maker.trim().equals(s.producer.trim()))) {
+                maker = maker == null || maker.trim().isEmpty() ? s.producer : maker + " · " + s.producer;
+            }
+            rows.add(new String[]{getString(R.string.pdfv_info_creator), maker});
+            rows.add(new String[]{getString(R.string.pdfv_info_created), s.created});
+            rows.add(new String[]{getString(R.string.pdfv_info_modified), s.modified});
+            rows.add(new String[]{getString(R.string.pdfv_info_protected),
+                    getString(s.encrypted ? R.string.pdfv_yes : R.string.pdfv_no)});
+            PdfPanels.info(this, rows);
+        });
+    }
+
+    private void askRange(final boolean share, String fromText, String toText) {
+        if (pageCount == 0 || currentFile == null) {
+            toast(R.string.pdfv_open_first);
+            return;
+        }
+        final int total = pageCount;
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.addView(PdfPanels.text(this, getString(R.string.pdfv_range_hint, total), 13f, false),
+                new LinearLayout.LayoutParams(-1, -2));
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        EditText from = newInput(InputType.TYPE_CLASS_NUMBER, getString(R.string.pdfv_range_from));
+        EditText to = newInput(InputType.TYPE_CLASS_NUMBER, getString(R.string.pdfv_range_to));
+        from.setText(fromText);
+        to.setText(toText);
+        LinearLayout.LayoutParams lpFrom = new LinearLayout.LayoutParams(0, -2, 1f);
+        lpFrom.setMarginEnd(Ui.dp(this, 8));
+        row.addView(from, lpFrom);
+        row.addView(to, new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout.LayoutParams lpRow = new LinearLayout.LayoutParams(-1, -2);
+        lpRow.topMargin = Ui.dp(this, 10);
+        box.addView(row, lpRow);
+
+        new ClaudeDialog(this)
+                .setTitle(getString(share ? R.string.pdfv_share_title : R.string.pdfv_print_title))
+                .setView(box)
+                .setPositiveButton(getString(share ? R.string.pdfv_share_action : R.string.pdfv_print_action), (d, w) -> {
+                    String a = from.getText() == null ? "" : from.getText().toString().trim();
+                    String b = to.getText() == null ? "" : to.getText().toString().trim();
+                    int f = -1;
+                    int t = -1;
+                    try {
+                        if (a.length() <= 9 && b.length() <= 9) {
+                            f = Integer.parseInt(a);
+                            t = Integer.parseInt(b);
+                        }
+                    } catch (NumberFormatException ignored) {
+                    }
+                    if (f < 1 || t > total || f > t) {
+                        Toast.makeText(this, getString(R.string.pdfv_range_invalid, total), Toast.LENGTH_LONG).show();
+                        askRange(share, a, b);
+                        return;
+                    }
+                    exportRange(share, f - 1, t - 1);
+                })
+                .setNegativeButton(getString(R.string.ui_language_cancel), null)
+                .show();
+    }
+
+    private void exportRange(final boolean share, final int from, final int to) {
+        final File src = currentFile;
+        if (src == null || !exportBusy.compareAndSet(false, true)) return;
+        final String name = displayTitle();
+        toast(R.string.pdfv_preparing_pages);
+        workExecutor.execute(() -> {
+            try {
+                File out = PdfExport.range(getApplicationContext(), src, name, from, to);
+                ui(() -> {
+                    if (share) shareFile(out);
+                    else PdfExport.print(this, out, name.replaceAll("(?i)\\.pdf$", ""));
+                });
+            } catch (OutOfMemoryError e) {
+                PdfDocs.clearPool();
+                ui(() -> toastLong(R.string.pdfv_err_memory_export));
+            } catch (Throwable t) {
+                final boolean space = isNoSpace(t);
+                ui(() -> toastLong(space ? R.string.pdfv_err_no_space : R.string.pdfv_err_export));
+            } finally {
+                exportBusy.set(false);
+            }
+        });
+    }
+
+    private void shareFile(File f) {
+        try {
+            Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f);
+            Intent send = new Intent(Intent.ACTION_SEND)
+                    .setType("application/pdf")
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .setClipData(ClipData.newRawUri("", uri))
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(send, getString(R.string.pdfv_share_chooser)));
+        } catch (ActivityNotFoundException e) {
+            toastLong(R.string.pdfv_link_no_app);
+        } catch (Exception e) {
+            toastLong(R.string.pdfv_err_export);
+        }
+    }
+
+    private void saveRecent(final File file, final String title, final String uri) {
+        final int gen = docGeneration;
+        workExecutor.execute(() -> {
+            Bitmap thumb = null;
+            try {
+                if (destroyed || gen != docGeneration) return;
+                String key = PdfDocs.hash(file);
+                if (destroyed || gen != docGeneration) return;
+                thumb = renderPageBitmap(0, THUMB_WIDTH, PdfGeometry.identity());
+                PdfRecents.add(getApplicationContext(), key, title, file,
+                        file.length() > RECENT_COPY_LIMIT ? uri : null, thumb);
+            } catch (Throwable ignored) {
+            } finally {
+                if (thumb != null) thumb.recycle();
+            }
+        });
+    }
+
+    private void showRecents(boolean startup) {
+        List<PdfRecents.Item> items = PdfRecents.list(this);
+        if (items.isEmpty()) {
+            if (startup) launchPicker();
+            else toast(R.string.pdfv_recent_none);
+            return;
+        }
+        PdfPanels.recents(this, items, index -> openRecent(items.get(index)), this::launchPicker,
+                startup ? () -> {
+                    if (renderer == null) finish();
+                } : null);
+    }
+
+    private void openRecent(PdfRecents.Item item) {
+        if (item.uri != null) {
+            importAndLoad(Uri.parse(item.uri), false);
+        } else if (item.path != null && new File(item.path).isFile()) {
+            sourceUri = null;
+            loadFile(new File(item.path), item.title, null);
+        } else {
+            showError(getString(R.string.pdfv_open_failed_title), getString(R.string.pdfv_recent_unavailable));
+        }
+    }
+
+    private void saveCurrentFileCopy() {
+        if (currentFile == null || !currentFile.exists()) {
+            toast(R.string.pdfv_save_none);
+            return;
+        }
+        pendingSaveSource = currentFile;
+        String suggested = displayTitle();
+        if (!suggested.toLowerCase(Locale.ROOT).endsWith(".pdf")) suggested = suggested + ".pdf";
+        try {
+            createDocumentLauncher.launch(suggested);
+        } catch (Exception e) {
+            pendingSaveSource = null;
+            toast(R.string.pdfv_save_window_failed);
+        }
+    }
+
+    private void onSaveDestinationChosen(Uri destination) {
+        if (destination == null || pendingSaveSource == null) return;
+        final File src = pendingSaveSource;
+        pendingSaveSource = null;
+        loadExecutor.execute(() -> {
+            try (InputStream in = new FileInputStream(src);
+                 OutputStream out = getContentResolver().openOutputStream(destination)) {
+                if (out == null) throw new IOException("destination");
+                byte[] buf = new byte[16 * 1024];
+                int n;
+                while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+                ui(() -> toast(R.string.pdfv_saved));
+            } catch (Exception e) {
+                final boolean space = isNoSpace(e);
+                ui(() -> toastLong(space ? R.string.pdfv_err_no_space : R.string.pdfv_save_failed));
+            }
+        });
+    }
+
+    private void showLoading(String text) {
+        loadingText.setText(text);
+        loadingBox.setVisibility(View.VISIBLE);
+        emptyBox.setVisibility(View.GONE);
+        host.setVisibility(View.GONE);
+        pageIndicator.setVisibility(View.GONE);
+        applyChrome();
+    }
+
+    private void showError(String title, String body) {
+        if (isFinishing() || isDestroyed()) return;
+        loadingBox.setVisibility(View.GONE);
+        host.setVisibility(View.GONE);
+        pageIndicator.setVisibility(View.GONE);
+        emptyBox.setVisibility(View.VISIBLE);
+        ((ImageView) emptyBox.findViewById(R.id.empty_icon)).setImageResource(R.drawable.ic_pdf);
+        ((TextView) emptyBox.findViewById(R.id.empty_title)).setText(title);
+        ((TextView) emptyBox.findViewById(R.id.empty_body)).setText(body);
+        TextView action = emptyBox.findViewById(R.id.empty_action);
+        action.setText(getString(R.string.pdfv_pick_another));
+        action.setOnClickListener(v -> launchPicker());
+        applyChrome();
+    }
+
+    private String queryDisplayName(Uri uri) {
+        try (Cursor c = getContentResolver().query(uri, null, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (idx >= 0) {
+                    String name = c.getString(idx);
+                    if (name != null && !name.trim().isEmpty()) return name.trim();
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        String path = uri.getLastPathSegment();
+        return path != null ? path : getString(R.string.ui_pdf_file);
+    }
+
+    private long querySize(Uri uri) {
+        try (Cursor c = getContentResolver().query(uri, null, null, null, null)) {
+            if (c != null && c.moveToFirst()) {
+                int idx = c.getColumnIndex(OpenableColumns.SIZE);
+                if (idx >= 0 && !c.isNull(idx)) return c.getLong(idx);
+            }
+        } catch (Exception ignored) {
+        }
+        return -1;
+    }
+
+    private void releaseRenderer() {
+        synchronized (renderLock) {
+            closeQuietly(renderer, descriptor);
+            renderer = null;
+            descriptor = null;
+        }
+    }
+
+    private static void closeQuietly(PdfRenderer r, ParcelFileDescriptor pfd) {
+        if (r != null) {
+            try {
+                r.close();
+            } catch (Exception ignored) {
+            }
+        }
+        if (pfd != null) {
+            try {
+                pfd.close();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private void bindChrome() {
+        topChrome = findViewById(R.id.top_chrome);
+        searchBar = findViewById(R.id.pdf_search_bar);
+        searchInput = findViewById(R.id.search_input);
+        searchCount = findViewById(R.id.search_count);
+        navBar = findViewById(R.id.pdf_nav_bar);
+        navSeek = findViewById(R.id.nav_seek);
+        navLabel = findViewById(R.id.nav_label);
+
+        navLabel.setMinHeight(Ui.dp(this, 40));
+        navLabel.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
+        navLabel.setOnClickListener(v -> showThumbnails());
+        Ui.applyPressFeedback(navLabel);
+
+        findViewById(R.id.search_close).setOnClickListener(v -> hideSearchBar());
+        findViewById(R.id.search_prev).setOnClickListener(v -> stepHit(-1));
+        findViewById(R.id.search_next).setOnClickListener(v -> stepHit(+1));
+        searchInput.setOnEditorActionListener((tv, actionId, event) -> {
+            boolean enter = event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER
+                    && event.getAction() == KeyEvent.ACTION_DOWN;
+            if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE || enter) {
+                startSearch(tv.getText() == null ? "" : tv.getText().toString());
+                return true;
+            }
+            return false;
+        });
+
+        navSeek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int progress, boolean fromUser) {
+                if (!fromUser || pageCount == 0 || view == null) return;
+                int p = Math.max(0, Math.min(pageCount - 1, progress));
+                view.scrollToPage(p);
+                navLabel.setText(BidiText.fix((p + 1) + " / " + pageCount));
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar sb) {
+                seekDragging = true;
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar sb) {
+                seekDragging = false;
+                updateIndicator();
+            }
+        });
+
+        backCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                hideSearchBar();
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, backCallback);
+    }
+
+    private void toggleChrome() {
+        chromeVisible = !chromeVisible;
+        if (searchBar.getVisibility() == View.VISIBLE) chromeVisible = true;
+        applyChrome();
+    }
+
+    private void applyChrome() {
+        if (topChrome == null || navBar == null) return;
+        boolean docShown = host.getVisibility() == View.VISIBLE && pageCount > 0;
+        boolean searchOn = searchBar.getVisibility() == View.VISIBLE;
+        boolean topShow = chromeVisible || searchOn || !docShown;
+        boolean navShow = docShown && chromeVisible && !searchOn;
+        fadeSlide(topChrome, topShow, -Ui.dp(this, 22));
+        fadeSlide(navBar, navShow, Ui.dp(this, 22));
+    }
+
+    private void fadeSlide(final View v, boolean show, float dy) {
+        v.animate().cancel();
+        boolean anim = Motion.animationsEnabled(this);
+        if (show) {
+            if (v.getVisibility() != View.VISIBLE) {
+                v.setAlpha(anim ? 0f : 1f);
+                v.setTranslationY(anim ? dy : 0f);
+                v.setVisibility(View.VISIBLE);
+            }
+            if (anim) {
+                v.animate().alpha(1f).translationY(0f).setDuration(200)
+                        .setInterpolator(new DecelerateInterpolator()).start();
+            } else {
+                v.setAlpha(1f);
+                v.setTranslationY(0f);
+            }
+        } else {
+            if (v.getVisibility() != View.VISIBLE) return;
+            if (!anim) {
+                v.setVisibility(View.GONE);
+                return;
+            }
+            v.animate().alpha(0f).translationY(dy).setDuration(170).withEndAction(() -> {
+                if (v.getAlpha() <= 0.01f) v.setVisibility(View.GONE);
+            }).start();
+        }
+    }
+
+    private void saveReadingPosition() {
+        if (prefs == null || docKey.isEmpty() || pageCount == 0 || view == null) return;
+        int pos = currentPageIndex();
+        prefs.edit().putInt("pg_" + docKey, pos >= pageCount - 1 ? 0 : pos).apply();
+    }
+
+    private void loadBookmarks() {
+        bookmarks.clear();
+        String raw = prefs.getString("bm_" + docKey, "");
+        if (raw == null) return;
+        for (String part : raw.split(",")) {
+            try {
+                if (!part.trim().isEmpty()) bookmarks.add(Integer.parseInt(part.trim()));
+            } catch (NumberFormatException ignored) {
+            }
+        }
+    }
+
+    private void saveBookmarks() {
+        StringBuilder sb = new StringBuilder();
+        for (int p : bookmarks) {
+            if (sb.length() > 0) sb.append(',');
+            sb.append(p);
+        }
+        prefs.edit().putString("bm_" + docKey, sb.toString()).apply();
+    }
+
+    private void toggleBookmark() {
+        if (pageCount == 0) {
+            toast(R.string.pdfv_open_first);
+            return;
+        }
+        int page = currentPageIndex();
+        if (bookmarks.contains(page)) {
+            bookmarks.remove(page);
+            Toast.makeText(this, getString(R.string.pdfv_bm_removed, page + 1), Toast.LENGTH_SHORT).show();
+        } else {
+            bookmarks.add(page);
+            Toast.makeText(this, getString(R.string.pdfv_bm_added, page + 1), Toast.LENGTH_SHORT).show();
+        }
+        saveBookmarks();
+        if (view != null) view.setBookmarks(bookmarks, Ui.attr(this, R.attr.cmPrimary));
+    }
+
+    private void showBookmarksDialog() {
+        if (pageCount == 0) {
+            toast(R.string.pdfv_open_first);
+            return;
+        }
+        if (bookmarks.isEmpty()) {
+            toastLong(R.string.pdfv_bm_none);
+            return;
+        }
+        final List<Integer> pagesList = new ArrayList<>(bookmarks);
+        String[] labels = new String[pagesList.size()];
+        for (int i = 0; i < labels.length; i++) labels[i] = getString(R.string.pdft_page_n, pagesList.get(i) + 1);
+        new ClaudeDialog(this)
+                .setTitle(getString(R.string.ui_bookmarks))
+                .setItems(labels, (d, which) -> goToPage(pagesList.get(which)))
+                .setNegativeButton(getString(R.string.ui_tr_close), null)
+                .show();
+    }
+
+    private void showSearchBar() {
+        if (pageCount == 0 || currentFile == null) {
+            toast(R.string.pdfv_open_first);
+            return;
+        }
+        chromeVisible = true;
+        searchBar.setVisibility(View.VISIBLE);
+        backCallback.setEnabled(true);
+        applyChrome();
+        searchInput.requestFocus();
+        searchInput.postDelayed(() -> {
+            InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+            if (imm != null) imm.showSoftInput(searchInput, InputMethodManager.SHOW_IMPLICIT);
+        }, 150);
+    }
+
+    private void hideSearchBar() {
+        searchBar.setVisibility(View.GONE);
+        backCallback.setEnabled(false);
+        resetSearchState();
+        hideKeyboard();
+        applyChrome();
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null && searchInput != null) imm.hideSoftInputFromWindow(searchInput.getWindowToken(), 0);
+    }
+
+    private void resetSearchState() {
+        searchToken.incrementAndGet();
+        hits.clear();
+        hitIndex = -1;
+        if (searchCount != null) searchCount.setText("");
+        refreshSearchHighlights();
+    }
+
+    private void startSearch(String raw) {
+        final String q = raw == null ? "" : raw.trim();
+        if (q.length() < 2) {
+            toast(R.string.pdfv_search_min);
+            return;
+        }
+        if (currentFile == null) return;
+        hideKeyboard();
+        resetSearchState();
+        final int my = searchToken.get();
+        final File file = currentFile;
+        searchCount.setText("...");
+        textExecutor.execute(() -> {
+            try {
+                PdfSearchEngine.run(getApplicationContext(), file, q, searchToken, my, new PdfSearchEngine.Listener() {
+                    @Override
+                    public void onHit(PdfSearchEngine.Hit hit) {
+                        runOnUiThread(() -> {
+                            if (my != searchToken.get() || isFinishing() || isDestroyed()) return;
+                            hits.add(hit);
+                            if (hitIndex < 0) goToHit(0);
+                            else {
+                                updateSearchCount(false);
+                                refreshSearchHighlights();
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onProgress(int done, int total) {
+                        runOnUiThread(() -> {
+                            if (my != searchToken.get() || isFinishing() || isDestroyed()) return;
+                            if (hits.isEmpty()) searchCount.setText(BidiText.fix(done + "/" + total));
+                        });
+                    }
+
+                    @Override
+                    public void onDone(int totalHits, boolean truncated) {
+                        runOnUiThread(() -> {
+                            if (my != searchToken.get() || isFinishing() || isDestroyed()) return;
+                            if (hits.isEmpty()) {
+                                searchCount.setText(getString(R.string.pdfv_no_results));
+                                Toast.makeText(PdfViewerActivity.this,
+                                        getString(R.string.pdfv_not_found, q), Toast.LENGTH_LONG).show();
+                            } else {
+                                updateSearchCount(true);
+                            }
+                        });
+                    }
+
+                    @Override
+                    public void onError(String message) {
+                        runOnUiThread(() -> {
+                            if (my != searchToken.get() || isFinishing() || isDestroyed()) return;
+                            searchCount.setText("");
+                            toastLong(looksLikeMemory(message) ? R.string.pdfv_err_memory_search : R.string.pdfv_search_failed);
+                        });
+                    }
+                });
+            } catch (OutOfMemoryError e) {
+                PdfDocs.clearPool();
+                runOnUiThread(() -> {
+                    if (my != searchToken.get() || isFinishing() || isDestroyed()) return;
+                    searchCount.setText("");
+                    toastLong(R.string.pdfv_err_memory_search);
+                });
+            }
+        });
+    }
+
+    private void updateSearchCount(boolean finished) {
+        if (hits.isEmpty()) return;
+        String suffix = (!finished && hits.size() >= PdfSearchEngine.MAX_HITS) ? "+" : "";
+        searchCount.setText(BidiText.fix((hitIndex + 1) + " / " + hits.size() + suffix));
+    }
+
+    private void stepHit(int dir) {
+        if (hits.isEmpty()) {
+            String q = searchInput.getText() == null ? "" : searchInput.getText().toString();
+            if (!q.trim().isEmpty()) startSearch(q);
+            return;
+        }
+        int n = hits.size();
+        goToHit(((hitIndex + dir) % n + n) % n);
+    }
+
+    private void goToHit(int i) {
+        if (i < 0 || i >= hits.size() || view == null) return;
+        hitIndex = i;
+        PdfSearchEngine.Hit h = hits.get(i);
+        view.revealRect(h.page, h.rects.get(0));
+        updateSearchCount(false);
+        refreshSearchHighlights();
+        updateIndicator();
+    }
+
+    private void refreshSearchHighlights() {
+        if (view == null) return;
+        if (hits.isEmpty()) {
+            view.setSearchHighlights(null, null);
+            return;
+        }
+        SparseArray<List<RectF>> others = new SparseArray<>();
+        SparseArray<List<RectF>> current = new SparseArray<>();
+        for (int i = 0; i < hits.size(); i++) {
+            PdfSearchEngine.Hit h = hits.get(i);
+            SparseArray<List<RectF>> target = i == hitIndex ? current : others;
+            List<RectF> list = target.get(h.page);
+            if (list == null) {
+                list = new ArrayList<>();
+                target.put(h.page, list);
+            }
+            list.addAll(h.rects);
+        }
+        view.setSearchHighlights(others, current);
+    }
+
+    private final PdfPagesView.TextProvider selectionTextProvider = index -> {
+        synchronized (selectionLock) {
+            File f = currentFile;
+            if (destroyed || f == null) return null;
+            try {
+                if (selectionSource == null || selectionFile != f) {
+                    if (selectionSource != null) selectionSource.close();
+                    selectionSource = null;
+                    selectionSource = PdfTextSource.Source.open(getApplicationContext(), f);
+                    selectionFile = f;
+                }
+                return selectionSource.page(index).words;
+            } catch (Throwable t) {
+                return null;
+            }
+        }
+    };
+
+    private final PdfSelectionUi.Actions selectionActions = new PdfSelectionUi.Actions() {
+        @Override
+        public void onSearch(String text) {
+            searchFromSelection(text);
+        }
+
+        @Override
+        public void onDismissRequested() {
+            dismissSelection();
+        }
+
+        @Override
+        public void onBubbleVisibility(boolean visible) {
+            if (selectionBack != null) selectionBack.setEnabled(visible || (view != null && view.hasSelection()));
+        }
+    };
+
+    private void dismissSelection() {
+        if (selectionUi != null) selectionUi.reset();
+        if (view != null) view.clearSelection();
+        if (selectionBack != null) selectionBack.setEnabled(false);
+    }
+
+    private void searchFromSelection(String raw) {
+        if (raw == null || currentFile == null || pageCount == 0) return;
+        String q = raw.replaceAll("\\s+", " ").trim();
+        int a = 0;
+        int b = q.length();
+        while (a < b && !Character.isLetterOrDigit(q.charAt(a))) a++;
+        while (b > a && !Character.isLetterOrDigit(q.charAt(b - 1))) b--;
+        q = q.substring(a, b);
+        if (q.length() > 200) q = q.substring(0, 200).trim();
+        dismissSelection();
+        if (q.length() < 2) {
+            toast(R.string.pdfv_search_min);
+            return;
+        }
+        chromeVisible = true;
+        searchBar.setVisibility(View.VISIBLE);
+        backCallback.setEnabled(true);
+        applyChrome();
+        searchInput.setText(q);
+        searchInput.setSelection(searchInput.getText().length());
+        startSearch(q);
+    }
+
+    private void closeSelectionSourceAsync() {
+        new Thread(() -> {
+            synchronized (selectionLock) {
+                if (selectionSource != null) selectionSource.close();
+                selectionSource = null;
+                selectionFile = null;
+            }
+        }, "pdf-select-close").start();
+    }
+}
