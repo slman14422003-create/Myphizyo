@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_tab_home">Home</string>
+    <string name="nav_tab_patients">Patients</string>
+    <string name="nav_tab_protocols">Protocols</string>
+    <string name="nav_tab_programs">Treatment Programs</string>
+    <string name="nav_bar_description">Main navigation</string>
+    <string name="nav_state_selected">Selected</string>
+    <string name="nav_badge_description">%1$s, sessions remaining today: %2$d</string>
+</resources>

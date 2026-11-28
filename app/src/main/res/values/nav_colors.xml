@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nav_surface">#FFFFFF</color>
+    <color name="nav_border">#E6E2D6</color>
+    <color name="nav_inactive">#66645B</color>
+    <color name="nav_shadow">#3D3929</color>
+    <color name="nav_badge_text">#FFFFFF</color>
+    <color name="nav_indicator_base">#FFFFFF</color>
+</resources>

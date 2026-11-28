@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_tab_home">الرئيسية</string>
+    <string name="nav_tab_patients">المرضى</string>
+    <string name="nav_tab_protocols">البروتوكولات</string>
+    <string name="nav_tab_programs">برامج العلاج</string>
+    <string name="nav_bar_description">التنقل الرئيسي</string>
+    <string name="nav_state_selected">محدد</string>
+    <string name="nav_badge_description">%1$s، الجلسات المتبقية اليوم: %2$d</string>
+    <string name="nav_badge_overflow" translatable="false">9+</string>
+</resources>

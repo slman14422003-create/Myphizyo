@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <FrameLayout
+        android:id="@+id/nav_capsule"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/nav_height"
+        android:layout_gravity="bottom|center_horizontal"
+        android:background="@drawable/bg_nav_capsule"
+        android:clipChildren="false"
+        android:elevation="@dimen/nav_elevation">
+
+        <View
+            android:id="@+id/nav_indicator"
+            android:layout_width="0dp"
+            android:layout_height="@dimen/nav_indicator_height"
+            android:layout_gravity="left|center_vertical"
+            android:background="@drawable/bg_nav_indicator"
+            android:importantForAccessibility="no"
+            tools:ignore="RtlHardcoded" />
+
+        <LinearLayout
+            android:id="@+id/nav_tabs"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipChildren="false"
+            android:orientation="horizontal"
+            android:padding="@dimen/nav_padding" />
+    </FrameLayout>
+</merge>

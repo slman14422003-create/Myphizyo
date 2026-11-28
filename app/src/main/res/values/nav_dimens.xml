@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="nav_margin_side">14dp</dimen>
+    <dimen name="nav_margin_bottom">14dp</dimen>
+    <dimen name="nav_height">68dp</dimen>
+    <dimen name="nav_padding">6dp</dimen>
+    <dimen name="nav_indicator_height">56dp</dimen>
+    <dimen name="nav_elevation">8dp</dimen>
+    <dimen name="nav_stroke">1dp</dimen>
+    <dimen name="nav_icon_size">22dp</dimen>
+    <dimen name="nav_label_gap">2dp</dimen>
+    <dimen name="nav_label_max_size">11sp</dimen>
+    <dimen name="nav_label_min_size">9sp</dimen>
+    <dimen name="nav_max_width">420dp</dimen>
+    <dimen name="nav_badge_size">16dp</dimen>
+    <dimen name="nav_badge_padding">4dp</dimen>
+    <dimen name="nav_hide_threshold">16dp</dimen>
+    <dimen name="nav_show_threshold">8dp</dimen>
+</resources>
