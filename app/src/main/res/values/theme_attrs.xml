@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="cmAccent" format="color|reference" />
+    <attr name="cmPrimary" format="color|reference" />
+    <attr name="cmPrimaryDark" format="color|reference" />
+    <attr name="cmPrimaryLight" format="color|reference" />
+    <attr name="cmPrimarySoft" format="color|reference" />
+    <attr name="cmHighlight" format="color|reference" />
+    <attr name="cmPrimaryContainer" format="color|reference" />
+    <attr name="cmOnPrimaryContainer" format="color|reference" />
+</resources>
