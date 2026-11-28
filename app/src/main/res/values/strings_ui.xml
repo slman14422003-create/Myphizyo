@@ -74,9 +74,9 @@
     <string name="ui_pp_hero_title">بياناتك تبقى على جهازك</string>
     <string name="ui_pp_hero_body">My Phizyo لا يتصل بالإنترنت ولا يرسل أي بيانات.</string>
     <string name="ui_pp_local_title">البيانات المحفوظة محليًا</string>
-    <string name="ui_pp_local_body">•  الحالات التي تضيفها.&#10;•  بيانات المرضى التي تدخلها.&#10;•  برامج العلاج والجلسات والمدفوعات والمواعيد.&#10;•  الملفات التي تستوردها إلى «ملفاتي».</string>
+    <string name="ui_pp_local_body">•  الحالات التي تضيفها.&#10;•  بيانات المرضى التي تدخلها.&#10;•  برامج العلاج والجلسات والدفعات والمواعيد.&#10;•  روابط الملفات المضافة إلى «ملفاتي» دون نسخها، ويتطلب ذلك صلاحية الوصول لكل الملفات.</string>
     <string name="ui_pp_backup_title">النسخ الاحتياطي المحلي</string>
-    <string name="ui_pp_backup_body">من الإعدادات يمكنك حفظ نسخة احتياطية في ملف zip على جهازك واستعادتها لاحقًا.</string>
+    <string name="ui_pp_backup_body">تُنشأ نسخة يومية من سجل المرضى والبرامج عند فتح التطبيق وتُحفظ آخر 7 نسخ. مع صلاحية الملفات تُحفظ في Documents/Myphizyo وتبقى بعد حذف التطبيق وهي غير مشفرة. ويمكنك تصدير نسخة من الإعدادات.</string>
     <string name="ui_pp_noads_title">لا إعلانات ولا تتبّع</string>
     <string name="ui_pp_noads_body">لا إعلانات ولا مكتبات تتبّع أو تحليلات.</string>
     <string name="ui_pp_security_title">الأمان</string>
@@ -209,4 +209,11 @@
     <string name="ui_color_theme_pick">اختر لون التطبيق</string>
     <string name="ui_start_here">ابدأ من هنا</string>
     <string name="ui_start_here_sub">تعرّف على التطبيق خطوة بخطوة في دليل الاستخدام</string>
+    <string name="rs_title">استعادة نسخة احتياطية</string>
+    <string name="rs_allow">السماح بالوصول للملفات</string>
+    <string name="rs_pick">اختيار ملف نسخة</string>
+    <string name="rs_skip">تخطي</string>
+    <string name="rs_confirm">سيتم استبدال البيانات الحالية بهذه النسخة</string>
+    <string name="ui_language_persian" translatable="false">فارسی</string>
+    <string name="ui_language_turkish" translatable="false">Türkçe</string>
 </resources>

@@ -74,9 +74,9 @@
     <string name="ui_pp_hero_title">Your data stays on your device</string>
     <string name="ui_pp_hero_body">My Phizyo never connects to the internet and sends no data.</string>
     <string name="ui_pp_local_title">Data stored locally</string>
-    <string name="ui_pp_local_body">•  The cases you add.&#10;•  Patient details you enter.&#10;•  Treatment programs, sessions, payments and appointments.&#10;•  Files you import into My files.</string>
+    <string name="ui_pp_local_body">•  The cases you add.&#10;•  Patient details you enter.&#10;•  Treatment programs, sessions, payments and appointments.&#10;•  Links to files you add to My files (the files are not copied). This needs access to all files.</string>
     <string name="ui_pp_backup_title">Local backup</string>
-    <string name="ui_pp_backup_body">From Settings you can save a backup as a zip file on your device and restore it later.</string>
+    <string name="ui_pp_backup_body">A daily backup of patient records and programs is made when you open the app and the last 7 are kept. With file access they are stored in Documents/Myphizyo, remain after uninstalling, and are not encrypted. You can also export a backup from Settings.</string>
     <string name="ui_pp_noads_title">No ads and no tracking</string>
     <string name="ui_pp_noads_body">No ads, and no tracking or analytics libraries.</string>
     <string name="ui_pp_security_title">Security</string>
@@ -209,4 +209,9 @@
     <string name="ui_color_theme_pick">Choose app colors</string>
     <string name="ui_start_here">Start here</string>
     <string name="ui_start_here_sub">Learn the app step by step in the user guide</string>
+    <string name="rs_title">Restore a backup</string>
+    <string name="rs_allow">Allow file access</string>
+    <string name="rs_pick">Pick a backup file</string>
+    <string name="rs_skip">Skip</string>
+    <string name="rs_confirm">Current data will be replaced by this backup</string>
 </resources>
