@@ -2,14 +2,23 @@
 <set xmlns:android="http://schemas.android.com/apk/res/android"
     android:shareInterpolator="false">
     <translate
-        android:duration="250"
+        android:duration="300"
         android:fromXDelta="0"
-        android:interpolator="@android:anim/accelerate_interpolator"
-        android:toXDelta="25%p" />
+        android:interpolator="@android:interpolator/fast_out_linear_in"
+        android:toXDelta="18%p" />
+    <scale
+        android:duration="300"
+        android:fromXScale="1.0"
+        android:fromYScale="1.0"
+        android:interpolator="@android:interpolator/fast_out_linear_in"
+        android:pivotX="50%"
+        android:pivotY="50%"
+        android:toXScale="0.96"
+        android:toYScale="0.96" />
     <alpha
-        android:duration="150"
+        android:duration="200"
         android:fromAlpha="1.0"
-        android:interpolator="@android:anim/accelerate_interpolator"
+        android:interpolator="@android:interpolator/fast_out_linear_in"
         android:startOffset="100"
         android:toAlpha="0.0" />
 </set>

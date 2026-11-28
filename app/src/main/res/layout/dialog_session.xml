@@ -48,7 +48,7 @@
                 android:longClickable="false"
                 android:textAlignment="viewStart"
                 android:textColor="@color/text_primary"
-                android:textDirection="rtl"
+                android:textDirection="locale"
                 android:textSize="14.5sp" />
         </com.google.android.material.textfield.TextInputLayout>
 
@@ -161,7 +161,7 @@
                 android:minLines="2"
                 android:textAlignment="viewStart"
                 android:textColor="@color/text_primary"
-                android:textDirection="rtl"
+                android:textDirection="locale"
                 android:textSize="@dimen/text_body" />
         </com.google.android.material.textfield.TextInputLayout>
 

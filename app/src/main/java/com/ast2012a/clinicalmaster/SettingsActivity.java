@@ -1,5 +1,6 @@
 package com.ast2012a.clinicalmaster;
 
+import android.app.KeyguardManager;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
@@ -7,6 +8,7 @@ import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -34,11 +36,50 @@ public class SettingsActivity extends AppCompatActivity {
     private ActivityResultLauncher<android.net.Uri> folderLauncher;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private OcrSettingsRow ocrRow;
+    private ActivityResultLauncher<Intent> disableLockLauncher;
+    private MaterialSwitch lockSwitchRef;
+    private char[] pendingBackupPw;
+
+    private interface PasswordCallback {
+        void onPassword(char[] password);
+    }
+
+    private void promptPassword(int titleRes, int msgRes, boolean allowSkip, PasswordCallback cb) {
+        final android.widget.EditText input = new android.widget.EditText(this);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        input.setHint(R.string.bk_pw_hint);
+        input.setSingleLine(true);
+        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+        box.setPadding(Ui.dp(this, 20), Ui.dp(this, 6), Ui.dp(this, 20), 0);
+        box.addView(input);
+        ClaudeDialog d = new ClaudeDialog(this)
+                .setTitle(getString(titleRes))
+                .setMessage(getString(msgRes))
+                .setView(box)
+                .setPositiveButton(getString(allowSkip ? R.string.bk_pw_protect : R.string.bk_pw_continue), (dlg, w) -> {
+                    int len = input.length();
+                    char[] pw = new char[len];
+                    input.getText().getChars(0, len, pw, 0);
+                    if (allowSkip && len < 6) {
+                        Toast.makeText(this, R.string.bk_pw_short, Toast.LENGTH_LONG).show();
+                        promptPassword(titleRes, msgRes, true, cb);
+                        return;
+                    }
+                    if (len == 0) return;
+                    cb.onPassword(pw);
+                })
+                .setNegativeButton(getString(R.string.ui_cancel), null);
+        if (allowSkip) {
+            d.setNeutralButton(getString(R.string.bk_pw_skip), (dlg, w) -> cb.onPassword(null));
+        }
+        d.show();
+    }
 
     @Override
     protected void onPause() {
         super.onPause();
-        ocrRow.detach();
+        if (ocrRow != null) ocrRow.detach();
     }
 
     @Override
@@ -72,11 +113,17 @@ public class SettingsActivity extends AppCompatActivity {
         restoreLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
             if (uri != null) confirmRestore(uri);
         });
-        findViewById(R.id.btn_export).setOnClickListener(v -> backupLauncher.launch(
-                "my_phizyo_backup_" + new java.text.SimpleDateFormat("yyyyMMdd_HHmm", java.util.Locale.US).format(new java.util.Date()) + ".zip"));
-        findViewById(R.id.btn_restore).setOnClickListener(v -> restoreLauncher.launch(new String[]{"application/zip", "application/octet-stream"}));
+        findViewById(R.id.btn_export).setOnClickListener(v -> promptPassword(
+                R.string.bk_pw_title, R.string.bk_pw_export_msg, true, pw -> {
+                    pendingBackupPw = pw;
+                    backupLauncher.launch("my_phizyo_backup_"
+                            + new java.text.SimpleDateFormat("yyyyMMdd_HHmm", java.util.Locale.US).format(new java.util.Date())
+                            + (pw == null ? ".zip" : ".mpze"));
+                }));
+        findViewById(R.id.btn_restore).setOnClickListener(v -> restoreLauncher.launch(new String[]{"application/zip", "application/octet-stream", "*/*"}));
         final com.google.android.material.materialswitch.MaterialSwitch autoBackupSwitch = findViewById(R.id.switch_auto_backup);
         autoBackupSwitch.setChecked(AutoBackup.isEnabled(this));
+        bindToggle(findViewById(R.id.btn_auto_backup), autoBackupSwitch);
         findViewById(R.id.btn_auto_backup).setOnClickListener(v -> {
             boolean on = !autoBackupSwitch.isChecked();
             AutoBackup.setEnabled(this, on);
@@ -119,7 +166,8 @@ public class SettingsActivity extends AppCompatActivity {
         });
         refreshBackupFolderRow();
         ocrRow = new OcrSettingsRow(this);
-        findViewById(R.id.btn_share_backup).setOnClickListener(v -> shareBackup());
+        findViewById(R.id.btn_share_backup).setOnClickListener(v -> promptPassword(
+                R.string.bk_pw_title, R.string.bk_pw_export_msg, true, this::shareBackup));
         findViewById(R.id.btn_clear_all).setOnClickListener(v -> confirmClearAll());
 
         findViewById(R.id.btn_cloud_files).setOnClickListener(v -> {
@@ -143,6 +191,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         final com.google.android.material.materialswitch.MaterialSwitch reduceSwitch = findViewById(R.id.switch_reduce_motion);
         reduceSwitch.setChecked(Motion.isReduceMotion(this));
+        bindToggle(findViewById(R.id.btn_reduce_motion), reduceSwitch);
         findViewById(R.id.btn_reduce_motion).setOnClickListener(v -> {
             boolean on = !Motion.isReduceMotion(this);
             prefs().edit().putBoolean(Motion.KEY_REDUCE_MOTION, on).apply();
@@ -150,18 +199,37 @@ public class SettingsActivity extends AppCompatActivity {
         });
 
         final com.google.android.material.materialswitch.MaterialSwitch lockSwitch = findViewById(R.id.switch_app_lock);
+        lockSwitchRef = lockSwitch;
         lockSwitch.setChecked(AppLock.isLockEnabled(this) && AppLock.isDeviceSecure(this));
+        bindToggle(findViewById(R.id.btn_app_lock), lockSwitch);
+        disableLockLauncher = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), r -> {
+            if (r.getResultCode() == RESULT_OK) {
+                AppLock.setLockEnabled(this, false);
+                lockSwitchRef.setChecked(false);
+            }
+        });
         findViewById(R.id.btn_app_lock).setOnClickListener(v -> {
             boolean on = !lockSwitch.isChecked();
             if (on && !AppLock.isDeviceSecure(this)) {
                 Toast.makeText(this, R.string.lock_need_screen_lock, Toast.LENGTH_LONG).show();
                 return;
             }
+            if (!on) {
+                KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
+                Intent auth = km == null ? null
+                        : km.createConfirmDeviceCredentialIntent(getString(R.string.lock_title), null);
+                if (auth != null && km.isDeviceSecure()) {
+                    disableLockLauncher.launch(auth);
+                    return;
+                }
+            }
             AppLock.setLockEnabled(this, on);
             lockSwitch.setChecked(on);
+            if (on) AppLock.applySecure(this);
         });
         final com.google.android.material.materialswitch.MaterialSwitch shotSwitch = findViewById(R.id.switch_block_shots);
         shotSwitch.setChecked(AppLock.isSecureEnabled(this));
+        bindToggle(findViewById(R.id.btn_block_shots), shotSwitch);
         findViewById(R.id.btn_block_shots).setOnClickListener(v -> {
             boolean on = !shotSwitch.isChecked();
             AppLock.setSecureEnabled(this, on);
@@ -171,6 +239,21 @@ public class SettingsActivity extends AppCompatActivity {
         refreshLanguageRow();
         refreshThemeRow();
         refreshNotifRow();
+
+        final View content = findViewById(R.id.settings_content);
+        if (content instanceof ViewGroup && savedInstanceState == null) {
+            content.post(() -> Motion.staggerIn((ViewGroup) content));
+        }
+    }
+
+    private void bindToggle(final View row, final MaterialSwitch sw) {
+        androidx.core.view.ViewCompat.setStateDescription(row,
+                getString(sw.isChecked() ? R.string.settings_state_on : R.string.settings_state_off));
+        sw.setOnCheckedChangeListener((b, checked) -> {
+            androidx.core.view.ViewCompat.setStateDescription(row,
+                    getString(checked ? R.string.settings_state_on : R.string.settings_state_off));
+            Ui.tick(row);
+        });
     }
 
     private void refreshLanguageRow() {
@@ -339,7 +422,7 @@ public class SettingsActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        ocrRow.attach();
+        if (ocrRow != null) ocrRow.attach();
         refreshNotifRow();
     }
 
@@ -373,14 +456,14 @@ public class SettingsActivity extends AppCompatActivity {
         ((android.widget.TextView) findViewById(R.id.backup_folder_sub)).setText(label == null ? getString(R.string.bk_folder_default) : label);
     }
 
-    private void shareBackup() {
+    private void shareBackup(final char[] password) {
         executor.execute(() -> {
             try {
-                java.io.File f = AutoBackup.createShareFile(this);
+                java.io.File f = AutoBackup.createShareFile(this, password);
                 android.net.Uri uri = androidx.core.content.FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f);
                 runOnUiThread(() -> {
                     Intent send = new Intent(Intent.ACTION_SEND);
-                    send.setType("application/zip");
+                    send.setType(password == null ? "application/zip" : "application/octet-stream");
                     send.putExtra(Intent.EXTRA_STREAM, uri);
                     send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     startActivity(Intent.createChooser(send, getString(R.string.bk_share_title)));
@@ -392,11 +475,13 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void runBackup(android.net.Uri uri) {
+        final char[] pw = pendingBackupPw;
+        pendingBackupPw = null;
         executor.execute(() -> {
             boolean ok;
             try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
                 if (out == null) throw new IOException("no stream");
-                BackupManager.export(this, out);
+                BackupManager.exportEncrypted(this, out, pw);
                 ok = true;
             } catch (Exception e) {
                 ok = false;
@@ -411,20 +496,21 @@ public class SettingsActivity extends AppCompatActivity {
                 .setTitle(getString(R.string.bk_restore_confirm_title))
                 .setMessage(getString(R.string.bk_restore_confirm_msg))
                 .setDestructive(true)
-                .setPositiveButton(getString(R.string.bk_restore_title), (d, w) -> runRestore(uri))
+                .setPositiveButton(getString(R.string.bk_restore_title), (d, w) -> runRestore(uri, null))
                 .setNegativeButton(getString(R.string.ui_cancel), null)
                 .show();
     }
 
-    private void runRestore(android.net.Uri uri) {
+    private void runRestore(android.net.Uri uri, char[] password) {
         executor.execute(() -> {
             int code;
             try (java.io.InputStream in = getContentResolver().openInputStream(uri)) {
                 if (in == null) throw new IOException("no stream");
-                BackupManager.restore(this, in);
+                BackupManager.restore(this, in, password);
                 code = 0;
             } catch (IOException e) {
-                code = "invalid".equals(e.getMessage()) ? 1 : 2;
+                String m = e.getMessage();
+                code = "invalid".equals(m) ? 1 : "encrypted".equals(m) ? 3 : "badpass".equals(m) ? 4 : 2;
             } catch (Exception e) {
                 code = 2;
             }
@@ -440,6 +526,10 @@ public class SettingsActivity extends AppCompatActivity {
                                 Runtime.getRuntime().exit(0);
                             })
                             .show();
+                } else if (res == 3 || res == 4) {
+                    if (res == 4) Toast.makeText(this, R.string.bk_pw_wrong, Toast.LENGTH_LONG).show();
+                    promptPassword(R.string.bk_pw_restore_title, R.string.bk_pw_restore_msg, false,
+                            pw -> runRestore(uri, pw));
                 } else {
                     Toast.makeText(this, res == 1 ? R.string.bk_restore_invalid : R.string.bk_restore_failed, Toast.LENGTH_LONG).show();
                 }

@@ -31,6 +31,9 @@ public final class Motion {
     public static final String KEY_REDUCE_MOTION = "reduce_motion";
 
     private static final Map<Activity, Boolean> PREPARED = new WeakHashMap<>();
+    private static final long SCALE_CACHE_MS = 2000L;
+    private static volatile boolean scaleOff;
+    private static volatile long scaleCheckedAt;
 
     private Motion() {}
 
@@ -85,12 +88,38 @@ public final class Motion {
     }
 
     public static boolean animationsEnabled(Context c) {
-        try {
-            if (Settings.Global.getFloat(c.getContentResolver(),
-                    Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) return false;
-        } catch (Exception ignored) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - scaleCheckedAt > SCALE_CACHE_MS) {
+            try {
+                scaleOff = Settings.Global.getFloat(c.getContentResolver(),
+                        Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
+            } catch (Exception ignored) {
+                scaleOff = false;
+            }
+            scaleCheckedAt = now;
         }
-        return !isReduceMotion(c);
+        return !scaleOff && !isReduceMotion(c);
+    }
+
+    public static void staggerIn(ViewGroup group) {
+        if (group == null || !animationsEnabled(group.getContext())) return;
+        float dy = MotionTokens.enterOffsetPx(group.getContext()) * 1.5f;
+        int n = 0;
+        for (int i = 0; i < group.getChildCount() && n < MotionTokens.MAX_STAGGERED + 4; i++) {
+            View c = group.getChildAt(i);
+            if (c.getVisibility() != View.VISIBLE) continue;
+            c.setAlpha(0f);
+            c.setTranslationY(dy);
+            c.setScaleX(0.98f);
+            c.setScaleY(0.98f);
+            c.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+                    .setStartDelay(60L + n * 45L)
+                    .setDuration(MotionTokens.DUR_SLOW)
+                    .setInterpolator(MotionTokens.SMOOTH)
+                    .withLayer()
+                    .start();
+            n++;
+        }
     }
 
     public static void forward(Activity a) {
@@ -160,9 +189,9 @@ public final class Motion {
                 ViewTreeObserver o = content.getViewTreeObserver();
                 if (o.isAlive()) o.removeOnPreDrawListener(this);
                 try {
-                    if (animationsEnabled(a)) pressify(content);
                     if (animationsEnabled(a)) {
-                        entrance(content);
+                        pressify(content);
+                        if (!(a instanceof SettingsActivity)) entrance(content);
                         decorate(content);
                     }
                 } catch (Throwable ignored) {

@@ -18,6 +18,10 @@ final class BackupManager {
     private static final String DATA = "data/";
     private static final String LIB = "library/";
     private static final String MARKER = "myphizyo.marker";
+    private static final long MAX_DATA_BYTES = 32L * 1024 * 1024;
+    private static final long MAX_LIB_FILE_BYTES = 512L * 1024 * 1024;
+    private static final long MAX_TOTAL_BYTES = 2L * 1024 * 1024 * 1024;
+    private static final int MAX_ENTRIES = 5000;
 
     private BackupManager() {}
 
@@ -39,6 +43,14 @@ final class BackupManager {
             }
             zip.finish();
         }
+    }
+
+    static void exportEncrypted(Context ctx, OutputStream raw, char[] password) throws IOException {
+        if (password == null || password.length == 0) {
+            export(ctx, raw);
+            return;
+        }
+        export(ctx, BackupCrypto.encrypt(raw, password));
     }
 
     static boolean exportData(Context ctx, File target) throws IOException {
@@ -72,15 +84,41 @@ final class BackupManager {
     }
 
     static void restore(Context ctx, InputStream raw) throws IOException {
+        restore(ctx, raw, null);
+    }
+
+    static void restore(Context ctx, InputStream raw, char[] password) throws IOException {
+        java.io.BufferedInputStream bis = new java.io.BufferedInputStream(raw);
+        bis.mark(16);
+        byte[] head = new byte[BackupCrypto.MAGIC.length];
+        int got = 0;
+        while (got < head.length) {
+            int r = bis.read(head, got, head.length - got);
+            if (r < 0) break;
+            got += r;
+        }
+        bis.reset();
+        InputStream source = bis;
+        if (BackupCrypto.hasMagic(head, got)) {
+            if (password == null || password.length == 0) throw new IOException("encrypted");
+            source = BackupCrypto.decrypt(bis, password);
+        }
+        restorePlain(ctx, source);
+    }
+
+    private static void restorePlain(Context ctx, InputStream raw) throws IOException {
         List<String> dataNames = new ArrayList<>();
         List<byte[]> dataBytes = new ArrayList<>();
         File stage = new File(ctx.getCacheDir(), "restore_stage");
         deleteTree(stage);
         stage.mkdirs();
         boolean marker = false;
+        long total = 0;
+        int entries = 0;
         try (ZipInputStream zip = new ZipInputStream(raw)) {
             ZipEntry e;
             while ((e = zip.getNextEntry()) != null) {
+                if (++entries > MAX_ENTRIES) throw tooBig(stage);
                 String n = e.getName();
                 if (e.isDirectory()) continue;
                 if (MARKER.equals(n)) {
@@ -88,16 +126,26 @@ final class BackupManager {
                 } else if (n.startsWith(DATA)) {
                     String name = n.substring(DATA.length());
                     if (!isAllowedData(name)) continue;
+                    byte[] bytes = readAll(zip, MAX_DATA_BYTES);
+                    if (bytes == null) throw tooBig(stage);
+                    total += bytes.length;
+                    if (total > MAX_TOTAL_BYTES) throw tooBig(stage);
                     dataNames.add(name);
-                    dataBytes.add(readAll(zip));
+                    dataBytes.add(bytes);
                 } else if (n.startsWith(LIB)) {
                     String name = n.substring(LIB.length());
                     if (name.isEmpty() || name.contains("/") || name.contains("\\") || name.contains("..")) continue;
                     File out = new File(stage, name);
+                    long written = 0;
                     try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
                         byte[] buf = new byte[64 * 1024];
                         int c;
-                        while ((c = zip.read(buf)) > 0) fos.write(buf, 0, c);
+                        while ((c = zip.read(buf)) > 0) {
+                            written += c;
+                            total += c;
+                            if (written > MAX_LIB_FILE_BYTES || total > MAX_TOTAL_BYTES) throw tooBig(stage);
+                            fos.write(buf, 0, c);
+                        }
                     }
                 }
             }
@@ -128,11 +176,21 @@ final class BackupManager {
         return false;
     }
 
-    private static byte[] readAll(InputStream in) throws IOException {
+    private static IOException tooBig(File stage) {
+        deleteTree(stage);
+        return new IOException("invalid");
+    }
+
+    private static byte[] readAll(InputStream in, long limit) throws IOException {
         ByteArrayOutputStream bo = new ByteArrayOutputStream();
         byte[] buf = new byte[16 * 1024];
         int n;
-        while ((n = in.read(buf)) > 0) bo.write(buf, 0, n);
+        long sum = 0;
+        while ((n = in.read(buf)) > 0) {
+            sum += n;
+            if (sum > limit) return null;
+            bo.write(buf, 0, n);
+        }
         return bo.toByteArray();
     }
 

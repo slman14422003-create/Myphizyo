@@ -280,7 +280,7 @@
                         style="@style/Phizyo.StatValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:textDirection="rtl"
+                        android:textDirection="locale"
                         android:textSize="@dimen/text_body" />
 
                     <TextView
@@ -454,7 +454,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
                 android:background="@drawable/bg_glass_card"
-                android:layoutDirection="rtl"
+                android:layoutDirection="locale"
                 android:orientation="vertical"
                 android:padding="14dp">
 

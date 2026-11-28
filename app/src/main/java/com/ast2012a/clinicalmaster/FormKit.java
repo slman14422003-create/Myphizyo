@@ -87,7 +87,7 @@ final class FormKit {
         e.setTextColor(ctx.getColor(R.color.text_primary));
         e.setHintTextColor(ctx.getColor(R.color.text_tertiary));
         e.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
-        e.setTextDirection(View.TEXT_DIRECTION_RTL);
+        e.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         e.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         if (hintRes != 0) e.setHint(hintRes);
         if (minLines > 1) {
@@ -144,7 +144,7 @@ final class FormKit {
         t.setText(text);
         t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         t.setGravity(Gravity.CENTER);
-        t.setTextDirection(View.TEXT_DIRECTION_RTL);
+        t.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         t.setClickable(true);
         t.setFocusable(true);
         t.setTag(Boolean.FALSE);
@@ -308,7 +308,7 @@ final class FormKit {
         unit.setText(unitRes);
         unit.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
         unit.setTextColor(ctx.getColor(R.color.text_secondary));
-        unit.setTextDirection(View.TEXT_DIRECTION_RTL);
+        unit.setTextDirection(View.TEXT_DIRECTION_LOCALE);
 
         row.addView(minus, new LinearLayout.LayoutParams(dp(46), dp(46)));
         row.addView(val, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));

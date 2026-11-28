@@ -294,7 +294,7 @@ public class MainActivity extends AppCompatActivity {
             empty.setText(Tr.s("لا يوجد مرضى بعد. اضغط هنا لإضافة أول مريض."));
             empty.setTextColor(getColor(R.color.text_secondary));
             empty.setTextSize(13.5f);
-            empty.setTextDirection(View.TEXT_DIRECTION_RTL);
+            empty.setTextDirection(View.TEXT_DIRECTION_LOCALE);
             empty.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             empty.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 2));
             todayPatientsList.addView(empty);
@@ -321,7 +321,7 @@ public class MainActivity extends AppCompatActivity {
             more.setText(Tr.s("عرض كل المرضى (+") + (rows.size() - shown) + ")");
             more.setTextColor(Ui.attr(this, R.attr.cmPrimary));
             more.setTextSize(13.5f);
-            more.setTextDirection(View.TEXT_DIRECTION_RTL);
+            more.setTextDirection(View.TEXT_DIRECTION_LOCALE);
             more.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             more.setPadding(0, Ui.dp(this, 10), 0, 0);
             more.setOnClickListener(v -> navigateTo(PatientsActivity.class));
@@ -363,7 +363,7 @@ public class MainActivity extends AppCompatActivity {
         nameView.setText(entry.name);
         nameView.setTextColor(getColor(R.color.text_primary));
         nameView.setTextSize(14.5f);
-        nameView.setTextDirection(View.TEXT_DIRECTION_RTL);
+        nameView.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         nameView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         nameView.setEllipsize(android.text.TextUtils.TruncateAt.END);
         nameView.setMaxLines(1);

@@ -186,7 +186,7 @@
                 android:textAlignment="viewStart"
                 android:textColor="@color/text_primary"
                 android:textColorHint="@color/text_tertiary"
-                android:textDirection="rtl"
+                android:textDirection="locale"
                 android:textSize="14.5sp" />
 
             <TextView

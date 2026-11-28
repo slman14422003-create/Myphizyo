@@ -624,23 +624,69 @@ public class IllustrationView extends View {
     private void gear(Canvas c, float x, float y, float r, int teeth, float angle, int color) {
         c.save();
         c.rotate(angle, x, y);
+        float half = 360f / teeth * 0.5f;
+        float inner = r * 0.9f;
+        float outer = r * 1.3f;
+        float wBase = (float) Math.sin(Math.toRadians(half * 0.62f));
+        float wTip = (float) Math.sin(Math.toRadians(half * 0.34f));
+        path.reset();
         for (int i = 0; i < teeth; i++) {
             c.save();
             c.rotate(i * 360f / teeth, x, y);
-            rect.set(x - r * 0.2f, y - r - r * 0.32f, x + r * 0.2f, y - r * 0.8f);
-            c.drawRoundRect(rect, 1.6f, 1.6f, F(color));
+            path.reset();
+            path.moveTo(x - inner * wBase, y - inner);
+            path.lineTo(x - outer * wTip, y - outer);
+            path.lineTo(x + outer * wTip, y - outer);
+            path.lineTo(x + inner * wBase, y - inner);
+            path.close();
+            c.drawPath(path, F(color));
             c.restore();
         }
         c.drawCircle(x, y, r, F(color));
-        c.drawCircle(x, y, r * 0.42f, F(cCard));
+        c.drawCircle(x, y, r * 0.55f, F(withAlpha(cCard, 0.9f)));
+        c.drawCircle(x, y, r * 0.55f, S(withAlpha(color, 0.55f), 1.2f));
+        c.drawCircle(x, y, r * 0.2f, F(color));
         c.restore();
     }
 
+    private static float mod(float v, float m) {
+        float r = v % m;
+        return r < 0f ? r + m : r;
+    }
+
+    private static float bearing(float x1, float y1, float x2, float y2) {
+        return (float) Math.toDegrees(Math.atan2(x2 - x1, -(y2 - y1)));
+    }
+
     private void drawGears(Canvas c) {
-        glow(c, 0, 0, 46);
-        gear(c, -12f, 4f, 19f, 10, t * 360f, withAlpha(cInk, 0.6f));
-        gear(c, 24f, -16f, 11f, 7, -t * 360f * 19f / 11f + 20f, cAccent);
-        gear(c, 20f, 22f, 8.5f, 6, -t * 360f * 19f / 8.5f, cGold);
+        final float pitch = 1.1f;
+        final int n1 = 12;
+        final int n2 = 7;
+        final int n3 = 6;
+        final float r1 = 20f;
+        final float r2 = r1 * n2 / n1;
+        final float r3 = r1 * n3 / n1;
+        final float x1 = -10f;
+        final float y1 = 6f;
+        final float d2 = pitch * (r1 + r2);
+        final float d3 = pitch * (r1 + r3);
+        final float x2 = x1 + (float) (d2 * Math.cos(Math.toRadians(-35)));
+        final float y2 = y1 + (float) (d2 * Math.sin(Math.toRadians(-35)));
+        final float x3 = x1 + (float) (d3 * Math.cos(Math.toRadians(42)));
+        final float y3 = y1 + (float) (d3 * Math.sin(Math.toRadians(42)));
+
+        float step1 = 360f / n1;
+        float step2 = 360f / n2;
+        float step3 = 360f / n3;
+        final int pitches = 4;
+        float a1 = mod(bearing(x1, y1, x2, y2), step1) + t * pitches * step1;
+        float a2 = mod(bearing(x1, y1, x2, y2) + 180f + step2 * 0.5f, step2) - t * pitches * step1 * n1 / n2;
+        float a3 = mod(bearing(x1, y1, x3, y3) + 180f + step3 * 0.5f, step3) - t * pitches * step1 * n1 / n3;
+
+        glow(c, 2f, 0f, 46f + 2.5f * wave(t * pitches));
+        gear(c, x1, y1, r1, n1, a1, withAlpha(cInk, 0.62f));
+        gear(c, x2, y2, r2, n2, a2, cAccent);
+        gear(c, x3, y3, r3, n3, a3, cGold);
     }
 
     private void drawBook(Canvas c) {

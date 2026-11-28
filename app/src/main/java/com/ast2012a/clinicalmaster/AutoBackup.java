@@ -90,13 +90,17 @@ final class AutoBackup {
     }
 
     static File createShareFile(Context c) throws java.io.IOException {
+        return createShareFile(c, null);
+    }
+
+    static File createShareFile(Context c, char[] password) throws java.io.IOException {
         File dir = new File(c.getCacheDir(), "backup_share");
         dir.mkdirs();
         File[] old = dir.listFiles();
         if (old != null) for (File f : old) f.delete();
         File out = new File(dir, "my_phizyo_backup_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date()) + ".zip");
         try (java.io.FileOutputStream os = new java.io.FileOutputStream(out)) {
-            BackupManager.export(c, os);
+            BackupManager.exportEncrypted(c, os, password);
         }
         return out;
     }

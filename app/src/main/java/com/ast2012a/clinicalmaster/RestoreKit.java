@@ -121,12 +121,57 @@ final class RestoreKit {
     }
 
     static void restore(Activity a, Uri uri) {
-        try (InputStream in = a.getContentResolver().openInputStream(uri)) {
-            BackupManager.restore(a, in);
-        } catch (Exception e) {
-            Toast.makeText(a, R.string.bk_backup_failed, Toast.LENGTH_LONG).show();
-            return;
-        }
+        restore(a, uri, null);
+    }
+
+    static void restore(final Activity a, final Uri uri, final char[] password) {
+        new Thread(() -> {
+            String err = null;
+            try (InputStream in = a.getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new java.io.IOException("no stream");
+                BackupManager.restore(a, in, password);
+            } catch (Exception e) {
+                err = e.getMessage() == null ? "" : e.getMessage();
+            }
+            final String error = err;
+            a.runOnUiThread(() -> {
+                if (a.isFinishing() || a.isDestroyed()) return;
+                if (error == null) {
+                    finishRestore(a);
+                } else if ("encrypted".equals(error) || "badpass".equals(error)) {
+                    if ("badpass".equals(error)) Toast.makeText(a, R.string.bk_pw_wrong, Toast.LENGTH_LONG).show();
+                    askPassword(a, uri);
+                } else {
+                    Toast.makeText(a, R.string.bk_backup_failed, Toast.LENGTH_LONG).show();
+                }
+            });
+        }, "restore").start();
+    }
+
+    private static void askPassword(final Activity a, final Uri uri) {
+        final android.widget.EditText input = new android.widget.EditText(a);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        input.setHint(R.string.bk_pw_hint);
+        input.setSingleLine(true);
+        FrameLayout box = new FrameLayout(a);
+        box.setPadding(Ui.dp(a, 20), Ui.dp(a, 6), Ui.dp(a, 20), 0);
+        box.addView(input);
+        new ClaudeDialog(a)
+                .setTitle(a.getString(R.string.bk_pw_restore_title))
+                .setMessage(a.getString(R.string.bk_pw_restore_msg))
+                .setView(box)
+                .setPositiveButton(a.getString(R.string.bk_pw_continue), (d, w) -> {
+                    int len = input.length();
+                    if (len == 0) return;
+                    char[] pw = new char[len];
+                    input.getText().getChars(0, len, pw, 0);
+                    restore(a, uri, pw);
+                })
+                .setNegativeButton(a.getString(android.R.string.cancel), null)
+                .show();
+    }
+
+    private static void finishRestore(Activity a) {
         SharedPreferences.Editor e = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
         e.putBoolean(KEY_RESTORED, true).commit();
         a.getSharedPreferences(CrashHandler.PREFS, Context.MODE_PRIVATE).edit().remove(CrashHandler.KEY_TRACE).commit();

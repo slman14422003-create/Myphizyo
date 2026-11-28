@@ -37,7 +37,7 @@
             android:inputType="text"
             android:textAlignment="viewStart"
             android:textColor="@color/text_primary"
-            android:textDirection="rtl"
+            android:textDirection="locale"
             android:textSize="15sp" />
     </com.google.android.material.textfield.TextInputLayout>
 

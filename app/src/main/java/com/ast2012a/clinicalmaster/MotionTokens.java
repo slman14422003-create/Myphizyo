@@ -5,6 +5,7 @@ import android.view.animation.AccelerateInterpolator;
 import android.view.animation.DecelerateInterpolator;
 import android.view.animation.Interpolator;
 import android.view.animation.OvershootInterpolator;
+import android.view.animation.PathInterpolator;
 
 public final class MotionTokens {
     public static final int DUR_FAST = 150;
@@ -14,6 +15,9 @@ public final class MotionTokens {
     public static final Interpolator ENTER = new DecelerateInterpolator(1.5f);
     public static final Interpolator EXIT = new AccelerateInterpolator(1.5f);
     public static final Interpolator CONFIRM = new OvershootInterpolator(1.6f);
+
+    public static final Interpolator SMOOTH = new PathInterpolator(0.2f, 0f, 0f, 1f);
+    public static final Interpolator SPRING = new OvershootInterpolator(0.9f);
 
     public static final long STAGGER_STEP = 30L;
     public static final int MAX_STAGGERED = 6;

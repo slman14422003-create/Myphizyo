@@ -526,7 +526,7 @@ public class PatientDetailActivity extends AppCompatActivity {
     private void addSessionChip(LinearLayout parent, String text) {
         TextView chip = (TextView) inflater.inflate(R.layout.item_badge, parent, false);
         chip.setText(BidiText.fix(text));
-        chip.setTextDirection(View.TEXT_DIRECTION_RTL);
+        chip.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         chip.setBackgroundResource(R.drawable.bg_badge_ems);
         chip.setTextColor(Ui.attr(this, R.attr.cmOnPrimaryContainer));
         parent.addView(chip);

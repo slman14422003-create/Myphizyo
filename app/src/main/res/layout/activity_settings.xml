@@ -21,6 +21,7 @@
         android:scrollbars="none">
 
         <LinearLayout
+            android:id="@+id/settings_content"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
@@ -28,6 +29,12 @@
             android:paddingTop="6dp"
             android:paddingEnd="@dimen/space_16"
             android:paddingBottom="28dp">
+
+            <TextView
+                style="@style/Settings.SectionLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_sec_general" />
 
             <LinearLayout
                 style="@style/Settings.Group"
@@ -129,7 +136,7 @@
                         style="@style/Settings.RowIcon"
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_moon" />
+                        android:src="@drawable/ic_palette" />
 
                     <LinearLayout
                         android:layout_width="0dp"
@@ -248,10 +255,18 @@
                         android:focusable="false" />
                 </LinearLayout>
 
-                <View
-                    style="@style/Settings.Divider"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Settings.SectionLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_sec_security" />
+
+            <LinearLayout
+                style="@style/Settings.Group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:id="@+id/btn_app_lock"
@@ -338,6 +353,12 @@
                         android:focusable="false" />
                 </LinearLayout>
             </LinearLayout>
+
+            <TextView
+                style="@style/Settings.SectionLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_sec_data" />
 
             <LinearLayout
                 style="@style/Settings.Group"
@@ -641,6 +662,12 @@
 
             </LinearLayout>
 
+            <TextView
+                style="@style/Settings.SectionLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_sec_files" />
+
             <LinearLayout
                 style="@style/Settings.Group"
                 android:layout_width="match_parent"
@@ -684,15 +711,16 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <TextView
+                style="@style/Settings.SectionLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_sec_about" />
+
             <LinearLayout
                 style="@style/Settings.Group"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
-
-                <View
-                    style="@style/Settings.Divider"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp" />
 
                 <LinearLayout
                     android:id="@+id/btn_about"

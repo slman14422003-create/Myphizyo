@@ -15,7 +15,7 @@
         android:layout_height="wrap_content"
         android:textAlignment="viewStart"
         android:textColor="@color/text_primary"
-        android:textDirection="rtl"
+        android:textDirection="locale"
         android:textSize="21sp"
         android:textStyle="bold" />
 
@@ -39,7 +39,7 @@
                 android:lineSpacingExtra="5dp"
                 android:textAlignment="viewStart"
                 android:textColor="@color/text_secondary"
-                android:textDirection="rtl"
+                android:textDirection="locale"
                 android:textSize="15.5sp"
                 android:visibility="gone" />
 

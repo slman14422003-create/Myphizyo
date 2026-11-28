@@ -54,6 +54,24 @@ public final class AppLock {
         } else {
             a.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
         }
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            try {
+                a.setRecentsScreenshotEnabled(!(isLockEnabled(a) && isDeviceSecure(a)));
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private static boolean needsUnlock(Activity a) {
+        return !unlocked && !(a instanceof UnlockActivity) && isLockEnabled(a) && isDeviceSecure(a);
+    }
+
+    private static void concealUntilUnlocked(Activity a, boolean conceal) {
+        try {
+            android.view.View d = a.getWindow().getDecorView();
+            d.setVisibility(conceal ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
+        } catch (Throwable ignored) {
+        }
     }
 
     public static void install(Application app) {
@@ -70,7 +88,9 @@ public final class AppLock {
                     unlocked = false;
                 }
                 started++;
-                if (!unlocked && !(a instanceof UnlockActivity) && isLockEnabled(a) && isDeviceSecure(a)) {
+                applySecure(a);
+                if (needsUnlock(a)) {
+                    concealUntilUnlocked(a, true);
                     Intent i = new Intent(a, UnlockActivity.class).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION);
                     a.startActivity(i);
                 }
@@ -82,7 +102,10 @@ public final class AppLock {
                 if (started == 0) leftAt = SystemClock.elapsedRealtime();
             }
 
-            @Override public void onActivityResumed(Activity a) { }
+            @Override
+            public void onActivityResumed(Activity a) {
+                if (unlocked && !(a instanceof UnlockActivity)) concealUntilUnlocked(a, false);
+            }
             @Override public void onActivityPaused(Activity a) { }
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
             @Override public void onActivityDestroyed(Activity a) { }

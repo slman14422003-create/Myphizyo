@@ -223,7 +223,7 @@ public final class PatientDialogs {
         search.setTextColor(activity.getColor(R.color.text_primary));
         search.setTextSize(15f);
         search.setSingleLine(true);
-        search.setTextDirection(View.TEXT_DIRECTION_RTL);
+        search.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         search.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         search.setCompoundDrawablePadding(Math.round(10 * density));
         search.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_search, 0, 0, 0);
@@ -272,7 +272,7 @@ public final class PatientDialogs {
                     empty.setTextColor(activity.getColor(R.color.text_secondary));
                     empty.setTextSize(14f);
                     empty.setLineSpacing(0f, 1.25f);
-                    empty.setTextDirection(View.TEXT_DIRECTION_RTL);
+                    empty.setTextDirection(View.TEXT_DIRECTION_LOCALE);
                     empty.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
                     empty.setGravity(Gravity.CENTER_VERTICAL);
                     empty.setPadding(Math.round(6 * density), Math.round(18 * density),

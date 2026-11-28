@@ -52,7 +52,7 @@
                     android:gravity="center"
                     android:text="@string/ui_pp_hero_title"
                     android:textColor="@color/text_primary"
-                    android:textDirection="rtl"
+                    android:textDirection="locale"
                     android:textSize="25sp" />
 
                 <TextView
@@ -63,7 +63,7 @@
                     android:lineSpacingExtra="3dp"
                     android:text="@string/ui_pp_hero_body"
                     android:textColor="@color/text_secondary"
-                    android:textDirection="rtl"
+                    android:textDirection="locale"
                     android:textSize="14.5sp" />
             </LinearLayout>
 
@@ -96,7 +96,7 @@
                         android:text="@string/ui_pp_local_title"
                         android:textAlignment="viewStart"
                         android:textColor="@color/text_primary"
-                        android:textDirection="rtl"
+                        android:textDirection="locale"
                         android:textSize="@dimen/text_title"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -109,7 +109,7 @@
                     android:text="@string/ui_pp_local_body"
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_secondary"
-                    android:textDirection="rtl"
+                    android:textDirection="locale"
                     android:textSize="@dimen/text_body" />
             </LinearLayout>
 
@@ -142,7 +142,7 @@
                         android:text="@string/ui_pp_backup_title"
                         android:textAlignment="viewStart"
                         android:textColor="@color/text_primary"
-                        android:textDirection="rtl"
+                        android:textDirection="locale"
                         android:textSize="@dimen/text_title"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -155,7 +155,7 @@
                     android:text="@string/ui_pp_backup_body"
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_secondary"
-                    android:textDirection="rtl"
+                    android:textDirection="locale"
                     android:textSize="@dimen/text_body" />
             </LinearLayout>
 
@@ -188,7 +188,7 @@
                         android:text="@string/ui_pp_net_title"
                         android:textAlignment="viewStart"
                         android:textColor="@color/text_primary"
-                        android:textDirection="rtl"
+                        android:textDirection="locale"
                         android:textSize="@dimen/text_title"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -201,7 +201,7 @@
                     android:text="@string/ui_pp_net_body"
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_secondary"
-                    android:textDirection="rtl"
+                    android:textDirection="locale"
                     android:textSize="@dimen/text_body" />
             </LinearLayout>
 
@@ -234,7 +234,7 @@
                         android:text="@string/ui_pp_noads_title"
                         android:textAlignment="viewStart"
                         android:textColor="@color/text_primary"
-                        android:textDirection="rtl"
+                        android:textDirection="locale"
                         android:textSize="@dimen/text_title"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -247,7 +247,7 @@
                     android:text="@string/ui_pp_noads_body"
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_secondary"
-                    android:textDirection="rtl"
+                    android:textDirection="locale"
                     android:textSize="@dimen/text_body" />
             </LinearLayout>
 
@@ -280,7 +280,7 @@
                         android:text="@string/ui_pp_security_title"
                         android:textAlignment="viewStart"
                         android:textColor="@color/text_primary"
-                        android:textDirection="rtl"
+                        android:textDirection="locale"
                         android:textSize="@dimen/text_title"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -293,7 +293,7 @@
                     android:text="@string/ui_pp_security_body"
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_secondary"
-                    android:textDirection="rtl"
+                    android:textDirection="locale"
                     android:textSize="@dimen/text_body" />
             </LinearLayout>
 
@@ -326,7 +326,7 @@
                         android:text="@string/ui_pp_contact_title"
                         android:textAlignment="viewStart"
                         android:textColor="@color/text_primary"
-                        android:textDirection="rtl"
+                        android:textDirection="locale"
                         android:textSize="@dimen/text_title"
                         android:textStyle="bold" />
                 </LinearLayout>
@@ -339,7 +339,7 @@
                     android:text="@string/ui_pp_contact_body"
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_secondary"
-                    android:textDirection="rtl"
+                    android:textDirection="locale"
                     android:textSize="@dimen/text_body" />
 
                 <TextView

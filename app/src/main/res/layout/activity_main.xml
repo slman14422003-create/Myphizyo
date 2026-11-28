@@ -103,7 +103,7 @@
                             android:layout_height="wrap_content"
                             android:textAlignment="viewStart"
                             android:textColor="@color/text_tertiary"
-                            android:textDirection="rtl"
+                            android:textDirection="locale"
                             android:textSize="13sp" />
 
                         <TextView
@@ -116,7 +116,7 @@
                             android:text="@string/ui_home_greeting"
                             android:textAlignment="viewStart"
                             android:textColor="@color/text_primary"
-                            android:textDirection="rtl"
+                            android:textDirection="locale"
                             android:textSize="24sp" />
                     </LinearLayout>
 
@@ -176,7 +176,7 @@
                             android:text="@string/ui_patients"
                             android:textAlignment="viewStart"
                             android:textColor="@color/text_primary"
-                            android:textDirection="rtl"
+                            android:textDirection="locale"
                             android:textSize="15.5sp"
                             android:textStyle="bold" />
 
@@ -352,7 +352,7 @@
                 android:paddingBottom="10dp"
                 android:textAlignment="viewStart"
                 android:textColor="@color/accent_green"
-                android:textDirection="rtl"
+                android:textDirection="locale"
                 android:textSize="13.5sp"
                 android:visibility="gone" />
 
@@ -374,7 +374,7 @@
                 android:paddingEnd="@dimen/space_16"
                 android:paddingBottom="9dp"
                 android:textColor="@color/text_primary"
-                android:textDirection="rtl"
+                android:textDirection="locale"
                 android:textSize="13.5sp"
                 android:visibility="gone" />
 
@@ -454,7 +454,7 @@
                     android:textAlignment="viewStart"
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_tertiary"
-                    android:textDirection="rtl"
+                    android:textDirection="locale"
                     android:textSize="15.5sp" />
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
