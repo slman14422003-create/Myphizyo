@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pt_sched_title">جدول هفتگی جلسات</string>
+    <string name="pt_sched_am">ق.ظ</string>
+    <string name="pt_sched_pm">ب.ظ</string>
+    <string name="pt_sched_hint">برای باز کردن پرونده بیمار روی یک کادر بزنید.</string>
+    <string name="pt_sched_empty">هنوز جلسه‌ای برنامه‌ریزی نشده است.</string>
+    <string name="pt_sched_no_time">بدون ساعت مشخص</string>
+    <string-array name="pt_sched_days_short">
+        <item>شنبه</item>
+        <item>یکشنبه</item>
+        <item>دوشنبه</item>
+        <item>سه‌شنبه</item>
+        <item>چهارشنبه</item>
+        <item>پنجشنبه</item>
+        <item>جمعه</item>
+    </string-array>
+    <string name="pt_sched_days_sep">"، "</string>
+    <string name="case_delete_action">حذف</string>
+    <string name="ai_stage_searching">در حال جستجو در منابع معتبر...</string>
+    <string name="ai_generic_error">تکمیل پاسخ ممکن نشد، دوباره تلاش کنید.</string>
+    <string name="pt_sched_none">—</string>
+</resources>

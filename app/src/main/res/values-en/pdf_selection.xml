@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_sel_copy">Copy</string>
+    <string name="ui_sel_translate">Translate</string>
+    <string name="ui_sel_search">Search</string>
+    <string name="ui_sel_copied">Copied</string>
+    <string name="ui_tr_detecting">Detecting language…</string>
+    <string name="ui_tr_detected">Detected: %1$s</string>
+    <string name="ui_tr_target_cd">Translation language</string>
+    <string name="ui_tr_copy">Copy translation</string>
+    <string name="ui_tr_close">Close</string>
+    <string name="ui_tr_retry">Retry</string>
+    <string name="ui_tr_err_offline">No internet connection.</string>
+    <string name="ui_tr_err_timeout">The connection timed out. Try again.</string>
+    <string name="ui_tr_err_rate">Too many requests for now. Wait a moment and try again.</string>
+    <string name="ui_tr_err_generic">Translation failed. Try again.</string>
+    <string name="ui_tr_truncated">Only the first 4000 characters of the selection were translated.</string>
+    <string name="ui_pp_net_title">Online translation</string>
+    <string name="ui_pp_net_body">When you choose Translate for text you selected in the PDF reader, only that selected text is sent to the Google Translate service to be translated. No file, patient data or anything else is sent, and the app uses the internet only in this case. If you choose to download the OCR engine in Settings, the app also connects to Hugging Face to fetch the model files only; text recognition runs on your device.</string>
+</resources>

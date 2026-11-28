@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="case_form_new">Yeni vaka ekle</string>
+    <string name="case_form_edit">Vakayı düzenle</string>
+    <string name="case_form_save">Vakayı kaydet</string>
+    <string name="form_save_changes">Değişiklikleri kaydet</string>
+    <string name="form_cancel">İptal</string>
+    <string name="program_form_new">Yeni fizyoterapi tedavi programı</string>
+    <string name="program_form_edit">Tedavi programını düzenle</string>
+    <string name="program_form_save">Programı kaydet</string>
+    <string name="program_form_intro">Referans olarak kullanabileceğiniz ya da yazdırıp hastayla paylaşabileceğiniz eksiksiz bir fizyoterapi planı. Seçeneklerden seçin veya kendiniz yazın.</string>
+    <string name="case_form_intro">Terapist için klinik vaka dosyası: hızlı seçeneklerden seçin veya alanlara kendiniz yazın.</string>
+    <string name="case_required_msg">Başlık, anahtar kelimeler ve klinik açıklama zorunlu alanlardır.</string>
+    <string name="case_saved">Vaka kaydedildi ve arama motoruna anında bağlandı.</string>
+    <string name="case_updated">Değişiklikler kaydedildi, arama motoru anında güncellendi.</string>
+    <string name="case_not_found">Düzenlenecek vaka bulunamadı.</string>
+    <string name="case_prefill_hint">Kaydetmeden önce alanları gözden geçirin; başlık ve anahtar kelimeleri tamamlayın.</string>
+    <string name="program_required_msg">Program başlığı zorunludur.</string>
+    <string name="program_saved">Tedavi programı kaydedildi.</string>
+    <string name="program_updated">Değişiklikler kaydedildi.</string>
+    <string name="program_not_found">Düzenlenecek program bulunamadı.</string>
+    <string name="sec_basic">Temel bilgiler</string>
+    <string name="sec_classification">Sınıflandırma ve bölge</string>
+    <string name="sec_assessment">Değerlendirme ve muayene</string>
+    <string name="sec_treatment">Tedavi planı</string>
+    <string name="sec_dosage">Doz ve zamanlama</string>
+    <string name="sec_home">Ev ve taburculuk</string>
+    <string name="sec_safety">Güvenlik ve kontrendikasyonlar</string>
+    <string name="sec_program_about">Program hakkında</string>
+    <string name="sec_program_target">Hedef grup ve bölge</string>
+    <string name="sec_program_schedule">Süre ve zamanlama</string>
+    <string name="sec_program_plan">Aşamalar ve egzersizler</string>
+    <string name="sec_program_measure">Ölçüm ve takip</string>
+    <string name="sec_program_safety">Güvenlik ve ev</string>
+    <string name="lbl_keywords">Anahtar kelimeler</string>
+    <string name="lbl_case_title">Vaka başlığı</string>
+    <string name="lbl_category">Kategori</string>
+    <string name="lbl_region">Yaralanma bölgesi</string>
+    <string name="lbl_stage">Vaka evresi</string>
+    <string name="lbl_severity">Vaka şiddeti</string>
+    <string name="lbl_explanation">Klinik açıklama</string>
+    <string name="lbl_symptoms">Belirtiler</string>
+    <string name="lbl_assessment">Muayene ve değerlendirme</string>
+    <string name="lbl_goals">Tedavi hedefleri</string>
+    <string name="lbl_modalities">Tedavi yöntemleri</string>
+    <string name="lbl_dosage">Tedavi ayarları ve dozları</string>
+    <string name="lbl_sessions_week">Haftalık seans sayısı</string>
+    <string name="lbl_sessions_total">Toplam seans</string>
+    <string name="lbl_session_duration">Seans süresi</string>
+    <string name="lbl_sessions_plan">Seans planı ve tedavi aşamaları</string>
+    <string name="lbl_home">Ev egzersizleri ve hasta önerileri</string>
+    <string name="lbl_precautions">Kontrendikasyonlar ve uyarı belirtileri</string>
+    <string name="lbl_progression">İlerleme ve taburculuk ölçütleri</string>
+    <string name="lbl_tip">Pratik ipucu</string>
+    <string name="lbl_program_title">Program başlığı</string>
+    <string name="lbl_diagnosis">Tanı</string>
+    <string name="lbl_audience">Hedef grup</string>
+    <string name="lbl_weeks">Program süresi</string>
+    <string name="lbl_phases">Program aşamaları</string>
+    <string name="lbl_exercises">Önerilen egzersizler</string>
+    <string name="lbl_equipment">Gerekli ekipman</string>
+    <string name="lbl_outcomes">Sonuç ölçütleri</string>
+    <string name="lbl_followup">Takip ve yeniden değerlendirme</string>
+    <string name="lbl_notes">Ek notlar</string>
+    <string name="lbl_created">Eklenme tarihi</string>
+    <string name="hint_keywords">Virgülle ayırın</string>
+    <string name="hint_explanation">Vakanın özeti, nedeni ve klinik olarak ayırt edici özellikleri</string>
+    <string name="hint_dosage">Şiddet, uygulama süresi, uygulama bölgesi, tekrar sayısı</string>
+    <string name="hint_phases">Bir aşama şablonuna dokunun ve ayrıntıları tamamlayın</string>
+    <string name="hint_exercises">Egzersiz adı, set, tekrar, dinlenme</string>
+    <string name="hint_free">Buraya yazın</string>
+    <string name="unit_per_week">seans / hafta</string>
+    <string name="unit_sessions">seans</string>
+    <string name="unit_weeks">hafta</string>
+    <string name="fmt_per_week">Haftada %d seans</string>
+    <string name="fmt_total">%d seans</string>
+    <string name="fmt_weeks">%d hafta</string>
+    <string name="untitled_program">(Başlıksız)</string>
+    <string name="program_default_title">Tedavi programı</string>
+    <string name="custom_case_badge">Özel vaka</string>
+    <string name="sec_overview">Vaka özeti</string>
+    <string name="sec_program_overview">Program özeti</string>
+    <string name="sec_modalities">Tedavi yöntemleri</string>
+    <string name="key_exercise">egzersiz</string>
+    <string-array name="key_spine">
+        <item>Boyun</item>
+        <item>sırt</item>
+        <item>Bel</item>
+        <item>Omurga</item>
+    </string-array>
+    <string-array name="opt_category">
+        <item>Ortopedik ve kas</item>
+        <item>Nörolojik</item>
+        <item>Spor</item>
+        <item>Omurga</item>
+        <item>Ameliyat sonrası</item>
+        <item>Pediatrik</item>
+        <item>Geriatrik</item>
+        <item>Solunum ve kalp</item>
+        <item>Kronik ağrı</item>
+        <item>Diğer</item>
+    </string-array>
+    <string-array name="opt_region">
+        <item>Boyun</item>
+        <item>Omuz</item>
+        <item>Dirsek</item>
+        <item>Bilek ve el</item>
+        <item>Üst sırt</item>
+        <item>Bel</item>
+        <item>Pelvis ve kalça</item>
+        <item>Diz</item>
+        <item>Ayak bileği ve ayak</item>
+        <item>Tüm vücut</item>
+    </string-array>
+    <string-array name="opt_stage">
+        <item>Akut</item>
+        <item>Subakut</item>
+        <item>Kronik</item>
+        <item>Ameliyat sonrası</item>
+        <item>Önleyici</item>
+    </string-array>
+    <string-array name="opt_severity">
+        <item>Hafif</item>
+        <item>Orta</item>
+        <item>Şiddetli</item>
+    </string-array>
+    <string-array name="opt_modalities">
+        <item>Terapötik egzersiz</item>
+        <item>Manuel terapi</item>
+        <item>Elektriksel stimülasyon</item>
+        <item>Ultrason</item>
+        <item>Terapötik lazer</item>
+        <item>Isı tedavisi</item>
+        <item>Soğuk tedavisi</item>
+        <item>Traksiyon</item>
+        <item>Bantlama ve destek</item>
+        <item>Hidroterapi</item>
+        <item>Eğitim ve danışmanlık</item>
+    </string-array>
+    <string-array name="opt_duration">
+        <item>15 dk</item>
+        <item>20 dk</item>
+        <item>30 dk</item>
+        <item>45 dk</item>
+        <item>60 dk</item>
+    </string-array>
+    <string-array name="opt_symptoms_quick">
+        <item>Ağrı</item>
+        <item>Şişlik</item>
+        <item>Sertlik</item>
+        <item>Kas zayıflığı</item>
+        <item>Uyuşma</item>
+        <item>Hareket kısıtlılığı</item>
+        <item>Instabilite</item>
+        <item>Kas spazmı</item>
+    </string-array>
+    <string-array name="opt_assessment_quick">
+        <item>Ağrı ölçeği VAS</item>
+        <item>Eklem hareket açıklığı ROM</item>
+        <item>Kas gücü MMT</item>
+        <item>Özel testler</item>
+        <item>Fonksiyonel değerlendirme</item>
+        <item>Yürüyüş analizi</item>
+        <item>Çevre ölçümü</item>
+        <item>Postür muayenesi</item>
+    </string-array>
+    <string-array name="opt_goals_quick">
+        <item>Ağrıyı azaltma</item>
+        <item>Şişliği azaltma</item>
+        <item>Eklem hareket açıklığını artırma</item>
+        <item>Kasları güçlendirme</item>
+        <item>Dengeyi geliştirme</item>
+        <item>Fonksiyonu geri kazanma</item>
+        <item>Nüksü önleme</item>
+    </string-array>
+    <string-array name="opt_precautions_quick">
+        <item>Açık yara üzerinde kullanılmaz</item>
+        <item>Kalp pili</item>
+        <item>Gebelik</item>
+        <item>Akut iltihap veya ateş</item>
+        <item>Venöz tromboz</item>
+        <item>Tümör</item>
+        <item>Belirtiler kötüleşirse acil tıbbi sevk</item>
+    </string-array>
+    <string-array name="opt_progression_quick">
+        <item>Ağrının geçmesi</item>
+        <item>Tam eklem hareket açıklığı</item>
+        <item>Normal kas gücü</item>
+        <item>Günlük aktiviteye dönüş</item>
+        <item>Spora dönüş</item>
+        <item>Her 4 seansta yeniden değerlendirme</item>
+    </string-array>
+    <string-array name="opt_home_quick">
+        <item>Günlük germe egzersizleri</item>
+        <item>Soğuk kompres</item>
+        <item>Sıcak kompres</item>
+        <item>Ağır kaldırmaktan kaçının</item>
+        <item>Oturma duruşunu düzeltin</item>
+        <item>Hafif yürüyüş</item>
+    </string-array>
+    <string-array name="opt_audience">
+        <item>Yetişkinler</item>
+        <item>Çocuklar</item>
+        <item>Yaşlılar</item>
+        <item>Sporcular</item>
+        <item>Ameliyat sonrası</item>
+        <item>Hamileler</item>
+    </string-array>
+    <string-array name="opt_equipment_quick">
+        <item>Direnç bandı</item>
+        <item>Hafif ağırlıklar</item>
+        <item>Terapi topu</item>
+        <item>Sabit bisiklet</item>
+        <item>Mat</item>
+        <item>Denge çubukları</item>
+        <item>Kompres</item>
+    </string-array>
+    <string-array name="opt_phase_templates">
+        <item>Aşama 1 - Koruma ve ağrının azaltılması:</item>
+        <item>Aşama 2 - Hareketin geri kazanılması:</item>
+        <item>Aşama 3 - Güçlendirme:</item>
+        <item>Aşama 4 - Fonksiyona dönüş:</item>
+    </string-array>
+    <string-array name="opt_exercise_templates">
+        <item>Egzersiz: ... | 3 set × 10 tekrar | 30 saniye dinlenme</item>
+        <item>Germe: ... | 3 × 30 saniye</item>
+        <item>Güçlendirme: ... | 3 × 12</item>
+        <item>Denge: ... | 3 × 30 saniye</item>
+    </string-array>
+    <string name="fmt_join_dot">%1$s · %2$s</string>
+</resources>
