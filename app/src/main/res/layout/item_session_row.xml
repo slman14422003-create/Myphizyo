@@ -75,7 +75,7 @@
                 android:minWidth="64dp"
                 android:singleLine="true"
                 android:textColor="?attr/cmPrimaryDark"
-                android:textDirection="rtl"
+                android:textDirection="locale"
                 android:visibility="gone" />
 
             <TextView

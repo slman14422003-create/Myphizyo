@@ -27,6 +27,6 @@
         android:textAlignment="viewStart"
         android:textColor="@color/text_primary"
         android:textColorHint="@color/text_tertiary"
-        android:textDirection="rtl"
+        android:textDirection="locale"
         android:textSize="15.5sp" />
 </com.google.android.material.textfield.TextInputLayout>

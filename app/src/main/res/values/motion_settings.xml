@@ -2,4 +2,11 @@
 <resources>
     <string name="settings_reduce_motion">تقليل الحركة</string>
     <string name="settings_reduce_motion_sub">إيقاف الحركات والانتقالات والرسوم المتحركة في التطبيق</string>
+    <string name="settings_sec_general">عام</string>
+    <string name="settings_sec_security">الخصوصية والأمان</string>
+    <string name="settings_sec_data">البيانات والنسخ الاحتياطي</string>
+    <string name="settings_sec_files">الملفات</string>
+    <string name="settings_sec_about">حول التطبيق</string>
+    <string name="settings_state_on">مفعّل</string>
+    <string name="settings_state_off">متوقف</string>
 </resources>

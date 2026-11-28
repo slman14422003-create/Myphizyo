@@ -6,7 +6,7 @@
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">18sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">center</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
@@ -15,7 +15,7 @@
     <style name="Phizyo.HeaderSubtitle" parent="">
         <item name="android:textColor">@color/text_tertiary</item>
         <item name="android:textSize">11sp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">center</item>
         <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
@@ -27,7 +27,7 @@
         <item name="android:textSize">23sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:lineSpacingExtra">4dp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
 
@@ -36,7 +36,7 @@
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">16.5sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
 
@@ -44,7 +44,7 @@
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">14.5sp</item>
         <item name="android:lineSpacingExtra">5dp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
 
@@ -57,7 +57,7 @@
     <style name="Phizyo.Caption" parent="">
         <item name="android:textColor">@color/text_tertiary</item>
         <item name="android:textSize">11.5sp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
 
@@ -65,7 +65,7 @@
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
 
@@ -83,7 +83,7 @@
         <item name="android:paddingBottom">8dp</item>
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textSize">13sp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
     </style>
 
     <style name="Phizyo.Button.Primary" parent="">
@@ -100,7 +100,7 @@
         <item name="android:textSize">15sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0.01</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
     </style>
 
     <style name="Phizyo.Button.Secondary" parent="">
@@ -115,7 +115,7 @@
         <item name="android:paddingEnd">16dp</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">14sp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
     </style>
 
     <style name="Phizyo.Button.Text" parent="">
@@ -131,7 +131,7 @@
         <item name="android:textColor">?attr/cmPrimaryDark</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
     </style>
 
     <style name="Phizyo.Badge" parent="">

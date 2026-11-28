@@ -55,7 +55,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">16sp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
 
@@ -65,7 +65,7 @@
         <item name="android:layout_marginTop">2dp</item>
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textSize">13.5sp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
 
@@ -93,7 +93,7 @@
         <item name="android:layout_marginBottom">8dp</item>
         <item name="android:textColor">@color/text_tertiary</item>
         <item name="android:textSize">13sp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
 
@@ -128,7 +128,7 @@
         <item name="android:drawableTint">@color/text_secondary</item>
         <item name="android:textColor">@color/text_primary</item>
         <item name="android:textSize">13.5sp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
     </style>
 
     <style name="Phizyo.ActionText" parent="Phizyo.Button.Text">
@@ -142,7 +142,7 @@
         <item name="android:textColor">?attr/cmPrimaryDark</item>
         <item name="android:textSize">11.5sp</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
     </style>
 
     <style name="SuggestionRow" parent="">
@@ -163,7 +163,7 @@
         <item name="android:paddingEnd">18dp</item>
         <item name="android:textAlignment">viewStart</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textSize">15sp</item>
     </style>
 
@@ -176,8 +176,8 @@
         <item name="android:backgroundDimEnabled">true</item>
         <item name="android:backgroundDimAmount">0.5</item>
         <item name="android:windowAnimationStyle">@style/Animation.ClinicalMaster.Dialog</item>
-        <item name="android:layoutDirection">rtl</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:layoutDirection">locale</item>
+        <item name="android:textDirection">locale</item>
         <item name="colorPrimary">?attr/cmPrimary</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorSurface">@color/glass_fill_strong</item>
@@ -191,7 +191,7 @@
         <item name="android:layout_marginBottom">8dp</item>
         <item name="android:textColor">@color/text_tertiary</item>
         <item name="android:textSize">13sp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
 
@@ -202,7 +202,7 @@
         <item name="android:layout_marginBottom">6dp</item>
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textSize">13.5sp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
 
@@ -219,7 +219,7 @@
         <item name="android:textColorHint">@color/text_tertiary</item>
         <item name="android:textSize">15.5sp</item>
         <item name="android:textAlignment">viewStart</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
     </style>
 
     <style name="Phizyo.PillPrimary" parent="">
@@ -263,6 +263,6 @@
         <item name="android:gravity">center</item>
         <item name="android:textColor">@color/text_secondary</item>
         <item name="android:textSize">14sp</item>
-        <item name="android:textDirection">rtl</item>
+        <item name="android:textDirection">locale</item>
     </style>
 </resources>

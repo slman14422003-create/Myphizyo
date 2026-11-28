@@ -2,4 +2,11 @@
 <resources>
     <string name="settings_reduce_motion">Hareketi azalt</string>
     <string name="settings_reduce_motion_sub">Animasyon, geçiş ve çizimleri kapat</string>
+    <string name="settings_sec_general">Genel</string>
+    <string name="settings_sec_security">Gizlilik ve güvenlik</string>
+    <string name="settings_sec_data">Veri ve yedekleme</string>
+    <string name="settings_sec_files">Dosyalar</string>
+    <string name="settings_sec_about">Hakkında</string>
+    <string name="settings_state_on">Açık</string>
+    <string name="settings_state_off">Kapalı</string>
 </resources>
