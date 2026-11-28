@@ -371,10 +371,10 @@ public final class PatientDialogs {
             row.setBackgroundResource(tv.resourceId);
         }
         if (selected) {
-            row.setTextColor(activity.getColor(R.color.primary_cyan_dark));
+            row.setTextColor(Ui.attr(activity, R.attr.cmPrimaryDark));
             row.setCompoundDrawablePadding(Math.round(8 * activity.getResources().getDisplayMetrics().density));
             row.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, R.drawable.ic_check, 0);
-            row.setCompoundDrawableTintList(ColorStateList.valueOf(activity.getColor(R.color.primary_cyan)));
+            row.setCompoundDrawableTintList(ColorStateList.valueOf(Ui.attr(activity, R.attr.cmPrimary)));
         }
         row.setOnClickListener(v -> {
             result.onText(title);

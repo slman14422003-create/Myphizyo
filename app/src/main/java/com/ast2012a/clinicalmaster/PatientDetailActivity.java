@@ -80,6 +80,10 @@ public class PatientDetailActivity extends AppCompatActivity {
                 shareSummary();
                 return true;
             }
+            if (item.getItemId() == R.id.action_report_pdf) {
+                sharePatientReport();
+                return true;
+            }
             if (item.getItemId() == R.id.action_edit_patient) {
                 openEditPatient();
                 return true;
@@ -498,7 +502,7 @@ public class PatientDetailActivity extends AppCompatActivity {
             protocol.setText(BidiText.fix(s.protocol.trim()));
             final CaseItem quick = findCaseByTitle(s.protocol);
             if (quick != null) {
-                protocol.setTextColor(getColor(R.color.primary_cyan_dark));
+                protocol.setTextColor(Ui.attr(this, R.attr.cmPrimaryDark));
                 protocol.setOnClickListener(v -> openCase(quick));
             }
         }
@@ -525,7 +529,7 @@ public class PatientDetailActivity extends AppCompatActivity {
         chip.setText(BidiText.fix(text));
         chip.setTextDirection(View.TEXT_DIRECTION_RTL);
         chip.setBackgroundResource(R.drawable.bg_badge_ems);
-        chip.setTextColor(getColor(R.color.m3_on_primary_container));
+        chip.setTextColor(Ui.attr(this, R.attr.cmOnPrimaryContainer));
         parent.addView(chip);
     }
 
@@ -740,6 +744,7 @@ public class PatientDetailActivity extends AppCompatActivity {
                 note.setText(BidiText.fix(p.note.trim()));
                 note.setVisibility(View.VISIBLE);
             }
+            row.findViewById(R.id.payment_receipt).setOnClickListener(v -> sharePaymentReceipt(p));
             row.findViewById(R.id.payment_delete).setOnClickListener(v -> confirmDeletePayment(p));
             paymentsContainer.addView(row);
         }
@@ -845,8 +850,28 @@ public class PatientDetailActivity extends AppCompatActivity {
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
         send.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.pt_share_header, patient.displayName()));
-        send.putExtra(Intent.EXTRA_TEXT, sb.toString().trim());
+        send.putExtra(Intent.EXTRA_TEXT, Ownership.withFooter(this, sb.toString()));
         startActivity(Intent.createChooser(send, getString(R.string.pt_share_chooser)));
+    }
+
+    private void sharePatientReport() {
+        if (patient == null) return;
+        try {
+            java.io.File f = ReportPdf.createPatientReport(this, patient, currency);
+            ReportPdf.share(this, f, getString(R.string.rp_share_report));
+        } catch (Exception e) {
+            Toast.makeText(this, R.string.rp_failed, Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void sharePaymentReceipt(Patient.Payment pay) {
+        if (patient == null) return;
+        try {
+            java.io.File f = ReportPdf.createReceipt(this, patient, pay, currency);
+            ReportPdf.share(this, f, getString(R.string.rp_share_receipt));
+        } catch (Exception e) {
+            Toast.makeText(this, R.string.rp_failed, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private void confirmDeletePatient() {

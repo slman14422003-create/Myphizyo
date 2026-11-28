@@ -8,6 +8,11 @@ val keystoreProps = Properties()
 val keystoreFile = rootProject.file("keystore.properties")
 if (keystoreFile.exists()) keystoreFile.inputStream().use { keystoreProps.load(it) }
 
+// Signing secrets: CI passes them as environment variables (GitHub secrets); a local build may still
+// use an untracked keystore.properties. Neither the keystore nor its passwords are part of the repo.
+fun signingValue(env: String, prop: String): String? =
+    System.getenv(env)?.takeIf { it.isNotBlank() } ?: keystoreProps.getProperty(prop)
+
 val ciRunNumber: Int? = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()
 val ciVersionName: String? = System.getenv("APP_VERSION_NAME")?.takeIf { it.isNotBlank() }
 
@@ -24,21 +29,29 @@ android {
     }
 
     signingConfigs {
-        if (keystoreProps.getProperty("storeFile") != null) {
+        val storePath = signingValue("MYPHIZYO_KEYSTORE_FILE", "storeFile")
+        if (storePath != null) {
             create("release") {
-                storeFile = file(keystoreProps.getProperty("storeFile"))
-                storePassword = keystoreProps.getProperty("storePassword")
-                keyAlias = keystoreProps.getProperty("keyAlias")
-                keyPassword = keystoreProps.getProperty("keyPassword")
+                storeFile = file(storePath)
+                storePassword = signingValue("MYPHIZYO_STORE_PASSWORD", "storePassword")
+                keyAlias = signingValue("MYPHIZYO_KEY_ALIAS", "keyAlias")
+                keyPassword = signingValue("MYPHIZYO_KEY_PASSWORD", "keyPassword")
             }
         }
+    }
+
+    buildFeatures {
+        buildConfig = true
     }
 
     buildTypes {
         debug {
             signingConfig = signingConfigs.findByName("release")
+            // debug builds are debuggable by definition, so IntegrityGuard must not run there
+            buildConfigField("boolean", "ENFORCE_INTEGRITY", "false")
         }
         release {
+            buildConfigField("boolean", "ENFORCE_INTEGRITY", "true")
             isMinifyEnabled = true
             isShrinkResources = true
             ndk {

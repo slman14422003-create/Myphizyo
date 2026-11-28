@@ -479,7 +479,7 @@ public class PatientsActivity extends AppCompatActivity {
         }
         boolean isToday = todayMinutes.containsKey(p.id);
         next.setBackgroundResource(isToday ? R.drawable.bg_pill_primary : R.drawable.bg_capsule_soft);
-        next.setTextColor(getColor(isToday ? R.color.white : R.color.primary_cyan_dark));
+        next.setTextColor(isToday ? getColor(R.color.white) : Ui.attr(this, R.attr.cmPrimaryDark));
         TextView avatar = row.findViewById(R.id.patient_avatar);
         if (isToday) {
             avatar.setBackgroundResource(R.drawable.bg_avatar_gradient);

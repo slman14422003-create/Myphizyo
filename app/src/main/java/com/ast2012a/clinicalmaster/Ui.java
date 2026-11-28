@@ -13,6 +13,13 @@ public final class Ui {
 
     private Ui() {}
 
+    /** Resolves a theme color attribute (e.g. R.attr.cmPrimary) from the context's theme. */
+    public static int attr(Context context, int attrRes) {
+        android.util.TypedValue tv = new android.util.TypedValue();
+        context.getTheme().resolveAttribute(attrRes, tv, true);
+        return tv.resourceId != 0 ? context.getColor(tv.resourceId) : tv.data;
+    }
+
     public static int dp(Context context, float value) {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }

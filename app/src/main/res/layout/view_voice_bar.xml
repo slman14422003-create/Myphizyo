@@ -88,6 +88,6 @@
         android:contentDescription="@string/vs_speed_desc"
         android:max="8"
         android:progress="3"
-        android:progressTint="@color/primary_cyan"
-        android:thumbTint="@color/primary_cyan" />
+        android:progressTint="?attr/cmPrimary"
+        android:thumbTint="?attr/cmPrimary" />
 </LinearLayout>

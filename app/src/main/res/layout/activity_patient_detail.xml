@@ -50,7 +50,7 @@
                         android:fontFamily="serif"
                         android:gravity="center"
                         android:includeFontPadding="false"
-                        android:textColor="@color/primary_cyan_dark"
+                        android:textColor="?attr/cmPrimaryDark"
                         android:textSize="@dimen/text_header"
                         android:textStyle="bold" />
 
@@ -162,9 +162,9 @@
         android:layout_marginEnd="@dimen/space_16"
         android:background="@android:color/transparent"
         app:tabGravity="fill"
-        app:tabIndicatorColor="@color/primary_cyan"
+        app:tabIndicatorColor="?attr/cmPrimary"
         app:tabMode="fixed"
-        app:tabSelectedTextColor="@color/primary_cyan_dark"
+        app:tabSelectedTextColor="?attr/cmPrimaryDark"
         app:tabTextColor="@color/text_secondary" />
 
     <ScrollView
@@ -490,7 +490,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_8"
                     android:textAlignment="center"
-                    android:textColor="@color/primary_cyan_dark" />
+                    android:textColor="?attr/cmPrimaryDark" />
             </LinearLayout>
 
             <LinearLayout

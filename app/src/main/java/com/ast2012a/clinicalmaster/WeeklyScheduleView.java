@@ -219,14 +219,14 @@ public class WeeklyScheduleView extends View {
 
         int todayCol = indexOfDow(todayDow);
         fill.setStyle(Paint.Style.FILL);
-        fill.setColor(ContextCompat.getColor(getContext(), R.color.glass_highlight));
+        fill.setColor(Ui.attr(getContext(), R.attr.cmHighlight));
         float tl = colLeft(todayCol, colW);
         canvas.drawRect(tl, 0, tl + colW, bottom, fill);
 
         for (int i = 0; i < 7; i++) {
             boolean today = i == todayCol;
-            dayText.setColor(ContextCompat.getColor(getContext(),
-                    today ? R.color.primary_cyan_dark : R.color.text_secondary));
+            dayText.setColor(today ? Ui.attr(getContext(), R.attr.cmPrimaryDark)
+                    : ContextCompat.getColor(getContext(), R.color.text_secondary));
             float cx = colLeft(i, colW) + colW / 2f;
             canvas.drawText(dayLabels[i], cx, headerH / 2f + dayText.getTextSize() / 3f, dayText);
         }

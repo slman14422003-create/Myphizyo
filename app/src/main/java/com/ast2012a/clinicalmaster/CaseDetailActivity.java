@@ -233,7 +233,7 @@ public class CaseDetailActivity extends AppCompatActivity {
             TextView b = addBadge(badges, currentCase.severity, "");
             b.setTextDirection(View.TEXT_DIRECTION_RTL);
             b.setBackgroundResource(R.drawable.bg_source_chip);
-            b.setTextColor(getColor(R.color.m3_on_primary_container));
+            b.setTextColor(Ui.attr(this, R.attr.cmOnPrimaryContainer));
         }
         if (ProtocolParser.hasTens(currentCase.mode)) {
             addBadge(badges, "TENS", "TENS");
@@ -260,7 +260,7 @@ public class CaseDetailActivity extends AppCompatActivity {
     private void applyBadgeColors(TextView badge, String type) {
         if ("EMS".equals(type)) {
             badge.setBackgroundResource(R.drawable.bg_badge_ems);
-            badge.setTextColor(getColor(R.color.m3_on_primary_container));
+            badge.setTextColor(Ui.attr(this, R.attr.cmOnPrimaryContainer));
         } else {
             badge.setBackgroundResource(R.drawable.bg_badge_tens);
             badge.setTextColor(getColor(R.color.m3_on_secondary_container));
@@ -562,7 +562,7 @@ public class CaseDetailActivity extends AppCompatActivity {
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
         send.putExtra(Intent.EXTRA_SUBJECT, currentCase.title);
-        send.putExtra(Intent.EXTRA_TEXT, currentCase.toShareText(this));
+        send.putExtra(Intent.EXTRA_TEXT, Ownership.withFooter(this, currentCase.toShareText(this)));
         startActivity(Intent.createChooser(send, "مشاركة الحالة"));
     }
 

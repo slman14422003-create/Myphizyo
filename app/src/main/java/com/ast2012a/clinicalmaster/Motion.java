@@ -210,7 +210,7 @@ public final class Motion {
         IllustrationView ill = new IllustrationView(a);
         ill.setScene(scene);
         box.addView(ill, 0, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, 118)));
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, a instanceof MainActivity ? 72 : 118)));
     }
 
     private static ScrollView findScroll(ViewGroup root) {

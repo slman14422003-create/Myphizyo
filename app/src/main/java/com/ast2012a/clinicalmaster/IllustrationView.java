@@ -76,9 +76,9 @@ public class IllustrationView extends View {
 
     public IllustrationView(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
-        cAccent = context.getColor(R.color.claude_orange);
+        cAccent = Ui.attr(context, R.attr.cmAccent);
         cInk = context.getColor(R.color.text_secondary);
-        cSoft = context.getColor(R.color.m3_primary_container);
+        cSoft = Ui.attr(context, R.attr.cmPrimaryContainer);
         cLine = context.getColor(R.color.glass_border);
         cCard = context.getColor(R.color.glass_fill_strong);
         cGreen = context.getColor(R.color.accent_green);

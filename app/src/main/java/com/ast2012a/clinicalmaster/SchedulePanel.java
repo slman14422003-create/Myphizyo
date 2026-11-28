@@ -179,7 +179,7 @@ public class SchedulePanel {
             num.setText(String.valueOf(c.get(Calendar.DAY_OF_MONTH)));
             num.setTextSize(18f);
             num.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD);
-            num.setTextColor(today && !sel ? host.getColor(R.color.primary_cyan_dark) : main);
+            num.setTextColor(today && !sel ? Ui.attr(host, R.attr.cmPrimaryDark) : main);
             num.setTextDirection(View.TEXT_DIRECTION_LTR);
             num.setGravity(Gravity.CENTER);
             num.setPadding(0, Ui.dp(host, 2), 0, Ui.dp(host, 4));
@@ -194,7 +194,7 @@ public class SchedulePanel {
             if (count > 0) {
                 dot.setText(String.valueOf(count));
                 dot.setBackgroundResource(sel ? R.drawable.bg_count_dot_light : R.drawable.bg_count_dot);
-                dot.setTextColor(sel ? host.getColor(R.color.primary_cyan_dark) : host.getColor(R.color.white));
+                dot.setTextColor(sel ? Ui.attr(host, R.attr.cmPrimaryDark) : host.getColor(R.color.white));
             } else {
                 dot.setText("");
             }
@@ -293,7 +293,7 @@ public class SchedulePanel {
         } else {
             badge.setText(R.string.sched_status_upcoming);
             badge.setBackgroundResource(R.drawable.bg_capsule_soft);
-            badge.setTextColor(host.getColor(R.color.primary_cyan_dark));
+            badge.setTextColor(Ui.attr(host, R.attr.cmPrimaryDark));
         }
     }
 

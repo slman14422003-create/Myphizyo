@@ -12,7 +12,7 @@
         android:layout_width="62dp"
         android:layout_height="wrap_content"
         android:gravity="center_horizontal"
-        android:textColor="@color/primary_cyan_dark"
+        android:textColor="?attr/cmPrimaryDark"
         android:textDirection="ltr"
         android:textSize="11sp"
         android:textStyle="bold" />
@@ -26,5 +26,5 @@
         android:layout_width="0dp"
         android:layout_height="2dp"
         android:layout_weight="1"
-        android:background="@color/primary_cyan" />
+        android:background="?attr/cmPrimary" />
 </LinearLayout>

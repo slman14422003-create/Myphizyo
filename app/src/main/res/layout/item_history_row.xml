@@ -19,7 +19,7 @@
         android:importantForAccessibility="no"
         android:padding="9dp"
         android:src="@drawable/ic_clipboard"
-        android:tint="@color/primary_cyan_dark" />
+        android:tint="?attr/cmPrimaryDark" />
 
     <LinearLayout
         android:layout_width="0dp"

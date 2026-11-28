@@ -47,4 +47,16 @@
         android:textColor="@color/text_tertiary"
         android:textDirection="ltr"
         android:textSize="17sp" />
+
+    <TextView
+        android:id="@+id/splash_rights"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="40dp"
+        android:alpha="0"
+        android:text="@string/rights_splash"
+        android:textColor="@color/text_tertiary"
+        android:textDirection="ltr"
+        android:textSize="12sp" />
 </FrameLayout>

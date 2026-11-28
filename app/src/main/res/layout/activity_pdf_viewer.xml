@@ -28,7 +28,7 @@
             <ProgressBar
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:indeterminateTint="@color/primary_cyan" />
+                android:indeterminateTint="?attr/cmPrimary" />
 
             <TextView
                 android:id="@+id/pdf_loading_text"
@@ -92,8 +92,8 @@
                 android:layout_height="40dp"
                 android:layout_weight="1"
                 android:max="1"
-                android:progressTint="@color/primary_cyan"
-                android:thumbTint="@color/primary_cyan" />
+                android:progressTint="?attr/cmPrimary"
+                android:thumbTint="?attr/cmPrimary" />
 
             <TextView
                 android:id="@+id/nav_label"

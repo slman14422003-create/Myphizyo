@@ -147,8 +147,8 @@ public class SessionCalendarView extends View {
             canvas.drawText(weekdays[col], cx, headerHeight * 0.68f, headerPaint);
         }
 
-        int primary = getContext().getColor(R.color.primary_cyan);
-        int primarySoft = getContext().getColor(R.color.primary_soft);
+        int primary = Ui.attr(getContext(), R.attr.cmPrimary);
+        int primarySoft = Ui.attr(getContext(), R.attr.cmPrimarySoft);
         int textPrimary = getContext().getColor(R.color.text_primary);
         int textTertiary = getContext().getColor(R.color.text_tertiary);
         int white = getContext().getColor(R.color.white);

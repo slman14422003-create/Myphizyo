@@ -140,14 +140,14 @@
     <!-- نص زر صغير بأيقونة (تعديل / حذف / نسخ) داخل البطاقات -->
     <style name="Phizyo.ActionText" parent="Phizyo.Button.Text">
         <item name="android:drawablePadding">6dp</item>
-        <item name="android:drawableTint">@color/primary_cyan_dark</item>
+        <item name="android:drawableTint">?attr/cmPrimaryDark</item>
     </style>
 
     <!-- تسمية صغيرة أسفل أيقونة زر إجراء (فتح/تسمية/استبدال/حذف) في بطاقة الملف السحابي -->
     <style name="Phizyo.ActionLabel" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@color/primary_cyan_dark</item>
+        <item name="android:textColor">?attr/cmPrimaryDark</item>
         <item name="android:textSize">11.5sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textDirection">rtl</item>
@@ -189,7 +189,7 @@
         <item name="android:windowAnimationStyle">@style/Animation.ClinicalMaster.Dialog</item>
         <item name="android:layoutDirection">rtl</item>
         <item name="android:textDirection">rtl</item>
-        <item name="colorPrimary">@color/primary_cyan</item>
+        <item name="colorPrimary">?attr/cmPrimary</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorSurface">@color/glass_fill_strong</item>
     </style>

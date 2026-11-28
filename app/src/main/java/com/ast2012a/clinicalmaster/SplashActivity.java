@@ -34,6 +34,7 @@ public class SplashActivity extends AppCompatActivity {
         mark = findViewById(R.id.splash_mark);
         View title = findViewById(R.id.splash_title);
         View credit = findViewById(R.id.splash_credit);
+        View rights = findViewById(R.id.splash_rights);
         final View root = findViewById(R.id.splash_root);
 
         mark.play(REVEAL_MS);
@@ -56,6 +57,10 @@ public class SplashActivity extends AppCompatActivity {
         credit.animate().alpha(1f).translationY(0f).setStartDelay(1350).setDuration(550)
                 .setInterpolator(new DecelerateInterpolator()).start();
 
+        // ownership notice appears with the developer name
+        rights.animate().alpha(1f).setStartDelay(1500).setDuration(550)
+                .setInterpolator(new DecelerateInterpolator()).start();
+
         navigateRunnable = this::goToMain;
         handler.postDelayed(navigateRunnable, AUTO_NAVIGATE_DELAY_MS);
         root.setOnClickListener(v -> {
@@ -72,11 +77,20 @@ public class SplashActivity extends AppCompatActivity {
                 .setInterpolator(new DecelerateInterpolator())
                 .withEndAction(() -> {
                     if (isFinishing()) return;
-                    startActivity(new Intent(this, OnboardingActivity.isDone(this)
-                            ? MainActivity.class : OnboardingActivity.class));
+                    startActivity(nextScreen());
                     Motion.fade(this);
                     finish();
                 }).start();
+    }
+
+    /** Intro first on a fresh install; the terms step alone when the terms version changed; otherwise Main. */
+    private Intent nextScreen() {
+        if (!OnboardingActivity.isDone(this)) return new Intent(this, OnboardingActivity.class);
+        if (!Ownership.isAccepted(this)) {
+            return new Intent(this, OnboardingActivity.class)
+                    .putExtra(OnboardingActivity.EXTRA_TERMS_ONLY, true);
+        }
+        return new Intent(this, MainActivity.class);
     }
 
     @Override

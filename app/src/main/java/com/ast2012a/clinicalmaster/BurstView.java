@@ -41,7 +41,7 @@ public class BurstView extends TickerView {
 
     public BurstView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        accent = context.getColor(R.color.claude_orange);
+        accent = Ui.attr(context, R.attr.cmAccent);
         gold = context.getColor(R.color.accent_gold);
         setClickable(false);
         setFocusable(false);

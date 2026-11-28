@@ -37,7 +37,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:background="@drawable/bg_capsule_soft"
-            android:textColor="@color/primary_cyan_dark"
+            android:textColor="?attr/cmPrimaryDark"
             android:textDirection="rtl" />
     </LinearLayout>
 

@@ -20,3 +20,14 @@
 -dontwarn org.tukaani.xz.**
 -dontwarn com.github.luben.zstd.**
 -dontwarn org.brotli.dec.**
+
+# ===== Hardening (ownership protection) =====
+# IntegrityGuard/IntegrityRules/Ownership are deliberately NOT kept: R8 shrinks, optimizes and renames them.
+# Only the Activity classes named in AndroidManifest.xml are kept automatically by AGP.
+
+# strip verbose logging from release builds (needs proguard-android-optimize.txt, already used)
+-assumenosideeffects class android.util.Log {
+    public static int v(...);
+    public static int d(...);
+    public static int i(...);
+}

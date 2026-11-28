@@ -17,7 +17,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
-        android:textColor="@color/primary_cyan_dark"
+        android:textColor="?attr/cmPrimaryDark"
         android:textSize="13.5sp"
         android:visibility="gone" />
 

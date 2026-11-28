@@ -589,7 +589,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         view.setSource(source, pageCount, rt[0]);
         view.setRatios(rt);
         applyPaper();
-        view.setBookmarks(bookmarks, getColor(R.color.primary_cyan));
+        view.setBookmarks(bookmarks, Ui.attr(this, R.attr.cmPrimary));
         updateZoomButtonsState();
 
         subtitleView.setText(BidiText.fix(rt.length == 1 ? "صفحة واحدة" : rt.length + " صفحة"));
@@ -1001,7 +1001,7 @@ public class PdfViewerActivity extends AppCompatActivity {
             Toast.makeText(this, "تمت إضافة إشارة مرجعية للصفحة " + (page + 1), Toast.LENGTH_SHORT).show();
         }
         saveBookmarks();
-        if (view != null) view.setBookmarks(bookmarks, getColor(R.color.primary_cyan));
+        if (view != null) view.setBookmarks(bookmarks, Ui.attr(this, R.attr.cmPrimary));
     }
 
     private void showBookmarksDialog() {

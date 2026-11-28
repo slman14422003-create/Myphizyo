@@ -34,7 +34,7 @@ public class UnlockActivity extends AppCompatActivity {
 
         ImageView icon = new ImageView(this);
         icon.setImageResource(R.drawable.ic_lock);
-        icon.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.claude_orange)));
+        icon.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmAccent)));
         root.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
 
         TextView title = new TextView(this);

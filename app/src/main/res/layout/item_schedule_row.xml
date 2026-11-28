@@ -39,7 +39,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="0.9"
-        android:textColor="@color/primary_cyan_dark"
+        android:textColor="?attr/cmPrimaryDark"
         android:textDirection="rtl"
         android:textSize="13sp"
         android:textStyle="bold" />

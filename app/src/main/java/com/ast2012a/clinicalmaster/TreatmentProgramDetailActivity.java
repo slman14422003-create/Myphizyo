@@ -130,7 +130,7 @@ public class TreatmentProgramDetailActivity extends AppCompatActivity {
         chip.setTextDirection(View.TEXT_DIRECTION_RTL);
         chip.setTextSize(12.5f);
         chip.setBackgroundResource(primary ? R.drawable.bg_source_chip : R.drawable.bg_badge_tens);
-        chip.setTextColor(getColor(primary ? R.color.m3_on_primary_container : R.color.m3_on_secondary_container));
+        chip.setTextColor(primary ? Ui.attr(this, R.attr.cmOnPrimaryContainer) : getColor(R.color.m3_on_secondary_container));
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) chip.getLayoutParams();
         lp.setMarginEnd(Ui.dp(this, 6));
         badges.addView(chip);
@@ -238,7 +238,7 @@ public class TreatmentProgramDetailActivity extends AppCompatActivity {
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
         send.putExtra(Intent.EXTRA_SUBJECT, program.title);
-        send.putExtra(Intent.EXTRA_TEXT, program.toShareText(this));
+        send.putExtra(Intent.EXTRA_TEXT, Ownership.withFooter(this, program.toShareText(this)));
         startActivity(Intent.createChooser(send, "\u0645\u0634\u0627\u0631\u0643\u0629 \u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c"));
     }
 

@@ -335,7 +335,7 @@ final class FormKit {
         b.setText(symbol);
         b.setGravity(Gravity.CENTER);
         b.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22f);
-        b.setTextColor(ctx.getColor(R.color.primary_cyan_dark));
+        b.setTextColor(Ui.attr(ctx, R.attr.cmPrimaryDark));
         b.setBackgroundResource(R.drawable.bg_glass_chip);
         b.setClickable(true);
         b.setFocusable(true);

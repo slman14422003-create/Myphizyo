@@ -127,7 +127,7 @@ public class CaseRowAdapter extends RecyclerView.Adapter<CaseRowAdapter.ViewHold
         badge.setTextDirection(View.TEXT_DIRECTION_RTL);
         if ("EMS".equals(type)) {
             badge.setBackgroundResource(R.drawable.bg_badge_ems);
-            badge.setTextColor(ctx.getColor(R.color.m3_on_primary_container));
+            badge.setTextColor(Ui.attr(ctx, R.attr.cmOnPrimaryContainer));
         } else {
             badge.setBackgroundResource(R.drawable.bg_badge_tens);
             badge.setTextColor(ctx.getColor(R.color.m3_on_secondary_container));

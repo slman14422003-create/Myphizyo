@@ -33,7 +33,7 @@ public class AmbientView extends TickerView {
 
     public AmbientView(Context context, AttributeSet attrs) {
         super(context, attrs);
-        accent = context.getColor(R.color.claude_orange);
+        accent = Ui.attr(context, R.attr.cmAccent);
         gold = context.getColor(R.color.accent_gold);
         java.util.Random rnd = new java.util.Random(7);
         for (int i = 0; i < N; i++) {

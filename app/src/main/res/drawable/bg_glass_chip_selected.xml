@@ -8,7 +8,7 @@
             <gradient
                 android:angle="135"
                 android:endColor="?attr/colorPrimary"
-                android:startColor="@color/primary_cyan_light"
+                android:startColor="?attr/cmPrimaryLight"
                 android:type="linear" />
             <corners android:radius="20dp" />
         </shape>

@@ -280,7 +280,7 @@ final class SelectionBar {
             CharSequence text = tv.getText().subSequence(s, e);
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType("text/plain");
-            send.putExtra(Intent.EXTRA_TEXT, text.toString());
+            send.putExtra(Intent.EXTRA_TEXT, Ownership.withFooter(tv.getContext(), text.toString()));
             Intent chooser = Intent.createChooser(send, null);
             if (!(tv.getContext() instanceof Activity)) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             try {

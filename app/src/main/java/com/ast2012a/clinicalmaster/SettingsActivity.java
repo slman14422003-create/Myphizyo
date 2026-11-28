@@ -1,11 +1,9 @@
 package com.ast2012a.clinicalmaster;
 
-import android.Manifest;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -15,7 +13,6 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.materialswitch.MaterialSwitch;
@@ -28,13 +25,12 @@ import java.util.concurrent.Executors;
 public class SettingsActivity extends AppCompatActivity {
 
     private static final String PREFS = "settings_prefs";
-    private static final String KEY_NOTIF_ENABLED = "notif_enabled";
 
     private TextView themeValue;
+    private TextView paletteValue;
     private TextView languageValue;
     private TextView notifStatus;
     private MaterialSwitch notifSwitch;
-    private ActivityResultLauncher<String> permissionLauncher;
     private ActivityResultLauncher<String> backupLauncher;
     private ActivityResultLauncher<String[]> restoreLauncher;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -48,6 +44,8 @@ public class SettingsActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
 
         themeValue = findViewById(R.id.theme_value);
+        paletteValue = findViewById(R.id.palette_value);
+        findViewById(R.id.btn_palette).setOnClickListener(v -> showPaletteDialog());
         languageValue = findViewById(R.id.language_value);
         notifStatus = findViewById(R.id.notif_status);
         notifSwitch = findViewById(R.id.switch_notif);
@@ -55,22 +53,13 @@ public class SettingsActivity extends AppCompatActivity {
         TextView versionLabel = findViewById(R.id.settings_version_label);
         versionLabel.setText(getString(R.string.about_version, getVersionLabel()));
 
-        permissionLauncher = registerForActivityResult(
-                new ActivityResultContracts.RequestPermission(),
-                granted -> {
-                    if (granted) {
-                        setNotifEnabled(true);
-                        Toast.makeText(this, "تم تفعيل تذكير جلسات اليوم - إشعار حقيقي كل صباح الساعة 8:00.", Toast.LENGTH_SHORT).show();
-                    } else {
-                        Toast.makeText(this, "لم يتم منح إذن الإشعارات.", Toast.LENGTH_SHORT).show();
-                    }
-                    refreshNotifRow();
-                });
-
         // عام
         findViewById(R.id.btn_language).setOnClickListener(v -> showLanguageDialog());
         findViewById(R.id.btn_theme_mode).setOnClickListener(v -> showThemeDialog());
-        findViewById(R.id.btn_notif).setOnClickListener(v -> toggleNotifications());
+        findViewById(R.id.btn_notif).setOnClickListener(v -> {
+            startActivity(new Intent(this, NotificationSettingsActivity.class));
+            Motion.forward(this);
+        });
 
         // البيانات
         backupLauncher = registerForActivityResult(new ActivityResultContracts.CreateDocument("application/zip"), uri -> {
@@ -91,8 +80,16 @@ public class SettingsActivity extends AppCompatActivity {
 
         // عن التطبيق
         findViewById(R.id.btn_about).setOnClickListener(v -> showAboutDialog());
+        findViewById(R.id.btn_user_guide).setOnClickListener(v -> {
+            startActivity(new Intent(this, UserGuideActivity.class));
+            Motion.forward(this);
+        });
         findViewById(R.id.btn_privacy_policy).setOnClickListener(v -> {
             startActivity(new Intent(this, PrivacyPolicyActivity.class));
+            Motion.forward(this);
+        });
+        findViewById(R.id.btn_terms).setOnClickListener(v -> {
+            startActivity(new Intent(this, TermsActivity.class));
             Motion.forward(this);
         });
 
@@ -217,6 +214,57 @@ public class SettingsActivity extends AppCompatActivity {
 
     private void refreshThemeRow() {
         themeValue.setText(ThemeManager.labelFor(ThemeManager.getCurrentMode(this)));
+        paletteValue.setText(ThemePalette.nameRes(ThemePalette.index(this)));
+    }
+
+    private void showPaletteDialog() {
+        final int cur = ThemePalette.index(this);
+        final android.widget.LinearLayout grid = new android.widget.LinearLayout(this);
+        grid.setOrientation(android.widget.LinearLayout.VERTICAL);
+        int pad = Ui.dp(this, 16);
+        grid.setPadding(pad, Ui.dp(this, 4), pad, Ui.dp(this, 8));
+        final android.app.Dialog[] holder = new android.app.Dialog[1];
+        for (int i = 0; i < ThemePalette.IDS.length; i++) {
+            if (!ThemePalette.available(i)) continue;
+            final int idx = i;
+            android.widget.LinearLayout row = new android.widget.LinearLayout(this);
+            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            row.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 10));
+            android.view.View dot = new android.view.View(this);
+            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+            g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            g.setColor(ThemePalette.previewColor(this, i));
+            dot.setBackground(g);
+            row.addView(dot, new android.widget.LinearLayout.LayoutParams(Ui.dp(this, 28), Ui.dp(this, 28)));
+            TextView name = new TextView(this);
+            name.setText(ThemePalette.nameRes(i));
+            name.setTextSize(16);
+            name.setTextColor(getColor(R.color.text_primary));
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(0,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginStart(Ui.dp(this, 14));
+            row.addView(name, lp);
+            if (i == cur) {
+                android.widget.ImageView ck = new android.widget.ImageView(this);
+                ck.setImageResource(R.drawable.ic_check);
+                ck.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmPrimary)));
+                row.addView(ck, new android.widget.LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)));
+            }
+            row.setOnClickListener(v -> {
+                if (holder[0] != null) holder[0].dismiss();
+                if (idx != cur) {
+                    ThemePalette.set(this, idx);
+                    recreate();
+                }
+            });
+            grid.addView(row);
+        }
+        holder[0] = new ClaudeDialog(this)
+                .setTitle(getString(R.string.ui_color_theme_pick))
+                .setView(grid)
+                .setNegativeButton(getString(android.R.string.cancel), null)
+                .show();
     }
 
     private void showThemeDialog() {
@@ -253,45 +301,16 @@ public class SettingsActivity extends AppCompatActivity {
         return getSharedPreferences(PREFS, MODE_PRIVATE);
     }
 
-    private boolean isNotifEnabled() {
-        return prefs().getBoolean(KEY_NOTIF_ENABLED, false) && hasNotificationPermission();
-    }
-
-    private void setNotifEnabled(boolean value) {
-        prefs().edit().putBoolean(KEY_NOTIF_ENABLED, value).apply();
-        // تنبيه الصباح بجلسات اليوم: يُجدوَل عند التفعيل ويُلغى عند الإيقاف
-        if (value) SessionReminder.schedule(this);
-        else SessionReminder.cancel(this);
-    }
-
-    private boolean hasNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return ActivityCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                    == PackageManager.PERMISSION_GRANTED;
-        }
-        return true;
-    }
-
-    private void refreshNotifRow() {
-        boolean enabled = isNotifEnabled();
-        notifSwitch.setChecked(enabled);
-        notifStatus.setText(enabled ? "مفعّلة · تنبيه كل صباح 8:00 بمرضى جلسات اليوم" : "غير مفعّلة");
-    }
-
-    /** الصف كله يعمل كمفتاح: تشغيل (مع طلب الإذن لو لزم) أو إيقاف. */
-    private void toggleNotifications() {
-        if (isNotifEnabled()) {
-            setNotifEnabled(false);
-            refreshNotifRow();
-            return;
-        }
-        if (!hasNotificationPermission()) {
-            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS);
-            return;
-        }
-        setNotifEnabled(true);
-        Toast.makeText(this, "تم تفعيل تذكير جلسات اليوم - إشعار حقيقي كل صباح الساعة 8:00.", Toast.LENGTH_SHORT).show();
+    @Override
+    protected void onResume() {
+        super.onResume();
         refreshNotifRow();
+    }
+
+    /** The row only shows the state; the details are edited in NotificationSettingsActivity. */
+    private void refreshNotifRow() {
+        notifSwitch.setChecked(SessionReminder.isEnabled(this));
+        notifStatus.setText(ReminderConfig.summary(this));
     }
 
     // -----------------------------------------------------------------

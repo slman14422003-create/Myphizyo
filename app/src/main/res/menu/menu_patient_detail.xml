@@ -7,6 +7,10 @@
         android:title="@string/pt_share_summary"
         app:showAsAction="always" />
     <item
+        android:id="@+id/action_report_pdf"
+        android:title="@string/rp_menu_report"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_edit_patient"
         android:title="@string/pt_edit_patient"
         app:showAsAction="never" />

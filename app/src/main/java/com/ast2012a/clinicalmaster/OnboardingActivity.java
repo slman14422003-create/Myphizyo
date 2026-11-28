@@ -11,6 +11,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.DecelerateInterpolator;
+import android.widget.Toast;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -29,7 +30,12 @@ public class OnboardingActivity extends AppCompatActivity {
     private static final String PREFS = "onboarding_prefs";
     private static final String KEY_DONE = "done";
     private static final String STATE_STEP = "step";
-    private static final int STEPS = 5;
+    private static final String STATE_AGREED = "agreed";
+    /** Launched only to ask for (re)acceptance of the terms: a single step, no skip. */
+    static final String EXTRA_TERMS_ONLY = "terms_only";
+    private static final int PAGE_TERMS = 99;
+    private static final int[] ORDER_FULL = {0, 1, 2, 3, PAGE_TERMS, 4};
+    private static final int[] ORDER_TERMS_ONLY = {PAGE_TERMS};
     private static final long ANIM_MS = 220;
 
     public static boolean isDone(Context c) {
@@ -46,6 +52,8 @@ public class OnboardingActivity extends AppCompatActivity {
     private TextView skipBtn;
     private SplashMarkView mark;
     private int step = 0;
+    private int[] order = ORDER_FULL;
+    private boolean agreed = false;
     private boolean animating = false;
     private GestureDetector swipe;
 
@@ -53,7 +61,13 @@ public class OnboardingActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_onboarding);
-        if (savedInstanceState != null) step = savedInstanceState.getInt(STATE_STEP, 0);
+        if (getIntent().getBooleanExtra(EXTRA_TERMS_ONLY, false)) order = ORDER_TERMS_ONLY;
+        agreed = Ownership.isAccepted(this);
+        if (savedInstanceState != null) {
+            step = savedInstanceState.getInt(STATE_STEP, 0);
+            agreed = savedInstanceState.getBoolean(STATE_AGREED, agreed);
+        }
+        if (step < 0 || step >= order.length) step = 0;
 
         content = findViewById(R.id.ob_content);
         dots = findViewById(R.id.ob_dots);
@@ -62,7 +76,11 @@ public class OnboardingActivity extends AppCompatActivity {
         Ui.applyPressFeedback(nextBtn);
 
         nextBtn.setOnClickListener(v -> goTo(step + 1));
-        skipBtn.setOnClickListener(v -> finishSetup());
+        // Skip never bypasses the terms: it jumps to the terms step until they are accepted.
+        skipBtn.setOnClickListener(v -> {
+            if (agreed) finishSetup();
+            else goTo(termsIndex());
+        });
 
         swipe = new GestureDetector(this, new GestureDetector.SimpleOnGestureListener() {
             @Override
@@ -92,6 +110,7 @@ public class OnboardingActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putInt(STATE_STEP, step);
+        out.putBoolean(STATE_AGREED, agreed);
     }
 
     @Override
@@ -112,9 +131,28 @@ public class OnboardingActivity extends AppCompatActivity {
 
     // ------------------------------------------------------------------ التنقل
 
+    private int termsIndex() {
+        for (int i = 0; i < order.length; i++) if (order[i] == PAGE_TERMS) return i;
+        return 0;
+    }
+
+    private boolean atTermsStep() {
+        return order[step] == PAGE_TERMS;
+    }
+
     private void goTo(int target) {
         if (animating) return;
-        if (target >= STEPS) {
+        // Moving forward past the terms step (or finishing) needs the agreement.
+        if (target > step && !agreed && target > termsIndex()
+                || target >= order.length && !agreed) {
+            if (atTermsStep()) {
+                Toast.makeText(this, R.string.ob_terms_must_agree, Toast.LENGTH_SHORT).show();
+                return;
+            }
+            target = termsIndex();
+            if (target == step) return;
+        }
+        if (target >= order.length) {
             finishSetup();
             return;
         }
@@ -126,7 +164,13 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private void finishSetup() {
-        markDone(this);
+        if (!agreed) {
+            // defensive: nothing may finish the setup without the terms being accepted
+            if (!atTermsStep()) goTo(termsIndex());
+            return;
+        }
+        Ownership.accept(this);
+        if (order == ORDER_FULL) markDone(this); // terms-only launches must not skip the intro pages
         startActivity(new Intent(this, MainActivity.class));
         Motion.fade(this);
         finish();
@@ -176,9 +220,13 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private void refreshChrome() {
-        boolean last = step == STEPS - 1;
+        boolean last = step == order.length - 1;
         nextBtn.setText(last ? R.string.ob_start : R.string.ob_next);
-        skipBtn.setVisibility(last ? View.INVISIBLE : View.VISIBLE);
+        boolean gated = atTermsStep() && !agreed;
+        nextBtn.setAlpha(gated ? 0.45f : 1f);
+        // no skip on the last step, on the terms step itself, or when launched for terms only
+        skipBtn.setVisibility(last || atTermsStep() || order.length == 1 ? View.INVISIBLE : View.VISIBLE);
+        dots.setVisibility(order.length == 1 ? View.INVISIBLE : View.VISIBLE);
         for (int i = 0; i < dots.getChildCount(); i++) {
             View d = dots.getChildAt(i);
             boolean on = i == step;
@@ -191,7 +239,7 @@ public class OnboardingActivity extends AppCompatActivity {
 
     private void buildDots() {
         dots.removeAllViews();
-        for (int i = 0; i < STEPS; i++) {
+        for (int i = 0; i < order.length; i++) {
             View d = new View(this);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 8), Ui.dp(this, 8));
             lp.setMargins(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
@@ -204,7 +252,7 @@ public class OnboardingActivity extends AppCompatActivity {
     private GradientDrawable dotBg(boolean on) {
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(Ui.dp(this, 4));
-        g.setColor(getColor(on ? R.color.claude_orange : R.color.glass_border_soft));
+        g.setColor(on ? Ui.attr(this, R.attr.cmAccent) : getColor(R.color.glass_border_soft));
         return g;
     }
 
@@ -238,11 +286,13 @@ public class OnboardingActivity extends AppCompatActivity {
     }
 
     private View buildPage(int index) {
-        switch (index) {
+        switch (order[index]) {
             case 0:
                 return welcomePage();
             case 1:
                 return languagePage();
+            case PAGE_TERMS:
+                return termsPage();
             case 2:
                 return featurePage(R.drawable.ic_book, R.string.ob_f1_title,
                         R.string.ob_f1_1, R.string.ob_f1_2, R.string.ob_f1_3);
@@ -313,6 +363,68 @@ public class OnboardingActivity extends AppCompatActivity {
         return col;
     }
 
+    /** Terms step: short summary, link to the full text, and the "I agree" checkbox that gates Next/Start. */
+    private View termsPage() {
+        LinearLayout col = column();
+        FrameLayout badge = new FrameLayout(this);
+        badge.setTag("ob_item");
+        badge.setBackgroundResource(R.drawable.bg_icon_tint_soft);
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(R.drawable.ic_shield);
+        icon.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmAccent)));
+        int pad = Ui.dp(this, 22);
+        icon.setPadding(pad, pad, pad, pad);
+        badge.addView(icon, new FrameLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 96)));
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 96));
+        blp.gravity = Gravity.CENTER_HORIZONTAL;
+        col.addView(badge, blp);
+
+        add(col, text(R.string.ob_terms_title, 25, R.color.text_primary, true, false), 22);
+        add(col, text(R.string.ob_terms_summary, 14.5f, R.color.text_secondary, false, false), 14);
+
+        TextView read = text(R.string.ob_terms_read, 14.5f, R.color.text_primary, false, true);
+        read.setPaintFlags(read.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
+        read.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 10));
+        read.setClickable(true);
+        read.setFocusable(true);
+        read.setOnClickListener(v -> {
+            startActivity(new Intent(this, TermsActivity.class));
+            Motion.forward(this);
+        });
+        add(col, read, 8);
+
+        LinearLayout row = new LinearLayout(this);
+        row.setTag("ob_item");
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setBackgroundResource(R.drawable.bg_glass_card_pressed);
+        row.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 14), Ui.dp(this, 8));
+        row.setClickable(true);
+        row.setFocusable(true);
+        final android.widget.CheckBox box = new android.widget.CheckBox(this);
+        box.setChecked(agreed);
+        box.setButtonTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmAccent)));
+        box.setClickable(false);
+        box.setFocusable(false);
+        row.addView(box, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView label = new TextView(this);
+        label.setText(R.string.ob_terms_agree);
+        label.setTextSize(15);
+        label.setTextColor(getColor(R.color.text_primary));
+        label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+        llp.setMarginStart(Ui.dp(this, 8));
+        row.addView(label, llp);
+        row.setOnClickListener(v -> {
+            agreed = !agreed;
+            box.setChecked(agreed);
+            refreshChrome();
+        });
+        add(col, row, 14);
+        return col;
+    }
+
     private View featurePage(int iconRes, int titleRes, int... bullets) {
         LinearLayout col = column();
         FrameLayout badge = new FrameLayout(this);
@@ -320,7 +432,7 @@ public class OnboardingActivity extends AppCompatActivity {
         badge.setBackgroundResource(R.drawable.bg_icon_tint_soft);
         ImageView icon = new ImageView(this);
         icon.setImageResource(iconRes);
-        icon.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.claude_orange)));
+        icon.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmAccent)));
         int pad = Ui.dp(this, 22);
         icon.setPadding(pad, pad, pad, pad);
         badge.addView(icon, new FrameLayout.LayoutParams(Ui.dp(this, 96), Ui.dp(this, 96)));
@@ -336,7 +448,7 @@ public class OnboardingActivity extends AppCompatActivity {
             row.setGravity(Gravity.CENTER_VERTICAL);
             ImageView ck = new ImageView(this);
             ck.setImageResource(R.drawable.ic_check);
-            ck.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.primary_cyan)));
+            ck.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmPrimary)));
             row.addView(ck, new LinearLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20)));
             TextView t = new TextView(this);
             t.setText(bullets[i]);

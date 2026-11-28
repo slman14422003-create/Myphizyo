@@ -4,3 +4,8 @@
 *.iml
 local.properties
 .idea
+
+# signing material must never be committed
+*.jks
+*.keystore
+keystore.properties

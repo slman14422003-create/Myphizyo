@@ -3,8 +3,6 @@ package com.ast2012a.clinicalmaster;
 import android.app.Application;
 import android.content.Context;
 
-import com.google.android.material.color.DynamicColors;
-import com.google.android.material.color.DynamicColorsOptions;
 
 /**
  * 1) يطبّق وضع الليلي/النهاري المحفوظ قبل رسم أي شاشة، لمنع أي وميض بصري.
@@ -62,6 +60,9 @@ public class ClinicalMasterApp extends Application {
             @Override public void onActivityDestroyed(android.app.Activity a) { }
         });
         Motion.install(this);
+        // integrity first: an unofficial copy must never reach any other screen
+        IntegrityGuard.install(this);
+        Ownership.installGate(this);
         AppLock.install(this);
         SelectionBar.install(this);
         CrashHandler.install(this);
@@ -69,17 +70,10 @@ public class ClinicalMasterApp extends Application {
 
         // إعادة ضبط منبّه "جلسات اليوم" مع كل تشغيل (يغطي إيقاف التطبيق بالقوة)
         try {
-            SessionReminder.schedule(this);
+            if (IntegrityGuard.isTrusted(this)) SessionReminder.schedule(this);
         } catch (Throwable ignored) {
         }
 
-        DynamicColorsOptions options = new DynamicColorsOptions.Builder()
-                .setPrecondition((activity, theme) -> DynamicColors.isDynamicColorAvailable()
-                        // شاشة splash مستثناة عمدًا: لازم تفضل بنفس لون علامة
-                        // Claude الثابت (claude_orange) دايمًا، مش لون ديناميكي
-                        // مستخرج من خلفية جهاز المستخدم.
-                        && !(activity instanceof SplashActivity))
-                .build();
-        DynamicColors.applyToActivitiesIfAvailable(this, options);
+        ThemePalette.install(this);
     }
 }

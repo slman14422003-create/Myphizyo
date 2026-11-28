@@ -40,7 +40,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:indeterminate="true"
-        android:indeterminateTint="@color/primary_cyan"
+        android:indeterminateTint="?attr/cmPrimary"
         android:visibility="gone" />
 
     <LinearLayout
@@ -75,7 +75,7 @@
             android:background="@drawable/bg_input_field"
             android:contentDescription="@string/lf_sort_title"
             android:src="@drawable/ic_sliders"
-            android:tint="@color/primary_cyan_dark" />
+            android:tint="?attr/cmPrimaryDark" />
     </LinearLayout>
 
     <FrameLayout
@@ -107,7 +107,7 @@
                 android:layout_height="44dp"
                 android:importantForAccessibility="no"
                 android:src="@drawable/ic_folder"
-                android:tint="@color/primary_cyan" />
+                android:tint="?attr/cmPrimary" />
 
             <TextView
                 style="@style/Phizyo.Body"

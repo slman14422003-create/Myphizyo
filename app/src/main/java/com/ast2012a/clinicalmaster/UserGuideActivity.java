@@ -65,7 +65,7 @@ public class UserGuideActivity extends AppCompatActivity {
         if (iconRes != 0) {
             t.setCompoundDrawablesRelativeWithIntrinsicBounds(iconRes, 0, 0, 0);
             t.setCompoundDrawablePadding(Ui.dp(this, 8));
-            t.setCompoundDrawableTintList(ColorStateList.valueOf(getColor(R.color.primary_cyan)));
+            t.setCompoundDrawableTintList(ColorStateList.valueOf(Ui.attr(this, R.attr.cmPrimary)));
         }
         container.addView(t);
     }

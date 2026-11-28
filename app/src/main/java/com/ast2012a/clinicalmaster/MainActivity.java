@@ -56,6 +56,13 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // terms accepted for the current version? (e.g. launched from a shortcut, or the version changed)
+        if (!Ownership.isAccepted(this)) {
+            startActivity(new Intent(this, OnboardingActivity.class)
+                    .putExtra(OnboardingActivity.EXTRA_TERMS_ONLY, true));
+            finish();
+            return;
+        }
         setContentView(R.layout.activity_main);
 
         // ملحوظة: زر تبديل الوضع الليلي/النهاري اتشال من هنا لأن نفس التحكم
@@ -110,8 +117,9 @@ public class MainActivity extends AppCompatActivity {
         TextView myCasesBtn = findViewById(R.id.btn_my_cases);
         myCasesBtn.setOnClickListener(v -> navigateTo(MyCasesActivity.class));
 
-        TextView userGuideBtn = findViewById(R.id.btn_user_guide);
-        userGuideBtn.setOnClickListener(v -> navigateTo(UserGuideActivity.class));
+        startHereCard = findViewById(R.id.start_here_card);
+        startHereCard.setOnClickListener(v -> navigateTo(UserGuideActivity.class));
+        Ui.applyPressFeedback(startHereCard);
 
         TextView patientsBtn = findViewById(R.id.btn_patients);
         patientsBtn.setOnClickListener(v -> navigateTo(PatientsActivity.class));
@@ -128,7 +136,7 @@ public class MainActivity extends AppCompatActivity {
 
         // تحسين انميشن: كبسولات التنقل السفلية بقت تدي إحساس ضغط فعلي
         // (تصغير خفيف + نبضة رجوع) بدل ما تعتمد بس على تغيير لون الخلفية.
-        for (View chip : new View[]{favoritesBtn, myCasesBtn, userGuideBtn,
+        for (View chip : new View[]{favoritesBtn, myCasesBtn,
                 patientsBtn, scheduleBtn, treatmentProgramsBtn, pdfReaderBtn}) {
             Ui.applyPressFeedback(chip);
         }
@@ -232,10 +240,22 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private View startHereCard;
+
     private void loadPatientsPreview() {
         executor.execute(() -> {
             List<PatientRow> rows = buildPatientRows();
-            runOnUiThread(() -> applyPatientsPreview(rows));
+            boolean empty;
+            try {
+                empty = PatientManager.loadPatients(this).isEmpty() && DataManager.loadCustomCases(this).isEmpty();
+            } catch (Throwable t) {
+                empty = false;
+            }
+            final boolean showStart = empty;
+            runOnUiThread(() -> {
+                if (startHereCard != null) startHereCard.setVisibility(showStart ? View.VISIBLE : View.GONE);
+                applyPatientsPreview(rows);
+            });
         });
     }
 
@@ -315,7 +335,7 @@ public class MainActivity extends AppCompatActivity {
         if (rows.size() > shown) {
             TextView more = new TextView(this);
             more.setText("عرض كل المرضى (+" + (rows.size() - shown) + ")");
-            more.setTextColor(getColor(R.color.primary_cyan));
+            more.setTextColor(Ui.attr(this, R.attr.cmPrimary));
             more.setTextSize(13.5f);
             more.setTextDirection(View.TEXT_DIRECTION_RTL);
             more.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
@@ -352,7 +372,7 @@ public class MainActivity extends AppCompatActivity {
         avatar.setGravity(android.view.Gravity.CENTER);
         avatar.setIncludeFontPadding(false);
         avatar.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD);
-        avatar.setTextColor(getColor(R.color.primary_cyan_dark));
+        avatar.setTextColor(Ui.attr(this, R.attr.cmPrimaryDark));
         avatar.setTextSize(15f);
         row.addView(avatar, new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)));
 
@@ -372,7 +392,7 @@ public class MainActivity extends AppCompatActivity {
         boolean hasWhen = entry.when != null && !entry.when.isEmpty();
         whenView.setText(hasWhen ? entry.when : "بدون موعد");
         whenView.setTextSize(12.5f);
-        whenView.setTextColor(getColor(entry.today ? R.color.primary_cyan : R.color.text_tertiary));
+        whenView.setTextColor((entry.today ? Ui.attr(this, R.attr.cmPrimary) : getColor(R.color.text_tertiary)));
         if (entry.today) whenView.setTypeface(null, android.graphics.Typeface.BOLD);
         whenView.setPadding(Ui.dp(this, 10), 0, 0, 0);
         row.addView(whenView);

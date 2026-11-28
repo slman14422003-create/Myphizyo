@@ -45,6 +45,26 @@
         android:textStyle="bold" />
 
     <TextView
+        android:id="@+id/payment_receipt"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/bg_capsule_soft"
+        android:clickable="true"
+        android:drawableStart="@drawable/ic_pdf"
+        android:drawablePadding="6dp"
+        android:drawableTint="@color/text_secondary"
+        android:focusable="true"
+        android:gravity="center"
+        android:minHeight="34dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:text="@string/rp_menu_receipt"
+        android:textColor="@color/text_secondary"
+        android:textSize="12.5sp"
+        android:textStyle="bold" />
+
+    <TextView
         android:id="@+id/payment_delete"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

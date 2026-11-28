@@ -20,7 +20,7 @@ final class MarkdownSpans {
     static CharSequence render(Context ctx, String raw) {
         MarkdownLite.Doc doc = MarkdownLite.parse(raw);
         SpannableStringBuilder sb = new SpannableStringBuilder(doc.text);
-        int accent = ContextCompat.getColor(ctx, R.color.primary_cyan_dark);
+        int accent = Ui.attr(ctx, R.attr.cmPrimaryDark);
         int secondary = ContextCompat.getColor(ctx, R.color.text_secondary);
         int codeBg = ContextCompat.getColor(ctx, R.color.m3_surface_container);
         int len = sb.length();

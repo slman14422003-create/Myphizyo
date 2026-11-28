@@ -164,7 +164,7 @@ public class ClaudeDialog {
                 int endIcon = (singleChoice && i == checkedItem) ? R.drawable.ic_check : 0;
                 row.setCompoundDrawablesRelativeWithIntrinsicBounds(startIcon, 0, endIcon, 0);
                 row.setCompoundDrawableTintList(ColorStateList.valueOf(
-                        dctx.getColor(endIcon != 0 ? R.color.primary_cyan : R.color.text_secondary)));
+                        (endIcon != 0 ? Ui.attr(dctx, R.attr.cmPrimary) : dctx.getColor(R.color.text_secondary))));
 
                 android.util.TypedValue tv = new android.util.TypedValue();
                 if (dctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) {

@@ -24,7 +24,7 @@
             android:layout_height="wrap_content"
             android:fontFamily="serif"
             android:includeFontPadding="false"
-            android:textColor="@color/primary_cyan_dark"
+            android:textColor="?attr/cmPrimaryDark"
             android:textDirection="ltr"
             android:textSize="21sp"
             android:textStyle="bold" />
@@ -68,7 +68,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
                 android:background="@drawable/bg_capsule_soft"
-                android:textColor="@color/primary_cyan_dark"
+                android:textColor="?attr/cmPrimaryDark"
                 android:textDirection="rtl"
                 android:visibility="gone" />
         </LinearLayout>

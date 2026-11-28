@@ -10,7 +10,7 @@
     "bullets": [
       "A greeting and the date at the top. The files icon opens My files and the gear opens Settings.",
       "The patients card shows today's and upcoming patients with their times; tap it to open the Patients screen (with no patients yet, tapping it opens Add patient).",
-      "Quick access: Favorites, My cases, Patients, Schedule, Treatment programs, PDF reader and the User guide.",
+      "Quick access (two-column grid): Patients, Schedule, My cases, Treatment programs, Favorites and PDF reader. With no patients and no cases a \"Start here\" card appears; it opens this guide and disappears after your first addition.",
       "The search field at the bottom searches your cases, and the + button adds a new case or treatment program.",
       "Previous searches appear automatically as quick shortcuts after your first search."
     ]
@@ -100,6 +100,17 @@
     ]
   },
   {
+    "icon": "clipboard",
+    "title": "Patient report and payment receipt (PDF)",
+    "bullets": [
+      "From a patient file tap the menu (⋮) then Patient report (PDF) to create a professional report: patient details, a before/after pain chart, the session log and the account, with the logo and ownership notice.",
+      "In the Finance tab each payment has a Receipt button: it creates a one-page receipt with the receipt number, amount, remaining balance and a signature line.",
+      "The file is generated on your device only (no internet), then the share sheet opens so you can send it by WhatsApp or email, save it or print it.",
+      "The report follows the app language, and amounts use the currency symbol set on the Patients screen.",
+      "The pain chart needs at least two sessions with pain recorded before and after."
+    ]
+  },
+  {
     "icon": "globe",
     "title": "Schedule and appointments",
     "bullets": [
@@ -156,7 +167,20 @@
       "Reduce motion: turns off transitions and animations.",
       "Security: app lock with your fingerprint or device PIN, and blocking screenshots.",
       "Clear all custom cases: deletes your cases only, patients are untouched.",
-      "Privacy policy, About and the version."
+      "App colors: Terracotta, Ocean, Emerald, Violet, Rose, Graphite or Device colors (Android 12+), applied instantly to every screen. The User guide, Privacy policy, About and the version."
+    ]
+  },
+  {
+    "icon": "check",
+    "title": "Notifications and reminders",
+    "bullets": [
+      "Settings, then Notifications: turn alerts on (Android 13+ asks for notification permission).",
+      "Alerts per day: once, twice or three times, each at a time you choose.",
+      "An alert before each session by 15, 30 or 60 minutes (for sessions that have a set time).",
+      "Choose the alert days and quiet hours (no alerts during them).",
+      "Separate switches for reminder types: today's sessions, overdue payments, patients with no session for two weeks.",
+      "If exact alarms are not allowed, alerts may be a few minutes late; tap the row to open system settings.",
+      "Alerts are set again automatically after a reboot or a time or time-zone change."
     ]
   },
   {
@@ -191,6 +215,16 @@
       "Deleting a patient, case, program, session or payment cannot be undone.",
       "Uninstalling the app or clearing its data from system settings deletes everything, so back up first.",
       "The content you write is only a helping reference; the treatment decision is the responsibility of the qualified therapist."
+    ]
+  },
+  {
+    "icon": "shield",
+    "title": "Terms and ownership protection",
+    "bullets": [
+      "On first launch a \"Terms and conditions\" step appears before the last step; you cannot continue or skip past it without ticking the agreement box.",
+      "You can read the full terms at any time in Settings, Terms and conditions. If the terms text changes you are asked to accept it again.",
+      "Every text you share from the app (a case, a treatment program, a patient file, or selected text) ends with the ownership line.",
+      "At launch the app checks that it is the official build signed by the developer. If an \"Unofficial copy\" screen appears, get the official build from the developer or contact them on WhatsApp."
     ]
   },
   {
