@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="case_form_new">Add a new case</string>
+    <string name="case_form_edit">Edit case</string>
+    <string name="case_form_save">Save case</string>
+    <string name="form_save_changes">Save changes</string>
+    <string name="form_cancel">Cancel</string>
+    <string name="program_form_new">New physiotherapy treatment program</string>
+    <string name="program_form_edit">Edit treatment program</string>
+    <string name="program_form_save">Save program</string>
+    <string name="program_form_intro">A complete physiotherapy plan you can use as a reference or print and share with the patient. Pick from the options or write your own.</string>
+    <string name="case_form_intro">A clinical case file for the therapist: pick from the quick options or write in the fields yourself.</string>
+    <string name="case_required_msg">Title, keywords and clinical explanation are required fields.</string>
+    <string name="case_saved">Case saved and linked to the search engine instantly.</string>
+    <string name="case_updated">Changes saved and the search engine updated instantly.</string>
+    <string name="case_not_found">Could not find the case to edit.</string>
+    <string name="case_prefill_hint">Review the fields and complete the title and keywords before saving.</string>
+    <string name="program_required_msg">Program title is required.</string>
+    <string name="program_saved">Treatment program saved.</string>
+    <string name="program_updated">Changes saved.</string>
+    <string name="program_not_found">Could not find the program to edit.</string>
+    <string name="sec_basic">Basic information</string>
+    <string name="sec_classification">Classification and region</string>
+    <string name="sec_assessment">Assessment and examination</string>
+    <string name="sec_treatment">Treatment plan</string>
+    <string name="sec_dosage">Dosage and schedule</string>
+    <string name="sec_home">Home and discharge</string>
+    <string name="sec_safety">Safety and contraindications</string>
+    <string name="sec_program_about">About the program</string>
+    <string name="sec_program_target">Target group and region</string>
+    <string name="sec_program_schedule">Duration and schedule</string>
+    <string name="sec_program_plan">Phases and exercises</string>
+    <string name="sec_program_measure">Measurement and follow-up</string>
+    <string name="sec_program_safety">Safety and home</string>
+    <string name="lbl_keywords">Keywords</string>
+    <string name="lbl_case_title">Case title</string>
+    <string name="lbl_category">Category</string>
+    <string name="lbl_region">Injury region</string>
+    <string name="lbl_stage">Case stage</string>
+    <string name="lbl_severity">Case severity</string>
+    <string name="lbl_explanation">Clinical explanation</string>
+    <string name="lbl_symptoms">Symptoms</string>
+    <string name="lbl_assessment">Examination and assessment</string>
+    <string name="lbl_goals">Treatment goals</string>
+    <string name="lbl_modalities">Treatment methods</string>
+    <string name="lbl_dosage">Treatment settings and doses</string>
+    <string name="lbl_sessions_week">Sessions per week</string>
+    <string name="lbl_sessions_total">Total sessions</string>
+    <string name="lbl_session_duration">Session duration</string>
+    <string name="lbl_sessions_plan">Session plan and treatment phases</string>
+    <string name="lbl_home">Home exercises and patient tips</string>
+    <string name="lbl_precautions">Contraindications and warning signs</string>
+    <string name="lbl_progression">Progress and discharge criteria</string>
+    <string name="lbl_tip">Practical tip</string>
+    <string name="lbl_program_title">Program title</string>
+    <string name="lbl_diagnosis">Diagnosis</string>
+    <string name="lbl_audience">Target group</string>
+    <string name="lbl_weeks">Program duration</string>
+    <string name="lbl_phases">Program phases</string>
+    <string name="lbl_exercises">Recommended exercises</string>
+    <string name="lbl_equipment">Required equipment</string>
+    <string name="lbl_outcomes">Outcome measures</string>
+    <string name="lbl_followup">Follow-up and reassessment</string>
+    <string name="lbl_notes">Additional notes</string>
+    <string name="lbl_created">Added on</string>
+    <string name="hint_keywords">Separated by commas</string>
+    <string name="hint_explanation">Case summary, its cause and what distinguishes it clinically</string>
+    <string name="hint_dosage">Intensity, application time, application site, repetitions</string>
+    <string name="hint_phases">Tap a phase template then complete the details</string>
+    <string name="hint_exercises">Exercise name, sets, repetitions, rest</string>
+    <string name="hint_free">Write here</string>
+    <string name="unit_per_week">sessions / week</string>
+    <string name="unit_sessions">sessions</string>
+    <string name="unit_weeks">weeks</string>
+    <string name="fmt_per_week">%d sessions per week</string>
+    <string name="fmt_total">%d sessions</string>
+    <string name="fmt_weeks">%d weeks</string>
+    <string name="untitled_program">(Untitled)</string>
+    <string name="program_default_title">Treatment program</string>
+    <string name="custom_case_badge">Custom case</string>
+    <string name="sec_overview">Case summary</string>
+    <string name="sec_program_overview">Program summary</string>
+    <string name="sec_modalities">Treatment methods</string>
+    <string name="key_exercise">exercise</string>
+    <string-array name="key_spine">
+        <item>Neck</item>
+        <item>back</item>
+        <item>Spine</item>
+    </string-array>
+    <string-array name="opt_category">
+        <item>Orthopedic and muscular</item>
+        <item>Neurological</item>
+        <item>Sports</item>
+        <item>Spine</item>
+        <item>Post-surgery</item>
+        <item>Pediatric</item>
+        <item>Geriatric</item>
+        <item>Respiratory and cardiac</item>
+        <item>Chronic pain</item>
+        <item>Other</item>
+    </string-array>
+    <string-array name="opt_region">
+        <item>Neck</item>
+        <item>Shoulder</item>
+        <item>Elbow</item>
+        <item>Wrist and hand</item>
+        <item>Upper back</item>
+        <item>Lower back</item>
+        <item>Pelvis and hip</item>
+        <item>Knee</item>
+        <item>Ankle and foot</item>
+        <item>Whole body</item>
+    </string-array>
+    <string-array name="opt_stage">
+        <item>Acute</item>
+        <item>Subacute</item>
+        <item>Chronic</item>
+        <item>Post-surgery</item>
+        <item>Preventive</item>
+    </string-array>
+    <string-array name="opt_severity">
+        <item>Mild</item>
+        <item>Moderate</item>
+        <item>Severe</item>
+    </string-array>
+    <string-array name="opt_modalities">
+        <item>Therapeutic exercise</item>
+        <item>Manual therapy</item>
+        <item>Electrical stimulation</item>
+        <item>Ultrasound</item>
+        <item>Therapeutic laser</item>
+        <item>Heat therapy</item>
+        <item>Cryotherapy</item>
+        <item>Traction</item>
+        <item>Taping and bracing</item>
+        <item>Hydrotherapy</item>
+        <item>Education and counseling</item>
+    </string-array>
+    <string-array name="opt_duration">
+        <item>15 min</item>
+        <item>20 min</item>
+        <item>30 min</item>
+        <item>45 min</item>
+        <item>60 min</item>
+    </string-array>
+    <string-array name="opt_symptoms_quick">
+        <item>Pain</item>
+        <item>Swelling</item>
+        <item>Stiffness</item>
+        <item>Muscle weakness</item>
+        <item>Numbness</item>
+        <item>Limited movement</item>
+        <item>Instability</item>
+        <item>Muscle spasm</item>
+    </string-array>
+    <string-array name="opt_assessment_quick">
+        <item>Pain scale VAS</item>
+        <item>Range of motion ROM</item>
+        <item>Muscle strength MMT</item>
+        <item>Special tests</item>
+        <item>Functional assessment</item>
+        <item>Gait analysis</item>
+        <item>Girth measurement</item>
+        <item>Posture examination</item>
+    </string-array>
+    <string-array name="opt_goals_quick">
+        <item>Relieve pain</item>
+        <item>Reduce swelling</item>
+        <item>Increase range of motion</item>
+        <item>Strengthen muscles</item>
+        <item>Improve balance</item>
+        <item>Restore function</item>
+        <item>Prevent recurrence</item>
+    </string-array>
+    <string-array name="opt_precautions_quick">
+        <item>Do not use over an open wound</item>
+        <item>Pacemaker</item>
+        <item>Pregnancy</item>
+        <item>Acute inflammation or fever</item>
+        <item>Venous thrombosis</item>
+        <item>Tumor</item>
+        <item>Urgent medical referral if symptoms worsen</item>
+    </string-array>
+    <string-array name="opt_progression_quick">
+        <item>Pain resolved</item>
+        <item>Full range of motion</item>
+        <item>Normal muscle strength</item>
+        <item>Return to daily activity</item>
+        <item>Return to sport</item>
+        <item>Reassess every 4 sessions</item>
+    </string-array>
+    <string-array name="opt_home_quick">
+        <item>Daily stretching exercises</item>
+        <item>Cold packs</item>
+        <item>Warm packs</item>
+        <item>Avoid heavy lifting</item>
+        <item>Adjust sitting posture</item>
+        <item>Light walking</item>
+    </string-array>
+    <string-array name="opt_audience">
+        <item>Adults</item>
+        <item>Children</item>
+        <item>Elderly</item>
+        <item>Athletes</item>
+        <item>Post-surgery</item>
+        <item>Pregnant women</item>
+    </string-array>
+    <string-array name="opt_equipment_quick">
+        <item>Resistance band</item>
+        <item>Light weights</item>
+        <item>Therapy ball</item>
+        <item>Stationary bike</item>
+        <item>Mat</item>
+        <item>Balance poles</item>
+        <item>Compresses</item>
+    </string-array>
+    <string-array name="opt_phase_templates">
+        <item>Phase 1 - Protection and pain reduction:</item>
+        <item>Phase 2 - Restoring movement:</item>
+        <item>Phase 3 - Strengthening:</item>
+        <item>Phase 4 - Return to function:</item>
+    </string-array>
+    <string-array name="opt_exercise_templates">
+        <item>Exercise: ... | 3 sets × 10 reps | rest 30 seconds</item>
+        <item>Stretch: ... | 3 × 30 seconds</item>
+        <item>Strengthening: ... | 3 × 12</item>
+        <item>Balance: ... | 3 × 30 seconds</item>
+    </string-array>
+    <string name="fmt_join_dot">%1$s · %2$s</string>
+</resources>
