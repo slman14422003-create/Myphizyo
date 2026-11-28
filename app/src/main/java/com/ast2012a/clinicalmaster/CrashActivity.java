@@ -23,7 +23,7 @@ public class CrashActivity extends AppCompatActivity {
         setContentView(R.layout.activity_crash);
 
         SharedPreferences sp = getSharedPreferences(CrashHandler.PREFS, MODE_PRIVATE);
-        String trace = sp.getString(CrashHandler.KEY_TRACE, "لا تتوفر تفاصيل عن الخطأ.");
+        String trace = sp.getString(CrashHandler.KEY_TRACE, Tr.s("لا تتوفر تفاصيل عن الخطأ."));
         long time = sp.getLong(CrashHandler.KEY_TIME, 0);
 
         TextView traceView = findViewById(R.id.crash_trace);
@@ -31,17 +31,22 @@ public class CrashActivity extends AppCompatActivity {
 
         TextView subtitle = findViewById(R.id.crash_subtitle);
         if (time > 0) {
-            subtitle.setText("حدث هذا الخطأ في " + DateFormat.format("d MMM yyyy، HH:mm", time)
-                    + ". انسخ التفاصيل بالأسفل وأرسلها للمساعدة في إصلاحه.");
+            subtitle.setText(Tr.s("حدث هذا الخطأ في ") + DateFormat.format("d MMM yyyy، HH:mm", time)
+                    + Tr.s(". انسخ التفاصيل بالأسفل وأرسلها للمساعدة في إصلاحه."));
         }
 
         findViewById(R.id.crash_copy).setOnClickListener(v -> {
             ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             if (cm != null) {
                 cm.setPrimaryClip(ClipData.newPlainText("crash_trace", trace));
-                Toast.makeText(this, "تم نسخ تفاصيل الخطأ", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, Tr.s("تم نسخ تفاصيل الخطأ"), Toast.LENGTH_SHORT).show();
             }
         });
+
+        android.widget.Button restore = new android.widget.Button(this);
+        restore.setText(R.string.rs_title);
+        restore.setOnClickListener(v -> startActivity(new Intent(this, RestoreActivity.class)));
+        addContentView(restore, new android.widget.FrameLayout.LayoutParams(-2, -2, android.view.Gravity.TOP | android.view.Gravity.END));
 
         findViewById(R.id.crash_restart).setOnClickListener(v -> {
             Intent intent = new Intent(this, SplashActivity.class);

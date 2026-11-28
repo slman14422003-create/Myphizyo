@@ -88,28 +88,36 @@ final class LocalFileStore {
         return p == null ? "file" : p.substring(p.lastIndexOf('/') + 1);
     }
 
-    /** Copies one document into the library under a unique name. Returns the stored name. */
     static String importUri(Context ctx, Uri uri, String wantedName) throws IOException {
-        String name = uniqueName(ctx, wantedName != null ? wantedName : displayName(ctx, uri));
-        File target = file(ctx, name);
-        File tmp = new File(target.getParentFile(), name + ".tmp");
-        try (InputStream in = ctx.getContentResolver().openInputStream(uri)) {
-            if (in == null) throw new IOException("no stream");
-            try (FileOutputStream out = new FileOutputStream(tmp)) {
-                byte[] buf = new byte[64 * 1024];
-                int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                out.flush();
-            }
-        } catch (IOException e) {
-            tmp.delete();
-            throw e;
-        }
-        if (!tmp.renameTo(target)) {
-            tmp.delete();
-            throw new IOException("rename failed");
+        File source = sourceFile(uri);
+        if (source == null || !source.isFile()) throw new IOException("no path");
+        String name = uniqueName(ctx, wantedName != null ? wantedName : source.getName());
+        try {
+            android.system.Os.symlink(source.getAbsolutePath(), file(ctx, name).getAbsolutePath());
+        } catch (android.system.ErrnoException e) {
+            throw new IOException(e);
         }
         return name;
+    }
+
+    private static File sourceFile(Uri uri) {
+        try {
+            String id = DocumentsContract.getDocumentId(uri);
+            if (id.startsWith("raw:")) return new File(id.substring(4));
+            if ("com.android.externalstorage.documents".equals(uri.getAuthority()) && id.startsWith("primary:")) {
+                return new File(android.os.Environment.getExternalStorageDirectory(), id.substring(8));
+            }
+        } catch (Exception ignored) {
+        }
+        return null;
+    }
+
+    static boolean isLink(File f) {
+        try {
+            return android.system.OsConstants.S_ISLNK(android.system.Os.lstat(f.getPath()).st_mode);
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** Imports every file under a picked folder (recursive, capped). Returns the number imported. */

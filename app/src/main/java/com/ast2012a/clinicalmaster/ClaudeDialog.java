@@ -242,7 +242,7 @@ public class ClaudeDialog {
     /** أزرار الحذف/المسح/الإزالة تظهر بالأحمر تلقائيًا. */
     private static boolean looksDestructive(CharSequence text) {
         String s = text.toString().trim();
-        return s.startsWith("حذف") || s.startsWith("مسح") || s.startsWith("إزالة");
+        return s.startsWith(Tr.s("حذف")) || s.startsWith(Tr.s("مسح")) || s.startsWith(Tr.s("إزالة"));
     }
 
     private static int dp(Context c, float v) {

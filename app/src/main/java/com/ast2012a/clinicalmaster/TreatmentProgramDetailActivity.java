@@ -223,12 +223,12 @@ public class TreatmentProgramDetailActivity extends AppCompatActivity {
     }
 
     private void assignToPatient() {
-        PatientDialogs.pickPatient(this, "إسناد البرنامج لأي مريض؟", patient -> {
+        PatientDialogs.pickPatient(this, Tr.s("إسناد البرنامج لأي مريض؟"), patient -> {
             boolean added = PatientManager.addAssignment(this, patient.id,
                     Patient.Assignment.create(Patient.Assignment.TYPE_PROGRAM, program.id, program.title));
             Toast.makeText(this,
-                    added ? "تم إسناد البرنامج إلى " + patient.displayName() + "."
-                            : "هذا البرنامج مسند لهذا المريض بالفعل.",
+                    added ? Tr.s("تم إسناد البرنامج إلى ") + patient.displayName() + "."
+                            : Tr.s("هذا البرنامج مسند لهذا المريض بالفعل."),
                     Toast.LENGTH_SHORT).show();
         });
     }
@@ -246,14 +246,14 @@ public class TreatmentProgramDetailActivity extends AppCompatActivity {
 
     private void confirmDelete() {
         new ClaudeDialog(this)
-                .setTitle("حذف برنامج العلاج")
-                .setMessage("هل تريد حذف \"" + program.title + "\" نهائيًا؟")
-                .setPositiveButton("حذف", (dialog, which) -> {
+                .setTitle(Tr.s("حذف برنامج العلاج"))
+                .setMessage(Tr.s("هل تريد حذف \"") + program.title + Tr.s("\" نهائيًا؟"))
+                .setPositiveButton(Tr.s("حذف"), (dialog, which) -> {
                     TreatmentProgramManager.deleteProgram(this, program.id);
-                    Toast.makeText(this, "تم الحذف.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, Tr.s("تم الحذف."), Toast.LENGTH_SHORT).show();
                     finish();
                 })
-                .setNegativeButton("إلغاء", null)
+                .setNegativeButton(Tr.s("إلغاء"), null)
                 .show();
     }
 }

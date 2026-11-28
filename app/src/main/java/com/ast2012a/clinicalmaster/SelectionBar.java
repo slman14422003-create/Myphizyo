@@ -173,28 +173,28 @@ final class SelectionBar {
             List<String> labels = new ArrayList<>();
             List<Runnable> actions = new ArrayList<>();
             if (editable && hasSel) {
-                labels.add("قص");
+                labels.add(Tr.s("قص"));
                 actions.add(() -> {
                     tv.onTextContextMenuItem(android.R.id.cut);
                     finish();
                 });
             }
             if (hasSel) {
-                labels.add("نسخ");
+                labels.add(Tr.s("نسخ"));
                 actions.add(() -> {
                     tv.onTextContextMenuItem(android.R.id.copy);
                     finish();
                 });
             }
             if (editable && clipboardHasText()) {
-                labels.add("لصق");
+                labels.add(Tr.s("لصق"));
                 actions.add(() -> {
                     tv.onTextContextMenuItem(android.R.id.paste);
                     finish();
                 });
             }
             if (!allSelected && len > 0) {
-                labels.add("تحديد الكل");
+                labels.add(Tr.s("تحديد الكل"));
                 actions.add(() -> {
                     tv.onTextContextMenuItem(android.R.id.selectAll);
                     // نعيد بناء الشريط ليعكس الحالة الجديدة
@@ -202,7 +202,7 @@ final class SelectionBar {
                 });
             }
             if (hasSel) {
-                labels.add("مشاركة");
+                labels.add(Tr.s("مشاركة"));
                 actions.add(this::share);
             }
 

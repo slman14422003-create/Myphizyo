@@ -38,9 +38,9 @@ public class FavoritesActivity extends AppCompatActivity {
         headerSubtitle = findViewById(R.id.header_subtitle);
 
         ((android.widget.ImageView) emptyBox.findViewById(R.id.empty_icon)).setImageResource(R.drawable.ic_star_stroke);
-        ((TextView) emptyBox.findViewById(R.id.empty_title)).setText("لا توجد حالات مفضّلة بعد");
+        ((TextView) emptyBox.findViewById(R.id.empty_title)).setText(Tr.s("لا توجد حالات مفضّلة بعد"));
         ((TextView) emptyBox.findViewById(R.id.empty_body)).setText(
-                "اضغط على النجمة بجانب أي حالة لإضافتها هنا.");
+                Tr.s("اضغط على النجمة بجانب أي حالة لإضافتها هنا."));
         emptyBox.findViewById(R.id.empty_action).setVisibility(View.GONE);
 
         adapter = new CaseAdapter(this::openDetail);
@@ -66,7 +66,7 @@ public class FavoritesActivity extends AppCompatActivity {
         if (empty) {
             headerSubtitle.setVisibility(View.GONE);
         } else {
-            headerSubtitle.setText(favorites.size() == 1 ? "حالة واحدة" : favorites.size() + " حالة");
+            headerSubtitle.setText(favorites.size() == 1 ? Tr.s("حالة واحدة") : favorites.size() + Tr.s(" حالة"));
             headerSubtitle.setVisibility(View.VISIBLE);
         }
         adapter.setItems(favorites);

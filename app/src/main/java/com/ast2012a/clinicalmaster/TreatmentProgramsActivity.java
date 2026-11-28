@@ -66,14 +66,14 @@ public class TreatmentProgramsActivity extends AppCompatActivity {
         headerSubtitle = findViewById(R.id.header_subtitle);
         searchField = findViewById(R.id.search_field);
 
-        searchField.setHint("ابحث في برامج العلاج");
+        searchField.setHint(Tr.s("ابحث في برامج العلاج"));
 
         ((android.widget.ImageView) emptyBox.findViewById(R.id.empty_icon)).setImageResource(R.drawable.ic_clipboard);
-        ((TextView) emptyBox.findViewById(R.id.empty_title)).setText("لا توجد برامج علاج بعد");
+        ((TextView) emptyBox.findViewById(R.id.empty_title)).setText(Tr.s("لا توجد برامج علاج بعد"));
         ((TextView) emptyBox.findViewById(R.id.empty_body)).setText(
-                "اكتب خطة علاج متكاملة: التشخيص والأهداف والمراحل والتمارين، ثم أسندها لأي مريض.");
+                Tr.s("اكتب خطة علاج متكاملة: التشخيص والأهداف والمراحل والتمارين، ثم أسندها لأي مريض."));
         TextView emptyAction = emptyBox.findViewById(R.id.empty_action);
-        emptyAction.setText("برنامج جديد");
+        emptyAction.setText(Tr.s("برنامج جديد"));
         emptyAction.setOnClickListener(v -> openAddProgram());
         fab.setOnClickListener(v -> openAddProgram());
         // تحسين انميشن: دخول نابض (overshoot) للزر العائم، نفس أسلوب باقي
@@ -133,7 +133,7 @@ public class TreatmentProgramsActivity extends AppCompatActivity {
         if (empty) {
             headerSubtitle.setVisibility(View.GONE);
         } else {
-            headerSubtitle.setText(all.size() == 1 ? "برنامج واحد" : all.size() + " برامج");
+            headerSubtitle.setText(all.size() == 1 ? Tr.s("برنامج واحد") : all.size() + Tr.s(" برامج"));
             headerSubtitle.setVisibility(View.VISIBLE);
         }
         renderList();
@@ -220,14 +220,14 @@ public class TreatmentProgramsActivity extends AppCompatActivity {
 
     private void confirmDelete(final TreatmentProgram t) {
         new ClaudeDialog(this)
-                .setTitle("حذف برنامج العلاج")
-                .setMessage("هل تريد حذف \"" + t.title + "\" نهائيًا؟")
-                .setPositiveButton("حذف", (dialog, which) -> {
+                .setTitle(Tr.s("حذف برنامج العلاج"))
+                .setMessage(Tr.s("هل تريد حذف \"") + t.title + Tr.s("\" نهائيًا؟"))
+                .setPositiveButton(Tr.s("حذف"), (dialog, which) -> {
                     TreatmentProgramManager.deleteProgram(this, t.id);
-                    Toast.makeText(this, "تم الحذف.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, Tr.s("تم الحذف."), Toast.LENGTH_SHORT).show();
                     reload();
                 })
-                .setNegativeButton("إلغاء", null)
+                .setNegativeButton(Tr.s("إلغاء"), null)
                 .show();
     }
 }

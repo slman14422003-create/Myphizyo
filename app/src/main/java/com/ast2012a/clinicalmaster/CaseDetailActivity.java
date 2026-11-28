@@ -71,7 +71,7 @@ public class CaseDetailActivity extends AppCompatActivity {
         MenuItem favItem = toolbar.getMenu().findItem(R.id.action_favorite);
         if (favItem == null) return;
         favItem.setIcon(isFavorite ? R.drawable.ic_star_filled : R.drawable.ic_star_outline);
-        favItem.setTitle(isFavorite ? "إزالة من المفضلة" : "إضافة للمفضلة");
+        favItem.setTitle(isFavorite ? Tr.s("إزالة من المفضلة") : Tr.s("إضافة للمفضلة"));
     }
 
     @Override
@@ -357,7 +357,7 @@ public class CaseDetailActivity extends AppCompatActivity {
         }
 
         SpannableStringBuilder sb = new SpannableStringBuilder();
-        sb.append(BidiText.fix("نمط " + chip.number));
+        sb.append(BidiText.fix(Tr.s("نمط ") + chip.number));
         if (!chip.name.isEmpty()) {
             int start = sb.length();
             sb.append("  ").append(BidiText.fix(chip.name));
@@ -406,7 +406,7 @@ public class CaseDetailActivity extends AppCompatActivity {
     private void addElectrodes() {
         List<ProtocolParser.PoleCard> cards = ProtocolParser.parsePoles(currentCase.poles);
         if (cards.isEmpty()) return;
-        addSectionTitle("وضع الأقطاب");
+        addSectionTitle(Tr.s("وضع الأقطاب"));
 
         for (ProtocolParser.PoleCard pc : cards) {
             View card = inflater.inflate(R.layout.item_pole_card, container, false);
@@ -453,7 +453,7 @@ public class CaseDetailActivity extends AppCompatActivity {
     /** للحالات غير المرتبطة بأقطاب (مواصفات، أمان، استكشاف أخطاء): قائمة نقطية بسيطة. */
     private void addPlainDetails() {
         if (currentCase.poles == null || currentCase.poles.isEmpty()) return;
-        addSectionTitle("التفاصيل");
+        addSectionTitle(Tr.s("التفاصيل"));
 
         boolean warning = false;
         for (String line : currentCase.poles) {
@@ -509,7 +509,7 @@ public class CaseDetailActivity extends AppCompatActivity {
         View card = inflater.inflate(R.layout.item_list_card, container, false);
         card.setBackgroundResource(R.drawable.bg_glass_card_warning);
         TextView title = card.findViewById(R.id.list_title);
-        title.setText("ملاحظات السلامة");
+        title.setText(Tr.s("ملاحظات السلامة"));
         title.setTextColor(getColor(R.color.accent_red));
         LinearLayout list = card.findViewById(R.id.list_container);
         for (String n : notes) addBullet(list, n);
@@ -539,20 +539,20 @@ public class CaseDetailActivity extends AppCompatActivity {
     private void logSessionForPatient() {
         final List<Patient> patients = PatientManager.loadPatients(this);
         if (patients.isEmpty()) {
-            Toast.makeText(this, "أضف مريضًا أولًا من شاشة المرضى.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Tr.s("أضف مريضًا أولًا من شاشة المرضى."), Toast.LENGTH_LONG).show();
             return;
         }
         String[] names = new String[patients.size()];
         for (int i = 0; i < names.length; i++) {
             String n = patients.get(i).name;
-            names[i] = n.isEmpty() ? "(بدون اسم)" : n;
+            names[i] = n.isEmpty() ? Tr.s("(بدون اسم)") : n;
         }
         new ClaudeDialog(this)
-                .setTitle("لأي مريض؟")
+                .setTitle(Tr.s("لأي مريض؟"))
                 .setItems(names, (dialog, which) -> {
                     Patient p = patients.get(which);
                     PatientDialogs.showSession(this, p.id, null, currentCase.title,
-                            () -> Toast.makeText(this, "تم تسجيل الجلسة في ملف المريض.", Toast.LENGTH_SHORT).show());
+                            () -> Toast.makeText(this, Tr.s("تم تسجيل الجلسة في ملف المريض."), Toast.LENGTH_SHORT).show());
                 })
                 .show();
     }
@@ -563,7 +563,7 @@ public class CaseDetailActivity extends AppCompatActivity {
         send.setType("text/plain");
         send.putExtra(Intent.EXTRA_SUBJECT, currentCase.title);
         send.putExtra(Intent.EXTRA_TEXT, Ownership.withFooter(this, currentCase.toShareText(this)));
-        startActivity(Intent.createChooser(send, "مشاركة الحالة"));
+        startActivity(Intent.createChooser(send, Tr.s("مشاركة الحالة")));
     }
 
     private void editCase() {
@@ -575,13 +575,13 @@ public class CaseDetailActivity extends AppCompatActivity {
 
     private void confirmDelete() {
         new ClaudeDialog(this)
-                .setTitle("تأكيد الحذف")
-                .setMessage("هل تريد حذف \"" + currentCase.title + "\" نهائيًا؟")
-                .setPositiveButton("حذف", (dialog, which) -> {
+                .setTitle(Tr.s("تأكيد الحذف"))
+                .setMessage(Tr.s("هل تريد حذف \"") + currentCase.title + Tr.s("\" نهائيًا؟"))
+                .setPositiveButton(Tr.s("حذف"), (dialog, which) -> {
                     DataManager.deleteCustomCase(this, currentCase.id);
                     finish();
                 })
-                .setNegativeButton("إلغاء", null)
+                .setNegativeButton(Tr.s("إلغاء"), null)
                 .show();
     }
 

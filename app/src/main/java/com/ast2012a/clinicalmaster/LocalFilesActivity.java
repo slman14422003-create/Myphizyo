@@ -149,6 +149,10 @@ public class LocalFilesActivity extends AppCompatActivity {
     }
 
     private void importFiles(List<Uri> uris) {
+        if (!StorageAccess.granted(this)) {
+            StorageAccess.request(this);
+            return;
+        }
         setBusy(true);
         io.execute(() -> {
             int ok = 0;
@@ -165,6 +169,10 @@ public class LocalFilesActivity extends AppCompatActivity {
     }
 
     private void importFolder(Uri tree) {
+        if (!StorageAccess.granted(this)) {
+            StorageAccess.request(this);
+            return;
+        }
         setBusy(true);
         io.execute(() -> {
             int n;

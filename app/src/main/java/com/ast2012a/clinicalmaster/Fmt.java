@@ -18,7 +18,7 @@ public final class Fmt {
 
     /** اسم اليوم من Calendar.DAY_OF_WEEK (1 = الأحد ... 7 = السبت). */
     public static String dayName(int calendarDayOfWeek) {
-        return DAYS[calendarDayOfWeek - 1];
+        return Tr.s(DAYS[calendarDayOfWeek - 1]);
     }
 
     /** وقت اليوم من عدد الدقائق منذ منتصف الليل: 5:30 م */
@@ -27,7 +27,7 @@ public final class Fmt {
         int m = minutesOfDay % 60;
         int h = h24 % 12;
         if (h == 0) h = 12;
-        return String.format(Locale.US, "%d:%02d", h, m) + " " + (h24 < 12 ? "ص" : "م");
+        return String.format(Locale.US, "%d:%02d", h, m) + " " + (h24 < 12 ? Tr.s("ص") : Tr.s("م"));
     }
 
     private static Calendar cal(long millis) {
@@ -46,7 +46,7 @@ public final class Fmt {
     /** الأحد 21/09 */
     public static String dayDate(long millis) {
         Calendar c = cal(millis);
-        return DAYS[c.get(Calendar.DAY_OF_WEEK) - 1] + " "
+        return Tr.s(DAYS[c.get(Calendar.DAY_OF_WEEK) - 1]) + " "
                 + String.format(Locale.US, "%02d/%02d", c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.MONTH) + 1);
     }
 
@@ -55,14 +55,14 @@ public final class Fmt {
         Calendar c = cal(millis);
         int h = c.get(Calendar.HOUR);
         if (h == 0) h = 12;
-        String ampm = c.get(Calendar.AM_PM) == Calendar.AM ? "ص" : "م";
+        String ampm = c.get(Calendar.AM_PM) == Calendar.AM ? Tr.s("ص") : Tr.s("م");
         return String.format(Locale.US, "%d:%02d", h, c.get(Calendar.MINUTE)) + " " + ampm;
     }
 
     /** الأحد 21/09/2026، 3:30 م */
     public static String dateTime(long millis) {
         Calendar c = cal(millis);
-        return DAYS[c.get(Calendar.DAY_OF_WEEK) - 1] + " " + date(millis) + "، " + time(millis);
+        return Tr.s(DAYS[c.get(Calendar.DAY_OF_WEEK) - 1]) + " " + date(millis) + "، " + time(millis);
     }
 
     public static long startOfDay(long millis) {
@@ -84,19 +84,19 @@ public final class Fmt {
     /** اليوم / أمس / قبل N أيام / قبل N أسابيع / تاريخ كامل. */
     public static String relative(long then, long now) {
         int d = daysBetween(then, now);
-        if (d == 0) return "اليوم";
-        if (d == 1) return "أمس";
-        if (d == 2) return "قبل يومين";
-        if (d > 2 && d < 11) return "قبل " + d + " أيام";
-        if (d >= 11 && d < 14) return "قبل " + d + " يومًا";
-        if (d >= 14 && d < 21) return "قبل أسبوعين";
-        if (d >= 21 && d < 30) return "قبل " + (d / 7) + " أسابيع";
+        if (d == 0) return Tr.s("اليوم");
+        if (d == 1) return Tr.s("أمس");
+        if (d == 2) return Tr.s("قبل يومين");
+        if (d > 2 && d < 11) return String.format(Locale.getDefault(), Tr.s("قبل %d أيام"), d);
+        if (d >= 11 && d < 14) return String.format(Locale.getDefault(), Tr.s("قبل %d يومًا"), d);
+        if (d >= 14 && d < 21) return Tr.s("قبل أسبوعين");
+        if (d >= 21 && d < 30) return String.format(Locale.getDefault(), Tr.s("قبل %d أسابيع"), d / 7);
         if (d >= 30) return date(then);
         // مستقبل
         int f = -d;
-        if (f == 1) return "غدًا";
-        if (f == 2) return "بعد يومين";
-        if (f < 11) return "بعد " + f + " أيام";
+        if (f == 1) return Tr.s("غدًا");
+        if (f == 2) return Tr.s("بعد يومين");
+        if (f < 11) return String.format(Locale.getDefault(), Tr.s("بعد %d أيام"), f);
         return date(then);
     }
 
@@ -131,15 +131,15 @@ public final class Fmt {
 
     /** مدة بالدقائق: 30 دقيقة */
     public static String minutes(int min) {
-        return min + " دقيقة";
+        return min + Tr.s(" دقيقة");
     }
 
     /** عدد الجلسات بصيغة عربية سليمة: بلا جلسات / جلسة واحدة / جلستان / 5 جلسات / 12 جلسة */
     public static String sessionsLabel(int n) {
-        if (n <= 0) return "بلا جلسات";
-        if (n == 1) return "جلسة واحدة";
-        if (n == 2) return "جلستان";
-        if (n <= 10) return n + " جلسات";
-        return n + " جلسة";
+        if (n <= 0) return Tr.s("بلا جلسات");
+        if (n == 1) return Tr.s("جلسة واحدة");
+        if (n == 2) return Tr.s("جلستان");
+        if (n <= 10) return n + Tr.s(" جلسات");
+        return n + Tr.s(" جلسة");
     }
 }

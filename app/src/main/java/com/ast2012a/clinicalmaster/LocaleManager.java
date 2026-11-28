@@ -16,6 +16,9 @@ public final class LocaleManager {
     public static final String LANG_AR = "ar";
     public static final String LANG_EN = "en";
 
+    public static final String LANG_FA = "fa";
+    public static final String LANG_TR = "tr";
+
     private static final String PREFS = "settings_prefs";
     private static final String KEY_LANGUAGE = "app_language";
 
@@ -26,7 +29,7 @@ public final class LocaleManager {
     public static String get(Context context) {
         SharedPreferences p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String value = p.getString(KEY_LANGUAGE, LANG_SYSTEM);
-        if (LANG_AR.equals(value) || LANG_EN.equals(value)) return value;
+        if (supported(value)) return value;
         return LANG_SYSTEM;
     }
 
@@ -42,9 +45,9 @@ public final class LocaleManager {
      * على العربية الافتراضية لمن جهازه بالفرنسية أو غيرها).
      */
     public static String effective(String language) {
-        if (LANG_AR.equals(language) || LANG_EN.equals(language)) return language;
+        if (supported(language)) return language;
         Locale sys = Resources.getSystem().getConfiguration().getLocales().get(0);
-        return "ar".equals(sys.getLanguage()) ? LANG_AR : LANG_EN;
+        return supported(sys.getLanguage()) ? sys.getLanguage() : LANG_EN;
     }
 
     public static void applySaved(Context context) {
@@ -66,7 +69,13 @@ public final class LocaleManager {
         return base.createConfigurationContext(config);
     }
 
+    private static boolean supported(String code) {
+        return LANG_AR.equals(code) || LANG_EN.equals(code) || LANG_FA.equals(code) || LANG_TR.equals(code);
+    }
+
     public static int labelRes(String language) {
+        if (LANG_FA.equals(language)) return R.string.ui_language_persian;
+        if (LANG_TR.equals(language)) return R.string.ui_language_turkish;
         if (LANG_EN.equals(language)) return R.string.ui_language_english;
         if (LANG_SYSTEM.equals(language)) return R.string.ui_language_system;
         return R.string.ui_language_arabic;

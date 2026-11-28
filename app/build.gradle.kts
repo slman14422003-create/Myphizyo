@@ -46,7 +46,7 @@ android {
 
     // only Arabic and English are shipped: drops the other languages' strings that AppCompat/Material bring
     androidResources {
-        localeFilters += listOf("ar", "en")
+        localeFilters += listOf("ar", "en", "fa", "tr")
     }
 
     buildTypes {

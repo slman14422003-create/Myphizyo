@@ -1,0 +1,191 @@
+[
+ {
+  "icon": "smartphone",
+  "title": "My Phizyo nedir?",
+  "body": "Fizyoterapistler ve öğrenciler için vakalar, tedavi programları, hasta dosyaları, randevular, dosyalar ve PDF okuyucu. Her şey cihazda, internetsiz."
+ },
+ {
+  "icon": "info",
+  "title": "Ana ekran",
+  "bullets": [
+   "Üstte selamlama ve tarih; Dosyalarım ve Ayarlar simgeleri.",
+   "Hasta kartı bugünkü ve sıradaki hastaları gösterir.",
+   "Hızlı erişim: Hastalar, Program, Vakalarım, Tedavi programları, Favoriler, PDF okuyucu.",
+   "Alttaki alan vakaları arar; + yeni vaka veya program ekler."
+  ]
+ },
+ {
+  "icon": "check",
+  "title": "Hızlı başlangıç",
+  "bullets": [
+   "Dil ve temayı seçin.",
+   "İlk vakanızı ve tedavi programınızı ekleyin.",
+   "Hasta ekleyip seans gün ve saatini belirleyin.",
+   "Sabah hatırlatıcısını açın ve bir yedek alın."
+  ]
+ },
+ {
+  "icon": "book",
+  "title": "Vakalar ve protokoller",
+  "bullets": [
+   "Hazır vaka yoktur; eklediğiniz her şey aranabilir.",
+   "Başlık, anahtar kelimeler ve klinik açıklama zorunludur. Anahtar kelimeleri virgülle ayırın.",
+   "Sınıflama, değerlendirme, hedefler, dozaj, ev egzersizleri ve uyarılar isteğe bağlıdır.",
+   "Vakayı favorileyebilir, paylaşabilir, düzenleyebilir, silebilir veya hastaya seans olarak kaydedebilirsiniz."
+  ]
+ },
+ {
+  "icon": "zap",
+  "title": "Arama",
+  "bullets": [
+   "Başlık, anahtar kelime veya belirti yazın.",
+   "Yazım hatasında en yakın başlık önerilir.",
+   "Birden çok sonuç varsa daha net yazın."
+  ]
+ },
+ {
+  "icon": "clipboard",
+  "title": "Tedavi programları",
+  "bullets": [
+   "Yalnız başlık zorunludur; tanı, süre, aşamalar, egzersizler ve güvenlik notları eklenebilir.",
+   "Programı düzenleyin, paylaşın veya hastaya atayın.",
+   "Hasta dosyasında Plan sekmesinden program bağlayın; bağlantıyı kaldırmak için uzun basın."
+  ]
+ },
+ {
+  "icon": "folder",
+  "title": "Hastalar",
+  "bullets": [
+   "Her dosyada Genel, Seanslar, Plan ve Finans sekmeleri vardır.",
+   "Yalnız ad soyad zorunludur.",
+   "Haftalık programdan sıradaki randevu hesaplanır.",
+   "Ad, telefon veya tanıya göre arayın.",
+   "WhatsApp için numarayı uluslararası biçimde yazın.",
+   "Hasta silmek tüm seans ve ödemelerini kalıcı siler."
+  ]
+ },
+ {
+  "icon": "pulse",
+  "title": "Seanslar ve ağrı takibi",
+  "bullets": [
+   "+ Seans ile protokol, süre, ücret, önceki ve sonraki ağrı (0–10) ve not kaydedin.",
+   "Ağrı grafiği ve ortalama azalma hesaplanır.",
+   "Seans silindiğinde hesap güncellenir."
+  ]
+ },
+ {
+  "icon": "lock",
+  "title": "Finans",
+  "bullets": [
+   "Seans ücretleri toplama eklenir; + Ödeme ile tahsilat kaydedin.",
+   "Toplam, ödenen, kalan veya alacak gösterilir.",
+   "Para birimi simgesini Hastalar menüsünden değiştirin."
+  ]
+ },
+ {
+  "icon": "clipboard",
+  "title": "Hasta raporu ve makbuz (PDF)",
+  "bullets": [
+   "Hasta menüsünden PDF rapor oluşturun; Finans sekmesinden makbuz alın.",
+   "Dosyalar cihazda üretilir, sonra paylaşılabilir.",
+   "Ağrı grafiği için en az iki kayıtlı seans gerekir."
+  ]
+ },
+ {
+  "icon": "globe",
+  "title": "Program ve randevular",
+  "bullets": [
+   "Haftanın seansları gün ve saat tablosunda görünür.",
+   "Özel randevu ekleyebilir, değiştirebilir veya cihaz takvimine aktarabilirsiniz."
+  ]
+ },
+ {
+  "icon": "help",
+  "title": "PDF okuyucu",
+  "bullets": [
+   "İki parmakla, çift dokunuşla veya + ve - ile yakınlaştırın.",
+   "Dosyada arama, sesli okuma, yer imleri ve gece/sıcak modu vardır.",
+   "Taranmış dosyalarda arama yapılamaz.",
+   "Parolalı dosyalar Android 15 ve üzerinde açılır."
+  ]
+ },
+ {
+  "icon": "folder",
+  "title": "Dosyalarım",
+  "bullets": [
+   "Dosyalar kopyalanmaz, bağlantı olarak eklenir; tüm dosyalara erişim izni gerekir.",
+   "Yalnız cihaz belleğindeki dosyalar desteklenir.",
+   "Asıl dosya taşınır veya silinirse listeden kaybolur."
+  ]
+ },
+ {
+  "icon": "refresh",
+  "title": "Yedekleme ve geri yükleme",
+  "bullets": [
+   "Uygulama açıldığında günlük yedek alınır, son 7 yedek tutulur (Documents/Myphizyo, izin varsa).",
+   "Ayarlardan elle zip yedeği de alabilirsiniz.",
+   "Geri yükleme mevcut verilerin yerini alır. Bağlantılı dosyalar yedeğe girmez."
+  ]
+ },
+ {
+  "icon": "sliders",
+  "title": "Ayarlar",
+  "bullets": [
+   "Dil: Arapça, İngilizce, Farsça, Türkçe veya cihaz dili.",
+   "Görünüm, renkler, bildirimler ve hareketi azaltma.",
+   "Uygulama kilidi ve ekran görüntüsü engeli.",
+   "Tüm özel vakaları silmek hastaları etkilemez."
+  ]
+ },
+ {
+  "icon": "check",
+  "title": "Bildirimler",
+  "bullets": [
+   "Günde bir ila üç uyarı ve seanstan 15, 30 veya 60 dakika önce hatırlatma.",
+   "Günleri ve sessiz saatleri seçin.",
+   "Gecikme olursa bildirim, kesin alarm ve pil ayarlarını kontrol edin."
+  ]
+ },
+ {
+  "icon": "shield",
+  "title": "Güvenlik ve gizlilik",
+  "bullets": [
+   "Veriler cihazdadır; internet izni yoktur.",
+   "Yedek dosyası hasta verisi içerir ve şifrelenmez; kimseyle paylaşmayın.",
+   "Cihazınızda ekran kilidi kullanın."
+  ]
+ },
+ {
+  "icon": "alert",
+  "title": "Sık durumlar",
+  "bullets": [
+   "Yeni hasta: Hastalar > Hasta ekle > gün ve saat > her seanstan sonra + Seans.",
+   "Ödeme: Hasta dosyası > Finans > + Ödeme.",
+   "Yazılı plan: Tedavi programı oluştur > Paylaş.",
+   "Programda görünmeyen hasta: haftalık gün veya özel randevu ekleyin."
+  ]
+ },
+ {
+  "icon": "trash",
+  "title": "Silme ve uyarılar",
+  "bullets": [
+   "Silme işlemleri geri alınamaz.",
+   "Kaldırmadan veya verileri temizlemeden önce yedek alın.",
+   "İçerik yalnız yardımcı kaynaktır; tedavi kararı yetkili terapiste aittir."
+  ]
+ },
+ {
+  "icon": "shield",
+  "title": "Şartlar ve sahiplik koruması",
+  "bullets": [
+   "Devam etmek için şartları kabul etmelisiniz; Ayarlardan tekrar okuyabilirsiniz.",
+   "Paylaşılan metinlerin sonuna sahiplik satırı eklenir.",
+   "“Resmi olmayan kopya” ekranı çıkarsa resmi sürümü geliştiriciden alın."
+  ]
+ },
+ {
+  "icon": "phone",
+  "title": "Geliştiriciyle iletişim",
+  "body": "WhatsApp: 0932934273"
+ }
+]

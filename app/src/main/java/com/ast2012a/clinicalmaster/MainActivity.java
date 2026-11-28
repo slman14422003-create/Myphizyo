@@ -193,9 +193,9 @@ public class MainActivity extends AppCompatActivity {
                 if (isFinishing()) return;
                 if (today.isEmpty()) {
                     new ClaudeDialog(this)
-                            .setTitle("جلسات اليوم")
-                            .setMessage("لا توجد جلسات مسجلة لليوم حاليًا.")
-                            .setPositiveButton("حسنًا", null)
+                            .setTitle(Tr.s("جلسات اليوم"))
+                            .setMessage(Tr.s("لا توجد جلسات مسجلة لليوم حاليًا."))
+                            .setPositiveButton(Tr.s("حسنًا"), null)
                             .show();
                     return;
                 }
@@ -206,10 +206,10 @@ public class MainActivity extends AppCompatActivity {
                     if (e.minutes >= 0) msg.append("  —  ").append(Fmt.minutesToTime(e.minutes));
                 }
                 new ClaudeDialog(this)
-                        .setTitle(today.size() == 1 ? "جلسة اليوم" : "جلسات اليوم (" + today.size() + ")")
+                        .setTitle(today.size() == 1 ? Tr.s("جلسة اليوم") : Tr.s("جلسات اليوم (") + today.size() + ")")
                         .setMessage(msg.toString())
-                        .setPositiveButton("عرض المرضى", (d, w) -> navigateTo(PatientsActivity.class))
-                        .setNegativeButton("إغلاق", null)
+                        .setPositiveButton(Tr.s("عرض المرضى"), (d, w) -> navigateTo(PatientsActivity.class))
+                        .setNegativeButton(Tr.s("إغلاق"), null)
                         .show();
             });
         });
@@ -274,7 +274,7 @@ public class MainActivity extends AppCompatActivity {
         for (SessionReminder.Entry e : SessionReminder.patientsToday(this, now)) {
             if (e.id != null) todayIds.add(e.id);
             long key = e.minutes >= 0 ? todayStart + e.minutes * 60_000L : tomorrowStart - 1;
-            String when = e.minutes >= 0 ? "اليوم · " + Fmt.minutesToTime(e.minutes) : "اليوم";
+            String when = e.minutes >= 0 ? Tr.s("اليوم · ") + Fmt.minutesToTime(e.minutes) : Tr.s("اليوم");
             out.add(new PatientRow(e.id, e.name, key, BidiText.fix(when), true));
         }
 
@@ -287,7 +287,7 @@ public class MainActivity extends AppCompatActivity {
                 continue;
             }
             long days = Math.round((Fmt.startOfDay(t) - todayStart) / 86400000.0);
-            String day = days == 1 ? "غدًا" : Fmt.dayDate(t);
+            String day = days == 1 ? Tr.s("غدًا") : Fmt.dayDate(t);
             String when = p.nextAppointmentHasTime(tomorrowStart) ? day + " · " + Fmt.time(t) : day;
             out.add(new PatientRow(p.id, p.displayName(), t, BidiText.fix(when), false));
         }
@@ -305,9 +305,9 @@ public class MainActivity extends AppCompatActivity {
         todayPatientsCard.setVisibility(View.VISIBLE);
 
         if (rows.isEmpty()) {
-            todayPatientsTitle.setText("المرضى");
+            todayPatientsTitle.setText(Tr.s("المرضى"));
             TextView empty = new TextView(this);
-            empty.setText("لا يوجد مرضى بعد. اضغط هنا لإضافة أول مريض.");
+            empty.setText(Tr.s("لا يوجد مرضى بعد. اضغط هنا لإضافة أول مريض."));
             empty.setTextColor(getColor(R.color.text_secondary));
             empty.setTextSize(13.5f);
             empty.setTextDirection(View.TEXT_DIRECTION_RTL);
@@ -325,8 +325,8 @@ public class MainActivity extends AppCompatActivity {
         int todayCount = 0;
         for (PatientRow r : rows) if (r.today) todayCount++;
         todayPatientsTitle.setText(todayCount > 0
-                ? "المرضى (" + rows.size() + ")  ·  اليوم " + todayCount
-                : "المرضى (" + rows.size() + ")");
+                ? Tr.s("المرضى (") + rows.size() + Tr.s(")  ·  اليوم ") + todayCount
+                : Tr.s("المرضى (") + rows.size() + ")");
 
         int shown = Math.min(rows.size(), PATIENTS_PREVIEW_MAX_ROWS);
         for (int i = 0; i < shown; i++) {
@@ -334,7 +334,7 @@ public class MainActivity extends AppCompatActivity {
         }
         if (rows.size() > shown) {
             TextView more = new TextView(this);
-            more.setText("عرض كل المرضى (+" + (rows.size() - shown) + ")");
+            more.setText(Tr.s("عرض كل المرضى (+") + (rows.size() - shown) + ")");
             more.setTextColor(Ui.attr(this, R.attr.cmPrimary));
             more.setTextSize(13.5f);
             more.setTextDirection(View.TEXT_DIRECTION_RTL);
@@ -390,7 +390,7 @@ public class MainActivity extends AppCompatActivity {
 
         TextView whenView = new TextView(this);
         boolean hasWhen = entry.when != null && !entry.when.isEmpty();
-        whenView.setText(hasWhen ? entry.when : "بدون موعد");
+        whenView.setText(hasWhen ? entry.when : Tr.s("بدون موعد"));
         whenView.setTextSize(12.5f);
         whenView.setTextColor((entry.today ? Ui.attr(this, R.attr.cmPrimary) : getColor(R.color.text_tertiary)));
         if (entry.today) whenView.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -447,9 +447,9 @@ public class MainActivity extends AppCompatActivity {
      *    معيّن - تشخيص، أهداف، مراحل، تمارين، احتياطات).
      */
     private void showAddChooser() {
-        String[] options = {"حالة جديدة (بروتوكول جهاز)", "برنامج علاج فيزيائي كامل"};
+        String[] options = {Tr.s("حالة جديدة (بروتوكول جهاز)"), Tr.s("برنامج علاج فيزيائي كامل")};
         new ClaudeDialog(this)
-                .setTitle("ماذا تريد أن تضيف؟")
+                .setTitle(Tr.s("ماذا تريد أن تضيف؟"))
                 .setItemIcons(R.drawable.ic_folder, R.drawable.ic_clipboard)
                 .setItems(options, (dialog, which) -> {
                     Intent i = which == 0
@@ -506,11 +506,11 @@ public class MainActivity extends AppCompatActivity {
     private void applySearchResult(String query, DataManager.SearchResult result) {
         if (result.items.isEmpty()) {
             showNote(R.drawable.ic_alert, R.color.accent_red,
-                    "لم يتم العثور على نتيجة مطابقة. جرّب صياغة أخرى.");
+                    Tr.s("لم يتم العثور على نتيجة مطابقة. جرّب صياغة أخرى."));
             resultsList.setVisibility(View.VISIBLE);
             if (result.closestTitleSuggestion != null) {
                 suggestionNote.setVisibility(View.VISIBLE);
-                suggestionNote.setText("هل تقصد: " + result.closestTitleSuggestion + "؟");
+                suggestionNote.setText(Tr.s("هل تقصد: ") + result.closestTitleSuggestion + "؟");
                 suggestionNote.setTag(result.closestTitleSuggestion);
             }
             setResults(new ArrayList<>());
@@ -521,10 +521,10 @@ public class MainActivity extends AppCompatActivity {
         resultsList.setVisibility(View.VISIBLE);
         if (result.items.size() == 1) {
             showNote(R.drawable.ic_check, R.color.accent_green,
-                    "تم العثور على البروتوكول الصحيح المطابق لبحثك.");
+                    Tr.s("تم العثور على البروتوكول الصحيح المطابق لبحثك."));
         } else {
             showNote(R.drawable.ic_alert, R.color.accent_green,
-                    "يوجد أكثر من بروتوكول بنفس درجة التطابق، حدد الحالة بدقة أكبر.");
+                    Tr.s("يوجد أكثر من بروتوكول بنفس درجة التطابق، حدد الحالة بدقة أكبر."));
         }
         setResults(result.items);
     }

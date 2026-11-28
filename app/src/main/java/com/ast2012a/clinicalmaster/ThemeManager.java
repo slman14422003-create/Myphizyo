@@ -36,9 +36,9 @@ public class ThemeManager {
 
     public static String labelFor(String mode) {
         switch (mode) {
-            case MODE_LIGHT: return "نهاري";
-            case MODE_DARK: return "ليلي";
-            default: return "حسب الجهاز";
+            case MODE_LIGHT: return Tr.s("نهاري");
+            case MODE_DARK: return Tr.s("ليلي");
+            default: return Tr.s("حسب الجهاز");
         }
     }
 

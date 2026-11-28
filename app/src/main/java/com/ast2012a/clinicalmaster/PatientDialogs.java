@@ -91,7 +91,7 @@ public final class PatientDialogs {
     public static void pickPatient(final Activity activity, String title, final PatientResult result) {
         final List<Patient> patients = PatientManager.loadPatients(activity);
         if (patients.isEmpty()) {
-            Toast.makeText(activity, "أضف مريضًا أولًا من شاشة المرضى.", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, Tr.s("أضف مريضًا أولًا من شاشة المرضى."), Toast.LENGTH_LONG).show();
             return;
         }
         String[] names = new String[patients.size()];
@@ -172,7 +172,7 @@ public final class PatientDialogs {
         }
 
         View view = LayoutInflater.from(activity).inflate(R.layout.dialog_session, null);
-        ((TextView) view.findViewById(R.id.dlg_title)).setText(editing ? "تعديل الجلسة" : "تسجيل جلسة");
+        ((TextView) view.findViewById(R.id.dlg_title)).setText(editing ? Tr.s("تعديل الجلسة") : Tr.s("تسجيل جلسة"));
 
         final TextView dateView = view.findViewById(R.id.dlg_date);
         final long[] when = {session.date};
@@ -208,7 +208,7 @@ public final class PatientDialogs {
             int painBefore = parsePain(painBeforeField);
             int painAfter = parsePain(painAfterField);
             if (painBefore == -2 || painAfter == -2) {
-                Toast.makeText(activity, "شدة الألم يجب أن تكون بين 0 و10.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Tr.s("شدة الألم يجب أن تكون بين 0 و10."), Toast.LENGTH_SHORT).show();
                 return;
             }
             session.date = when[0];
@@ -256,7 +256,7 @@ public final class PatientDialogs {
 
         final EditText search = new EditText(activity);
         search.setBackgroundResource(R.drawable.bg_input_field);
-        search.setHint("ابحث أو اكتب اسم بروتوكول...");
+        search.setHint(Tr.s("ابحث أو اكتب اسم بروتوكول..."));
         search.setHintTextColor(activity.getColor(R.color.text_tertiary));
         search.setTextColor(activity.getColor(R.color.text_primary));
         search.setTextSize(15f);
@@ -305,8 +305,8 @@ public final class PatientDialogs {
                 if (shown == 0) {
                     TextView empty = new TextView(activity);
                     empty.setText(q.isEmpty()
-                            ? "لا توجد حالات محفوظة بعد."
-                            : "لا توجد نتائج مطابقة. اضغط «اعتماد النص» لاستخدام ما كتبته كما هو.");
+                            ? Tr.s("لا توجد حالات محفوظة بعد.")
+                            : Tr.s("لا توجد نتائج مطابقة. اضغط «اعتماد النص» لاستخدام ما كتبته كما هو."));
                     empty.setTextColor(activity.getColor(R.color.text_secondary));
                     empty.setTextSize(14f);
                     empty.setLineSpacing(0f, 1.25f);
@@ -336,15 +336,15 @@ public final class PatientDialogs {
         render.run();
 
         ClaudeDialog builder = new ClaudeDialog(activity)
-                .setTitle("اختيار البروتوكول")
+                .setTitle(Tr.s("اختيار البروتوكول"))
                 .setView(root)
-                .setPositiveButton("اعتماد النص", (d, w) -> {
+                .setPositiveButton(Tr.s("اعتماد النص"), (d, w) -> {
                     String typed = search.getText() == null ? "" : search.getText().toString().trim();
                     if (!typed.isEmpty()) result.onText(typed);
                 })
-                .setNegativeButton("إلغاء", null);
+                .setNegativeButton(Tr.s("إلغاء"), null);
         if (!currentTrim.isEmpty()) {
-            builder.setNeutralButton("إزالة الاختيار", (d, w) -> result.onText(""));
+            builder.setNeutralButton(Tr.s("إزالة الاختيار"), (d, w) -> result.onText(""));
         }
         ref[0] = builder.show();
 
@@ -409,7 +409,7 @@ public final class PatientDialogs {
         TextView hint = view.findViewById(R.id.dlg_balance_hint);
         double balance = patient.balance();
         if (balance > 0.004) {
-            hint.setText("المتبقي على المريض: " + Fmt.money(balance, currency));
+            hint.setText(Tr.s("المتبقي على المريض: ") + Fmt.money(balance, currency));
             hint.setVisibility(View.VISIBLE);
         }
 
@@ -430,7 +430,7 @@ public final class PatientDialogs {
         view.findViewById(R.id.dlg_save).setOnClickListener(v -> {
             double amount = parseNumber(amountField);
             if (amount <= 0) {
-                Toast.makeText(activity, "أدخل مبلغًا أكبر من صفر.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, Tr.s("أدخل مبلغًا أكبر من صفر."), Toast.LENGTH_SHORT).show();
                 return;
             }
             Patient.Payment payment = Patient.Payment.create();

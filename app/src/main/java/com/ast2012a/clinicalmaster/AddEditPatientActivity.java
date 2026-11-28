@@ -59,7 +59,7 @@ public class AddEditPatientActivity extends AppCompatActivity {
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
         ((TextView) findViewById(R.id.toolbar_title)).setText(
-                editingId != null ? "تعديل بيانات المريض" : "مريض جديد");
+                editingId != null ? Tr.s("تعديل بيانات المريض") : Tr.s("مريض جديد"));
 
         fieldName = findViewById(R.id.field_name);
         fieldPhone = findViewById(R.id.field_phone);
@@ -135,7 +135,7 @@ public class AddEditPatientActivity extends AppCompatActivity {
             sessionTimeText.setTextColor(getColor(R.color.text_primary));
             sessionTimeClear.setVisibility(View.VISIBLE);
         } else {
-            sessionTimeText.setText("اختر الوقت");
+            sessionTimeText.setText(Tr.s("اختر الوقت"));
             sessionTimeText.setTextColor(getColor(R.color.text_tertiary));
             sessionTimeClear.setVisibility(View.GONE);
         }
@@ -147,7 +147,7 @@ public class AddEditPatientActivity extends AppCompatActivity {
                 .setTimeFormat(TimeFormat.CLOCK_12H)
                 .setHour(initial / 60)
                 .setMinute(initial % 60)
-                .setTitleText("وقت الجلسة")
+                .setTitleText(Tr.s("وقت الجلسة"))
                 .build();
         picker.addOnPositiveButtonClickListener(v -> {
             sessionTimeMin = picker.getHour() * 60 + picker.getMinute();
@@ -191,13 +191,13 @@ public class AddEditPatientActivity extends AppCompatActivity {
     private void save() {
         String name = textOf(fieldName);
         if (name.isEmpty()) {
-            fieldName.setError("الاسم مطلوب");
+            fieldName.setError(Tr.s("الاسم مطلوب"));
             fieldName.requestFocus();
             return;
         }
         int age = (int) Math.round(numberOf(fieldAge));
         if (age < 0 || age > 120) {
-            fieldAge.setError("عمر غير صحيح");
+            fieldAge.setError(Tr.s("عمر غير صحيح"));
             fieldAge.requestFocus();
             return;
         }
@@ -224,10 +224,10 @@ public class AddEditPatientActivity extends AppCompatActivity {
 
         if (editingId != null) {
             PatientManager.updatePatient(this, p);
-            Toast.makeText(this, "تم حفظ التعديلات.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("تم حفظ التعديلات."), Toast.LENGTH_SHORT).show();
         } else {
             PatientManager.addPatient(this, p);
-            Toast.makeText(this, "تمت إضافة المريض.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("تمت إضافة المريض."), Toast.LENGTH_SHORT).show();
         }
         finish();
     }

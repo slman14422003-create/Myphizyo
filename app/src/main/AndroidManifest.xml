@@ -3,10 +3,14 @@
 
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
+        android:requestLegacyExternalStorage="true"
         android:name=".ClinicalMasterApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
@@ -25,6 +29,7 @@
             </intent-filter>
         </activity>
 
+        <activity android:name=".RestoreActivity" android:exported="false" />
         <activity android:name=".OnboardingActivity" android:exported="false" />
 
         <activity android:name=".UnlockActivity" android:exported="false" android:excludeFromRecents="true" />

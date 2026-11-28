@@ -36,10 +36,30 @@ final class BackupManager {
                 if (f.isFile()) addFile(zip, DATA + name, f);
             }
             for (LocalFile lf : LocalFileStore.list(ctx)) {
-                addFile(zip, LIB + lf.name, LocalFileStore.file(ctx, lf.name));
+                if (!LocalFileStore.isLink(LocalFileStore.file(ctx, lf.name))) addFile(zip, LIB + lf.name, LocalFileStore.file(ctx, lf.name));
             }
             zip.finish();
         }
+    }
+
+    static boolean exportData(Context ctx, File target) throws IOException {
+        File tmp = new File(target.getPath() + ".tmp");
+        int count = 0;
+        try (ZipOutputStream zip = new ZipOutputStream(new java.io.FileOutputStream(tmp))) {
+            zip.putNextEntry(new ZipEntry(MARKER));
+            zip.write(1);
+            zip.closeEntry();
+            for (String name : dataFiles()) {
+                File f = new File(ctx.getFilesDir(), name);
+                if (f.isFile()) {
+                    addFile(zip, DATA + name, f);
+                    count++;
+                }
+            }
+        }
+        if (count > 0 && tmp.renameTo(target)) return true;
+        tmp.delete();
+        return false;
     }
 
     private static void addFile(ZipOutputStream zip, String entry, File f) throws IOException {
@@ -93,7 +113,7 @@ final class BackupManager {
         }
         File lib = LocalFileStore.dir(ctx);
         File[] old = lib.listFiles();
-        if (old != null) for (File f : old) f.delete();
+        if (old != null && stage.list().length > 0) for (File f : old) if (!LocalFileStore.isLink(f)) f.delete();
         File[] staged = stage.listFiles();
         if (staged != null) {
             for (File f : staged) {

@@ -76,5 +76,6 @@ public class ClinicalMasterApp extends Application {
         }
 
         ThemePalette.install(this);
+        AutoBackup.runDaily(this);
     }
 }

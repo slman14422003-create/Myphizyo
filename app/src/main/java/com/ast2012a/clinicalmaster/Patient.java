@@ -330,8 +330,8 @@ public class Patient {
         long nextDay = Fmt.startOfDay(next);
         long days = Math.round((nextDay - today) / 86400000.0);
         String day;
-        if (days == 0) day = "اليوم";
-        else if (days == 1) day = "غدًا";
+        if (days == 0) day = Tr.s("اليوم");
+        else if (days == 1) day = Tr.s("غدًا");
         else day = Fmt.dayDate(next);
         return sessionTimeMin >= 0 ? day + " · " + Fmt.minutesToTime(sessionTimeMin) : day;
     }
@@ -364,7 +364,7 @@ public class Patient {
     }
 
     public String displayName() {
-        return name == null || name.trim().isEmpty() ? "(بدون اسم)" : name.trim();
+        return name == null || name.trim().isEmpty() ? Tr.s("(بدون اسم)") : name.trim();
     }
 
     private static double round2(double v) {

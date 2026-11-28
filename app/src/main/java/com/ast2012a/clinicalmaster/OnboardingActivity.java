@@ -74,6 +74,10 @@ public class OnboardingActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        if (!getSharedPreferences("restore_prefs", MODE_PRIVATE).getBoolean("offered", false)) {
+            getSharedPreferences("restore_prefs", MODE_PRIVATE).edit().putBoolean("offered", true).commit();
+            getWindow().getDecorView().post(() -> startActivity(new Intent(this, RestoreActivity.class)));
+        }
         setContentView(R.layout.activity_onboarding);
         if (getIntent().getBooleanExtra(EXTRA_TERMS_ONLY, false)) order = ORDER_TERMS_ONLY;
         agreed = Ownership.isAccepted(this);
@@ -478,9 +482,9 @@ public class OnboardingActivity extends AppCompatActivity {
         add(col, text(R.string.ob_lang_title, 26, R.color.text_primary, true, false), 0);
         add(col, text(R.string.ob_lang_sub, 14, R.color.text_secondary, false, false), 10);
         String current = LocaleManager.get(this);
-        final String[] codes = {LocaleManager.LANG_SYSTEM, LocaleManager.LANG_AR, LocaleManager.LANG_EN};
-        final int[] titles = {R.string.ui_language_system, R.string.ui_language_arabic, R.string.ui_language_english};
-        final int[] descs = {R.string.ui_language_system_desc, R.string.ui_language_arabic_desc, R.string.ui_language_english_desc};
+        final String[] codes = {LocaleManager.LANG_SYSTEM, LocaleManager.LANG_AR, LocaleManager.LANG_EN, LocaleManager.LANG_FA, LocaleManager.LANG_TR};
+        final int[] titles = {R.string.ui_language_system, R.string.ui_language_arabic, R.string.ui_language_english, R.string.ui_language_persian, R.string.ui_language_turkish};
+        final int[] descs = {R.string.ui_language_system_desc, R.string.ui_language_arabic_desc, R.string.ui_language_english_desc, R.string.ui_language_persian, R.string.ui_language_turkish};
         for (int i = 0; i < codes.length; i++) {
             final String code = codes[i];
             boolean selected = code.equals(current);

@@ -286,7 +286,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         try {
             pickLauncher.launch(new String[]{"application/pdf"});
         } catch (ActivityNotFoundException e) {
-            showError("تعذّر اختيار الملف", "لا يوجد تطبيق على جهازك لاختيار الملفات.");
+            showError(Tr.s("تعذّر اختيار الملف"), Tr.s("لا يوجد تطبيق على جهازك لاختيار الملفات."));
         }
     }
 
@@ -366,11 +366,11 @@ public class PdfViewerActivity extends AppCompatActivity {
         View content = LayoutInflater.from(this).inflate(R.layout.popup_pdf_more_menu, null);
 
         TextView modeLabel = content.findViewById(R.id.txt_pdf_night_pages);
-        if (modeLabel != null) modeLabel.setText("وضع الصفحة: " + modeName(pageMode) + " (اضغط للتغيير)");
+        if (modeLabel != null) modeLabel.setText(Tr.s("وضع الصفحة: ") + modeName(pageMode) + Tr.s(" (اضغط للتغيير)"));
         TextView bmLabel = content.findViewById(R.id.txt_pdf_bookmark);
         if (bmLabel != null && pageCount > 0) {
             bmLabel.setText(bookmarks.contains(currentPageIndex())
-                    ? "إزالة الإشارة المرجعية من هذه الصفحة" : "إضافة إشارة مرجعية لهذه الصفحة");
+                    ? Tr.s("إزالة الإشارة المرجعية من هذه الصفحة") : Tr.s("إضافة إشارة مرجعية لهذه الصفحة"));
         }
 
         int widthPx = Ui.dp(this, 264);
@@ -407,9 +407,9 @@ public class PdfViewerActivity extends AppCompatActivity {
     }
 
     private static String modeName(int mode) {
-        if (mode == MODE_NIGHT) return "ليلي";
-        if (mode == MODE_SEPIA) return "دافئ";
-        return "عادي";
+        if (mode == MODE_NIGHT) return Tr.s("ليلي");
+        if (mode == MODE_SEPIA) return Tr.s("دافئ");
+        return Tr.s("عادي");
     }
 
     /** عادي ← ليلي ← دافئ (لون ورق مريح للعين) ثم يعود، ويُحفظ اختيار المستخدم. */
@@ -418,7 +418,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         nightPagesUserOverride = true;
         prefs.edit().putInt("page_mode", pageMode).apply();
         applyPaper();
-        Toast.makeText(this, "وضع الصفحة: " + modeName(pageMode), Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, Tr.s("وضع الصفحة: ") + modeName(pageMode), Toast.LENGTH_SHORT).show();
     }
 
     private void bindMoreMenuRow(View root, PopupWindow popup, int rowId, Runnable action) {
@@ -432,7 +432,7 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     private void openExternally() {
         if (currentFile == null || !currentFile.exists()) {
-            Toast.makeText(this, "لا يوجد ملف مفتوح.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("لا يوجد ملف مفتوح."), Toast.LENGTH_SHORT).show();
             return;
         }
         try {
@@ -442,16 +442,16 @@ public class PdfViewerActivity extends AppCompatActivity {
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
         } catch (ActivityNotFoundException e) {
-            Toast.makeText(this, "لا يوجد تطبيق آخر لفتح ملفات PDF.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Tr.s("لا يوجد تطبيق آخر لفتح ملفات PDF."), Toast.LENGTH_LONG).show();
         } catch (Exception e) {
-            Toast.makeText(this, "تعذّر فتح الملف بتطبيق آخر.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("تعذّر فتح الملف بتطبيق آخر."), Toast.LENGTH_SHORT).show();
         }
     }
 
     // ------------------------------------------------------------------ تحميل الملف
 
     private void importAndLoad(Uri uri) {
-        showLoading("جارٍ تجهيز الملف...");
+        showLoading(Tr.s("جارٍ تجهيز الملف..."));
         loadExecutor.execute(() -> {
             try {
                 String name = queryDisplayName(uri);
@@ -465,14 +465,14 @@ public class PdfViewerActivity extends AppCompatActivity {
                 File dest = new File(dir, "imported_" + System.currentTimeMillis() + ".pdf");
                 try (InputStream in = getContentResolver().openInputStream(uri);
                      OutputStream out = new FileOutputStream(dest)) {
-                    if (in == null) throw new IOException("تعذّر قراءة الملف المختار.");
+                    if (in == null) throw new IOException(Tr.s("تعذّر قراءة الملف المختار."));
                     byte[] buf = new byte[16 * 1024];
                     int n;
                     while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
                 }
                 runOnUiThread(() -> loadFile(dest, name, null));
             } catch (Exception e) {
-                runOnUiThread(() -> showError("تعذّر فتح الملف", errorText(e)));
+                runOnUiThread(() -> showError(Tr.s("تعذّر فتح الملف"), errorText(e)));
             }
         });
     }
@@ -498,7 +498,7 @@ public class PdfViewerActivity extends AppCompatActivity {
     }
 
     private void loadFile(File file, String title, String password) {
-        showLoading("جارٍ فتح الملف...");
+        showLoading(Tr.s("جارٍ فتح الملف..."));
         titleView.setText(title);
         subtitleView.setVisibility(View.GONE);
         loadExecutor.execute(() -> {
@@ -508,7 +508,7 @@ public class PdfViewerActivity extends AppCompatActivity {
                 pfd = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY);
                 r = newRenderer(pfd, password);
                 int n = r.getPageCount();
-                if (n <= 0) throw new IOException("الملف لا يحتوي على أي صفحات.");
+                if (n <= 0) throw new IOException(Tr.s("الملف لا يحتوي على أي صفحات."));
                 // نسبة ارتفاع/عرض كل صفحة مسبقًا حتى لا تقفز المواضع أثناء الرسم
                 float[] rt = new float[n];
                 for (int i = 0; i < n; i++) {
@@ -527,13 +527,13 @@ public class PdfViewerActivity extends AppCompatActivity {
                 final boolean wrong = password != null;
                 runOnUiThread(() -> {
                     if (Build.VERSION.SDK_INT >= 35) askPassword(file, title, wrong);
-                    else showError("الملف محمي بكلمة مرور",
-                            "لا يمكن عرض ملفات PDF المحمية بكلمة مرور على هذا الإصدار من أندرويد.");
+                    else showError(Tr.s("الملف محمي بكلمة مرور"),
+                            Tr.s("لا يمكن عرض ملفات PDF المحمية بكلمة مرور على هذا الإصدار من أندرويد."));
                 });
             } catch (Throwable t) {
                 closeQuietly(r, pfd);
-                runOnUiThread(() -> showError("تعذّر عرض الملف",
-                        "الملف تالف أو ليس PDF صالحًا.\n" + errorText(t)));
+                runOnUiThread(() -> showError(Tr.s("تعذّر عرض الملف"),
+                        Tr.s("الملف تالف أو ليس PDF صالحًا.\n") + errorText(t)));
             }
         });
     }
@@ -592,7 +592,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         view.setBookmarks(bookmarks, Ui.attr(this, R.attr.cmPrimary));
         updateZoomButtonsState();
 
-        subtitleView.setText(BidiText.fix(rt.length == 1 ? "صفحة واحدة" : rt.length + " صفحة"));
+        subtitleView.setText(BidiText.fix(rt.length == 1 ? Tr.s("صفحة واحدة") : rt.length + Tr.s(" صفحة")));
         subtitleView.setVisibility(View.VISIBLE);
         loadingBox.setVisibility(View.GONE);
         emptyBox.setVisibility(View.GONE);
@@ -602,7 +602,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         final int resume = prefs.getInt("pg_" + docKey, 0);
         if (resume > 0 && resume < pageCount) {
             view.scrollToPage(resume);
-            Toast.makeText(this, "تم الاستئناف من الصفحة " + (resume + 1), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("تم الاستئناف من الصفحة ") + (resume + 1), Toast.LENGTH_SHORT).show();
         }
         updateIndicator();
         chromeVisible = true;
@@ -743,9 +743,9 @@ public class PdfViewerActivity extends AppCompatActivity {
         input.setHint("1 - " + total);
 
         new ClaudeDialog(this)
-                .setTitle("الانتقال إلى صفحة")
+                .setTitle(Tr.s("الانتقال إلى صفحة"))
                 .setView(input)
-                .setPositiveButton("انتقال", (dialog, which) -> {
+                .setPositiveButton(Tr.s("انتقال"), (dialog, which) -> {
                     String s = input.getText() == null ? "" : input.getText().toString().trim();
                     try {
                         int p = Math.max(1, Math.min(total, Integer.parseInt(s)));
@@ -755,7 +755,7 @@ public class PdfViewerActivity extends AppCompatActivity {
                     } catch (NumberFormatException ignored) {
                     }
                 })
-                .setNegativeButton("إلغاء", null)
+                .setNegativeButton(Tr.s("إلغاء"), null)
                 .show();
     }
 
@@ -764,7 +764,7 @@ public class PdfViewerActivity extends AppCompatActivity {
     /** يفتح منتقي حفظ النظام (Storage Access Framework) ليختار المستخدم مكان واسم الحفظ بنفسه. */
     private void saveCurrentFileCopy() {
         if (currentFile == null || !currentFile.exists()) {
-            Toast.makeText(this, "لا يوجد ملف مفتوح لحفظه.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("لا يوجد ملف مفتوح لحفظه."), Toast.LENGTH_SHORT).show();
             return;
         }
         pendingSaveSource = currentFile;
@@ -775,7 +775,7 @@ public class PdfViewerActivity extends AppCompatActivity {
             createDocumentLauncher.launch(suggested);
         } catch (Exception e) {
             pendingSaveSource = null;
-            Toast.makeText(this, "تعذّر فتح نافذة الحفظ.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("تعذّر فتح نافذة الحفظ."), Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -786,13 +786,13 @@ public class PdfViewerActivity extends AppCompatActivity {
         loadExecutor.execute(() -> {
             try (InputStream in = new FileInputStream(src);
                  OutputStream out = getContentResolver().openOutputStream(destination)) {
-                if (out == null) throw new IOException("تعذّر فتح الوجهة للكتابة.");
+                if (out == null) throw new IOException(Tr.s("تعذّر فتح الوجهة للكتابة."));
                 byte[] buf = new byte[16 * 1024];
                 int n;
                 while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
-                runOnUiThread(() -> Toast.makeText(this, "تم حفظ الملف بنجاح.", Toast.LENGTH_SHORT).show());
+                runOnUiThread(() -> Toast.makeText(this, Tr.s("تم حفظ الملف بنجاح."), Toast.LENGTH_SHORT).show());
             } catch (Exception e) {
-                runOnUiThread(() -> Toast.makeText(this, "تعذّر حفظ الملف: " + errorText(e), Toast.LENGTH_LONG).show());
+                runOnUiThread(() -> Toast.makeText(this, Tr.s("تعذّر حفظ الملف: ") + errorText(e), Toast.LENGTH_LONG).show());
             }
         });
     }
@@ -818,7 +818,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         ((TextView) emptyBox.findViewById(R.id.empty_title)).setText(title);
         ((TextView) emptyBox.findViewById(R.id.empty_body)).setText(body);
         TextView action = emptyBox.findViewById(R.id.empty_action);
-        action.setText("اختيار ملف آخر");
+        action.setText(Tr.s("اختيار ملف آخر"));
         action.setOnClickListener(v -> launchPicker());
         applyChrome();
     }
@@ -837,7 +837,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         } catch (Exception ignored) {
         }
         String path = uri.getLastPathSegment();
-        return path != null ? path : "ملف PDF";
+        return path != null ? path : Tr.s("ملف PDF");
     }
 
     private void releaseRenderer() {
@@ -989,16 +989,16 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     private void toggleBookmark() {
         if (pageCount == 0) {
-            Toast.makeText(this, "افتح ملف PDF أولًا.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("افتح ملف PDF أولًا."), Toast.LENGTH_SHORT).show();
             return;
         }
         int page = currentPageIndex();
         if (bookmarks.contains(page)) {
             bookmarks.remove(page);
-            Toast.makeText(this, "أُزيلت الإشارة المرجعية من الصفحة " + (page + 1), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("أُزيلت الإشارة المرجعية من الصفحة ") + (page + 1), Toast.LENGTH_SHORT).show();
         } else {
             bookmarks.add(page);
-            Toast.makeText(this, "تمت إضافة إشارة مرجعية للصفحة " + (page + 1), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("تمت إضافة إشارة مرجعية للصفحة ") + (page + 1), Toast.LENGTH_SHORT).show();
         }
         saveBookmarks();
         if (view != null) view.setBookmarks(bookmarks, Ui.attr(this, R.attr.cmPrimary));
@@ -1006,25 +1006,25 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     private void showBookmarksDialog() {
         if (pageCount == 0) {
-            Toast.makeText(this, "افتح ملف PDF أولًا.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("افتح ملف PDF أولًا."), Toast.LENGTH_SHORT).show();
             return;
         }
         if (bookmarks.isEmpty()) {
-            Toast.makeText(this, "لا توجد إشارات مرجعية في هذا الملف بعد.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, Tr.s("لا توجد إشارات مرجعية في هذا الملف بعد."), Toast.LENGTH_LONG).show();
             return;
         }
         final List<Integer> pagesList = new ArrayList<>(bookmarks);
         String[] labels = new String[pagesList.size()];
-        for (int i = 0; i < labels.length; i++) labels[i] = "الصفحة " + (pagesList.get(i) + 1);
+        for (int i = 0; i < labels.length; i++) labels[i] = Tr.s("الصفحة ") + (pagesList.get(i) + 1);
         new ClaudeDialog(this)
-                .setTitle("الإشارات المرجعية")
+                .setTitle(Tr.s("الإشارات المرجعية"))
                 .setItems(labels, (d, which) -> {
                     int p = pagesList.get(which);
                     if (readAloud != null) readAloud.onUserJump();
                     view.scrollToPage(p);
                     updateIndicator();
                 })
-                .setNegativeButton("إغلاق", null)
+                .setNegativeButton(Tr.s("إغلاق"), null)
                 .show();
     }
 
@@ -1032,7 +1032,7 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     private void showSearchBar() {
         if (pageCount == 0 || currentFile == null) {
-            Toast.makeText(this, "افتح ملف PDF أولًا.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("افتح ملف PDF أولًا."), Toast.LENGTH_SHORT).show();
             return;
         }
         chromeVisible = true;
@@ -1070,7 +1070,7 @@ public class PdfViewerActivity extends AppCompatActivity {
     private void startSearch(String raw) {
         final String q = raw == null ? "" : raw.trim();
         if (q.length() < 2) {
-            Toast.makeText(this, "اكتب كلمتين أو حرفين على الأقل للبحث.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, Tr.s("اكتب كلمتين أو حرفين على الأقل للبحث."), Toast.LENGTH_SHORT).show();
             return;
         }
         if (currentFile == null) return;
@@ -1107,9 +1107,9 @@ public class PdfViewerActivity extends AppCompatActivity {
                         runOnUiThread(() -> {
                             if (my != searchToken.get() || isFinishing() || isDestroyed()) return;
                             if (hits.isEmpty()) {
-                                searchCount.setText("لا نتائج");
+                                searchCount.setText(Tr.s("لا نتائج"));
                                 Toast.makeText(PdfViewerActivity.this,
-                                        "لم يُعثر على «" + q + "». الملفات الممسوحة ضوئيًا (صور) لا يمكن البحث فيها.",
+                                        Tr.s("لم يُعثر على «") + q + Tr.s("». الملفات الممسوحة ضوئيًا (صور) لا يمكن البحث فيها."),
                                         Toast.LENGTH_LONG).show();
                             } else {
                                 updateSearchCount(true);
@@ -1122,7 +1122,7 @@ public class PdfViewerActivity extends AppCompatActivity {
                         runOnUiThread(() -> {
                             if (my != searchToken.get() || isFinishing() || isDestroyed()) return;
                             searchCount.setText("");
-                            Toast.makeText(PdfViewerActivity.this, "تعذّر البحث: " + message, Toast.LENGTH_LONG).show();
+                            Toast.makeText(PdfViewerActivity.this, Tr.s("تعذّر البحث: ") + message, Toast.LENGTH_LONG).show();
                         });
                     }
                 }));

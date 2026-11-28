@@ -36,7 +36,7 @@ public class DataManager {
     // كاش بسيط بالذاكرة يُحدَّث فقط عند فعلي تغيير (إضافة/تعديل/حذف/مسح)،
     // فبيقرأ القرص مرة واحدة فقط ثم يُعاد استخدامه.
     private static List<CaseItem> customCasesCache;
-    private static boolean userGuideEnglish;
+    private static String userGuideLang;
 
     static final String CUSTOM_FILE = "custom_cases.json";
 
@@ -48,11 +48,11 @@ public class DataManager {
     public static List<JSONObject> loadUserGuide(Context ctx) {
         String lang = ctx.getResources().getConfiguration().getLocales().get(0).getLanguage();
         boolean english = !"ar".equals(lang);
-        if (userGuideCache != null && userGuideEnglish == english) return userGuideCache;
+        if (userGuideCache != null && lang.equals(userGuideLang)) return userGuideCache;
         userGuideCache = new ArrayList<>();
-        userGuideEnglish = english;
+        userGuideLang = lang;
         try {
-            String json = readAsset(ctx, english ? "user_guide_en.json" : "user_guide.json");
+            String json = readAsset(ctx, java.util.Locale.getDefault().getLanguage().equals("tr") ? "user_guide_tr.json" : java.util.Locale.getDefault().getLanguage().equals("fa") ? "user_guide_fa.json" : english ? "user_guide_en.json" : "user_guide.json");
             JSONArray arr = new JSONArray(json);
             for (int i = 0; i < arr.length(); i++) {
                 userGuideCache.add(arr.getJSONObject(i));

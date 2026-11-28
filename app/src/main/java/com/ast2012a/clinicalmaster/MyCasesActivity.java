@@ -58,14 +58,14 @@ public class MyCasesActivity extends AppCompatActivity implements CaseRowAdapter
         headerSubtitle = findViewById(R.id.header_subtitle);
         searchField = findViewById(R.id.search_field);
 
-        searchField.setHint("ابحث في حالاتك");
+        searchField.setHint(Tr.s("ابحث في حالاتك"));
 
         ((android.widget.ImageView) emptyBox.findViewById(R.id.empty_icon)).setImageResource(R.drawable.ic_folder);
-        ((TextView) emptyBox.findViewById(R.id.empty_title)).setText("لا توجد حالات مخصصة بعد");
+        ((TextView) emptyBox.findViewById(R.id.empty_title)).setText(Tr.s("لا توجد حالات مخصصة بعد"));
         ((TextView) emptyBox.findViewById(R.id.empty_body)).setText(
-                "أضف بروتوكولك الخاص لأي حالة، وسيظهر هنا وفي نتائج البحث الرئيسية.");
+                Tr.s("أضف بروتوكولك الخاص لأي حالة، وسيظهر هنا وفي نتائج البحث الرئيسية."));
         TextView emptyAction = emptyBox.findViewById(R.id.empty_action);
-        emptyAction.setText("إضافة حالة");
+        emptyAction.setText(Tr.s("إضافة حالة"));
         emptyAction.setOnClickListener(v -> openAddCase());
         fab.setOnClickListener(v -> openAddCase());
 
@@ -109,7 +109,7 @@ public class MyCasesActivity extends AppCompatActivity implements CaseRowAdapter
         if (empty) {
             headerSubtitle.setVisibility(View.GONE);
         } else {
-            headerSubtitle.setText(all.size() == 1 ? "حالة واحدة" : all.size() + " حالة");
+            headerSubtitle.setText(all.size() == 1 ? Tr.s("حالة واحدة") : all.size() + Tr.s(" حالة"));
             headerSubtitle.setVisibility(View.VISIBLE);
         }
         applyFilter(true);
@@ -160,13 +160,13 @@ public class MyCasesActivity extends AppCompatActivity implements CaseRowAdapter
     @Override
     public void onDelete(final CaseItem item) {
         new ClaudeDialog(this)
-                .setTitle("تأكيد")
-                .setMessage("هل تريد حذف \"" + item.title + "\" نهائيًا؟")
-                .setPositiveButton("حذف", (dialog, which) -> {
+                .setTitle(Tr.s("تأكيد"))
+                .setMessage(Tr.s("هل تريد حذف \"") + item.title + Tr.s("\" نهائيًا؟"))
+                .setPositiveButton(Tr.s("حذف"), (dialog, which) -> {
                     DataManager.deleteCustomCase(this, item.id);
                     reload();
                 })
-                .setNegativeButton("إلغاء", null)
+                .setNegativeButton(Tr.s("إلغاء"), null)
                 .show();
     }
 

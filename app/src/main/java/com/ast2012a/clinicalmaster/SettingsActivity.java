@@ -135,9 +135,9 @@ public class SettingsActivity extends AppCompatActivity {
 
     private void showLanguageDialog() {
         final String current = LocaleManager.get(this);
-        final String[] codes = {LocaleManager.LANG_AR, LocaleManager.LANG_EN, LocaleManager.LANG_SYSTEM};
-        final int[] titles = {R.string.ui_language_arabic, R.string.ui_language_english, R.string.ui_language_system};
-        final int[] descs = {R.string.ui_language_arabic_desc, R.string.ui_language_english_desc, R.string.ui_language_system_desc};
+        final String[] codes = {LocaleManager.LANG_AR, LocaleManager.LANG_EN, LocaleManager.LANG_FA, LocaleManager.LANG_TR, LocaleManager.LANG_SYSTEM};
+        final int[] titles = {R.string.ui_language_arabic, R.string.ui_language_english, R.string.ui_language_persian, R.string.ui_language_turkish, R.string.ui_language_system};
+        final int[] descs = {R.string.ui_language_arabic_desc, R.string.ui_language_english_desc, R.string.ui_language_persian, R.string.ui_language_turkish, R.string.ui_language_system_desc};
         final android.app.Dialog[] holder = new android.app.Dialog[1];
 
         android.widget.LinearLayout list = new android.widget.LinearLayout(this);
@@ -277,7 +277,7 @@ public class SettingsActivity extends AppCompatActivity {
             if (modes[i].equals(current)) checked = i;
         }
         new ClaudeDialog(this)
-                .setTitle("المظهر")
+                .setTitle(Tr.s("المظهر"))
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();
                     if (!modes[which].equals(current)) {
@@ -286,7 +286,7 @@ public class SettingsActivity extends AppCompatActivity {
                         ThemeManager.setMode(this, modes[which]);
                     }
                 })
-                .setNegativeButton("إلغاء", null)
+                .setNegativeButton(Tr.s("إلغاء"), null)
                 .show();
     }
 
@@ -320,13 +320,13 @@ public class SettingsActivity extends AppCompatActivity {
 
     private void confirmClearAll() {
         new ClaudeDialog(this)
-                .setTitle("مسح كل الحالات المخصصة")
-                .setMessage("سيتم حذف كل الحالات المخصصة نهائيًا. متأكد؟")
-                .setPositiveButton("مسح الكل", (dialog, which) -> {
+                .setTitle(Tr.s("مسح كل الحالات المخصصة"))
+                .setMessage(Tr.s("سيتم حذف كل الحالات المخصصة نهائيًا. متأكد؟"))
+                .setPositiveButton(Tr.s("مسح الكل"), (dialog, which) -> {
                     DataManager.clearAllCustomCases(this);
-                    Toast.makeText(this, "تم مسح كل الحالات المخصصة.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, Tr.s("تم مسح كل الحالات المخصصة."), Toast.LENGTH_SHORT).show();
                 })
-                .setNegativeButton("إلغاء", null)
+                .setNegativeButton(Tr.s("إلغاء"), null)
                 .show();
     }
 
