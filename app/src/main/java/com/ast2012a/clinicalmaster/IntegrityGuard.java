@@ -28,8 +28,8 @@ import java.util.Locale;
  *   - the app is debuggable
  *   - the app runs inside a clone or virtual container (wrong package, process, data or code path)
  *
- * Soft signals (a single toast, never blocking): an unusual installer, or hooking/debugger markers.
- * The installer check is soft because APKs from GitHub Actions are installed from a file.
+ * Soft signal (a single toast, never blocking): hooking/debugger markers. The installer name is not
+ * checked because sideloaded APKs come from many different installers.
  *
  * What this CANNOT prevent: someone who patches the smali/dex to delete these checks and re-signs
  * (they then fail the certificate check only if the patched code still runs it, which they removed),
@@ -162,8 +162,9 @@ public final class IntegrityGuard {
     // ------------------------------------------------------------------ soft checks
 
     private static int runSoftChecks(Context c) {
-        String installer = installerOf(c);
-        if (!IntegrityRules.isExpectedInstaller(installer)) return 1;
+        // The installer is deliberately not checked: APKs are sideloaded from browsers, file managers,
+        // chat apps and GitHub, so the installer name says nothing about authenticity (the signing
+        // certificate check above is what protects the build) and the warning only confused users.
         if (hasHookingMarkers()) return 2;
         return 0;
     }

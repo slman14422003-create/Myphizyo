@@ -28,8 +28,13 @@ public final class ThemePalette {
         return 0;
     }
 
+    /** Bumped on every palette change; screens built with an older value recreate when they come back. */
+    private static int version = 0;
+    private static final java.util.WeakHashMap<Activity, Integer> BUILT_WITH = new java.util.WeakHashMap<>();
+
     public static void set(Context c, int i) {
         c.getSharedPreferences("settings_prefs", Context.MODE_PRIVATE).edit().putString("palette", IDS[i]).apply();
+        version++;
     }
 
     public static int nameRes(int i) { return NAMES[i]; }
@@ -47,6 +52,7 @@ public final class ThemePalette {
     public static void apply(Activity a) {
         if (a instanceof SplashActivity) return;
         a.getTheme().applyStyle(STYLES[index(a)], true);
+        BUILT_WITH.put(a, version);
     }
 
     public static void install(Application app) {
@@ -56,7 +62,10 @@ public final class ThemePalette {
                 if (Build.VERSION.SDK_INT < 29) apply(a);
             }
             @Override public void onActivityStarted(Activity a) { }
-            @Override public void onActivityResumed(Activity a) { }
+            @Override public void onActivityResumed(Activity a) {
+                Integer built = BUILT_WITH.get(a);
+                if (built != null && built != version && !a.isFinishing()) a.recreate();
+            }
             @Override public void onActivityPaused(Activity a) { }
             @Override public void onActivityStopped(Activity a) { }
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }

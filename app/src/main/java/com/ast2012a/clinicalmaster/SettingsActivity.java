@@ -281,8 +281,9 @@ public class SettingsActivity extends AppCompatActivity {
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();
                     if (!modes[which].equals(current)) {
+                        // AppCompat recreates every open screen itself when the mode changes;
+                        // a second recreate() here made the switch run twice and look slow.
                         ThemeManager.setMode(this, modes[which]);
-                        recreate();
                     }
                 })
                 .setNegativeButton("إلغاء", null)
