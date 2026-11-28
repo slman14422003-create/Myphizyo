@@ -74,7 +74,8 @@ public class OnboardingActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        if (!getSharedPreferences("restore_prefs", MODE_PRIVATE).getBoolean("offered", false)) {
+        if (!getIntent().getBooleanExtra(EXTRA_TERMS_ONLY, false)
+                && !getSharedPreferences("restore_prefs", MODE_PRIVATE).getBoolean("offered", false)) {
             getSharedPreferences("restore_prefs", MODE_PRIVATE).edit().putBoolean("offered", true).commit();
             getWindow().getDecorView().post(() -> startActivity(new Intent(this, RestoreActivity.class)));
         }
