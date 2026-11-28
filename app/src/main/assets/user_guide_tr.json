@@ -1,0 +1,236 @@
+[
+  {
+    "icon": "smartphone",
+    "title": "My Phizyo nedir?",
+    "body": "Fizyoterapistler ve öğrenciler için bir uygulama; her şeyi tek yerde toplar: vaka ve protokol kütüphaneniz, eksiksiz tedavi programları, seansları ve mali hesabıyla hasta dosyaları, randevu programı, dosya kütüphaneniz ve PDF okuyucu. Her şey yalnızca cihazınızda saklanır ve internet olmadan çalışır."
+  },
+  {
+    "icon": "info",
+    "title": "Ana ekran",
+    "bullets": [
+      "Üstte bir karşılama ve tarih. Dosyalar simgesi Dosyalarım’ı, çark simgesi Ayarlar’ı açar.",
+      "Hasta kartı bugünkü ve yaklaşan hastaları saatleriyle gösterir; Hastalar ekranını açmak için dokunun (henüz hasta yoksa dokunmak Hasta ekle’yi açar).",
+      "Hızlı erişim (iki sütunlu ızgara): Hastalar, Program, Vakalarım, Tedavi programları, Favoriler ve PDF okuyucu. Hiç hasta ve vaka yokken bu rehberi açan “Buradan başlayın” kartı görünür ve ilk eklemenizden sonra kaybolur.",
+      "Alttaki arama kutusu vakalarınızda arama yapar, + düğmesi yeni bir vaka veya tedavi programı ekler.",
+      "Önceki aramalar, ilk aramanızdan sonra otomatik olarak hızlı kısayollar olarak görünür."
+    ]
+  },
+  {
+    "icon": "check",
+    "title": "Hızlı başlangıç (ilk gün)",
+    "bullets": [
+      "1) Ayarlar’dan dili ve temayı seçin (açık/koyu/cihazı izle).",
+      "2) + düğmesine, sonra Yeni vaka’ya dokunun ve sık kullandığınız ilk vakayı veya protokolü ekleyin.",
+      "3) + düğmesine, sonra Tam fizyoterapi tedavi programı’na dokunarak eksiksiz bir plan ekleyin.",
+      "4) Hastalar’dan bir hasta ekleyin ve seans günlerini ile saatini belirleyin.",
+      "5) Bugünkü seansları hatırlatması için Ayarlar’dan sabah hatırlatıcısını açın.",
+      "6) Önemli verilerinizi girdikten sonra yedek alın."
+    ]
+  },
+  {
+    "icon": "book",
+    "title": "Vakalar ve protokoller",
+    "body": "Vaka, kendi yazdığınız klinik bir dosyadır (örneğin: bel ağrısı, donuk omuz). Uygulama hazır vaka içermez; eklediğiniz her şey hemen aranabilir olur.",
+    "bullets": [
+      "Vaka ekleme: + sonra Yeni vaka. Zorunlu alanlar: başlık, anahtar kelimeler, klinik açıklama.",
+      "Anahtar kelimeler aramanın sırrıdır: daha sonra arayabileceğiniz her şeyi (yaygın ad, bilimsel ad, belirti) virgülle ayırarak yazın.",
+      "İsteğe bağlı bölümler: sınıflandırma, bölge, evre ve şiddet, değerlendirme, hedefler, tedavi yöntemleri, doz ve seans sayısı, ev egzersizleri, kontrendikasyonlar ve alarm belirtileri, ilerleme ölçütleri ve pratik bir ipucu.",
+      "Boş bölümler vaka gösterilirken gizlenir; bu yüzden yalnızca önemli olanı yazın.",
+      "Vakanın içinde: favoriler için ★, metin olarak paylaşma, düzenleme, silme ve vakayı gerçek bir seansa bağlamak için Hasta için seans kaydet.",
+      "Vakalarım eklediğiniz her şeyi listeler; Favoriler hızlı ihtiyaç duyduğunuz vakaları toplar."
+    ]
+  },
+  {
+    "icon": "zap",
+    "title": "Arama",
+    "bullets": [
+      "Ana arama kutusuna başlıktan, anahtar kelimelerden veya belirtilerden herhangi bir kelime yazın.",
+      "Yanlış yazarsanız uygulama en yakın başlığı önerir (“Bunu mu demek istediniz…?”); ona dokunun.",
+      "Birden çok sonuç eşit derecede eşleşirse daha kesin bir kelime yazın.",
+      "Sabit arama önerisi yoktur: tek öneriler kendi önceki aramalarınızdır.",
+      "Sonuç bulunamazsa vakanın anahtar kelimelerini kontrol edin ve vaka ekranından düzenleyin."
+    ]
+  },
+  {
+    "icon": "clipboard",
+    "title": "Tedavi programları",
+    "body": "Program, referans olarak kullanılan veya hastayla paylaşılan eksiksiz bir fizyoterapi planıdır.",
+    "bullets": [
+      "Program ekleme: + sonra Tam fizyoterapi tedavi programı, ya da Tedavi programları ekranından.",
+      "Yalnızca program başlığı zorunludur. Gerisi isteğe bağlıdır: tanı, hedef grup, bölge, hafta cinsinden süre, haftalık seans sayısı, aşamalar, önerilen egzersizler, ekipman, sonuç ölçütleri, takip, güvenlik ve notlar.",
+      "Aşamalar için bir aşama şablonuna dokunun, sonra ayrıntıları tamamlayın.",
+      "Program ekranından düzenleyebilir, silebilir, paylaşabilir veya bir hastaya atayabilirsiniz.",
+      "Hasta dosyasında Plan sekmesini, sonra mevcut bir programı eklemek için Program bağla’yı açın; bağlı bir programı kaldırmak için uzun basın (programın kendisi silinmez)."
+    ]
+  },
+  {
+    "icon": "folder",
+    "title": "Hastalar",
+    "body": "Her hastanın dört sekmeli ayrı bir dosyası vardır: Genel bakış, Seanslar, Plan ve Mali durum.",
+    "bullets": [
+      "Hasta ekleme: Hastalar ekranında Hasta ekle’ye dokunun. Ad soyad zorunludur; telefon, yaş, cinsiyet, tanı, varsayılan seans ücreti ve notlar isteğe bağlıdır.",
+      "Haftalık program: hastanın seans günlerini ve saatini seçin; sonraki randevu otomatik hesaplanır ve program ile sabah hatırlatıcısında gösterilir.",
+      "Arama ve sıralama: ada, telefona veya tanıya göre arayın; en yeni, ad, en yüksek borç veya en yakın randevuya göre sıralayın.",
+      "Ara, mesaj ve WhatsApp düğmeleri hasta dosyasındadır. WhatsApp için numarayı +9627XXXXXXXX gibi uluslararası biçimde yazın.",
+      "Hasta özetini paylaş, seanslar, hesap ve sonraki randevuyu içeren bir metin özeti gönderir.",
+      "Hasta silmek, onayınızdan sonra tüm seansları ve ödemeleriyle birlikte dosyasını kalıcı olarak siler."
+    ]
+  },
+  {
+    "icon": "pulse",
+    "title": "Seanslar ve ağrı takibi",
+    "bullets": [
+      "Seanslar sekmesinde bir seans kaydetmek için + Seans’a dokunun: kullanılan protokol veya vaka, dakika cinsinden süre, seans ücreti, seans öncesi ve sonrası ağrı (0–10) ve notlar.",
+      "Uygulama seanslar boyunca bir ağrı eğilimi grafiği çizer ve Genel bakış’ta ortalama ağrı azalmasını hesaplar.",
+      "Seanslar aylık bir takvimde görünür; seanslarını görmek için bir güne dokunun.",
+      "Herhangi bir seansı satırındaki sil düğmesiyle silebilirsiniz; hesap otomatik olarak düzeltilir.",
+      "Seanslarda kullanılan protokoller Plan sekmesinde hastanın geçmişi olarak görünür."
+    ]
+  },
+  {
+    "icon": "lock",
+    "title": "Mali durum",
+    "bullets": [
+      "Her seans ücreti hastanın toplamına eklenir (varsayılan seans ücreti veya kaydederken yazdığınız tutar).",
+      "Mali durum sekmesinde ödenen tutarı isteğe bağlı bir notla kaydetmek için + Ödeme’ye dokunun.",
+      "Uygulama şunları gösterir: toplam seans tutarı, ödenen, kalan veya hasta fazla ödediyse alacak.",
+      "Tüm hastaların toplam borcu Hastalar ekranının üstünde gösterilir.",
+      "Para birimi simgesi: Hastalar ekranı menüsünden Para birimi simgesini değiştir’i seçin (örneğin $).",
+      "Bir ödemeyi silmek kalan tutarı hemen yeniden hesaplar."
+    ]
+  },
+  {
+    "icon": "clipboard",
+    "title": "Hasta raporu ve ödeme makbuzu (PDF)",
+    "bullets": [
+      "Bir hasta dosyasında menüye (⋮), sonra Hasta raporu (PDF)’ye dokunarak profesyonel bir rapor oluşturun: hasta bilgileri, seans öncesi/sonrası ağrı grafiği, seans kaydı ve hesap; logo ve mülkiyet bildirimiyle.",
+      "Mali durum sekmesinde her ödemenin bir Makbuz düğmesi vardır: makbuz numarası, tutar, kalan bakiye ve imza satırı olan tek sayfalık bir makbuz oluşturur.",
+      "Dosya yalnızca cihazınızda (internet olmadan) oluşturulur, ardından paylaşım menüsü açılır; WhatsApp veya e-postayla gönderebilir, kaydedebilir ya da yazdırabilirsiniz.",
+      "Rapor uygulama dilini izler ve tutarlar Hastalar ekranında ayarlanan para birimi simgesini kullanır.",
+      "Ağrı grafiği, öncesi ve sonrası ağrı kaydı olan en az iki seans gerektirir."
+    ]
+  },
+  {
+    "icon": "globe",
+    "title": "Program ve randevular",
+    "bullets": [
+      "Program ekranı haftanın seanslarını gün ve saat ızgarasında gösterir; hasta dosyasını açmak için bir kutuya dokunun.",
+      "Seanslar her hastanın haftalık programından otomatik gelir; ayrıca özel bir randevu belirleyebilir, değiştirebilir veya silebilirsiniz.",
+      "Seans durumu: yaklaşan, tamamlandı (kaydedildiyse) veya kaydedilmedi (kayıt yapılmadan saati geçti).",
+      "Takvime ekle, randevuyu cihazınızın takvim uygulamasına taşır.",
+      "Programı ve randevusu olmayan hasta Randevusuz bölümünde görünür."
+    ]
+  },
+  {
+    "icon": "help",
+    "title": "PDF okuyucu",
+    "body": "Herhangi bir PDF’yi ana ekrandaki PDF okuyucu’dan, Dosyalarım’dan veya başka bir uygulamadan PDF açarken My Phizyo’yu seçerek açın.",
+    "bullets": [
+      "Yakınlaştırma: iki parmakla (parmaklarınızı izler), çift dokunuşla veya + ve - düğmeleriyle. Tek parmakla her yöne sürükleyin.",
+      "Kenardaki hızlı kaydırma tutamacı ve alttaki gezinme çubuğu sayfalar arasında atlar; ya da Daha fazla, sonra Sayfaya git’i kullanın.",
+      "Sayfaya tek dokunuş, rahat okuma için çubukları gizler.",
+      "Dosya içinde vurgulu sonuçlarla arama yapın; taranmış dosyalarda (görüntü) arama yapılamaz.",
+      "Sesli okuma, okunan cümle vurgulanarak yapılır; sayfalar otomatik ilerler.",
+      "Sayfa yer imleri; uygulama her dosyada okuduğunuz son sayfayı hatırlar.",
+      "Sayfa modu: normal, gece veya sıcak.",
+      "Cihaza kopya kaydedin ve Başka uygulamada aç.",
+      "Parola korumalı dosyalar Android 15 ve üzerinde parola ister."
+    ]
+  },
+  {
+    "icon": "folder",
+    "title": "Dosyalarım",
+    "bullets": [
+      "Dosyalar kopyalanmaz, bağlanır; tüm dosyalara erişim izni gerekir.",
+      "Yalnızca telefon belleğindeki dosyalar desteklenir.",
+      "Orijinal dosya taşınır veya silinirse listeden kaybolur."
+    ]
+  },
+  {
+    "icon": "refresh",
+    "title": "Yedekleme ve geri yükleme",
+    "bullets": [
+      "Uygulamayı her açtığınızda günlük yedek alınır ve son 7 yedek saklanır (dosya erişimiyle Documents/Myphizyo içinde).",
+      "Ayarlar’dan zip yedek de dışa aktarabilirsiniz.",
+      "Geri yükleme mevcut verilerin yerine geçer. Bağlı dosyalar dahil değildir."
+    ]
+  },
+  {
+    "icon": "sliders",
+    "title": "Ayarlar",
+    "bullets": [
+      "Dil: Arapça, İngilizce, Farsça veya Türkçe; hemen uygulanır.",
+      "Görünüm: açık, koyu veya cihazı izle.",
+      "Bildirimler: bugünkü seanslar için sabah hatırlatıcısı (bildirim izni ister).",
+      "Hareketi azalt: geçişleri ve animasyonları kapatır.",
+      "Güvenlik: parmak iziniz veya cihaz PIN’iniz ile uygulama kilidi ve ekran görüntülerini engelleme.",
+      "Tüm özel vakaları sil: yalnızca vakalarınızı siler, hastalara dokunmaz.",
+      "Uygulama renkleri: Kiremit, Okyanus, Zümrüt, Mor, Gül, Grafit veya Cihaz renkleri (Android 12+); tüm ekranlara anında uygulanır. Ayrıca Kullanım kılavuzu, Gizlilik politikası, Hakkında ve sürüm."
+    ]
+  },
+  {
+    "icon": "check",
+    "title": "Bildirimler ve hatırlatıcılar",
+    "bullets": [
+      "Ayarlar, sonra Bildirimler: uyarıları açın (Android 13+ bildirim izni ister).",
+      "Günlük uyarı sayısı: bir, iki veya üç kez; her biri seçtiğiniz saatte.",
+      "Her seanstan 15, 30 veya 60 dakika önce uyarı (saati belirlenmiş seanslar için).",
+      "Uyarı günlerini ve sessiz saatleri seçin (bu saatlerde uyarı gelmez).",
+      "Hatırlatıcı türleri için ayrı anahtarlar: bugünkü seanslar, geciken ödemeler, iki haftadır seansı olmayan hastalar.",
+      "Kesin alarmlara izin verilmezse uyarılar birkaç dakika geç gelebilir; sistem ayarlarını açmak için satıra dokunun.",
+      "Uyarılar yeniden başlatma veya saat ya da saat dilimi değişikliğinden sonra otomatik olarak yeniden kurulur."
+    ]
+  },
+  {
+    "icon": "shield",
+    "title": "Güvenlik ve gizlilik",
+    "bullets": [
+      "Tüm veriler yalnızca cihazınızdadır; uygulama internet izni istemez ve hiçbir sunucuya veri göndermez.",
+      "Uygulama kilidi: etkinleştirildiğinde her açılışta ve uygulama kısa süre arka planda kaldıktan sonra kilidi açmanız gerekir.",
+      "Ekran görüntüsünü engelle: ekran yakalamayı önler ve son uygulamalar listesinde uygulama içeriğini gizler.",
+      "Yedek dosyasını kimseyle paylaşmayın; hastalarınızın verilerini içerir.",
+      "Uygulama kilidinin çalışması için cihazınızda ekran kilidi olduğundan emin olun."
+    ]
+  },
+  {
+    "icon": "alert",
+    "title": "Sık karşılaşılan durumlar",
+    "bullets": [
+      "Yeni hasta: Hastalar > Hasta ekle > seans günlerini ve saatini belirleyin > her seanstan sonra + Seans’a dokunup öncesi ve sonrası ağrıyı kaydedin.",
+      "Hasta bir tutar ödedi: hasta dosyası > Mali durum > + Ödeme.",
+      "Hastaya yazılı plan vermek istiyorsunuz: bir tedavi programı oluşturun > Paylaş.",
+      "Sık kullandığınız bir protokol: vaka olarak ekleyin ve favorilere alın; Favoriler’de görünür.",
+      "Telefon değiştirdiniz: yedek dosyasını taşıyın > Dosyadan geri yükle.",
+      "Hatırlatıcılar gelmiyor: Ayarlar’dan açın, bildirim izninin verildiğinden ve pil tasarrufunun uygulamayı kısıtlamadığından emin olun.",
+      "Bir hasta programda görünmüyor: haftalık bir gün veya özel bir randevu belirlediğinizden emin olun."
+    ]
+  },
+  {
+    "icon": "trash",
+    "title": "Silme ve uyarılar",
+    "warning": true,
+    "bullets": [
+      "Hasta, vaka, program, seans veya ödeme silmek geri alınamaz.",
+      "Uygulamayı kaldırmak veya verilerini sistem ayarlarından temizlemek her şeyi siler; önce yedek alın.",
+      "Yazdığınız içerik yalnızca yardımcı bir referanstır; tedavi kararı yetkili terapistin sorumluluğundadır."
+    ]
+  },
+  {
+    "icon": "shield",
+    "title": "Şartlar ve mülkiyet koruması",
+    "bullets": [
+      "İlk açılışta son adımdan önce “Şartlar ve koşullar” adımı görünür; onay kutusunu işaretlemeden devam edemez veya atlayamazsınız.",
+      "Tam şartları istediğiniz zaman Ayarlar > Şartlar ve koşullar’da okuyabilirsiniz. Şartlar metni değişirse yeniden kabul etmeniz istenir.",
+      "Uygulamadan paylaştığınız her metin (vaka, tedavi programı, hasta dosyası veya seçili metin) mülkiyet satırıyla biter.",
+      "Açılışta uygulama, geliştirici tarafından imzalanmış resmi sürüm olduğunu denetler. “Resmi olmayan kopya” ekranı görünürse resmi sürümü geliştiriciden edinin veya WhatsApp’tan iletişime geçin."
+    ]
+  },
+  {
+    "icon": "phone",
+    "title": "Geliştiriciyle iletişim",
+    "tip": true,
+    "bullets": [
+      "Her türlü soru veya geri bildirim için uygulama geliştiricisine WhatsApp’tan ulaşın: 0932934273 (Gizlilik politikasında numaraya doğrudan dokunabilirsiniz)."
+    ]
+  }
+]
