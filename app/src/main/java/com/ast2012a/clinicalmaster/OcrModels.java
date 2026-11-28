@@ -16,6 +16,8 @@ final class OcrModels {
 
     private static final String BASE = "https://huggingface.co/lm-kit/tessdata-best/resolve/75169ec3b1830a3e7e80cfa25bd88c5c2dfb4cf4/";
 
+    private static final String MIRROR = "https://hf-mirror.com/lm-kit/tessdata-best/resolve/75169ec3b1830a3e7e80cfa25bd88c5c2dfb4cf4/";
+
     private static final String[] LANGS = {"ara", "fas", "tur", "eng"};
     private static final String[] SHA = {
             "ab9d157d8e38ca00e7e39c7d5363a5239e053f5b0dbdb3167dde9d8124335896",
@@ -35,6 +37,7 @@ final class OcrModels {
     private static volatile Listener listener;
     private static volatile boolean running;
     private static volatile boolean cancel;
+    private static volatile HttpURLConnection active;
     private static volatile long done;
     private static volatile Error error = Error.NONE;
 
@@ -81,6 +84,16 @@ final class OcrModels {
 
     static void cancel() {
         cancel = true;
+        final HttpURLConnection c = active;
+        if (c != null) {
+            new Thread(() -> {
+                try {
+                    c.disconnect();
+                } catch (Throwable ignored) {
+                }
+            }, "ocr-cancel").start();
+        }
+        changed();
     }
 
     static void delete(Context c) {
@@ -122,7 +135,7 @@ final class OcrModels {
                 File target = new File(dir, LANGS[i] + ".traineddata");
                 if (!target.isFile()) {
                     File part = new File(dir, LANGS[i] + ".part");
-                    fetch(BASE + LANGS[i] + ".traineddata", part, base);
+                    download(LANGS[i], part, base);
                     if (cancel) break;
                     if (!SHA[i].equals(PdfDocs.sha256(part))) {
                         if (!part.delete()) part.deleteOnExit();
@@ -143,10 +156,32 @@ final class OcrModels {
         }
     }
 
+    private static void download(String lang, File part, long base) throws IOException {
+        String[] bases = {BASE, BASE, MIRROR, MIRROR};
+        IOException last = null;
+        for (int attempt = 0; attempt < bases.length && !cancel; attempt++) {
+            try {
+                fetch(bases[attempt] + lang + ".traineddata", part, base);
+                return;
+            } catch (IOException e) {
+                last = e;
+                try {
+                    Thread.sleep(1500);
+                } catch (InterruptedException ie) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        }
+        if (last != null && !cancel) throw last;
+    }
+
     private static void fetch(String url, File part, long base) throws IOException {
         long have = part.isFile() ? part.length() : 0;
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
+        active = con;
         try {
+            if (cancel) throw new IOException("cancelled");
             con.setConnectTimeout(15000);
             con.setReadTimeout(30000);
             con.setRequestProperty("Accept-Encoding", "identity");
@@ -157,6 +192,8 @@ final class OcrModels {
             boolean append = code == 206;
             if (!append) have = 0;
             long last = 0;
+            long length = con.getContentLengthLong();
+            long start = have;
             try (InputStream in = con.getInputStream(); OutputStream out = new FileOutputStream(part, append)) {
                 byte[] buf = new byte[32 * 1024];
                 int n;
@@ -171,7 +208,9 @@ final class OcrModels {
                     }
                 }
             }
+            if (!cancel && length >= 0 && have - start != length) throw new IOException("truncated");
         } finally {
+            if (active == con) active = null;
             con.disconnect();
         }
     }

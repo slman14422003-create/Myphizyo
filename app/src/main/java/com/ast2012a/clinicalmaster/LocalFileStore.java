@@ -90,22 +90,52 @@ final class LocalFileStore {
 
     static String importUri(Context ctx, Uri uri, String wantedName) throws IOException {
         File source = sourceFile(uri);
-        if (source == null || !source.isFile()) throw new IOException("no path");
-        String name = uniqueName(ctx, wantedName != null ? wantedName : source.getName());
-        try {
-            android.system.Os.symlink(source.getAbsolutePath(), file(ctx, name).getAbsolutePath());
-        } catch (android.system.ErrnoException e) {
-            throw new IOException(e);
+        String wanted = wantedName != null ? wantedName : (source != null ? source.getName() : displayName(ctx, uri));
+        String name = uniqueName(ctx, wanted);
+        if (source != null && source.isFile()) {
+            try {
+                android.system.Os.symlink(source.getAbsolutePath(), file(ctx, name).getAbsolutePath());
+                return name;
+            } catch (android.system.ErrnoException ignored) {
+            }
         }
+        copyIn(ctx, uri, name);
         return name;
+    }
+
+    private static void copyIn(Context ctx, Uri uri, String name) throws IOException {
+        File target = file(ctx, name);
+        File tmp = new File(target.getPath() + ".tmp");
+        try (InputStream in = ctx.getContentResolver().openInputStream(uri);
+             OutputStream out = new FileOutputStream(tmp)) {
+            if (in == null) throw new IOException("no stream");
+            byte[] buf = new byte[64 * 1024];
+            int n;
+            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            out.flush();
+        } catch (IOException | RuntimeException e) {
+            if (tmp.exists() && !tmp.delete()) tmp.deleteOnExit();
+            throw e instanceof IOException ? (IOException) e : new IOException(e);
+        }
+        if (!tmp.renameTo(target)) {
+            if (tmp.exists() && !tmp.delete()) tmp.deleteOnExit();
+            throw new IOException("rename");
+        }
     }
 
     private static File sourceFile(Uri uri) {
         try {
             String id = DocumentsContract.getDocumentId(uri);
             if (id.startsWith("raw:")) return new File(id.substring(4));
-            if ("com.android.externalstorage.documents".equals(uri.getAuthority()) && id.startsWith("primary:")) {
-                return new File(android.os.Environment.getExternalStorageDirectory(), id.substring(8));
+            if ("com.android.externalstorage.documents".equals(uri.getAuthority())) {
+                int colon = id.indexOf(':');
+                if (colon <= 0) return null;
+                String volume = id.substring(0, colon);
+                String path = id.substring(colon + 1);
+                if (volume.equals("primary")) {
+                    return new File(android.os.Environment.getExternalStorageDirectory(), path);
+                }
+                return new File("/storage/" + volume, path);
             }
         } catch (Exception ignored) {
         }
