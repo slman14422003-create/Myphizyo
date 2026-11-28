@@ -447,14 +447,16 @@ public class MainActivity extends AppCompatActivity {
      *    معيّن - تشخيص، أهداف، مراحل، تمارين، احتياطات).
      */
     private void showAddChooser() {
-        String[] options = {Tr.s("حالة جديدة (بروتوكول جهاز)"), Tr.s("برنامج علاج فيزيائي كامل")};
+        String[] options = {Tr.s("حالة جديدة (بروتوكول جهاز)"), Tr.s("برنامج علاج فيزيائي كامل"), Tr.s("إضافة مريض")};
         new ClaudeDialog(this)
                 .setTitle(Tr.s("ماذا تريد أن تضيف؟"))
-                .setItemIcons(R.drawable.ic_folder, R.drawable.ic_clipboard)
+                .setItemIcons(R.drawable.ic_folder, R.drawable.ic_clipboard, R.drawable.ic_user_plus)
                 .setItems(options, (dialog, which) -> {
                     Intent i = which == 0
                             ? new Intent(this, AddEditCaseActivity.class)
-                            : new Intent(this, AddEditTreatmentProgramActivity.class);
+                            : which == 1
+                            ? new Intent(this, AddEditTreatmentProgramActivity.class)
+                            : new Intent(this, AddEditPatientActivity.class);
                     startActivity(i);
                     Motion.forward(this);
                 })
