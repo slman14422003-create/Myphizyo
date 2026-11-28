@@ -145,7 +145,7 @@
         <item name="android:foreground">?attr/selectableItemBackground</item>
         <item name="android:paddingStart">12dp</item>
         <item name="android:paddingEnd">12dp</item>
-        <item name="android:textColor">@color/primary_cyan_dark</item>
+        <item name="android:textColor">?attr/cmPrimaryDark</item>
         <item name="android:textSize">13sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textDirection">rtl</item>
@@ -182,7 +182,7 @@
         <item name="boxCornerRadiusBottomStart">@dimen/radius_medium</item>
         <item name="boxCornerRadiusTopEnd">@dimen/radius_medium</item>
         <item name="boxCornerRadiusTopStart">@dimen/radius_medium</item>
-        <item name="boxStrokeColor">@color/primary_cyan</item>
+        <item name="boxStrokeColor">?attr/cmPrimary</item>
         <item name="hintTextColor">@color/text_tertiary</item>
     </style>
 </resources>

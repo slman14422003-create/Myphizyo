@@ -41,6 +41,6 @@
 
     <string name="about_title">عن التطبيق</string>
     <string name="about_version">الإصدار %1$s</string>
-    <string name="about_message">My Phizyo\nالإصدار %1$s\n\nنسخة محلية بالكامل: كل بياناتك وملفاتك محفوظة على جهازك فقط، ولا يوجد أي اتصال بالإنترنت.</string>
+    <string name="about_message">My Phizyo\nالإصدار %1$s\n\nنسخة محلية بالكامل: كل بياناتك وملفاتك محفوظة على جهازك فقط، ولا يوجد أي اتصال بالإنترنت.\n\n© جميع الحقوق محفوظة - PT Slman</string>
     <string name="ui_ok">حسنًا</string>
 </resources>

@@ -198,4 +198,15 @@
     <string name="lock_need_screen_lock">فعّل قفل الشاشة (رمز أو بصمة) على جهازك أولًا.</string>
     <string name="secure_setting_title">منع لقطات الشاشة</string>
     <string name="secure_setting_sub">يمنع التصوير ويخفي محتوى التطبيق في التطبيقات الأخيرة</string>
+    <string name="ui_color_theme">ألوان التطبيق</string>
+    <string name="pal_terracotta">تيراكوتا</string>
+    <string name="pal_ocean">محيطي</string>
+    <string name="pal_emerald">زمردي</string>
+    <string name="pal_violet">بنفسجي</string>
+    <string name="pal_rose">وردي</string>
+    <string name="pal_graphite">رمادي</string>
+    <string name="pal_device">ألوان الجهاز</string>
+    <string name="ui_color_theme_pick">اختر لون التطبيق</string>
+    <string name="ui_start_here">ابدأ من هنا</string>
+    <string name="ui_start_here_sub">تعرّف على التطبيق خطوة بخطوة في دليل الاستخدام</string>
 </resources>

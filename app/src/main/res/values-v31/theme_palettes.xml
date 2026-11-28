@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Pal.Device" parent="Pal.Terracotta">
+        <item name="cmAccent">@android:color/system_accent1_600</item>
+        <item name="cmPrimary">@android:color/system_accent1_600</item>
+        <item name="cmPrimaryDark">@android:color/system_accent1_700</item>
+        <item name="cmPrimaryLight">@android:color/system_accent1_400</item>
+        <item name="cmPrimarySoft">@android:color/system_accent1_50</item>
+        <item name="cmPrimaryContainer">@android:color/system_accent1_100</item>
+        <item name="cmOnPrimaryContainer">@android:color/system_accent1_900</item>
+        <item name="cmHighlight">#1F000000</item>
+    </style>
+</resources>

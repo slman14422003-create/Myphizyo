@@ -198,4 +198,15 @@
     <string name="lock_need_screen_lock">Turn on a screen lock (PIN or fingerprint) on your device first.</string>
     <string name="secure_setting_title">Block screenshots</string>
     <string name="secure_setting_sub">Prevents screen capture and hides the app in recent apps</string>
+    <string name="ui_color_theme">App colors</string>
+    <string name="pal_terracotta">Terracotta</string>
+    <string name="pal_ocean">Ocean</string>
+    <string name="pal_emerald">Emerald</string>
+    <string name="pal_violet">Violet</string>
+    <string name="pal_rose">Rose</string>
+    <string name="pal_graphite">Graphite</string>
+    <string name="pal_device">Device colors</string>
+    <string name="ui_color_theme_pick">Choose app colors</string>
+    <string name="ui_start_here">Start here</string>
+    <string name="ui_start_here_sub">Learn the app step by step in the user guide</string>
 </resources>

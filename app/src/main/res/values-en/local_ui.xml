@@ -41,6 +41,6 @@
 
     <string name="about_title">About</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_message">My Phizyo\nVersion %1$s\n\nFully local: all your data and files stay on this device, with no internet connection at all.</string>
+    <string name="about_message">My Phizyo\nVersion %1$s\n\nFully local: all your data and files stay on this device, with no internet connection at all.\n\n© All rights reserved - PT Slman</string>
     <string name="ui_ok">OK</string>
 </resources>

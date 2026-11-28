@@ -1,10 +1,18 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <style name="Theme.ClinicalMaster" parent="Theme.Material3.Light.NoActionBar">
-        <item name="colorPrimary">@color/primary_cyan</item>
-        <item name="colorPrimaryVariant">@color/primary_cyan_dark</item>
+        <item name="cmAccent">@color/claude_orange</item>
+        <item name="cmPrimary">@color/primary_cyan</item>
+        <item name="cmPrimaryDark">@color/primary_cyan_dark</item>
+        <item name="cmPrimaryLight">@color/primary_cyan_light</item>
+        <item name="cmPrimarySoft">@color/primary_soft</item>
+        <item name="cmHighlight">@color/glass_highlight</item>
+        <item name="cmPrimaryContainer">@color/m3_primary_container</item>
+        <item name="cmOnPrimaryContainer">@color/m3_on_primary_container</item>
+        <item name="colorPrimary">?attr/cmPrimary</item>
+        <item name="colorPrimaryVariant">?attr/cmPrimaryDark</item>
         <item name="colorOnPrimary">@color/white</item>
-        <item name="colorPrimaryContainer">@color/m3_primary_container</item>
-        <item name="colorOnPrimaryContainer">@color/m3_on_primary_container</item>
+        <item name="colorPrimaryContainer">?attr/cmPrimaryContainer</item>
+        <item name="colorOnPrimaryContainer">?attr/cmOnPrimaryContainer</item>
         <item name="colorSecondary">@color/accent_violet</item>
         <item name="colorSecondaryVariant">@color/accent_violet_dark</item>
         <item name="colorOnSecondary">@color/white</item>
@@ -51,11 +59,11 @@
         <!-- انتقالات افتراضية سلسة لكل الشاشات (بما فيها زر الرجوع بالنظام)،
              بدل الاعتماد على overridePendingTransition فقط. -->
         <item name="android:windowAnimationStyle">@style/Animation.ClinicalMaster.Activity</item>
-        <item name="android:colorControlHighlight">@color/glass_highlight</item>
-        <item name="colorControlHighlight">@color/glass_highlight</item>
-        <item name="android:colorEdgeEffect" tools:targetApi="lollipop">@color/primary_cyan_light</item>
-        <item name="android:textColorHighlight">@color/m3_primary_container</item>
-        <item name="android:textColorLink">@color/primary_cyan_dark</item>
+        <item name="android:colorControlHighlight">?attr/cmHighlight</item>
+        <item name="colorControlHighlight">?attr/cmHighlight</item>
+        <item name="android:colorEdgeEffect" tools:targetApi="lollipop">?attr/cmPrimaryLight</item>
+        <item name="android:textColorHighlight">?attr/cmPrimaryContainer</item>
+        <item name="android:textColorLink">?attr/cmPrimaryDark</item>
         <item name="android:textCursorDrawable" tools:targetApi="q">@drawable/cursor_brand</item>
     </style>
 
@@ -76,6 +84,14 @@
     <!-- شاشة splash بأسلوب Claude: خلفية بلون خلفية التطبيق (كريمية في النهاري،
          ومقابلها الداكن في values-night/themes.xml). شريطا الحالة والتنقل بنفس اللون. -->
     <style name="Theme.ClinicalMaster.Splash" parent="Theme.Material3.Light.NoActionBar">
+        <item name="cmAccent">@color/claude_orange</item>
+        <item name="cmPrimary">@color/primary_cyan</item>
+        <item name="cmPrimaryDark">@color/primary_cyan_dark</item>
+        <item name="cmPrimaryLight">@color/primary_cyan_light</item>
+        <item name="cmPrimarySoft">@color/primary_soft</item>
+        <item name="cmHighlight">@color/glass_highlight</item>
+        <item name="cmPrimaryContainer">@color/m3_primary_container</item>
+        <item name="cmOnPrimaryContainer">@color/m3_on_primary_container</item>
         <item name="android:windowBackground">@color/bg_deep_1</item>
         <item name="android:statusBarColor">@color/bg_deep_1</item>
         <item name="android:navigationBarColor">@color/bg_deep_1</item>
@@ -138,7 +154,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginBottom">10dp</item>
         <item name="android:gravity">end</item>
-        <item name="android:textColor">@color/primary_cyan_dark</item>
+        <item name="android:textColor">?attr/cmPrimaryDark</item>
         <item name="android:textDirection">rtl</item>
         <item name="android:textSize">12.5sp</item>
         <item name="android:textStyle">bold</item>
