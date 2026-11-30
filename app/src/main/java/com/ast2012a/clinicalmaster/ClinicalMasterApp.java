@@ -20,6 +20,13 @@ public class ClinicalMasterApp extends Application {
         return instance;
     }
 
+    private static void guard(Runnable r) {
+        try {
+            r.run();
+        } catch (Throwable ignored) {
+        }
+    }
+
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(LocaleManager.wrap(base));
@@ -39,23 +46,20 @@ public class ClinicalMasterApp extends Application {
             @Override public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) { }
             @Override public void onActivityDestroyed(android.app.Activity a) { }
         });
-        Motion.install(this);
-
+        // each hook is isolated: a failure in one must not abort the whole launch
+        CrashHandler.install(this);
+        guard(() -> Motion.install(this));
         IntegrityGuard.install(this);
         Ownership.installGate(this);
-        AppLock.install(this);
-        SelectionBar.install(this);
-        CrashHandler.install(this);
-        SafeLoop.install(this);
-        ThemeManager.applySavedTheme(this);
-
-        try {
+        guard(() -> AppLock.install(this));
+        guard(() -> SelectionBar.install(this));
+        guard(() -> SafeLoop.install(this));
+        guard(() -> ThemeManager.applySavedTheme(this));
+        guard(() -> {
             if (IntegrityGuard.isTrusted(this)) SessionReminder.schedule(this);
-        } catch (Throwable ignored) {
-        }
-
-        ThemePalette.install(this);
-        AutoBackup.runDaily(this);
+        });
+        guard(() -> ThemePalette.install(this));
+        guard(() -> AutoBackup.runDaily(this));
         new Thread(() -> {
             try {
                 java.io.File[] old = new java.io.File(getCacheDir(), "backup_share").listFiles();

@@ -50,6 +50,7 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
         }
         try {
             StringWriter sw = new StringWriter();
+            sw.append(summary(thread, ex));
             ex.printStackTrace(new PrintWriter(sw));
             SharedPreferences.Editor editor = appContext
                     .getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
@@ -66,5 +67,38 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
         }
         Process.killProcess(Process.myPid());
         System.exit(10);
+    }
+
+    private static String summary(Thread thread, Throwable ex) {
+        StringBuilder b = new StringBuilder();
+        try {
+            Throwable root = ex;
+            int guard = 0;
+            while (root.getCause() != null && root.getCause() != root && guard++ < 20) root = root.getCause();
+            b.append("ROOT CAUSE: ").append(root.getClass().getName());
+            if (root.getMessage() != null) b.append(": ").append(root.getMessage());
+            b.append('\n');
+            StackTraceElement[] st = root.getStackTrace();
+            int shown = 0;
+            for (int i = 0; st != null && i < st.length && shown < 3; i++) {
+                if (st[i].getClassName().startsWith("com.ast2012a") || shown == 0 && i == st.length - 1) {
+                    b.append("AT: ").append(st[i]).append('\n');
+                    shown++;
+                }
+            }
+            if (shown == 0 && st != null && st.length > 0) b.append("AT: ").append(st[0]).append('\n');
+            b.append("THREAD: ").append(thread == null ? "?" : thread.getName()).append('\n');
+            b.append("DEVICE: ").append(android.os.Build.MANUFACTURER).append(' ').append(android.os.Build.MODEL)
+                    .append(" | Android ").append(android.os.Build.VERSION.RELEASE)
+                    .append(" (API ").append(android.os.Build.VERSION.SDK_INT).append(")\n");
+            b.append("APP: ").append(BuildConfig.APPLICATION_ID).append(' ').append(BuildConfig.VERSION_NAME)
+                    .append(" (").append(BuildConfig.VERSION_CODE).append(")\n");
+            Runtime rt = Runtime.getRuntime();
+            b.append("MEMORY: used ").append((rt.totalMemory() - rt.freeMemory()) >> 20).append("MB / max ")
+                    .append(rt.maxMemory() >> 20).append("MB\n");
+            b.append("----------------------------------------\n");
+        } catch (Throwable ignored) {
+        }
+        return b.toString();
     }
 }

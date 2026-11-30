@@ -35,13 +35,22 @@ import java.util.List;
 final class SelectionBar {
     private SelectionBar() {}
 
+    private static final java.util.Map<Activity, Boolean> ATTACHED = new java.util.WeakHashMap<>();
+
     static void install(Application app) {
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
-            @Override public void onActivityCreated(Activity a, Bundle b) {
-                a.getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener(
-                        (oldFocus, newFocus) -> attachIfNeeded(newFocus));
+            @Override public void onActivityCreated(Activity a, Bundle b) { }
+            @Override public void onActivityStarted(Activity a) {
+                if (ATTACHED.containsKey(a)) return;
+                try {
+                    android.view.View decor = a.getWindow().peekDecorView();
+                    if (decor == null) return;
+                    decor.getViewTreeObserver().addOnGlobalFocusChangeListener(
+                            (oldFocus, newFocus) -> attachIfNeeded(newFocus));
+                    ATTACHED.put(a, Boolean.TRUE);
+                } catch (Throwable ignored) {
+                }
             }
-            @Override public void onActivityStarted(Activity a) { }
             @Override public void onActivityResumed(Activity a) { }
             @Override public void onActivityPaused(Activity a) { }
             @Override public void onActivityStopped(Activity a) { }

@@ -116,6 +116,7 @@ final class AutoBackup {
     static void runDaily(Context c) {
         if (!isEnabled(c)) return;
         Context app = c.getApplicationContext();
+        if (!OnboardingActivity.isDone(app)) return;
         new Thread(() -> {
             try {
                 String day0 = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
@@ -128,9 +129,9 @@ final class AutoBackup {
                 if (target.exists() || !BackupManager.exportData(app, target)) return;
                 List<File> all = in(dir);
                 for (int i = KEEP; i < all.size(); i++) all.get(i).delete();
-            } catch (Exception ignored) {
+            } catch (Throwable ignored) {
             }
-        }).start();
+        }, "auto-backup").start();
     }
 
     private static List<File> in(File dir) {
