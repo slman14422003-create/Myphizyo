@@ -106,3 +106,7 @@
 - SelectionBar: لم يعد يستدعي getDecorView() داخل onActivityCreated (قبل setContentView)؛ يُربط عند onActivityStarted عبر peekDecorView.
 - AutoBackup.runDaily: لا يعمل قبل اكتمال الإعداد الأولي (يخفف حمل أول تشغيل)، ويلتقط Throwable بدل Exception.
 - لم يُبنَ المشروع هنا (لا Android SDK)؛ يلزم assembleRelease واختبار أول تثبيت على الجهاز.
+
+## تحديث: السبب الفعلي لانهيار MainActivity (InflateException)
+- الأثر الكامل: bg_hero_halo.xml يحوي gradient من نوع radial مع startColor="?attr/cmPrimarySoft"؛ عند applyTheme في أندرويد 10/11 يضيع gradientRadius فيرمي XmlPullParserException ويفشل تضخيم الشاشة (يظهر أول مرة فقط بسبب كاش الرسومات).
+- الإصلاح: startColor صار @color/glass_highlight ثابتًا بدون سمة، فلا يُستدعى applyTheme على التدرج الدائري.
