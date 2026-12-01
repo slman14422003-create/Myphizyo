@@ -7,4 +7,5 @@
     <string name="nav_bar_description">ناوبری اصلی</string>
     <string name="nav_state_selected">انتخاب‌شده</string>
     <string name="nav_badge_description">%1$s، جلسات باقی‌مانده امروز: %2$d</string>
+    <string name="nav_action_add">افزودن</string>
 </resources>

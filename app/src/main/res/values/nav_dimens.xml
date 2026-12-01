@@ -16,4 +16,7 @@
     <dimen name="nav_badge_padding">4dp</dimen>
     <dimen name="nav_hide_threshold">16dp</dimen>
     <dimen name="nav_show_threshold">8dp</dimen>
+    <dimen name="nav_action_size">56dp</dimen>
+    <dimen name="nav_action_elevation">12dp</dimen>
+    <dimen name="nav_action_lift">-14dp</dimen>
 </resources>

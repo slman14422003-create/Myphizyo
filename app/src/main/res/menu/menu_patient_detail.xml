@@ -11,6 +11,10 @@
         android:title="@string/rp_menu_report"
         app:showAsAction="never" />
     <item
+        android:id="@+id/action_tools"
+        android:title="@string/pt_tools"
+        app:showAsAction="never" />
+    <item
         android:id="@+id/action_edit_patient"
         android:title="@string/pt_edit_patient"
         app:showAsAction="never" />

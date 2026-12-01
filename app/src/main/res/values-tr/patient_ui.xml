@@ -145,4 +145,5 @@
     <string name="pt_share_schedule">Seans programı: %s</string>
     <string name="pt_share_next">Sıradaki randevu: %s</string>
     <string name="pt_share_chooser">Hasta özetini paylaş</string>
+    <string name="pt_tools">Ek araçlar</string>
 </resources>
