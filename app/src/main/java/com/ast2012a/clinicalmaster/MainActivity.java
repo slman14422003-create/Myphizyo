@@ -408,6 +408,14 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         searchField.clearFocus();
+        if (searchField.getText() == null || searchField.getText().toString().trim().isEmpty()) {
+            emptyHintContainer.animate().cancel();
+            emptyHintContainer.setAlpha(1f);
+            emptyHintContainer.setTranslationY(0f);
+            emptyHintContainer.setVisibility(View.VISIBLE);
+            resultsContainer.setVisibility(View.GONE);
+            BottomNavigator.syncDock(navBar, findViewById(R.id.bottom_dock), false);
+        }
         if (searchField.getText() != null) {
             doSearch(searchField.getText().toString());
         }

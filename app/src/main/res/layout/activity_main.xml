@@ -81,7 +81,7 @@
                 android:paddingStart="@dimen/space_16"
                 android:paddingTop="20dp"
                 android:paddingEnd="@dimen/space_16"
-                android:paddingBottom="96dp">
+                android:paddingBottom="176dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -387,87 +387,88 @@
                 android:paddingStart="14dp"
                 android:paddingTop="@dimen/space_4"
                 android:paddingEnd="14dp"
-                android:paddingBottom="@dimen/space_12" />
+                android:paddingBottom="176dp" />
 
         </LinearLayout>
-    </FrameLayout>
-
-    <LinearLayout
-        android:id="@+id/bottom_dock"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_bottom_dock_modern"
-        android:elevation="0dp"
-        android:orientation="vertical"
-        android:paddingTop="0dp">
 
         <LinearLayout
+            android:id="@+id/bottom_dock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="@dimen/space_12"
-            android:paddingTop="@dimen/space_8"
-            android:paddingEnd="@dimen/space_12"
-            android:paddingBottom="@dimen/space_12">
+            android:layout_gravity="bottom"
+            android:background="@drawable/bg_bottom_dock_modern"
+            android:elevation="0dp"
+            android:orientation="vertical"
+            android:paddingTop="0dp">
 
-            <ImageButton
-                android:id="@+id/fab_add"
-                android:layout_width="52dp"
-                android:layout_height="52dp"
-                android:layout_marginEnd="10dp"
-                android:background="@drawable/bg_add_button"
-                android:contentDescription="@string/ui_add_new_case"
-                android:padding="14dp"
-                android:scaleType="fitCenter"
-                android:src="@drawable/ic_plus"
-                android:tint="@color/text_primary" />
-
-            <FrameLayout
-                android:id="@+id/search_pill"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1">
-
-            <com.google.android.material.textfield.TextInputLayout
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_composer"
-                app:boxBackgroundMode="none"
-                app:endIconMode="clear_text"
-                app:endIconTint="@color/text_tertiary"
-                app:hintEnabled="false"
-                app:startIconDrawable="@drawable/ic_search"
-                app:startIconTint="@color/text_tertiary">
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="@dimen/space_12"
+                android:paddingTop="@dimen/space_8"
+                android:paddingEnd="@dimen/space_12"
+                android:paddingBottom="@dimen/space_12">
 
-                <com.google.android.material.textfield.TextInputEditText
-                    android:id="@+id/search_field"
+                <ImageButton
+                    android:id="@+id/fab_add"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:layout_marginEnd="10dp"
+                    android:background="@drawable/bg_add_button"
+                    android:contentDescription="@string/ui_add_new_case"
+                    android:padding="14dp"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/ic_plus"
+                    android:tint="@color/text_primary" />
+
+                <FrameLayout
+                    android:id="@+id/search_pill"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1">
+
+                <com.google.android.material.textfield.TextInputLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:background="@android:color/transparent"
-                    android:hint="@string/ui_main_search_hint"
-                    android:imeOptions="actionSearch"
-                    android:inputType="text"
-                    android:minHeight="52dp"
-                    android:paddingTop="@dimen/space_12"
-                    android:paddingBottom="@dimen/space_12"
-                    android:textAlignment="viewStart"
-                    android:textColor="@color/text_primary"
-                    android:textColorHint="@color/text_tertiary"
-                    android:textDirection="locale"
-                    android:textSize="15.5sp" />
-            </com.google.android.material.textfield.TextInputLayout>
+                    android:background="@drawable/bg_composer"
+                    app:boxBackgroundMode="none"
+                    app:endIconMode="clear_text"
+                    app:endIconTint="@color/text_tertiary"
+                    app:hintEnabled="false"
+                    app:startIconDrawable="@drawable/ic_search"
+                    app:startIconTint="@color/text_tertiary">
 
-            <View
-                android:id="@+id/search_pill_tap"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:clickable="true"
-                android:contentDescription="@string/ui_main_search_hint"
-                android:focusable="true"
-                android:visibility="gone" />
-            </FrameLayout>
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/search_field"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@android:color/transparent"
+                        android:hint="@string/ui_main_search_hint"
+                        android:imeOptions="actionSearch"
+                        android:inputType="text"
+                        android:minHeight="52dp"
+                        android:paddingTop="@dimen/space_12"
+                        android:paddingBottom="@dimen/space_12"
+                        android:textAlignment="viewStart"
+                        android:textColor="@color/text_primary"
+                        android:textColorHint="@color/text_tertiary"
+                        android:textDirection="locale"
+                        android:textSize="15.5sp" />
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <View
+                    android:id="@+id/search_pill_tap"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:clickable="true"
+                    android:contentDescription="@string/ui_main_search_hint"
+                    android:focusable="true"
+                    android:visibility="gone" />
+                </FrameLayout>
+            </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
+    </FrameLayout>
 
 </LinearLayout>
