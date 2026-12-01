@@ -194,20 +194,11 @@ public class PatientsActivity extends AppCompatActivity {
     }
 
     private void showSortMenu(View anchor) {
-        PopupMenu popup = new PopupMenu(this, anchor);
-        Menu m = popup.getMenu();
-        m.add(0, SORT_NEXT, 0, R.string.pt_sort_next);
-        m.add(0, SORT_RECENT, 1, R.string.pt_sort_recent);
-        m.add(0, SORT_NAME, 2, R.string.pt_sort_name);
-        m.add(0, SORT_DUES, 3, R.string.pt_sort_dues);
-        m.setGroupCheckable(0, true, true);
-        MenuItem current = m.findItem(sortMode);
-        if (current != null) current.setChecked(true);
-        popup.setOnMenuItemClickListener(item -> {
-            setSort(item.getItemId());
-            return true;
-        });
-        popup.show();
+        SortPopup.show(this, anchor,
+                new int[]{SORT_NEXT, SORT_RECENT, SORT_NAME, SORT_DUES},
+                new int[]{R.string.pt_sort_next, R.string.pt_sort_recent, R.string.pt_sort_name, R.string.pt_sort_dues},
+                new int[]{R.drawable.ic_calendar, R.drawable.ic_history, R.drawable.ic_list, R.drawable.ic_alert},
+                sortMode, this::setSort);
     }
 
     @Override

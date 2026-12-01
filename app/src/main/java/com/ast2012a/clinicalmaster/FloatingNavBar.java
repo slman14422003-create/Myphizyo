@@ -106,6 +106,9 @@ public class FloatingNavBar extends FrameLayout {
     private final View capsule;
     private final View indicator;
     private final LinearLayout tabsRow;
+    private final ImageView actionButton;
+    private boolean hasAction;
+    private int actionSlot;
     private final List<Holder> holders = new ArrayList<>();
     private final List<View> followers = new ArrayList<>();
     private final ArgbEvaluator evaluator = new ArgbEvaluator();
@@ -159,6 +162,7 @@ public class FloatingNavBar extends FrameLayout {
         capsule = findViewById(R.id.nav_capsule);
         indicator = findViewById(R.id.nav_indicator);
         tabsRow = findViewById(R.id.nav_tabs);
+        actionButton = findViewById(R.id.nav_action);
 
         sideMargin = getResources().getDimensionPixelSize(R.dimen.nav_margin_side);
         bottomMargin = getResources().getDimensionPixelSize(R.dimen.nav_margin_bottom);
@@ -201,7 +205,6 @@ public class FloatingNavBar extends FrameLayout {
     public void setTabs(@NonNull List<Tab> tabs) {
         cancelSprings();
         holders.clear();
-        tabsRow.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(getContext());
         for (int i = 0; i < tabs.size(); i++) {
             final int index = i;
@@ -225,8 +228,8 @@ public class FloatingNavBar extends FrameLayout {
                 }
             });
             holders.add(h);
-            tabsRow.addView(h.root);
         }
+        rebuildRow();
         if (badgeCounts.length < holders.size()) badgeCounts = Arrays.copyOf(badgeCounts, holders.size());
         selectedIndex = holders.isEmpty() ? 0 : Math.max(0, Math.min(selectedIndex, holders.size() - 1));
         indicator.setVisibility(holders.isEmpty() ? INVISIBLE : VISIBLE);
@@ -235,6 +238,54 @@ public class FloatingNavBar extends FrameLayout {
         geometryReady = false;
         geometryDirty = true;
         requestLayout();
+    }
+
+    private void rebuildRow() {
+        tabsRow.removeAllViews();
+        actionSlot = holders.size() / 2;
+        for (int i = 0; i < holders.size(); i++) {
+            if (hasAction && i == actionSlot) tabsRow.addView(newSpacer());
+            tabsRow.addView(holders.get(i).root);
+        }
+        if (hasAction && actionSlot >= holders.size()) tabsRow.addView(newSpacer());
+    }
+
+    private View newSpacer() {
+        View spacer = new View(getContext());
+        spacer.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+        spacer.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        return spacer;
+    }
+
+    public void setAction(@DrawableRes int iconRes, @NonNull CharSequence description,
+                          @NonNull final OnClickListener onClick) {
+        hasAction = true;
+        actionButton.setImageResource(iconRes);
+        actionButton.setColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN);
+        actionButton.setContentDescription(description);
+        actionButton.setVisibility(VISIBLE);
+        actionButton.setOnClickListener(v -> {
+            v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+            if (Motion.animationsEnabled(getContext())) {
+                v.animate().cancel();
+                v.setRotation(0f);
+                v.animate().rotationBy(90f).setDuration(240L)
+                        .setInterpolator(MotionTokens.ENTER).start();
+            }
+            onClick.onClick(v);
+        });
+        applyActionShadow();
+        rebuildRow();
+        geometryDirty = true;
+        requestLayout();
+    }
+
+    private void applyActionShadow() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            int glow = ColorUtils.setAlphaComponent(accentColor, 150);
+            actionButton.setOutlineAmbientShadowColor(glow);
+            actionButton.setOutlineSpotShadowColor(glow);
+        }
     }
 
     public void setSelectedTab(int index, boolean animated) {
@@ -431,7 +482,9 @@ public class FloatingNavBar extends FrameLayout {
 
     private int slotOf(int index) {
         boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
-        return rtl ? holders.size() - 1 - index : index;
+        int total = holders.size() + (hasAction ? 1 : 0);
+        int slot = hasAction && index >= actionSlot ? index + 1 : index;
+        return rtl ? total - 1 - slot : slot;
     }
 
     private float slotLeft(int index) {
@@ -524,6 +577,7 @@ public class FloatingNavBar extends FrameLayout {
             }
         }
         for (Holder h : holders) h.lastColor = Integer.MIN_VALUE;
+        if (hasAction) applyActionShadow();
         if (geometryReady) applyEdges();
     }
 
@@ -563,7 +617,7 @@ public class FloatingNavBar extends FrameLayout {
                 ? maxWidth
                 : MeasureSpec.getSize(widthMeasureSpec) - getPaddingLeft() - getPaddingRight();
         capsuleWidth = Math.max(0, Math.min(available, maxWidth));
-        int count = Math.max(1, holders.size());
+        int count = Math.max(1, holders.size() + (hasAction ? 1 : 0));
         tabWidth = Math.max(0, (capsuleWidth - 2 * tabsPadding) / count);
         ViewGroup.LayoutParams capsuleParams = capsule.getLayoutParams();
         if (capsuleParams.width != capsuleWidth) capsuleParams.width = capsuleWidth;

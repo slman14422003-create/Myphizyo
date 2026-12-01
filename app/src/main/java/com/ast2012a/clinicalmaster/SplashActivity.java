@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 public class SplashActivity extends AppCompatActivity {
     private static final long REVEAL_MS = 1700;
-    private static final long AUTO_NAVIGATE_DELAY_MS = 2250;
+    private static final long AUTO_NAVIGATE_DELAY_MS = 2400;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private Runnable navigateRunnable;
@@ -29,21 +29,31 @@ public class SplashActivity extends AppCompatActivity {
         View rights = findViewById(R.id.splash_rights);
         final View root = findViewById(R.id.splash_root);
 
+        int primary = ThemePalette.previewColor(this, ThemePalette.index(this));
+        mark.setAccent(primary);
+        int splashBg = androidx.core.graphics.ColorUtils.blendARGB(
+                getColor(R.color.bg_deep_1), primary, 0.10f);
+        root.setBackgroundColor(splashBg);
+        getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(splashBg));
+        if (title instanceof android.widget.TextView) {
+            ((android.widget.TextView) title).setTextColor(androidx.core.graphics.ColorUtils.blendARGB(
+                    getColor(R.color.text_primary), primary, 0.25f));
+        }
         mark.play(REVEAL_MS);
         float dy = getResources().getDisplayMetrics().density * 18f;
         title.setTranslationY(dy);
-        title.animate().alpha(1f).translationY(0f).setStartDelay(900).setDuration(650)
+        title.animate().alpha(1f).translationY(0f).setStartDelay(1000).setDuration(650)
                 .setInterpolator(new DecelerateInterpolator(1.8f)).start();
         if (title instanceof android.widget.TextView) {
             ObjectAnimator sp = ObjectAnimator.ofFloat(title, "letterSpacing", 0.32f, 0.02f);
-            sp.setStartDelay(900);
+            sp.setStartDelay(1000);
             sp.setDuration(900);
             sp.setInterpolator(new DecelerateInterpolator(1.6f));
             sp.start();
         }
 
         rights.setTranslationY(dy * 0.6f);
-        rights.animate().alpha(1f).translationY(0f).setStartDelay(1350).setDuration(550)
+        rights.animate().alpha(1f).translationY(0f).setStartDelay(1400).setDuration(550)
                 .setInterpolator(new DecelerateInterpolator()).start();
 
         navigateRunnable = this::goToMain;

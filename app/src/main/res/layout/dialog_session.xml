@@ -27,6 +27,13 @@
             style="@style/Phizyo.Button.Secondary"
             android:layout_marginBottom="@dimen/space_12" />
 
+        <LinearLayout
+            android:id="@+id/dlg_status_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_12"
+            android:orientation="horizontal" />
+
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/dlg_protocol_layout"
             style="@style/Phizyo.Field"

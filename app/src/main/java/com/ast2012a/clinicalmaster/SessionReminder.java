@@ -70,7 +70,8 @@ final class SessionReminder {
         List<Entry> out = new ArrayList<>();
         for (Patient p : patients) {
             boolean manualToday = p.nextAppointment >= start && p.nextAppointment < end;
-            boolean scheduledToday = p.hasSessionDay(dow);
+            boolean scheduledToday = p.hasSessionDay(dow)
+                    && (p.scheduleEnd == 0 || dayStartMs <= p.scheduleEnd);
             if (!manualToday && !scheduledToday) continue;
 
             boolean doneToday = false;

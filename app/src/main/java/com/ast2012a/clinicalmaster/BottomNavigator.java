@@ -84,11 +84,81 @@ final class BottomNavigator {
             open(activity, selectedTab, index);
         });
 
-        bar.addFollower(fab);
+        bar.setAction(R.drawable.ic_add, activity.getString(R.string.nav_action_add),
+                v -> showQuickCreate(activity));
+        retireFab(fab);
         bar.attachToScrollingView(scrollingView);
         reserveSpace(bar, fab, paddedContent);
         refreshBadge(activity, bar);
         return bar;
+    }
+
+    static void retireFab(@Nullable View fab) {
+        if (fab == null) return;
+        boolean isFab = fab instanceof android.widget.ImageButton
+                || fab instanceof com.google.android.material.floatingactionbutton.FloatingActionButton
+                || fab instanceof com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton;
+        if (!isFab) return;
+        ViewGroup.LayoutParams lp = fab.getLayoutParams();
+        if (lp != null) {
+            lp.width = 0;
+            lp.height = 0;
+            if (lp instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams m = (ViewGroup.MarginLayoutParams) lp;
+                m.setMargins(0, 0, 0, 0);
+                m.setMarginEnd(0);
+            }
+            fab.setLayoutParams(lp);
+        }
+        fab.setFocusable(false);
+        fab.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+    }
+
+    static void showQuickCreate(final Activity activity) {
+        String[] options = {
+                Tr.s("مريض جديد"),
+                Tr.s("حالة جديدة (بروتوكول جهاز)"),
+                Tr.s("برنامج علاج فيزيائي كامل"),
+                Tr.s("جلسة جديدة"),
+                Tr.s("جدولة جلسات متكررة"),
+                Tr.s("تذكير مرضى الغد"),
+                Tr.s("تصدير كل الجلسات (CSV)")
+        };
+        new ClaudeDialog(activity)
+                .setTitle(Tr.s("ماذا تريد أن تضيف؟"))
+                .setItemIcons(R.drawable.ic_user_plus, R.drawable.ic_folder, R.drawable.ic_clipboard,
+                        R.drawable.ic_plus, R.drawable.ic_nav_programs, R.drawable.ic_bell, R.drawable.ic_download)
+                .setItems(options, (dialog, which) -> {
+                    switch (which) {
+                        case 0:
+                            activity.startActivity(new Intent(activity, AddEditPatientActivity.class));
+                            Motion.forward(activity);
+                            break;
+                        case 1:
+                            activity.startActivity(new Intent(activity, AddEditCaseActivity.class));
+                            Motion.forward(activity);
+                            break;
+                        case 2:
+                            activity.startActivity(new Intent(activity, AddEditTreatmentProgramActivity.class));
+                            Motion.forward(activity);
+                            break;
+                        case 3:
+                            PatientDialogs.pickPatient(activity, Tr.s("لأي مريض؟"), patient ->
+                                    PatientDialogs.showSession(activity, patient.id, null, null, () -> { }));
+                            break;
+                        case 4:
+                            PatientDialogs.pickPatient(activity, Tr.s("لأي مريض؟"), patient ->
+                                    RecurringSessions.show(activity, patient.id));
+                            break;
+                        case 5:
+                            PatientReminders.showTomorrow(activity);
+                            break;
+                        default:
+                            CsvExport.share(activity, null);
+                            break;
+                    }
+                })
+                .show();
     }
 
     static void refreshBadge(Activity activity, @Nullable final FloatingNavBar bar) {

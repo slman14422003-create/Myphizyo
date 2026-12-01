@@ -26,6 +26,13 @@ public class SchedulePanel {
             R.color.accent_violet, R.color.accent_red
     };
 
+    /** Colour for a patient's schedule marker; the first slot follows the active theme. */
+    static int colorFor(android.content.Context ctx, String patientId) {
+        int idx = Math.abs(patientId == null ? 0 : patientId.hashCode()) % PALETTE.length;
+        if (idx == 0) return Ui.attr(ctx, R.attr.cmPrimary);
+        return ContextCompat.getColor(ctx, PALETTE[idx]);
+    }
+
     private static final int STATUS_DONE = 0;
     private static final int STATUS_UPCOMING = 1;
     private static final int STATUS_UNLOGGED = 2;
@@ -311,8 +318,7 @@ public class SchedulePanel {
             ampm.setText("");
         }
 
-        int color = ContextCompat.getColor(host,
-                PALETTE[Math.abs(p.id == null ? 0 : p.id.hashCode()) % PALETTE.length]);
+        int color = colorFor(host, p.id);
         GradientDrawable bar = new GradientDrawable();
         bar.setCornerRadius(Ui.dp(host, 4));
         bar.setColor(color);

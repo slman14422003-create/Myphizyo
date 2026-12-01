@@ -174,6 +174,9 @@ public final class PatientDialogs {
         if (session.painAfter >= 0) painAfterField.setText(String.valueOf(session.painAfter));
         notesField.setText(session.notes);
 
+        final int[] statusValue = {session.status};
+        buildStatusChips(activity, (LinearLayout) view.findViewById(R.id.dlg_status_row), statusValue);
+
         final AlertDialog dialog = new MaterialAlertDialogBuilder(activity).setView(view).create();
         view.findViewById(R.id.dlg_cancel).setOnClickListener(v -> dialog.dismiss());
         view.findViewById(R.id.dlg_save).setOnClickListener(v -> {
@@ -190,11 +193,54 @@ public final class PatientDialogs {
             session.painBefore = painBefore;
             session.painAfter = painAfter;
             session.notes = textOf(notesField);
+            session.status = statusValue[0];
             PatientManager.saveSession(activity, patientId, session);
             dialog.dismiss();
             if (onSaved != null) onSaved.run();
         });
         dialog.show();
+    }
+
+    private static void buildStatusChips(final Activity activity, final LinearLayout row, final int[] value) {
+        final String[] names = {Tr.s("تمت"), Tr.s("ملغاة"), Tr.s("لم يحضر"), Tr.s("مؤجلة")};
+        final int primary = Ui.attr(activity, R.attr.cmPrimary);
+        final TextView[] chips = new TextView[names.length];
+        for (int i = 0; i < names.length; i++) {
+            final int index = i;
+            TextView chip = new TextView(activity);
+            chip.setText(names[i]);
+            chip.setGravity(Gravity.CENTER);
+            chip.setTextSize(13f);
+            chip.setMaxLines(1);
+            chip.setMinHeight(Ui.dp(activity, 40));
+            chip.setClickable(true);
+            chip.setFocusable(true);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+            lp.setMarginEnd(i == names.length - 1 ? 0 : Ui.dp(activity, 6));
+            row.addView(chip, lp);
+            chips[i] = chip;
+        }
+        final Runnable paint = () -> {
+            for (int i = 0; i < chips.length; i++) {
+                boolean on = value[0] == i;
+                android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+                bg.setCornerRadius(Ui.dp(activity, 14));
+                bg.setColor(on ? androidx.core.graphics.ColorUtils.setAlphaComponent(primary, 46)
+                        : activity.getColor(R.color.glass_fill_soft));
+                bg.setStroke(Ui.dp(activity, 1), on ? primary : activity.getColor(R.color.glass_border));
+                chips[i].setBackground(bg);
+                chips[i].setTextColor(on ? primary : activity.getColor(R.color.text_secondary));
+            }
+        };
+        for (int i = 0; i < chips.length; i++) {
+            final int index = i;
+            chips[i].setOnClickListener(v -> {
+                value[0] = index;
+                paint.run();
+            });
+        }
+        paint.run();
     }
 
     private static void showProtocolPicker(final Activity activity, final String current,
@@ -355,6 +401,7 @@ public final class PatientDialogs {
         c.painAfter = s.painAfter;
         c.fee = s.fee;
         c.notes = s.notes;
+        c.status = s.status;
         return c;
     }
 

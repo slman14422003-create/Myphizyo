@@ -428,10 +428,15 @@
                 android:src="@drawable/ic_plus"
                 android:tint="@color/text_primary" />
 
-            <com.google.android.material.textfield.TextInputLayout
+            <FrameLayout
+                android:id="@+id/search_pill"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_weight="1">
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:background="@drawable/bg_composer"
                 app:boxBackgroundMode="none"
                 app:endIconMode="clear_text"
@@ -457,6 +462,16 @@
                     android:textDirection="locale"
                     android:textSize="15.5sp" />
             </com.google.android.material.textfield.TextInputLayout>
+
+            <View
+                android:id="@+id/search_pill_tap"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clickable="true"
+                android:contentDescription="@string/ui_main_search_hint"
+                android:focusable="true"
+                android:visibility="gone" />
+            </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 

@@ -83,6 +83,10 @@ public class PatientDetailActivity extends AppCompatActivity {
                 sharePatientReport();
                 return true;
             }
+            if (item.getItemId() == R.id.action_tools) {
+                PatientTools.show(this, patientId, this::reload);
+                return true;
+            }
             if (item.getItemId() == R.id.action_edit_patient) {
                 openEditPatient();
                 return true;
@@ -507,6 +511,10 @@ public class PatientDetailActivity extends AppCompatActivity {
         }
 
         LinearLayout chips = row.findViewById(R.id.session_chips);
+        if (!s.isDone()) {
+            String[] statusNames = {"", Tr.s("ملغاة"), Tr.s("لم يحضر"), Tr.s("مؤجلة")};
+            if (s.status > 0 && s.status < statusNames.length) addSessionChip(chips, statusNames[s.status]);
+        }
         if (s.hasPain()) {
             addSessionChip(chips, getString(R.string.pt_pain_chip, s.painBefore, s.painAfter));
         }

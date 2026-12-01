@@ -131,8 +131,7 @@ public class WeeklyScheduleView extends View {
         int maxH = 0;
         for (Patient p : patients) {
             if (!p.hasSchedule() || p.sessionTimeMin < 0) continue;
-            int color = ContextCompat.getColor(getContext(),
-                    palette[(p.id == null ? 0 : (p.id.hashCode() & 0x7fffffff)) % palette.length]);
+            int color = SchedulePanel.colorFor(getContext(), p.id);
             String label = p.displayName();
             String time = Fmt.minutesToTime(p.sessionTimeMin);
             for (int dow : Patient.WEEK_ORDER) {

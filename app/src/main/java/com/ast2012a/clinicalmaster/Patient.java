@@ -31,13 +31,26 @@ public class Patient {
 
     public int sessionTimeMin = -1;
 
+    /** Last day (start-of-day millis) of the recurring weekly plan; 0 = open ended. */
+    public long scheduleEnd;
+
+    /** Prepaid package: total sessions bought (0 = none) and when it started. */
+    public int packageTotal;
+    public long packageStart;
+
     public List<Session> sessions = new ArrayList<>();
     public List<Payment> payments = new ArrayList<>();
     public List<Assignment> assignments = new ArrayList<>();
 
     public static class Session {
+        public static final int STATUS_DONE = 0;
+        public static final int STATUS_CANCELLED = 1;
+        public static final int STATUS_NO_SHOW = 2;
+        public static final int STATUS_POSTPONED = 3;
+
         public String id;
         public long date;
+        public int status = STATUS_DONE;
 
         public String protocol = "";
         public int durationMin;
@@ -65,6 +78,7 @@ public class Patient {
             s.painAfter = o.optInt("painAfter", -1);
             s.fee = o.optDouble("fee", 0);
             s.notes = o.optString("notes", "");
+            s.status = o.optInt("status", STATUS_DONE);
             return s;
         }
 
@@ -78,7 +92,12 @@ public class Patient {
             o.put("painAfter", painAfter);
             o.put("fee", finite(fee));
             o.put("notes", notes);
+            o.put("status", status);
             return o;
+        }
+
+        public boolean isDone() {
+            return status == STATUS_DONE;
         }
 
         public boolean hasPain() {
@@ -180,6 +199,9 @@ public class Patient {
         p.nextAppointment = o.optLong("nextAppointment", 0);
         p.sessionDaysMask = o.optInt("sessionDays", 0);
         p.sessionTimeMin = o.optInt("sessionTime", -1);
+        p.scheduleEnd = o.optLong("scheduleEnd", 0);
+        p.packageTotal = o.optInt("packageTotal", 0);
+        p.packageStart = o.optLong("packageStart", 0);
 
         JSONArray sa = o.optJSONArray("sessions");
         if (sa != null) {
@@ -219,6 +241,9 @@ public class Patient {
         o.put("nextAppointment", nextAppointment);
         o.put("sessionDays", sessionDaysMask);
         o.put("sessionTime", sessionTimeMin);
+        o.put("scheduleEnd", scheduleEnd);
+        o.put("packageTotal", packageTotal);
+        o.put("packageStart", packageStart);
 
         JSONArray sa = new JSONArray();
         for (Session s : sessions) sa.put(s.toJson());
@@ -263,10 +288,29 @@ public class Patient {
             sb.append(Fmt.dayName(dow));
         }
         if (sessionTimeMin >= 0) sb.append(" · ").append(Fmt.minutesToTime(sessionTimeMin));
+        if (scheduleEnd > 0) sb.append(" · ").append(Tr.s("حتى")).append(" ").append(Fmt.date(scheduleEnd));
         return sb.toString();
     }
 
     public long nextScheduledSession(long now) {
+        long next = rawNextScheduledSession(now);
+        if (next <= 0) return 0;
+        if (scheduleEnd > 0 && Fmt.startOfDay(next) > scheduleEnd) return 0;
+        return next;
+    }
+
+    /** Sessions in the active package that are done since it started. */
+    public int packageUsed() {
+        int n = 0;
+        for (Session s : sessions) if (s.isDone() && s.date >= packageStart) n++;
+        return n;
+    }
+
+    public int packageRemaining() {
+        return packageTotal <= 0 ? 0 : Math.max(0, packageTotal - packageUsed());
+    }
+
+    private long rawNextScheduledSession(long now) {
         if (!hasSchedule()) return 0;
         for (int d = 0; d <= 7; d++) {
             java.util.Calendar c = java.util.Calendar.getInstance();
@@ -331,7 +375,7 @@ public class Patient {
 
     public double totalCharged() {
         double t = 0;
-        for (Session s : sessions) t += s.fee;
+        for (Session s : sessions) if (s.isDone()) t += s.fee;
         return round2(t);
     }
 

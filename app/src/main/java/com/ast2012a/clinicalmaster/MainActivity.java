@@ -127,7 +127,13 @@ public class MainActivity extends AppCompatActivity {
 
         navBar = BottomNavigator.attach(this, BottomNavigator.TAB_HOME,
                 findViewById(R.id.empty_hint_container), findViewById(R.id.bottom_dock), null);
+        BottomNavigator.retireFab(fab);
+        setupCollapsibleSearch();
         searchField.setOnFocusChangeListener((v, hasFocus) -> {
+            if (!hasFocus && searchField.getText() != null
+                    && searchField.getText().toString().trim().isEmpty()) {
+                collapseSearch();
+            }
             if (navBar == null) return;
             if (hasFocus) navBar.hide(true);
             else navBar.show(true);
@@ -154,6 +160,7 @@ public class MainActivity extends AppCompatActivity {
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
                 final String query = s.toString();
+                if (!query.isEmpty() && searchCollapsed) expandSearch(false);
                 if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
                 pendingSearch = () -> doSearch(query);
                 searchHandler.postDelayed(pendingSearch, SEARCH_DEBOUNCE_MS);
@@ -427,6 +434,99 @@ public class MainActivity extends AppCompatActivity {
         if (Ui.isDoubleClick()) return;
         startActivity(new Intent(this, activityClass));
         Motion.forward(this);
+    }
+
+    private View searchPill;
+    private View searchTap;
+    private boolean searchCollapsed;
+    private android.animation.ValueAnimator searchAnim;
+
+    private void setupCollapsibleSearch() {
+        searchPill = findViewById(R.id.search_pill);
+        searchTap = findViewById(R.id.search_pill_tap);
+        if (searchPill == null || searchTap == null) return;
+        searchTap.setOnClickListener(v -> expandSearch(true));
+        searchPill.post(() -> {
+            if (searchField.getText() == null || searchField.getText().toString().isEmpty()) {
+                applySearchWidth(collapsedSearchWidth(), 0f);
+                searchCollapsed = true;
+                searchTap.setVisibility(View.VISIBLE);
+            }
+        });
+    }
+
+    private int collapsedSearchWidth() {
+        return Ui.dp(this, 52);
+    }
+
+    private int expandedSearchWidth() {
+        View row = (View) searchPill.getParent();
+        return Math.max(collapsedSearchWidth(),
+                row.getWidth() - row.getPaddingLeft() - row.getPaddingRight());
+    }
+
+    private void applySearchWidth(int width, float fieldAlpha) {
+        android.widget.LinearLayout.LayoutParams lp =
+                (android.widget.LinearLayout.LayoutParams) searchPill.getLayoutParams();
+        lp.weight = 0f;
+        lp.width = width;
+        searchPill.setLayoutParams(lp);
+        searchField.setAlpha(fieldAlpha);
+    }
+
+    private void expandSearch(final boolean focus) {
+        if (searchPill == null || !searchCollapsed) return;
+        searchCollapsed = false;
+        searchTap.setVisibility(View.GONE);
+        animateSearch(collapsedSearchWidth(), expandedSearchWidth(), 0f, 1f, () -> {
+            android.widget.LinearLayout.LayoutParams lp =
+                    (android.widget.LinearLayout.LayoutParams) searchPill.getLayoutParams();
+            lp.width = 0;
+            lp.weight = 1f;
+            searchPill.setLayoutParams(lp);
+            if (focus) {
+                searchField.requestFocus();
+                android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                        getSystemService(INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(searchField, 0);
+            }
+        });
+    }
+
+    private void collapseSearch() {
+        if (searchPill == null || searchCollapsed) return;
+        searchCollapsed = true;
+        searchTap.setVisibility(View.VISIBLE);
+        animateSearch(searchPill.getWidth(), collapsedSearchWidth(), 1f, 0f, null);
+    }
+
+    private void animateSearch(final int from, final int to, final float alphaFrom, final float alphaTo,
+                               final Runnable end) {
+        if (searchAnim != null) searchAnim.cancel();
+        if (!Motion.animationsEnabled(this)) {
+            applySearchWidth(to, alphaTo);
+            if (end != null) end.run();
+            return;
+        }
+        searchAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        searchAnim.setDuration(MotionTokens.DUR_NORMAL);
+        searchAnim.setInterpolator(MotionTokens.ENTER);
+        searchAnim.addUpdateListener(a -> {
+            float t = (float) a.getAnimatedValue();
+            applySearchWidth(Math.round(from + (to - from) * t), alphaFrom + (alphaTo - alphaFrom) * t);
+        });
+        searchAnim.addListener(new android.animation.AnimatorListenerAdapter() {
+            private boolean canceled;
+            @Override public void onAnimationCancel(android.animation.Animator animation) {
+                canceled = true;
+            }
+            @Override public void onAnimationEnd(android.animation.Animator animation) {
+                if (canceled) return;
+                applySearchWidth(to, alphaTo);
+                if (end != null) end.run();
+            }
+        });
+        searchAnim.start();
     }
 
     private void showAddChooser() {
