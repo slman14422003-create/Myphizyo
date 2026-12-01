@@ -208,28 +208,44 @@ final class BottomNavigator {
         }
     }
 
+    static void syncDock(@Nullable FloatingNavBar bar, @Nullable View dock, boolean collapsed) {
+        if (bar == null || dock == null) return;
+        if (!(dock.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) return;
+        if (capsuleMissing(bar)) return;
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) dock.getLayoutParams();
+        Object tag = dock.getTag(R.id.nav_base_value);
+        int base;
+        if (tag instanceof Integer) {
+            base = (Integer) tag;
+        } else {
+            base = lp.bottomMargin;
+            dock.setTag(R.id.nav_base_value, base);
+        }
+        int reserve = collapsed ? 0 : Math.min(bar.getOccupiedHeight(), maxReserve(bar));
+        int target = base + reserve;
+        if (lp.bottomMargin != target) {
+            lp.bottomMargin = target;
+            dock.setLayoutParams(lp);
+        }
+    }
+
+    private static int maxReserve(FloatingNavBar bar) {
+        return Math.round(bar.getResources().getDisplayMetrics().density * 160f);
+    }
+
+    private static boolean capsuleMissing(FloatingNavBar bar) {
+        View capsule = bar.findViewById(R.id.nav_capsule);
+        return capsule == null || capsule.getHeight() <= 0;
+    }
+
     private static void reserveSpace(final FloatingNavBar bar, @Nullable final View fab, @Nullable final View padded) {
         final int[] lastHeight = {-1};
         bar.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-            int height = bar.getOccupiedHeight();
+            int height = Math.min(bar.getOccupiedHeight(), maxReserve(bar));
+            if (capsuleMissing(bar)) return;
             if (height == lastHeight[0]) return;
             lastHeight[0] = height;
-            if (fab != null && fab.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
-                ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) fab.getLayoutParams();
-                Object tag = fab.getTag(R.id.nav_base_value);
-                int base;
-                if (tag instanceof Integer) {
-                    base = (Integer) tag;
-                } else {
-                    base = lp.bottomMargin;
-                    fab.setTag(R.id.nav_base_value, base);
-                }
-                int target = base + height;
-                if (lp.bottomMargin != target) {
-                    lp.bottomMargin = target;
-                    fab.setLayoutParams(lp);
-                }
-            }
+            syncDock(bar, fab, Boolean.TRUE.equals(bar.getTag(R.id.nav_base_value)));
             if (padded != null) {
                 Object tag = padded.getTag(R.id.nav_base_value);
                 int base;

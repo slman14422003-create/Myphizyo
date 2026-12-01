@@ -5,7 +5,7 @@
     <dimen name="nav_height">68dp</dimen>
     <dimen name="nav_padding">6dp</dimen>
     <dimen name="nav_indicator_height">56dp</dimen>
-    <dimen name="nav_elevation">8dp</dimen>
+    <dimen name="nav_elevation">6dp</dimen>
     <dimen name="nav_stroke">1dp</dimen>
     <dimen name="nav_icon_size">22dp</dimen>
     <dimen name="nav_label_gap">2dp</dimen>
@@ -16,7 +16,7 @@
     <dimen name="nav_badge_padding">4dp</dimen>
     <dimen name="nav_hide_threshold">16dp</dimen>
     <dimen name="nav_show_threshold">8dp</dimen>
-    <dimen name="nav_action_size">56dp</dimen>
-    <dimen name="nav_action_elevation">12dp</dimen>
-    <dimen name="nav_action_lift">-14dp</dimen>
+    <dimen name="nav_action_size">52dp</dimen>
+    <dimen name="nav_action_elevation">4dp</dimen>
+    <dimen name="nav_action_lift">0dp</dimen>
 </resources>

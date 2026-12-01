@@ -37,7 +37,7 @@
             android:clickable="true"
             android:elevation="@dimen/nav_action_elevation"
             android:focusable="true"
-            android:padding="15dp"
+            android:padding="14dp"
             android:scaleType="fitCenter"
             android:translationY="@dimen/nav_action_lift"
             android:visibility="gone" />

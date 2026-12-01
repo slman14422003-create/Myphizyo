@@ -9,6 +9,9 @@ import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.ColorUtils;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 public class SplashActivity extends AppCompatActivity {
     private static final long REVEAL_MS = 1700;
@@ -35,6 +38,12 @@ public class SplashActivity extends AppCompatActivity {
                 getColor(R.color.bg_deep_1), primary, 0.10f);
         root.setBackgroundColor(splashBg);
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(splashBg));
+        getWindow().setStatusBarColor(splashBg);
+        getWindow().setNavigationBarColor(splashBg);
+        boolean lightBars = ColorUtils.calculateLuminance(splashBg) > 0.5;
+        WindowInsetsControllerCompat bars = WindowCompat.getInsetsController(getWindow(), root);
+        bars.setAppearanceLightStatusBars(lightBars);
+        bars.setAppearanceLightNavigationBars(lightBars);
         if (title instanceof android.widget.TextView) {
             ((android.widget.TextView) title).setTextColor(androidx.core.graphics.ColorUtils.blendARGB(
                     getColor(R.color.text_primary), primary, 0.25f));

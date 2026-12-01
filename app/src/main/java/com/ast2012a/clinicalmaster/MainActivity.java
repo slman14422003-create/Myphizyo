@@ -137,6 +137,8 @@ public class MainActivity extends AppCompatActivity {
             if (navBar == null) return;
             if (hasFocus) navBar.hide(true);
             else navBar.show(true);
+            navBar.setTag(R.id.nav_base_value, hasFocus);
+            BottomNavigator.syncDock(navBar, findViewById(R.id.bottom_dock), hasFocus);
         });
         final boolean[] imeVisible = {false};
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, insets) -> {
@@ -150,6 +152,8 @@ public class MainActivity extends AppCompatActivity {
                         searchField.clearFocus();
                         navBar.show(true);
                     }
+                    navBar.setTag(R.id.nav_base_value, visible);
+                    BottomNavigator.syncDock(navBar, findViewById(R.id.bottom_dock), visible);
                 }
             }
             return insets;
@@ -546,8 +550,19 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 
-    private void showSmooth(View v) {
-        if (v.getVisibility() != View.VISIBLE) Ui.fadeInPlain(v, 220);
+    private void showSmooth(final View v) {
+        if (v.getVisibility() != View.VISIBLE) {
+            Ui.fadeInPlain(v, 220);
+        } else if (v.getAlpha() == 0f) {
+            v.animate().cancel();
+            v.setAlpha(1f);
+        }
+        v.postDelayed(() -> {
+            if (v.getVisibility() == View.VISIBLE && v.getAlpha() < 1f) {
+                v.animate().cancel();
+                v.setAlpha(1f);
+            }
+        }, 420);
     }
 
     private void hideNow(View v) {

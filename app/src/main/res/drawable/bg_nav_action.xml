@@ -9,9 +9,6 @@
     <item>
         <shape android:shape="oval">
             <solid android:color="?attr/cmPrimary" />
-            <stroke
-                android:width="4dp"
-                android:color="@color/nav_surface" />
         </shape>
     </item>
 </ripple>
