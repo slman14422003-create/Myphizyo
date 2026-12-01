@@ -121,24 +121,13 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        View fab = findViewById(R.id.fab_add);
-        fab.setOnClickListener(v -> showAddChooser());
-        Motion.fabIn(fab);
-
         navBar = BottomNavigator.attach(this, BottomNavigator.TAB_HOME,
-                findViewById(R.id.empty_hint_container), findViewById(R.id.bottom_dock), null);
-        BottomNavigator.retireFab(fab);
-        setupCollapsibleSearch();
+                findViewById(R.id.empty_hint_container), null, null);
+        setupHeaderSearch();
         searchField.setOnFocusChangeListener((v, hasFocus) -> {
-            if (!hasFocus && searchField.getText() != null
-                    && searchField.getText().toString().trim().isEmpty()) {
-                collapseSearch();
-            }
             if (navBar == null) return;
             if (hasFocus) navBar.hide(true);
             else navBar.show(true);
-            navBar.setTag(R.id.nav_base_value, hasFocus);
-            BottomNavigator.syncDock(navBar, findViewById(R.id.bottom_dock), hasFocus);
         });
         final boolean[] imeVisible = {false};
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(android.R.id.content), (v, insets) -> {
@@ -149,11 +138,8 @@ public class MainActivity extends AppCompatActivity {
                     if (visible) {
                         navBar.hide(true);
                     } else {
-                        searchField.clearFocus();
                         navBar.show(true);
                     }
-                    navBar.setTag(R.id.nav_base_value, visible);
-                    BottomNavigator.syncDock(navBar, findViewById(R.id.bottom_dock), visible);
                 }
             }
             return insets;
@@ -164,7 +150,7 @@ public class MainActivity extends AppCompatActivity {
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
                 final String query = s.toString();
-                if (!query.isEmpty() && searchCollapsed) expandSearch(false);
+                clearBtn().setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
                 if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
                 pendingSearch = () -> doSearch(query);
                 searchHandler.postDelayed(pendingSearch, SEARCH_DEBOUNCE_MS);
@@ -414,7 +400,10 @@ public class MainActivity extends AppCompatActivity {
             emptyHintContainer.setTranslationY(0f);
             emptyHintContainer.setVisibility(View.VISIBLE);
             resultsContainer.setVisibility(View.GONE);
-            BottomNavigator.syncDock(navBar, findViewById(R.id.bottom_dock), false);
+        }
+        emptyHintContainer.postDelayed(this::restoreHomeChildren, 900);
+        if (searchActive && (searchField.getText() == null || searchField.getText().toString().trim().isEmpty())) {
+            closeSearch();
         }
         if (searchField.getText() != null) {
             doSearch(searchField.getText().toString());
@@ -448,97 +437,94 @@ public class MainActivity extends AppCompatActivity {
         Motion.forward(this);
     }
 
-    private View searchPill;
-    private View searchTap;
-    private boolean searchCollapsed;
-    private android.animation.ValueAnimator searchAnim;
-
-    private void setupCollapsibleSearch() {
-        searchPill = findViewById(R.id.search_pill);
-        searchTap = findViewById(R.id.search_pill_tap);
-        if (searchPill == null || searchTap == null) return;
-        searchTap.setOnClickListener(v -> expandSearch(true));
-        searchPill.post(() -> {
-            if (searchField.getText() == null || searchField.getText().toString().isEmpty()) {
-                applySearchWidth(collapsedSearchWidth(), 0f);
-                searchCollapsed = true;
-                searchTap.setVisibility(View.VISIBLE);
+    private void restoreHomeChildren() {
+        if (isFinishing() || !(emptyHintContainer instanceof android.view.ViewGroup)) return;
+        android.view.ViewGroup scroll = (android.view.ViewGroup) emptyHintContainer;
+        if (scroll.getChildCount() == 0 || !(scroll.getChildAt(0) instanceof android.view.ViewGroup)) return;
+        android.view.ViewGroup box = (android.view.ViewGroup) scroll.getChildAt(0);
+        for (int i = 0; i < box.getChildCount(); i++) {
+            View c = box.getChildAt(i);
+            if (c.getAlpha() < 1f || c.getTranslationY() != 0f) {
+                c.animate().cancel();
+                c.setAlpha(1f);
+                c.setTranslationY(0f);
             }
-        });
-    }
-
-    private int collapsedSearchWidth() {
-        return Ui.dp(this, 52);
-    }
-
-    private int expandedSearchWidth() {
-        View row = (View) searchPill.getParent();
-        return Math.max(collapsedSearchWidth(),
-                row.getWidth() - row.getPaddingLeft() - row.getPaddingRight());
-    }
-
-    private void applySearchWidth(int width, float fieldAlpha) {
-        android.widget.LinearLayout.LayoutParams lp =
-                (android.widget.LinearLayout.LayoutParams) searchPill.getLayoutParams();
-        lp.weight = 0f;
-        lp.width = width;
-        searchPill.setLayoutParams(lp);
-        searchField.setAlpha(fieldAlpha);
-    }
-
-    private void expandSearch(final boolean focus) {
-        if (searchPill == null || !searchCollapsed) return;
-        searchCollapsed = false;
-        searchTap.setVisibility(View.GONE);
-        animateSearch(collapsedSearchWidth(), expandedSearchWidth(), 0f, 1f, () -> {
-            android.widget.LinearLayout.LayoutParams lp =
-                    (android.widget.LinearLayout.LayoutParams) searchPill.getLayoutParams();
-            lp.width = 0;
-            lp.weight = 1f;
-            searchPill.setLayoutParams(lp);
-            if (focus) {
-                searchField.requestFocus();
-                android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
-                        getSystemService(INPUT_METHOD_SERVICE);
-                if (imm != null) imm.showSoftInput(searchField, 0);
-            }
-        });
-    }
-
-    private void collapseSearch() {
-        if (searchPill == null || searchCollapsed) return;
-        searchCollapsed = true;
-        searchTap.setVisibility(View.VISIBLE);
-        animateSearch(searchPill.getWidth(), collapsedSearchWidth(), 1f, 0f, null);
-    }
-
-    private void animateSearch(final int from, final int to, final float alphaFrom, final float alphaTo,
-                               final Runnable end) {
-        if (searchAnim != null) searchAnim.cancel();
-        if (!Motion.animationsEnabled(this)) {
-            applySearchWidth(to, alphaTo);
-            if (end != null) end.run();
-            return;
         }
-        searchAnim = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        searchAnim.setDuration(MotionTokens.DUR_NORMAL);
-        searchAnim.setInterpolator(MotionTokens.ENTER);
-        searchAnim.addUpdateListener(a -> {
-            float t = (float) a.getAnimatedValue();
-            applySearchWidth(Math.round(from + (to - from) * t), alphaFrom + (alphaTo - alphaFrom) * t);
+    }
+
+    private boolean searchActive;
+    private View headerNormal;
+    private View headerSearch;
+    private View clearButton;
+
+    private View clearBtn() {
+        return clearButton;
+    }
+
+    private void setupHeaderSearch() {
+        headerNormal = findViewById(R.id.header_normal);
+        headerSearch = findViewById(R.id.header_search);
+        clearButton = findViewById(R.id.btn_search_clear);
+        View open = findViewById(R.id.btn_search);
+        open.setOnClickListener(v -> openSearch());
+        Ui.applyPressFeedback(open);
+        findViewById(R.id.btn_search_back).setOnClickListener(v -> closeSearch());
+        clearButton.setOnClickListener(v -> {
+            searchField.setText("");
+            searchField.requestFocus();
         });
-        searchAnim.addListener(new android.animation.AnimatorListenerAdapter() {
-            private boolean canceled;
-            @Override public void onAnimationCancel(android.animation.Animator animation) {
-                canceled = true;
-            }
-            @Override public void onAnimationEnd(android.animation.Animator animation) {
-                if (canceled) return;
-                applySearchWidth(to, alphaTo);
-                if (end != null) end.run();
+        searchField.setOnEditorActionListener((v, actionId, event) -> {
+            hideKeyboard();
+            return true;
+        });
+        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (searchActive) {
+                    closeSearch();
+                    return;
+                }
+                setEnabled(false);
+                getOnBackPressedDispatcher().onBackPressed();
+                setEnabled(true);
             }
         });
-        searchAnim.start();
+    }
+
+    private void openSearch() {
+        if (searchActive) return;
+        searchActive = true;
+        headerSearch.animate().cancel();
+        headerSearch.setAlpha(0f);
+        headerSearch.setVisibility(View.VISIBLE);
+        headerSearch.animate().alpha(1f).setDuration(MotionTokens.DUR_FAST).withEndAction(() -> {
+            headerNormal.setVisibility(View.INVISIBLE);
+        }).start();
+        searchField.requestFocus();
+        android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null) imm.showSoftInput(searchField, 0);
+    }
+
+    private void closeSearch() {
+        if (!searchActive) return;
+        searchActive = false;
+        hideKeyboard();
+        searchField.setText("");
+        searchField.clearFocus();
+        headerNormal.setVisibility(View.VISIBLE);
+        headerSearch.animate().cancel();
+        headerSearch.animate().alpha(0f).setDuration(MotionTokens.DUR_FAST).withEndAction(() -> {
+            headerSearch.setVisibility(View.GONE);
+            headerSearch.setAlpha(1f);
+        }).start();
+        if (navBar != null) navBar.show(true);
+    }
+
+    private void hideKeyboard() {
+        android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
+                getSystemService(INPUT_METHOD_SERVICE);
+        if (imm != null) imm.hideSoftInputFromWindow(searchField.getWindowToken(), 0);
     }
 
     private void showAddChooser() {
@@ -664,6 +650,7 @@ public class MainActivity extends AppCompatActivity {
             lp.setMarginEnd(Ui.dp(this, 8));
             chip.setLayoutParams(lp);
             chip.setOnClickListener(v -> {
+                openSearch();
                 searchField.setText(q);
                 searchField.setSelection(q.length());
             });
