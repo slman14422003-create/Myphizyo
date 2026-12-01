@@ -1,71 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_app_gradient"
     android:focusable="true"
-    android:focusableInTouchMode="true"
-    android:orientation="vertical">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="60dp"
-        android:background="@drawable/bg_top_bar_modern"
-        android:elevation="0dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:paddingStart="18dp"
-        android:paddingEnd="@dimen/space_8">
-
-        <FrameLayout
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:background="@drawable/bg_avatar_gradient">
-
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:layout_gravity="center"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_pulse"
-                android:tint="@color/white" />
-        </FrameLayout>
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="10dp"
-            android:layout_weight="1"
-            android:fontFamily="serif"
-            android:text="@string/app_name"
-            android:textAlignment="viewStart"
-            android:textColor="@color/text_primary"
-            android:textDirection="ltr"
-            android:textSize="@dimen/text_header"
-            android:textStyle="bold" />
-
-        <ImageButton
-            android:id="@+id/btn_cloud_storage"
-            style="@style/Phizyo.IconButton"
-            android:layout_width="@dimen/touch_target_min"
-            android:layout_height="@dimen/touch_target_min"
-            android:contentDescription="@string/lf_title"
-            android:src="@drawable/ic_folder" />
-
-        <ImageButton
-            android:id="@+id/btn_settings"
-            style="@style/Phizyo.IconButton"
-            android:layout_width="@dimen/touch_target_min"
-            android:layout_height="@dimen/touch_target_min"
-            android:contentDescription="@string/ui_settings"
-            android:src="@drawable/ic_settings" />
-    </LinearLayout>
+    android:focusableInTouchMode="true">
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_height="match_parent"
+        android:paddingTop="60dp">
 
         <ScrollView
             android:id="@+id/empty_hint_container"
@@ -471,4 +416,59 @@
         </LinearLayout>
     </FrameLayout>
 
-</LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:layout_gravity="top"
+        android:background="@drawable/bg_top_bar_modern"
+        android:elevation="0dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="18dp"
+        android:paddingEnd="@dimen/space_8">
+
+        <FrameLayout
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:background="@drawable/bg_avatar_gradient">
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_pulse"
+                android:tint="@color/white" />
+        </FrameLayout>
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:fontFamily="serif"
+            android:text="@string/app_name"
+            android:textAlignment="viewStart"
+            android:textColor="@color/text_primary"
+            android:textDirection="ltr"
+            android:textSize="@dimen/text_header"
+            android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btn_cloud_storage"
+            style="@style/Phizyo.IconButton"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:contentDescription="@string/lf_title"
+            android:src="@drawable/ic_folder" />
+
+        <ImageButton
+            android:id="@+id/btn_settings"
+            style="@style/Phizyo.IconButton"
+            android:layout_width="@dimen/touch_target_min"
+            android:layout_height="@dimen/touch_target_min"
+            android:contentDescription="@string/ui_settings"
+            android:src="@drawable/ic_settings" />
+    </LinearLayout>
+
+</FrameLayout>
