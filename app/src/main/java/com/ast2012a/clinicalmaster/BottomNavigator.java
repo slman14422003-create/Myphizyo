@@ -88,7 +88,7 @@ final class BottomNavigator {
                 bar.setSelectedTab(selectedTab, true);
                 return;
             }
-            open(activity, selectedTab, index);
+            bar.postDelayed(() -> open(activity, selectedTab, index), 45L);
         });
 
         bar.setAction(R.drawable.ic_add, activity.getString(R.string.nav_action_add),
@@ -222,9 +222,7 @@ final class BottomNavigator {
             Motion.tab(activity, from, to);
             return;
         }
-        Bundle options = sharedBarOptions(activity);
-        if (options != null) activity.startActivity(intent, options);
-        else activity.startActivity(intent);
+        activity.startActivity(intent);
         if (from != TAB_HOME) activity.finish();
         Motion.tab(activity, from, to);
     }

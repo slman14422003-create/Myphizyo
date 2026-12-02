@@ -83,6 +83,12 @@ public class MainActivity extends AppCompatActivity {
         }
         setContentView(R.layout.activity_main);
 
+        ThemeFade.play(this);
+        backupLauncher = registerForActivityResult(
+                new androidx.activity.result.contract.ActivityResultContracts.CreateDocument("application/zip"),
+                uri -> {
+                    if (uri != null) runQuickBackup(uri);
+                });
         final View headerMenu = findViewById(R.id.btn_header_menu);
         final View headerChevron = findViewById(R.id.header_menu_chevron);
         headerMenu.setOnClickListener(v -> showHeaderMenu(v, headerChevron));
@@ -798,19 +804,128 @@ public class MainActivity extends AppCompatActivity {
         if (imm != null) imm.hideSoftInputFromWindow(searchField.getWindowToken(), 0);
     }
 
+    private char[] pendingBackupPw;
+    private androidx.activity.result.ActivityResultLauncher<String> backupLauncher;
+
+    private void startQuickBackup() {
+        BackupUi.promptPassword(this, R.string.bk_pw_title, R.string.bk_pw_export_msg, true, pw -> {
+            pendingBackupPw = pw;
+            backupLauncher.launch("my_phizyo_backup_"
+                    + new java.text.SimpleDateFormat("yyyyMMdd_HHmm", java.util.Locale.US).format(new java.util.Date())
+                    + (pw == null ? ".zip" : ".mpze"));
+        });
+    }
+
+    private void runQuickBackup(final android.net.Uri uri) {
+        final char[] pw = pendingBackupPw;
+        pendingBackupPw = null;
+        Bg.run(this, () -> {
+            try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
+                if (out == null) return Boolean.FALSE;
+                BackupManager.exportEncrypted(getApplicationContext(), out, pw);
+                return Boolean.TRUE;
+            } catch (Exception e) {
+                return Boolean.FALSE;
+            }
+        }, ok -> android.widget.Toast.makeText(this,
+                ok ? R.string.bk_backup_done : R.string.bk_backup_failed, android.widget.Toast.LENGTH_LONG).show());
+    }
+
+    private View buildThemeBlock(final java.util.concurrent.atomic.AtomicReference<android.widget.PopupWindow> ref) {
+        final boolean night = (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        final int primary = Ui.attr(this, R.attr.cmPrimary);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(Ui.dp(this, 10), Ui.dp(this, 6), Ui.dp(this, 10), Ui.dp(this, 6));
+
+        LinearLayout head = new LinearLayout(this);
+        head.setOrientation(LinearLayout.HORIZONTAL);
+        head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        android.widget.ImageView icon = new android.widget.ImageView(this);
+        icon.setImageResource(night ? R.drawable.ic_moon : R.drawable.ic_sun);
+        icon.setColorFilter(primary);
+        head.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)));
+        TextView title = new TextView(this);
+        title.setText(R.string.menu_theme);
+        title.setTextSize(15f);
+        title.setTextColor(getColor(R.color.text_primary));
+        title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        tlp.setMarginStart(Ui.dp(this, 12));
+        head.addView(title, tlp);
+        box.addView(head, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        LinearLayout seg = new LinearLayout(this);
+        seg.setOrientation(LinearLayout.HORIZONTAL);
+        seg.setBackgroundResource(R.drawable.bg_seg_track);
+        seg.setPadding(Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3), Ui.dp(this, 3));
+        final int[] labels = {R.string.menu_theme_light, R.string.menu_theme_dark};
+        final int[] icons = {R.drawable.ic_sun, R.drawable.ic_moon};
+        for (int i = 0; i < 2; i++) {
+            final boolean dark = i == 1;
+            final boolean selected = dark == night;
+            TextView t = new TextView(this);
+            t.setText(labels[i]);
+            t.setTextSize(13.5f);
+            t.setGravity(android.view.Gravity.CENTER);
+            t.setTypeface(t.getTypeface(), selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+            t.setTextColor(selected ? Ui.attr(this, R.attr.cmOnPrimaryContainer) : getColor(R.color.text_secondary));
+            t.setCompoundDrawablesRelativeWithIntrinsicBounds(icons[i], 0, 0, 0);
+            t.setCompoundDrawablePadding(Ui.dp(this, 6));
+            t.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(
+                    selected ? Ui.attr(this, R.attr.cmOnPrimaryContainer) : getColor(R.color.text_secondary)));
+            t.setPadding(Ui.dp(this, 8), 0, Ui.dp(this, 8), 0);
+            if (selected) t.setBackgroundResource(R.drawable.bg_seg_selected);
+            t.setClickable(true);
+            t.setFocusable(true);
+            Ui.applyPressFeedback(t);
+            t.setOnClickListener(v -> {
+                if (selected) return;
+                android.widget.PopupWindow pw = ref.get();
+                if (pw != null) pw.dismiss();
+                final View decor = getWindow().getDecorView();
+                decor.post(() -> {
+                    ThemeFade.capture(this);
+                    ThemeManager.setMode(this, dark ? ThemeManager.MODE_DARK : ThemeManager.MODE_LIGHT);
+                });
+            });
+            seg.addView(t, new LinearLayout.LayoutParams(0, Ui.dp(this, 38), 1f));
+        }
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = Ui.dp(this, 10);
+        box.addView(seg, slp);
+        return box;
+    }
+
     private void showHeaderMenu(View anchor, final View chevron) {
         chevron.animate().cancel();
         chevron.animate().rotation(180f).setDuration(MotionTokens.DUR_NORMAL)
                 .setInterpolator(MotionTokens.ENTER).start();
-        DropMenu.showDown(this, anchor, new DropMenu.Item[]{
+        final java.util.concurrent.atomic.AtomicReference<android.widget.PopupWindow> ref =
+                new java.util.concurrent.atomic.AtomicReference<>();
+        DropMenu.Item[] items = new DropMenu.Item[]{
                 new DropMenu.Item(0, R.drawable.ic_settings, getString(R.string.ui_settings)),
-                new DropMenu.Item(1, R.drawable.ic_folder, getString(R.string.lf_title))
-        }, id -> navigateTo(id == 0 ? SettingsActivity.class : LocalFilesActivity.class),
-                () -> {
-                    chevron.animate().cancel();
-                    chevron.animate().rotation(0f).setDuration(MotionTokens.DUR_NORMAL)
-                            .setInterpolator(MotionTokens.ENTER).start();
-                });
+                new DropMenu.Item(1, R.drawable.ic_folder, getString(R.string.lf_title)),
+                DropMenu.Item.divider(),
+                DropMenu.Item.custom(buildThemeBlock(ref)),
+                DropMenu.Item.divider(),
+                new DropMenu.Item(2, R.drawable.ic_backup, getString(R.string.menu_backup),
+                        BackupUi.lastLabel(this))
+        };
+        ref.set(DropMenu.showDown(this, anchor, items, id -> {
+            if (id == 0) navigateTo(SettingsActivity.class);
+            else if (id == 1) navigateTo(LocalFilesActivity.class);
+            else startQuickBackup();
+        }, () -> {
+            chevron.animate().cancel();
+            chevron.animate().rotation(0f).setDuration(MotionTokens.DUR_NORMAL)
+                    .setInterpolator(MotionTokens.ENTER).start();
+        }));
     }
 
     private void showAddChooser() {

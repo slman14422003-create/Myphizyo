@@ -43,6 +43,7 @@ final class BackupManager {
             }
             zip.finish();
         }
+        AutoBackup.markBackup(ctx);
     }
 
     static void exportEncrypted(Context ctx, OutputStream raw, char[] password) throws IOException {
@@ -68,7 +69,10 @@ final class BackupManager {
                 }
             }
         }
-        if (count > 0 && tmp.renameTo(target)) return true;
+        if (count > 0 && tmp.renameTo(target)) {
+            AutoBackup.markBackup(ctx);
+            return true;
+        }
         tmp.delete();
         return false;
     }

@@ -45,35 +45,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     private void promptPassword(int titleRes, int msgRes, boolean allowSkip, PasswordCallback cb) {
-        final android.widget.EditText input = new android.widget.EditText(this);
-        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        input.setHint(R.string.bk_pw_hint);
-        input.setSingleLine(true);
-        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
-        android.widget.FrameLayout box = new android.widget.FrameLayout(this);
-        box.setPadding(Ui.dp(this, 20), Ui.dp(this, 6), Ui.dp(this, 20), 0);
-        box.addView(input);
-        ClaudeDialog d = new ClaudeDialog(this)
-                .setTitle(getString(titleRes))
-                .setMessage(getString(msgRes))
-                .setView(box)
-                .setPositiveButton(getString(allowSkip ? R.string.bk_pw_protect : R.string.bk_pw_continue), (dlg, w) -> {
-                    int len = input.length();
-                    char[] pw = new char[len];
-                    input.getText().getChars(0, len, pw, 0);
-                    if (allowSkip && len < 6) {
-                        Toast.makeText(this, R.string.bk_pw_short, Toast.LENGTH_LONG).show();
-                        promptPassword(titleRes, msgRes, true, cb);
-                        return;
-                    }
-                    if (len == 0) return;
-                    cb.onPassword(pw);
-                })
-                .setNegativeButton(getString(R.string.ui_cancel), null);
-        if (allowSkip) {
-            d.setNeutralButton(getString(R.string.bk_pw_skip), (dlg, w) -> cb.onPassword(null));
-        }
-        d.show();
+        BackupUi.promptPassword(this, titleRes, msgRes, allowSkip, cb::onPassword);
     }
 
     @Override

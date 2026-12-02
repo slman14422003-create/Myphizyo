@@ -168,6 +168,9 @@ public final class Motion {
         if (mode == MODE_NONE || kind == K_NONE) return new int[]{0, 0};
         if (mode == MODE_FADE) return new int[]{R.anim.reduce_fade_in, R.anim.reduce_fade_out};
         boolean rtl = isRtl(c);
+        if (kind == K_TAB_FWD || kind == K_TAB_BACK) {
+            return new int[]{R.anim.tab_fade_in, R.anim.tab_fade_hold};
+        }
         switch (kind) {
             case K_BACK:
                 return rtl ? new int[]{R.anim.sa_back_enter_rtl, R.anim.sa_back_exit_rtl}

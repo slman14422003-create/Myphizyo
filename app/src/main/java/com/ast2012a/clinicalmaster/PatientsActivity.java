@@ -61,6 +61,8 @@ public class PatientsActivity extends AppCompatActivity {
     private LayoutInflater inflater;
     private FloatingNavBar navBar;
 
+    private int loadGen;
+    private boolean loadedOnce;
     private int sortMode = SORT_NEXT;
     private List<Patient> all = new ArrayList<>();
     private String currency = "";
@@ -265,6 +267,10 @@ public class PatientsActivity extends AppCompatActivity {
     }
 
     private void updateEmptyAndFab() {
+        if (!loadedOnce) {
+            emptyBox.setVisibility(View.GONE);
+            return;
+        }
         boolean empty = all.isEmpty();
         boolean onPatients = currentTab == TAB_PATIENTS;
         contentBox.setVisibility(onPatients ? (empty ? View.GONE : View.VISIBLE) : View.GONE);
@@ -287,20 +293,39 @@ public class PatientsActivity extends AppCompatActivity {
         }
     }
 
-    private void reload() {
-        BottomNavigator.refreshBadge(this, navBar);
-        all = PatientManager.loadPatients(this);
-        currency = PatientManager.getCurrency(this);
-        todayMinutes.clear();
-        for (SessionReminder.Entry e : SessionReminder.patientsToday(this, System.currentTimeMillis())) {
-            if (e.id != null) todayMinutes.put(e.id, e.minutes);
-        }
+    private static final class Loaded {
+        List<Patient> all;
+        String currency;
+        final Map<String, Integer> minutes = new HashMap<>();
+    }
 
-        updateEmptyAndFab();
-        updateSubtitle();
-        if (all.isEmpty()) return;
-        updateStats();
-        renderList();
+    private void reload() {
+        final int gen = ++loadGen;
+        BottomNavigator.refreshBadge(this, navBar);
+        final android.content.Context app = getApplicationContext();
+        Bg.run(this, () -> {
+            Loaded l = new Loaded();
+            l.all = PatientManager.loadPatients(app);
+            l.currency = PatientManager.getCurrency(app);
+            for (SessionReminder.Entry e : SessionReminder.patientsOnDay(l.all, Fmt.startOfDay(System.currentTimeMillis()))) {
+                if (e.id != null) l.minutes.put(e.id, e.minutes);
+            }
+            return l;
+        }, l -> {
+            if (gen != loadGen) return;
+            all = l.all;
+            currency = l.currency;
+            todayMinutes.clear();
+            todayMinutes.putAll(l.minutes);
+            boolean first = !loadedOnce;
+            loadedOnce = true;
+            updateEmptyAndFab();
+            updateSubtitle();
+            if (all.isEmpty()) return;
+            updateStats();
+            renderList();
+            if (first) Motion.staggerIn(container);
+        });
     }
 
     private void updateStats() {
@@ -450,6 +475,7 @@ public class PatientsActivity extends AppCompatActivity {
 
     private View buildRow(final Patient p, long now) {
         View row = inflater.inflate(R.layout.item_patient_row, container, false);
+        Ui.applyPressFeedback(row);
         ((TextView) row.findViewById(R.id.patient_avatar)).setText(Fmt.initial(p.name));
         ((TextView) row.findViewById(R.id.patient_name)).setText(BidiText.fix(p.displayName()));
 

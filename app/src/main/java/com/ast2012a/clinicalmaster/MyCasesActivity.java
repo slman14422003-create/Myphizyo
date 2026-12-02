@@ -82,6 +82,7 @@ public class MyCasesActivity extends AppCompatActivity implements CaseRowAdapter
             }
         });
 
+        emptyBox.setVisibility(View.GONE);
         navBar = BottomNavigator.attach(this, BottomNavigator.TAB_PROTOCOLS, list, fab, list);
     }
 
@@ -92,23 +93,34 @@ public class MyCasesActivity extends AppCompatActivity implements CaseRowAdapter
         BottomNavigator.refreshBadge(this, navBar);
     }
 
+    private int loadGen;
+    private boolean loadedOnce;
+
     private void reload() {
-        List<CaseItem> loaded = new ArrayList<>(DataManager.loadCustomCases(this));
-        Collections.reverse(loaded);
-        all = loaded;
+        final int gen = ++loadGen;
+        final android.content.Context app = getApplicationContext();
+        Bg.run(this, () -> {
+            List<CaseItem> loaded = new ArrayList<>(DataManager.loadCustomCases(app));
+            Collections.reverse(loaded);
+            return loaded;
+        }, loaded -> {
+            if (gen != loadGen) return;
+            all = loaded;
+            loadedOnce = true;
 
-        boolean empty = all.isEmpty();
-        content.setVisibility(empty ? View.GONE : View.VISIBLE);
-        emptyBox.setVisibility(empty ? View.VISIBLE : View.GONE);
-        fab.setVisibility(empty ? View.GONE : View.VISIBLE);
+            boolean empty = all.isEmpty();
+            content.setVisibility(empty ? View.GONE : View.VISIBLE);
+            emptyBox.setVisibility(empty ? View.VISIBLE : View.GONE);
+            fab.setVisibility(empty ? View.GONE : View.VISIBLE);
 
-        if (empty) {
-            headerSubtitle.setVisibility(View.GONE);
-        } else {
-            headerSubtitle.setText(all.size() == 1 ? Tr.s("حالة واحدة") : all.size() + Tr.s(" حالة"));
-            headerSubtitle.setVisibility(View.VISIBLE);
-        }
-        applyFilter(true);
+            if (empty) {
+                headerSubtitle.setVisibility(View.GONE);
+            } else {
+                headerSubtitle.setText(all.size() == 1 ? Tr.s("حالة واحدة") : all.size() + Tr.s(" حالة"));
+                headerSubtitle.setVisibility(View.VISIBLE);
+            }
+            applyFilter(true);
+        });
     }
 
     private void applyFilter(boolean animate) {

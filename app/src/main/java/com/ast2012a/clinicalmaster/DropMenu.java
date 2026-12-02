@@ -23,23 +23,45 @@ final class DropMenu {
         final int id;
         final int icon;
         final CharSequence label;
+        final CharSequence sub;
+        final View custom;
+        final boolean divider;
 
         Item(int id, int icon, CharSequence label) {
+            this(id, icon, label, null, null, false);
+        }
+
+        Item(int id, int icon, CharSequence label, CharSequence sub) {
+            this(id, icon, label, sub, null, false);
+        }
+
+        private Item(int id, int icon, CharSequence label, CharSequence sub, View custom, boolean divider) {
             this.id = id;
             this.icon = icon;
             this.label = label;
+            this.sub = sub;
+            this.custom = custom;
+            this.divider = divider;
+        }
+
+        static Item divider() {
+            return new Item(-1, 0, null, null, null, true);
+        }
+
+        static Item custom(View v) {
+            return new Item(-1, 0, null, null, v, false);
         }
     }
 
     private DropMenu() {
     }
 
-    static void showDown(final Activity activity, View anchor, Item[] items, final OnPick onPick) {
-        showDown(activity, anchor, items, onPick, null);
+    static PopupWindow showDown(final Activity activity, View anchor, Item[] items, final OnPick onPick) {
+        return showDown(activity, anchor, items, onPick, null);
     }
 
-    static void showDown(final Activity activity, View anchor, Item[] items, final OnPick onPick,
-                         final Runnable onDismiss) {
+    static PopupWindow showDown(final Activity activity, View anchor, Item[] items, final OnPick onPick,
+                                final Runnable onDismiss) {
         final boolean rtl = anchor.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         final LinearLayout column = new LinearLayout(activity);
         column.setOrientation(LinearLayout.VERTICAL);
@@ -47,7 +69,7 @@ final class DropMenu {
         int pad = Ui.dp(activity, 8);
         column.setPadding(pad, pad, pad, pad);
 
-        final int width = Ui.dp(activity, 236);
+        final int width = Ui.dp(activity, 262);
         final PopupWindow popup = new PopupWindow(column, width, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setElevation(Ui.dp(activity, 14));
@@ -56,13 +78,25 @@ final class DropMenu {
 
         for (int i = 0; i < items.length; i++) {
             final Item item = items[i];
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (item.divider) {
+                View line = new View(activity);
+                line.setBackgroundColor(activity.getColor(R.color.glass_border));
+                lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 1));
+                lp.setMargins(Ui.dp(activity, 10), Ui.dp(activity, 6), Ui.dp(activity, 10), Ui.dp(activity, 6));
+                column.addView(line, lp);
+                continue;
+            }
+            if (item.custom != null) {
+                column.addView(item.custom, lp);
+                continue;
+            }
             View row = buildRow(activity, item, false);
             row.setOnClickListener(v -> {
                 popup.dismiss();
                 onPick.onPick(item.id);
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             if (i > 0) lp.topMargin = Ui.dp(activity, 2);
             column.addView(row, lp);
         }
@@ -70,7 +104,7 @@ final class DropMenu {
         column.setPivotX(rtl ? width : 0);
         column.setPivotY(0f);
         popup.showAsDropDown(anchor, 0, Ui.dp(activity, 8), Gravity.START);
-        if (!Motion.animationsEnabled(activity)) return;
+        if (!Motion.animationsEnabled(activity)) return popup;
         column.setAlpha(0f);
         column.setScaleX(0.86f);
         column.setScaleY(0.72f);
@@ -84,6 +118,7 @@ final class DropMenu {
             c.animate().alpha(1f).translationY(0f).setStartDelay(40L + i * 35L)
                     .setDuration(MotionTokens.DUR_NORMAL).setInterpolator(MotionTokens.ENTER).start();
         }
+        return popup;
     }
 
     static void showUp(final Activity activity, final View button, CharSequence title, Item[] items,
@@ -229,16 +264,30 @@ final class DropMenu {
             row.addView(icon, new LinearLayout.LayoutParams(Ui.dp(activity, 22), Ui.dp(activity, 22)));
         }
 
+        LinearLayout textBox = new LinearLayout(activity);
+        textBox.setOrientation(LinearLayout.VERTICAL);
         TextView label = new TextView(activity);
         label.setText(item.label);
         label.setTextSize(15f);
         label.setTextColor(activity.getColor(R.color.text_primary));
         label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        label.setSingleLine(false);
+        textBox.addView(label, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        if (item.sub != null) {
+            TextView sub = new TextView(activity);
+            sub.setText(item.sub);
+            sub.setTextSize(12f);
+            sub.setTextColor(activity.getColor(R.color.text_tertiary));
+            sub.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+            LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            subLp.topMargin = Ui.dp(activity, 1);
+            textBox.addView(sub, subLp);
+        }
         LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         labelLp.setMarginStart(Ui.dp(activity, 12));
-        row.addView(label, labelLp);
+        row.addView(textBox, labelLp);
         return row;
     }
 }

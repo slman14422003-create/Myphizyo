@@ -87,6 +87,7 @@ public class TreatmentProgramsActivity extends AppCompatActivity {
             }
         });
 
+        emptyBox.setVisibility(View.GONE);
         navBar = BottomNavigator.attach(this, BottomNavigator.TAB_PROGRAMS,
                 (View) container.getParent(), fab, container);
     }
@@ -115,23 +116,36 @@ public class TreatmentProgramsActivity extends AppCompatActivity {
         Motion.forward(this);
     }
 
+    private int loadGen;
+    private boolean loadedOnce;
+
     private void reload() {
-        List<TreatmentProgram> loaded = new ArrayList<>(TreatmentProgramManager.loadPrograms(this));
-        Collections.reverse(loaded);
-        all = loaded;
+        final int gen = ++loadGen;
+        final android.content.Context app = getApplicationContext();
+        Bg.run(this, () -> {
+            List<TreatmentProgram> loaded = new ArrayList<>(TreatmentProgramManager.loadPrograms(app));
+            Collections.reverse(loaded);
+            return loaded;
+        }, loaded -> {
+            if (gen != loadGen) return;
+            all = loaded;
+            boolean first = !loadedOnce;
+            loadedOnce = true;
 
-        boolean empty = all.isEmpty();
-        content.setVisibility(empty ? View.GONE : View.VISIBLE);
-        emptyBox.setVisibility(empty ? View.VISIBLE : View.GONE);
-        fab.setVisibility(empty ? View.GONE : View.VISIBLE);
+            boolean empty = all.isEmpty();
+            content.setVisibility(empty ? View.GONE : View.VISIBLE);
+            emptyBox.setVisibility(empty ? View.VISIBLE : View.GONE);
+            fab.setVisibility(empty ? View.GONE : View.VISIBLE);
 
-        if (empty) {
-            headerSubtitle.setVisibility(View.GONE);
-        } else {
-            headerSubtitle.setText(all.size() == 1 ? Tr.s("برنامج واحد") : all.size() + Tr.s(" برامج"));
-            headerSubtitle.setVisibility(View.VISIBLE);
-        }
-        renderList();
+            if (empty) {
+                headerSubtitle.setVisibility(View.GONE);
+            } else {
+                headerSubtitle.setText(all.size() == 1 ? Tr.s("برنامج واحد") : all.size() + Tr.s(" برامج"));
+                headerSubtitle.setVisibility(View.VISIBLE);
+            }
+            renderList();
+            if (first && !empty) Motion.staggerIn(container);
+        });
     }
 
     private void renderList() {
@@ -152,6 +166,7 @@ public class TreatmentProgramsActivity extends AppCompatActivity {
 
     private View buildRow(final TreatmentProgram t) {
         View row = inflater.inflate(R.layout.item_treatment_program_row, container, false);
+        Ui.applyPressFeedback(row);
 
         ((TextView) row.findViewById(R.id.program_title)).setText(
                 BidiText.fix(t.title.trim().isEmpty() ? getString(R.string.untitled_program) : t.title.trim()));

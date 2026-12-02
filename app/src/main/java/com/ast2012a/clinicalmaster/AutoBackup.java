@@ -29,6 +29,17 @@ final class AutoBackup {
         c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ENABLED, on).apply();
     }
 
+    private static final String KEY_LAST = "last_backup_at";
+
+    static long lastBackup(Context c) {
+        return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_LAST, 0L);
+    }
+
+    static void markBackup(Context c) {
+        c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+                .putLong(KEY_LAST, System.currentTimeMillis()).apply();
+    }
+
     private static final String KEY_TREE = "tree_uri";
 
     static Uri treeUri(Context c) {
