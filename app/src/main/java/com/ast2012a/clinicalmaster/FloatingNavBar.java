@@ -459,7 +459,13 @@ public class FloatingNavBar extends FrameLayout {
             if (listener != null) listener.onTabReselected(index);
             return;
         }
-        select(index, true, true);
+        select(index, !instantSelect, true);
+    }
+
+    private boolean instantSelect;
+
+    public void setInstantSelect(boolean instant) {
+        instantSelect = instant;
     }
 
     private void select(int index, boolean animated, boolean fromUser) {

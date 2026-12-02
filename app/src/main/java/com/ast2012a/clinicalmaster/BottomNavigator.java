@@ -79,8 +79,8 @@ final class BottomNavigator {
         boolean slideIn = from >= 0 && from < TARGETS.length && from != selectedTab
                 && lastTab(activity) == from;
         remember(activity, selectedTab);
-        bar.setSelectedTab(slideIn ? from : selectedTab, false);
-        if (slideIn) bar.post(() -> bar.setSelectedTab(selectedTab, true));
+        bar.setInstantSelect(true);
+        bar.setSelectedTab(selectedTab, false);
 
         bar.setOnTabSelectedListener((index, fromUser) -> {
             if (!fromUser || index == selectedTab) return;
@@ -88,7 +88,7 @@ final class BottomNavigator {
                 bar.setSelectedTab(selectedTab, true);
                 return;
             }
-            bar.postDelayed(() -> open(activity, selectedTab, index), 45L);
+            bar.post(() -> open(activity, selectedTab, index));
         });
 
         bar.setAction(R.drawable.ic_add, activity.getString(R.string.nav_action_add),
