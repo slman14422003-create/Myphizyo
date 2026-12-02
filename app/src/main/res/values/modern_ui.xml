@@ -8,4 +8,6 @@
     <string name="pt_receipt_desc">إيصال الدفعة</string>
     <string name="pt_delete_payment_desc">حذف الدفعة</string>
     <string name="pt_add_payment_label">دفعة جديدة</string>
+    <color name="hero_tonal">#1A000000</color>
+    <string name="menu_more_desc">المزيد</string>
 </resources>

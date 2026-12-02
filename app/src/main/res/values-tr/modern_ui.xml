@@ -4,4 +4,5 @@
     <string name="pt_receipt_desc">Ödeme makbuzu</string>
     <string name="pt_delete_payment_desc">Ödemeyi sil</string>
     <string name="pt_add_payment_label">Yeni ödeme</string>
+    <string name="menu_more_desc">Daha fazla</string>
 </resources>

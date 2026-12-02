@@ -4,4 +4,5 @@
     <string name="pt_receipt_desc">Payment receipt</string>
     <string name="pt_delete_payment_desc">Delete payment</string>
     <string name="pt_add_payment_label">New payment</string>
+    <string name="menu_more_desc">More</string>
 </resources>

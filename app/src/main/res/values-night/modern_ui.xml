@@ -4,4 +4,5 @@
     <color name="finance_red_soft">#26E0916D</color>
     <color name="icon_tile_fill">#14FFFFFF</color>
     <color name="finance_track">#33FFFFFF</color>
+    <color name="hero_tonal">#26FFFFFF</color>
 </resources>

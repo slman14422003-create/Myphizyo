@@ -53,7 +53,7 @@
         android:layout_marginTop="@dimen/nav_label_gap"
         android:clipChildren="true">
 
-        <androidx.appcompat.widget.AppCompatTextView
+        <TextView
             android:id="@+id/nav_tab_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -68,10 +68,6 @@
             android:includeFontPadding="false"
             android:maxLines="1"
             android:textSize="@dimen/nav_label_max_size"
-            android:textStyle="bold"
-            app:autoSizeMaxTextSize="@dimen/nav_label_max_size"
-            app:autoSizeMinTextSize="@dimen/nav_label_min_size"
-            app:autoSizeStepGranularity="0.5sp"
-            app:autoSizeTextType="uniform" />
+            android:textStyle="bold" />
     </FrameLayout>
 </LinearLayout>

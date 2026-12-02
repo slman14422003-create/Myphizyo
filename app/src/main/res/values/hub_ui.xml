@@ -25,6 +25,11 @@
         <item name="android:textStyle">bold</item>
         <item name="textAllCaps">false</item>
     </style>
+    <style name="Phizyo.TabTextCompact" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="textAllCaps">false</item>
+    </style>
     <string name="menu_theme">المظهر</string>
     <string name="menu_theme_light">نهاري</string>
     <string name="menu_theme_dark">ليلي</string>

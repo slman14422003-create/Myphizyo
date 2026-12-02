@@ -4,4 +4,5 @@
     <string name="pt_receipt_desc">رسید پرداخت</string>
     <string name="pt_delete_payment_desc">حذف پرداخت</string>
     <string name="pt_add_payment_label">پرداخت جدید</string>
+    <string name="menu_more_desc">بیشتر</string>
 </resources>
