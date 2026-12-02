@@ -20,4 +20,10 @@
     <string name="sched_status_upcoming">Upcoming</string>
     <string name="sched_status_unlogged">Not logged</string>
     <string name="sched_add_session_desc">Add session</string>
+    <string name="menu_theme">Appearance</string>
+    <string name="menu_theme_light">Light</string>
+    <string name="menu_theme_dark">Dark</string>
+    <string name="menu_backup">Back up now</string>
+    <string name="menu_backup_none">No backup yet</string>
+    <string name="menu_backup_last">Last backup: %1$s</string>
 </resources>

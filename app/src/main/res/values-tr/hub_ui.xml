@@ -20,4 +20,10 @@
     <string name="sched_status_upcoming">Yaklaşan</string>
     <string name="sched_status_unlogged">Kaydedilmedi</string>
     <string name="sched_add_session_desc">Seans ekle</string>
+    <string name="menu_theme">Görünüm</string>
+    <string name="menu_theme_light">Açık</string>
+    <string name="menu_theme_dark">Koyu</string>
+    <string name="menu_backup">Yedek al</string>
+    <string name="menu_backup_none">Henüz yedek yok</string>
+    <string name="menu_backup_last">Son yedek: %1$s</string>
 </resources>

@@ -20,4 +20,10 @@
     <string name="sched_status_unlogged">ثبت‌نشده</string>
     <string name="sched_add_session_desc">افزودن جلسه</string>
     <string name="sched_day_title">%1$s %2$s</string>
+    <string name="menu_theme">ظاهر</string>
+    <string name="menu_theme_light">روشن</string>
+    <string name="menu_theme_dark">تیره</string>
+    <string name="menu_backup">تهیه نسخه پشتیبان</string>
+    <string name="menu_backup_none">هنوز نسخه‌ای وجود ندارد</string>
+    <string name="menu_backup_last">آخرین نسخه: %1$s</string>
 </resources>
