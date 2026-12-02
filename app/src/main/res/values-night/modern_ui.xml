@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="finance_green_soft">#268CB894</color>
+    <color name="finance_red_soft">#26E0916D</color>
+    <color name="icon_tile_fill">#14FFFFFF</color>
+    <color name="finance_track">#33FFFFFF</color>
+</resources>

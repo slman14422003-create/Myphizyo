@@ -14,6 +14,8 @@
         <item name="titleTextAppearance">@style/TextAppearance.Phizyo.ToolbarTitle</item>
         <item name="titleTextColor">@color/text_primary</item>
         <item name="titleCentered">true</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
         <item name="contentInsetStart">0dp</item>
         <item name="contentInsetStartWithNavigation">0dp</item>
     </style>
@@ -100,6 +102,18 @@
     <style name="Phizyo.OverflowButton" parent="Widget.AppCompat.ActionButton.Overflow">
         <item name="srcCompat">@drawable/ic_more_vert</item>
         <item name="android:tint">@color/text_primary</item>
+        <item name="android:background">@drawable/bg_icon_button</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:padding">12dp</item>
+    </style>
+
+    <style name="Phizyo.ToolbarNavButton" parent="Widget.AppCompat.Toolbar.Button.Navigation">
+        <item name="android:background">@drawable/bg_icon_button</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:scaleType">center</item>
     </style>
 
     <style name="Phizyo.IconButton" parent="">
