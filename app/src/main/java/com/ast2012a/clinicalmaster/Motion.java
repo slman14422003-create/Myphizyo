@@ -376,6 +376,10 @@ public final class Motion {
                 try {
                     if (animationsEnabled(a)) {
                         pressify(content);
+                        if (!(a instanceof SettingsActivity || a instanceof MainActivity
+                                || a instanceof PatientsActivity || a instanceof TreatmentProgramsActivity)) {
+                            revealOnScroll(content);
+                        }
                         if (!(a instanceof SettingsActivity || a instanceof MainActivity)) entrance(content);
                         decorate(content);
                     }
@@ -387,11 +391,9 @@ public final class Motion {
     }
 
     private static int bannerScene(Activity a) {
-        if (a instanceof SettingsActivity) return IllustrationView.GEARS;
         if (a instanceof UserGuideActivity) return IllustrationView.BOOK;
         if (a instanceof AddEditPatientActivity) return IllustrationView.PATIENTS;
         if (a instanceof PrivacyPolicyActivity) return IllustrationView.SHIELD;
-        if (a instanceof MainActivity) return IllustrationView.PULSE;
         return -1;
     }
 
@@ -498,6 +500,50 @@ public final class Motion {
         }
     }
 
+    private static void revealOnScroll(View content) {
+        if (!(content instanceof ViewGroup)) return;
+        final ScrollView sv = findScroll((ViewGroup) content);
+        if (sv == null || sv.getChildCount() == 0 || !(sv.getChildAt(0) instanceof ViewGroup)) return;
+        if (sv.getTag(R.id.tag_reveal) != null) return;
+        sv.setTag(R.id.tag_reveal, Boolean.TRUE);
+        final ViewGroup box = (ViewGroup) sv.getChildAt(0);
+        final float dy = Ui.dp(sv.getContext(), 28);
+        final int margin = Ui.dp(sv.getContext(), 24);
+        int fold = sv.getHeight();
+        boolean any = false;
+        for (int i = 0; i < box.getChildCount(); i++) {
+            View c = box.getChildAt(i);
+            if (c.getVisibility() != View.VISIBLE || c.getHeight() == 0 || c.getAlpha() < 1f) continue;
+            if (c.getTop() < fold - margin) continue;
+            c.setAlpha(0f);
+            c.setTranslationY(dy);
+            c.setTag(R.id.tag_reveal, Boolean.TRUE);
+            any = true;
+        }
+        if (!any) return;
+        final Runnable check = new Runnable() {
+            @Override
+            public void run() {
+                int bottom = sv.getScrollY() + sv.getHeight() - margin;
+                for (int i = 0; i < box.getChildCount(); i++) {
+                    View c = box.getChildAt(i);
+                    if (c.getTag(R.id.tag_reveal) == null) continue;
+                    if (c.getTop() >= bottom && c.getVisibility() == View.VISIBLE) continue;
+                    c.setTag(R.id.tag_reveal, null);
+                    c.animate().alpha(1f).translationY(0f)
+                            .setStartDelay(0L)
+                            .setDuration(MotionTokens.DUR_SLOW)
+                            .setInterpolator(MotionTokens.SMOOTH)
+                            .setListener(null)
+                            .start();
+                }
+            }
+        };
+        ViewTreeObserver o = sv.getViewTreeObserver();
+        o.addOnScrollChangedListener(check::run);
+        o.addOnGlobalLayoutListener(check::run);
+    }
+
     private static void pressify(View v) {
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
@@ -541,6 +587,30 @@ public final class Motion {
         }
         if (rv.getTag(R.id.tag_motion) != null) return;
         rv.setTag(R.id.tag_motion, Boolean.TRUE);
+        rv.setItemViewCacheSize(12);
+        rv.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
+            @Override
+            public void onChildViewAttachedToWindow(View v) {
+                if (rv.getScrollState() == RecyclerView.SCROLL_STATE_IDLE) return;
+                if (!animationsEnabled(rv.getContext())) return;
+                v.animate().cancel();
+                v.setAlpha(0f);
+                v.setTranslationY(Ui.dp(rv.getContext(), 16));
+                v.animate().alpha(1f).translationY(0f)
+                        .setStartDelay(0L)
+                        .setDuration(MotionTokens.DUR_NORMAL)
+                        .setInterpolator(MotionTokens.ENTER)
+                        .setListener(null)
+                        .start();
+            }
+
+            @Override
+            public void onChildViewDetachedFromWindow(View v) {
+                v.animate().cancel();
+                v.setAlpha(1f);
+                v.setTranslationY(0f);
+            }
+        });
         final RecyclerView.Adapter<?> adapter = rv.getAdapter();
         if (adapter == null) return;
         if (adapter.getItemCount() > 0) {
