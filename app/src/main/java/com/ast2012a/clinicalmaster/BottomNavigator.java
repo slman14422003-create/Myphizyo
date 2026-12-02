@@ -138,41 +138,41 @@ final class BottomNavigator {
                 Tr.s("تذكير مرضى الغد"),
                 Tr.s("تصدير كل الجلسات (CSV)")
         };
-        new ClaudeDialog(activity)
-                .setTitle(Tr.s("ماذا تريد أن تضيف؟"))
-                .setItemIcons(R.drawable.ic_user_plus, R.drawable.ic_folder, R.drawable.ic_clipboard,
-                        R.drawable.ic_plus, R.drawable.ic_nav_programs, R.drawable.ic_bell, R.drawable.ic_download)
-                .setItems(options, (dialog, which) -> {
-                    switch (which) {
-                        case 0:
-                            ContainerTransition.launch(activity, new Intent(activity, AddEditPatientActivity.class),
-                                    activity.findViewById(R.id.nav_action), NAV_ADD_TRANSITION);
-                            break;
-                        case 1:
-                            ContainerTransition.launch(activity, new Intent(activity, AddEditCaseActivity.class),
-                                    activity.findViewById(R.id.nav_action), NAV_ADD_TRANSITION);
-                            break;
-                        case 2:
-                            ContainerTransition.launch(activity, new Intent(activity, AddEditTreatmentProgramActivity.class),
-                                    activity.findViewById(R.id.nav_action), NAV_ADD_TRANSITION);
-                            break;
-                        case 3:
-                            PatientDialogs.pickPatient(activity, Tr.s("لأي مريض؟"), patient ->
-                                    PatientDialogs.showSession(activity, patient.id, null, null, () -> { }));
-                            break;
-                        case 4:
-                            PatientDialogs.pickPatient(activity, Tr.s("لأي مريض؟"), patient ->
-                                    RecurringSessions.show(activity, patient.id));
-                            break;
-                        case 5:
-                            PatientReminders.showTomorrow(activity);
-                            break;
-                        default:
-                            CsvExport.share(activity, null);
-                            break;
-                    }
-                })
-                .show();
+        int[] icons = {R.drawable.ic_user_plus, R.drawable.ic_folder, R.drawable.ic_clipboard,
+                R.drawable.ic_plus, R.drawable.ic_nav_programs, R.drawable.ic_bell, R.drawable.ic_download};
+        DropMenu.Item[] items = new DropMenu.Item[options.length];
+        for (int i = 0; i < options.length; i++) items[i] = new DropMenu.Item(i, icons[i], options[i]);
+        final View button = activity.findViewById(R.id.nav_action);
+        DropMenu.showUp(activity, button, Tr.s("ماذا تريد أن تضيف؟"), items, which -> {
+            switch (which) {
+                case 0:
+                    ContainerTransition.launch(activity, new Intent(activity, AddEditPatientActivity.class),
+                            button, NAV_ADD_TRANSITION);
+                    break;
+                case 1:
+                    ContainerTransition.launch(activity, new Intent(activity, AddEditCaseActivity.class),
+                            button, NAV_ADD_TRANSITION);
+                    break;
+                case 2:
+                    ContainerTransition.launch(activity, new Intent(activity, AddEditTreatmentProgramActivity.class),
+                            button, NAV_ADD_TRANSITION);
+                    break;
+                case 3:
+                    PatientDialogs.pickPatient(activity, Tr.s("لأي مريض؟"), patient ->
+                            PatientDialogs.showSession(activity, patient.id, null, null, () -> { }));
+                    break;
+                case 4:
+                    PatientDialogs.pickPatient(activity, Tr.s("لأي مريض؟"), patient ->
+                            RecurringSessions.show(activity, patient.id));
+                    break;
+                case 5:
+                    PatientReminders.showTomorrow(activity);
+                    break;
+                default:
+                    CsvExport.share(activity, null);
+                    break;
+            }
+        });
     }
 
     static void refreshBadge(Activity activity, @Nullable final FloatingNavBar bar) {

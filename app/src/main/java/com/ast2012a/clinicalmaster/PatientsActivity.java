@@ -9,12 +9,9 @@ import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
-import android.view.Menu;
-import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupMenu;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -81,8 +78,9 @@ public class PatientsActivity extends AppCompatActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
-        toolbar.inflateMenu(R.menu.menu_patients);
-        toolbar.setOnMenuItemClickListener(this::onMenuItemClick);
+        View moreBtn = findViewById(R.id.btn_patients_more);
+        moreBtn.setOnClickListener(v -> showMoreMenu(v));
+        Ui.applyPressFeedback(moreBtn);
 
         container = findViewById(R.id.patients_container);
         contentBox = findViewById(R.id.panel_patients);
@@ -145,8 +143,8 @@ public class PatientsActivity extends AppCompatActivity {
 
     private void setupTabs() {
         tabs = findViewById(R.id.tab_hub);
-        tabs.addTab(tabs.newTab().setText(R.string.pt_tab_patients));
-        tabs.addTab(tabs.newTab().setText(R.string.pt_tab_schedule));
+        tabs.addTab(tabs.newTab().setText(R.string.pt_tab_patients).setIcon(R.drawable.ic_users));
+        tabs.addTab(tabs.newTab().setText(R.string.pt_tab_schedule).setIcon(R.drawable.ic_calendar));
         TabLayout.Tab sel = tabs.getTabAt(currentTab);
         if (sel != null) sel.select();
         applyTabVisibility(false);
@@ -209,17 +207,17 @@ public class PatientsActivity extends AppCompatActivity {
         searchHandler.removeCallbacks(renderListRunnable);
     }
 
-    private boolean onMenuItemClick(MenuItem item) {
-        if (item.getItemId() == R.id.action_currency) {
+    private void showMoreMenu(View anchor) {
+        DropMenu.showDown(this, anchor, new DropMenu.Item[]{
+                new DropMenu.Item(1, R.drawable.ic_coin, getString(R.string.pt_currency_menu))
+        }, id -> {
             PatientDialogs.showTextInput(this, getString(R.string.pt_currency_title),
                     getString(R.string.pt_currency_hint), getString(R.string.pt_currency_message),
                     currency, text -> {
                         PatientManager.setCurrency(this, text);
                         reload();
                     });
-            return true;
-        }
-        return false;
+        });
     }
 
     @Override

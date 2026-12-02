@@ -83,13 +83,10 @@ public class MainActivity extends AppCompatActivity {
         }
         setContentView(R.layout.activity_main);
 
-        ImageButton settingsBtn = findViewById(R.id.btn_settings);
-        settingsBtn.setOnClickListener(v -> navigateTo(SettingsActivity.class));
-        Ui.applyPressFeedback(settingsBtn);
-
-        ImageButton cloudStorageBtn = findViewById(R.id.btn_cloud_storage);
-        cloudStorageBtn.setOnClickListener(v -> navigateTo(LocalFilesActivity.class));
-        Ui.applyPressFeedback(cloudStorageBtn);
+        final View headerMenu = findViewById(R.id.btn_header_menu);
+        final View headerChevron = findViewById(R.id.header_menu_chevron);
+        headerMenu.setOnClickListener(v -> showHeaderMenu(v, headerChevron));
+        Ui.applyPressFeedback(headerMenu);
 
         homeContent = findViewById(R.id.home_content);
         greetingView = findViewById(R.id.home_greeting);
@@ -799,6 +796,21 @@ public class MainActivity extends AppCompatActivity {
         android.view.inputmethod.InputMethodManager imm = (android.view.inputmethod.InputMethodManager)
                 getSystemService(INPUT_METHOD_SERVICE);
         if (imm != null) imm.hideSoftInputFromWindow(searchField.getWindowToken(), 0);
+    }
+
+    private void showHeaderMenu(View anchor, final View chevron) {
+        chevron.animate().cancel();
+        chevron.animate().rotation(180f).setDuration(MotionTokens.DUR_NORMAL)
+                .setInterpolator(MotionTokens.ENTER).start();
+        DropMenu.showDown(this, anchor, new DropMenu.Item[]{
+                new DropMenu.Item(0, R.drawable.ic_settings, getString(R.string.ui_settings)),
+                new DropMenu.Item(1, R.drawable.ic_folder, getString(R.string.lf_title))
+        }, id -> navigateTo(id == 0 ? SettingsActivity.class : LocalFilesActivity.class),
+                () -> {
+                    chevron.animate().cancel();
+                    chevron.animate().rotation(0f).setDuration(MotionTokens.DUR_NORMAL)
+                            .setInterpolator(MotionTokens.ENTER).start();
+                });
     }
 
     private void showAddChooser() {
