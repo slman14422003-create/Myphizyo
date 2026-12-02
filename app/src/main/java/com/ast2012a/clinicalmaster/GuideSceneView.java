@@ -674,7 +674,7 @@ public class GuideSceneView extends View {
         Scene s;
         switch (id == null ? "" : id) {
             case "home": {
-                s = new Scene(166);
+                s = new Scene(152);
                 int set = s.add(ICONBTN, 4, 4, 10, 10, R.drawable.ic_settings);
                 int fil = s.add(ICONBTN, 16, 4, 10, 10, R.drawable.ic_folder);
                 s.add(LINES, 56, 6, 28, 6, 0, false, 1);
@@ -684,14 +684,14 @@ public class GuideSceneView extends View {
                 int pc = s.add(TILE, 4, 47, 92, 20, R.drawable.ic_users);
                 int sh = s.add(TILE, 4, 70, 92, 15, R.drawable.ic_manual);
                 s.add(LINES, 4, 89, 30, 3, 0, false, 1);
-                int[] ic = {R.drawable.ic_users, R.drawable.ic_calendar, R.drawable.ic_folder,
-                        R.drawable.ic_clipboard, R.drawable.ic_star_stroke, R.drawable.ic_pdf};
-                for (int i = 0; i < 6; i++) {
+                int[] ic = {R.drawable.ic_calendar, R.drawable.ic_folder,
+                        R.drawable.ic_star_stroke, R.drawable.ic_pdf};
+                for (int i = 0; i < 4; i++) {
                     s.add(TILE, (i % 2 == 0) ? 4 : 52, 96 + (i / 2) * 14, 44, 11, ic[i]);
                 }
-                int grid = s.add(GHOST, 3, 95, 94, 42);
-                int se = s.add(INPUT, 4, 146, 72, 12);
-                int fab = s.add(FAB, 82, 145, 14, 14);
+                int grid = s.add(GHOST, 3, 95, 94, 28);
+                int se = s.add(INPUT, 4, 132, 72, 12);
+                int fab = s.add(FAB, 82, 131, 14, 14);
                 return s.tg(set, fil, pc, sh, grid, se, fab);
             }
             case "chooser": {

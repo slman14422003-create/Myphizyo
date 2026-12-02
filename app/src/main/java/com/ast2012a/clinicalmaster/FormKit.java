@@ -4,10 +4,12 @@ import android.content.Context;
 import android.text.InputType;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.OvershootInterpolator;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -32,31 +34,30 @@ final class FormKit {
         return Ui.dp(ctx, v);
     }
 
-    void banner(int scene, int heightDp) {
-        IllustrationView v = new IllustrationView(ctx);
-        v.setScene(scene);
-        root.addView(v, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(heightDp)));
+    void hero(int iconRes, int textRes) {
+        View v = LayoutInflater.from(ctx).inflate(R.layout.view_form_hero, root, false);
+        bindHero(v, iconRes, ctx.getString(textRes));
+        root.addView(v);
     }
 
-    void intro(int textRes) {
-        TextView t = new TextView(ctx, null, 0, R.style.Phizyo_FormSection);
-        t.setText(textRes);
-        t.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
-        t.setLineSpacing(dp(3), 1f);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(dp(6), 0, dp(6), dp(10));
-        root.addView(t, lp);
+    static void bindHero(View hero, int iconRes, CharSequence text) {
+        ((ImageView) hero.findViewById(R.id.form_hero_icon)).setImageResource(iconRes);
+        ((TextView) hero.findViewById(R.id.form_hero_text)).setText(text);
     }
 
-    void section(int titleRes) {
-        TextView t = new TextView(ctx, null, 0, R.style.Phizyo_FormSection);
-        t.setText(titleRes);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(dp(6), firstSection ? dp(4) : dp(20), dp(6), dp(8));
-        firstSection = false;
-        root.addView(t, lp);
+    static void bindSection(View section, int iconRes, int titleRes) {
+        ((ImageView) section.findViewById(R.id.form_section_icon)).setImageResource(iconRes);
+        ((TextView) section.findViewById(R.id.form_section_title)).setText(titleRes);
+    }
+
+    void section(int iconRes, int titleRes) {
+        View header = LayoutInflater.from(ctx).inflate(R.layout.item_form_section, root, false);
+        bindSection(header, iconRes, titleRes);
+        if (firstSection) {
+            ((LinearLayout.LayoutParams) header.getLayoutParams()).topMargin = dp(12);
+            firstSection = false;
+        }
+        root.addView(header);
 
         card = new LinearLayout(ctx);
         card.setOrientation(LinearLayout.VERTICAL);

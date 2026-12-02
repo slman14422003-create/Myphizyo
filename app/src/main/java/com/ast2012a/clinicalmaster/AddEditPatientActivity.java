@@ -53,8 +53,12 @@ public class AddEditPatientActivity extends AppCompatActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
-        ((TextView) findViewById(R.id.toolbar_title)).setText(
-                editingId != null ? Tr.s("تعديل بيانات المريض") : Tr.s("مريض جديد"));
+        toolbar.setTitle(editingId != null ? Tr.s("تعديل بيانات المريض") : Tr.s("مريض جديد"));
+        FormKit.bindHero(findViewById(R.id.form_hero), R.drawable.ic_nav_patients,
+                getString(R.string.patient_form_intro));
+        FormKit.bindSection(findViewById(R.id.sec_basic), R.drawable.ic_users, R.string.ui_basic_info);
+        FormKit.bindSection(findViewById(R.id.sec_schedule), R.drawable.ic_calendar, R.string.ui_session_schedule);
+        FormKit.bindSection(findViewById(R.id.sec_billing), R.drawable.ic_coin, R.string.ui_status_and_billing);
 
         fieldName = findViewById(R.id.field_name);
         fieldPhone = findViewById(R.id.field_phone);

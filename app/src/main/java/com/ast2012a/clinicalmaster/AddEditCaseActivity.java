@@ -52,41 +52,40 @@ public class AddEditCaseActivity extends AppCompatActivity {
     private void buildForm() {
         LinearLayout root = findViewById(R.id.form_root);
         FormKit k = new FormKit(this, root);
-        k.banner(IllustrationView.SPINE, 124);
-        k.intro(R.string.case_form_intro);
+        k.hero(R.drawable.ic_nav_protocols, R.string.case_form_intro);
 
-        k.section(R.string.sec_basic);
+        k.section(R.drawable.ic_edit, R.string.sec_basic);
         fKeywords = k.text(R.string.lbl_keywords, R.string.hint_keywords, true, 1);
         fTitle = k.text(R.string.lbl_case_title, 0, true, 1);
         fExplanation = k.text(R.string.lbl_explanation, R.string.hint_explanation, true, 4);
 
-        k.section(R.string.sec_classification);
+        k.section(R.drawable.ic_list, R.string.sec_classification);
         cCategory = k.single(R.string.lbl_category, R.array.opt_category);
         cRegion = k.multi(R.string.lbl_region, R.array.opt_region);
         cStage = k.single(R.string.lbl_stage, R.array.opt_stage);
         cSeverity = k.single(R.string.lbl_severity, R.array.opt_severity);
 
-        k.section(R.string.sec_assessment);
+        k.section(R.drawable.ic_clipboard, R.string.sec_assessment);
         fSymptoms = k.textWithQuick(R.string.lbl_symptoms, R.string.hint_free, false, 3, R.array.opt_symptoms_quick);
         fAssessment = k.textWithQuick(R.string.lbl_assessment, R.string.hint_free, false, 3, R.array.opt_assessment_quick);
 
-        k.section(R.string.sec_treatment);
+        k.section(R.drawable.ic_pulse, R.string.sec_treatment);
         fGoals = k.textWithQuick(R.string.lbl_goals, R.string.hint_free, false, 3, R.array.opt_goals_quick);
         cModalities = k.multi(R.string.lbl_modalities, R.array.opt_modalities);
         fDosage = k.text(R.string.lbl_dosage, R.string.hint_dosage, false, 3);
 
-        k.section(R.string.sec_dosage);
+        k.section(R.drawable.ic_calendar, R.string.sec_dosage);
         sWeek = k.stepper(R.string.lbl_sessions_week, R.string.unit_per_week, 7);
         sTotal = k.stepper(R.string.lbl_sessions_total, R.string.unit_sessions, 60);
         cDuration = k.single(R.string.lbl_session_duration, R.array.opt_duration);
         fSessionsPlan = k.text(R.string.lbl_sessions_plan, R.string.hint_free, false, 3);
 
-        k.section(R.string.sec_home);
+        k.section(R.drawable.ic_nav_home, R.string.sec_home);
         fHome = k.textWithQuick(R.string.lbl_home, R.string.hint_free, false, 3, R.array.opt_home_quick);
         fProgression = k.textWithQuick(R.string.lbl_progression, R.string.hint_free, false, 3, R.array.opt_progression_quick);
         fTip = k.text(R.string.lbl_tip, R.string.hint_free, false, 2);
 
-        k.section(R.string.sec_safety);
+        k.section(R.drawable.ic_shield, R.string.sec_safety);
         fPrecautions = k.textWithQuick(R.string.lbl_precautions, R.string.hint_free, false, 3, R.array.opt_precautions_quick);
     }
 

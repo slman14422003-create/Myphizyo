@@ -34,10 +34,6 @@ public class Patient {
     /** Last day (start-of-day millis) of the recurring weekly plan; 0 = open ended. */
     public long scheduleEnd;
 
-    /** Prepaid package: total sessions bought (0 = none) and when it started. */
-    public int packageTotal;
-    public long packageStart;
-
     public List<Session> sessions = new ArrayList<>();
     public List<Payment> payments = new ArrayList<>();
     public List<Assignment> assignments = new ArrayList<>();
@@ -200,8 +196,6 @@ public class Patient {
         p.sessionDaysMask = o.optInt("sessionDays", 0);
         p.sessionTimeMin = o.optInt("sessionTime", -1);
         p.scheduleEnd = o.optLong("scheduleEnd", 0);
-        p.packageTotal = o.optInt("packageTotal", 0);
-        p.packageStart = o.optLong("packageStart", 0);
 
         JSONArray sa = o.optJSONArray("sessions");
         if (sa != null) {
@@ -242,8 +236,6 @@ public class Patient {
         o.put("sessionDays", sessionDaysMask);
         o.put("sessionTime", sessionTimeMin);
         o.put("scheduleEnd", scheduleEnd);
-        o.put("packageTotal", packageTotal);
-        o.put("packageStart", packageStart);
 
         JSONArray sa = new JSONArray();
         for (Session s : sessions) sa.put(s.toJson());
@@ -297,17 +289,6 @@ public class Patient {
         if (next <= 0) return 0;
         if (scheduleEnd > 0 && Fmt.startOfDay(next) > scheduleEnd) return 0;
         return next;
-    }
-
-    /** Sessions in the active package that are done since it started. */
-    public int packageUsed() {
-        int n = 0;
-        for (Session s : sessions) if (s.isDone() && s.date >= packageStart) n++;
-        return n;
-    }
-
-    public int packageRemaining() {
-        return packageTotal <= 0 ? 0 : Math.max(0, packageTotal - packageUsed());
     }
 
     private long rawNextScheduledSession(long now) {

@@ -245,15 +245,9 @@ final class Tr {
         put("تصدير الجلسات", "Export sessions", "خروجی جلسات", "Seansları dışa aktar");
         put("تعذّر إنشاء الملف.", "Could not create the file.", "ساخت فایل ناموفق بود.", "Dosya oluşturulamadı.");
         put("أدوات إضافية", "More tools", "ابزارهای بیشتر", "Ek araçlar");
-        put("باقة جلسات", "Session package", "بسته جلسات", "Seans paketi");
-        put("الباقة", "Package", "بسته", "Paket");
-        put("متبقية", "remaining", "باقی‌مانده", "kalan");
         put("تذكير المريض بالموعد", "Remind patient of the appointment", "یادآوری وقت به بیمار", "Hastaya randevuyu hatırlat");
         put("تصدير جلسات المريض (CSV)", "Export patient sessions (CSV)", "خروجی جلسات بیمار (CSV)", "Hasta seanslarını dışa aktar (CSV)");
         put("لا يوجد موعد قادم لهذا المريض.", "This patient has no upcoming appointment.", "این بیمار وقت آینده‌ای ندارد.", "Bu hastanın yaklaşan randevusu yok.");
-        put("عدد جلسات الباقة (0 لإلغائها)", "Package sessions (0 to cancel)", "تعداد جلسات بسته (۰ برای لغو)", "Paket seans sayısı (iptal için 0)");
-        put("تم حفظ الباقة.", "Package saved.", "بسته ذخیره شد.", "Paket kaydedildi.");
-        put("تم إلغاء الباقة.", "Package cancelled.", "بسته لغو شد.", "Paket iptal edildi.");
     }
 
     static String s(String key) {

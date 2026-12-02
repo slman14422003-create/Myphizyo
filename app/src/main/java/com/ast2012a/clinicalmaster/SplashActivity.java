@@ -30,6 +30,8 @@ public class SplashActivity extends AppCompatActivity {
         mark = findViewById(R.id.splash_mark);
         View title = findViewById(R.id.splash_title);
         View rights = findViewById(R.id.splash_rights);
+        View author = findViewById(R.id.splash_author);
+        View rule = findViewById(R.id.splash_rule);
         final View root = findViewById(R.id.splash_root);
 
         int primary = ThemePalette.previewColor(this, ThemePalette.index(this));
@@ -48,6 +50,14 @@ public class SplashActivity extends AppCompatActivity {
             ((android.widget.TextView) title).setTextColor(androidx.core.graphics.ColorUtils.blendARGB(
                     getColor(R.color.text_primary), primary, 0.25f));
         }
+        android.graphics.drawable.GradientDrawable ruleBg = new android.graphics.drawable.GradientDrawable();
+        ruleBg.setCornerRadius(Ui.dp(this, 1));
+        ruleBg.setColor(androidx.core.graphics.ColorUtils.setAlphaComponent(primary, 170));
+        rule.setBackground(ruleBg);
+        if (author instanceof android.widget.TextView) {
+            ((android.widget.TextView) author).setTextColor(androidx.core.graphics.ColorUtils.blendARGB(
+                    getColor(R.color.text_secondary), primary, 0.45f));
+        }
         mark.play(REVEAL_MS);
         float dy = getResources().getDisplayMetrics().density * 18f;
         title.setTranslationY(dy);
@@ -61,8 +71,14 @@ public class SplashActivity extends AppCompatActivity {
             sp.start();
         }
 
-        rights.setTranslationY(dy * 0.6f);
-        rights.animate().alpha(1f).translationY(0f).setStartDelay(1400).setDuration(550)
+        rule.setScaleX(0f);
+        rule.animate().alpha(1f).scaleX(1f).setStartDelay(1300).setDuration(500)
+                .setInterpolator(new DecelerateInterpolator()).start();
+        author.setTranslationY(dy * 0.5f);
+        author.animate().alpha(1f).translationY(0f).setStartDelay(1450).setDuration(550)
+                .setInterpolator(new DecelerateInterpolator()).start();
+        rights.setTranslationY(dy * 0.4f);
+        rights.animate().alpha(0.9f).translationY(0f).setStartDelay(1600).setDuration(550)
                 .setInterpolator(new DecelerateInterpolator()).start();
 
         navigateRunnable = this::goToMain;

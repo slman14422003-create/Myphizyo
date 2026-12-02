@@ -50,37 +50,36 @@ public class AddEditTreatmentProgramActivity extends AppCompatActivity {
     private void buildForm() {
         LinearLayout root = findViewById(R.id.form_root);
         FormKit k = new FormKit(this, root);
-        k.banner(IllustrationView.EXERCISE, 124);
-        k.intro(R.string.program_form_intro);
+        k.hero(R.drawable.ic_nav_programs, R.string.program_form_intro);
 
-        k.section(R.string.sec_program_about);
+        k.section(R.drawable.ic_info, R.string.sec_program_about);
         fTitle = k.text(R.string.lbl_program_title, 0, true, 1);
         fDiagnosis = k.text(R.string.lbl_diagnosis, 0, false, 1);
         fGoals = k.textWithQuick(R.string.lbl_goals, R.string.hint_free, false, 3, R.array.opt_goals_quick);
 
-        k.section(R.string.sec_program_target);
+        k.section(R.drawable.ic_users, R.string.sec_program_target);
         cAudience = k.single(R.string.lbl_audience, R.array.opt_audience);
         cRegion = k.multi(R.string.lbl_region, R.array.opt_region);
         cStage = k.single(R.string.lbl_stage, R.array.opt_stage);
 
-        k.section(R.string.sec_program_schedule);
+        k.section(R.drawable.ic_calendar, R.string.sec_program_schedule);
         sWeeks = k.stepper(R.string.lbl_weeks, R.string.unit_weeks, 52);
         sPerWeek = k.stepper(R.string.lbl_sessions_week, R.string.unit_per_week, 7);
         cDuration = k.single(R.string.lbl_session_duration, R.array.opt_duration);
         cModalities = k.multi(R.string.lbl_modalities, R.array.opt_modalities);
 
-        k.section(R.string.sec_program_plan);
+        k.section(R.drawable.ic_list, R.string.sec_program_plan);
         fPhases = k.textWithQuick(R.string.lbl_phases, R.string.hint_phases, false, 4, R.array.opt_phase_templates);
         fExercises = k.textWithQuick(R.string.lbl_exercises, R.string.hint_exercises, false, 4, R.array.opt_exercise_templates);
         fEquipment = k.textWithQuick(R.string.lbl_equipment, R.string.hint_free, false, 2, R.array.opt_equipment_quick);
         fSessionsPlan = k.text(R.string.lbl_sessions_plan, R.string.hint_free, false, 3);
 
-        k.section(R.string.sec_program_measure);
+        k.section(R.drawable.ic_pulse, R.string.sec_program_measure);
         cOutcomes = k.multi(R.string.lbl_outcomes, R.array.opt_outcomes);
         fProgression = k.textWithQuick(R.string.lbl_progression, R.string.hint_free, false, 3, R.array.opt_progression_quick);
         fFollowUp = k.text(R.string.lbl_followup, R.string.hint_free, false, 2);
 
-        k.section(R.string.sec_program_safety);
+        k.section(R.drawable.ic_shield, R.string.sec_program_safety);
         fPrecautions = k.textWithQuick(R.string.lbl_precautions, R.string.hint_free, false, 3, R.array.opt_precautions_quick);
         fHome = k.textWithQuick(R.string.lbl_home, R.string.hint_free, false, 3, R.array.opt_home_quick);
         fNotes = k.text(R.string.lbl_notes, R.string.hint_free, false, 3);
