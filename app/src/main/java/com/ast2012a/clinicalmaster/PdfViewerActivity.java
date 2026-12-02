@@ -1532,7 +1532,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         if (view != null) view.setTopInset(topInset());
     }
 
-    private void setImmersive(boolean on) {
+    private void applyImmersiveBars(boolean on) {
         immersiveWanted = on;
         if (insetsController == null) return;
         if (on) insetsController.hide(WindowInsetsCompat.Type.systemBars());
@@ -1542,7 +1542,7 @@ public class PdfViewerActivity extends AppCompatActivity {
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
-        if (hasFocus && immersiveWanted) setImmersive(true);
+        if (hasFocus && immersiveWanted) applyImmersiveBars(true);
     }
 
     private void bindChooser() {
@@ -1859,7 +1859,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         boolean navShow = !chooser && docShown && chromeVisible && !searchOn;
         fadeSlide(topChrome, topShow, -Ui.dp(this, 22));
         fadeSlide(navBar, navShow, Ui.dp(this, 22));
-        setImmersive(!chooser && docShown && !chromeVisible && !searchOn);
+        applyImmersiveBars(!chooser && docShown && !chromeVisible && !searchOn);
     }
 
     private void fadeSlide(final View v, boolean show, float dy) {
