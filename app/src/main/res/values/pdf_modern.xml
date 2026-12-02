@@ -20,7 +20,7 @@
     <style name="Pdf.Row" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">52dp</item>
+        <item name="android:minHeight">44dp</item>
         <item name="android:gravity">center_vertical</item>
         <item name="android:orientation">horizontal</item>
         <item name="android:paddingStart">16dp</item>
@@ -31,10 +31,10 @@
     </style>
 
     <style name="Pdf.RowIcon" parent="">
-        <item name="android:layout_width">32dp</item>
-        <item name="android:layout_height">32dp</item>
-        <item name="android:layout_marginEnd">14dp</item>
-        <item name="android:padding">7dp</item>
+        <item name="android:layout_width">28dp</item>
+        <item name="android:layout_height">28dp</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:padding">6dp</item>
         <item name="android:background">@drawable/bg_icon_chip</item>
         <item name="android:importantForAccessibility">no</item>
         <item name="android:tint">?attr/cmPrimary</item>
@@ -45,7 +45,7 @@
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
@@ -53,7 +53,7 @@
     <style name="Pdf.Group" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">12dp</item>
+        <item name="android:layout_marginTop">8dp</item>
         <item name="android:background">@drawable/bg_settings_group</item>
         <item name="android:clipToOutline">true</item>
         <item name="android:orientation">vertical</item>
@@ -62,14 +62,14 @@
     <style name="Pdf.Divider" parent="">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
-        <item name="android:layout_marginStart">62dp</item>
+        <item name="android:layout_marginStart">56dp</item>
         <item name="android:background">@color/glass_border_soft</item>
     </style>
 
     <style name="Pdf.TileIcon" parent="">
-        <item name="android:layout_width">44dp</item>
-        <item name="android:layout_height">44dp</item>
-        <item name="android:padding">11dp</item>
+        <item name="android:layout_width">34dp</item>
+        <item name="android:layout_height">34dp</item>
+        <item name="android:padding">8dp</item>
         <item name="android:background">@drawable/bg_icon_chip_round</item>
         <item name="android:importantForAccessibility">no</item>
         <item name="android:tint">?attr/cmPrimary</item>
@@ -78,11 +78,11 @@
     <style name="Pdf.TileLabel" parent="">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:layout_marginTop">5dp</item>
         <item name="android:gravity">center</item>
-        <item name="android:maxLines">2</item>
+        <item name="android:maxLines">1</item>
         <item name="android:ellipsize">end</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">12sp</item>
+        <item name="android:textSize">11sp</item>
     </style>
 </resources>

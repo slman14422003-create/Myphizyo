@@ -114,6 +114,22 @@
         </LinearLayout>
     </FrameLayout>
 
+    <View
+        android:id="@+id/pdf_scrim_top"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="top"
+        android:background="@color/bg_deep_1"
+        android:elevation="2dp" />
+
+    <View
+        android:id="@+id/pdf_scrim_bottom"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_gravity="bottom"
+        android:background="@color/bg_deep_1"
+        android:elevation="2dp" />
+
     <FrameLayout
         android:id="@+id/top_chrome"
         android:layout_width="match_parent"
@@ -251,31 +267,20 @@
             android:layout_height="match_parent"
             android:orientation="vertical">
 
-            <LinearLayout
+            <com.google.android.material.appbar.MaterialToolbar
+                android:id="@+id/chooser_toolbar"
+                style="@style/Phizyo.Toolbar"
                 android:layout_width="match_parent"
-                android:layout_height="64dp"
-                android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:paddingStart="@dimen/space_8"
-                android:paddingEnd="@dimen/space_16">
-
-                <ImageButton
-                    android:id="@+id/chooser_back"
-                    style="@style/Phizyo.IconButton"
-                    android:layout_width="@dimen/touch_target_min"
-                    android:layout_height="@dimen/touch_target_min"
-                    android:contentDescription="@string/ui_cancel"
-                    android:padding="13dp"
-                    android:src="@drawable/ic_arrow_back" />
+                android:layout_height="60dp"
+                app:navigationIcon="@drawable/ic_arrow_back">
 
                 <TextView
                     style="@style/Phizyo.HeaderTitle"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/space_8"
-                    android:layout_weight="1"
+                    android:layout_gravity="center"
                     android:text="@string/ui_pdf_file" />
-            </LinearLayout>
+            </com.google.android.material.appbar.MaterialToolbar>
 
             <ScrollView
                 android:layout_width="match_parent"
@@ -288,56 +293,33 @@
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
                     android:paddingStart="@dimen/space_16"
-                    android:paddingTop="4dp"
+                    android:paddingTop="@dimen/space_12"
                     android:paddingEnd="@dimen/space_16"
                     android:paddingBottom="28dp">
 
-                    <LinearLayout
+                    <TextView
                         android:id="@+id/chooser_open"
+                        style="@style/Phizyo.Button.Primary"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:background="@drawable/bg_hero_card"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:foreground="?attr/selectableItemBackground"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:paddingStart="20dp"
-                        android:paddingTop="30dp"
-                        android:paddingEnd="20dp"
-                        android:paddingBottom="26dp">
-
-                        <ImageView
-                            android:layout_width="72dp"
-                            android:layout_height="72dp"
-                            android:background="@drawable/bg_icon_chip_round"
-                            android:importantForAccessibility="no"
-                            android:padding="18dp"
-                            android:src="@drawable/ic_pdf"
-                            android:tint="?attr/cmPrimary" />
-
-                        <TextView
-                            style="@style/Phizyo.Button.Primary"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="22dp"
-                            android:minWidth="200dp"
-                            android:text="@string/pdft_open_file" />
-                    </LinearLayout>
+                        android:drawableStart="@drawable/ic_folder"
+                        android:drawablePadding="10dp"
+                        android:drawableTint="@color/white"
+                        android:text="@string/pdft_open_file" />
 
                     <TextView
                         android:id="@+id/chooser_recent_label"
                         style="@style/Settings.SectionLabel"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="24dp"
+                        android:layout_marginTop="22dp"
                         android:text="@string/pdft_recent" />
 
                     <LinearLayout
                         android:id="@+id/chooser_recents"
-                        style="@style/Settings.Group"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content" />
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
 
                     <TextView
                         android:id="@+id/chooser_empty"
