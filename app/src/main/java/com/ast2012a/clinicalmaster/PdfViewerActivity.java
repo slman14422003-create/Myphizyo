@@ -121,6 +121,8 @@ public class PdfViewerActivity extends AppCompatActivity {
     private int sysLeft;
     private int sysRight;
     private boolean immersiveWanted;
+    private View scrimTop;
+    private View scrimBottom;
     private View searchBar;
     private EditText searchInput;
     private TextView searchCount;
@@ -547,6 +549,12 @@ public class PdfViewerActivity extends AppCompatActivity {
             setRowText(content, R.id.txt_pdf_spread, getString(R.string.pdfv_spread_state, stateName(spreadPref)));
         }
 
+        int sw = getResources().getDisplayMetrics().widthPixels;
+        content.measure(View.MeasureSpec.makeMeasureSpec(sw, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int maxH = Math.round(getResources().getDisplayMetrics().heightPixels * 0.60f);
+        content.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                Math.min(content.getMeasuredHeight(), maxH)));
         final BottomSheetDialog popup = PdfPanels.sheet(this, content);
 
         bindMoreMenuRow(content, popup, R.id.row_pdf_search, this::showSearchBar);
@@ -1490,6 +1498,8 @@ public class PdfViewerActivity extends AppCompatActivity {
             getWindow().setAttributes(lp);
         }
         View root = findViewById(R.id.pdf_root);
+        scrimTop = findViewById(R.id.pdf_scrim_top);
+        scrimBottom = findViewById(R.id.pdf_scrim_bottom);
         insetsController = WindowCompat.getInsetsController(getWindow(), root);
         insetsController.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
         boolean light = ColorUtils.calculateLuminance(getColor(R.color.bg_deep_1)) > 0.5;
@@ -1512,6 +1522,12 @@ public class PdfViewerActivity extends AppCompatActivity {
     }
 
     private void applyInsets() {
+        if (scrimTop != null) {
+            scrimTop.getLayoutParams().height = sysTop;
+            scrimTop.requestLayout();
+            scrimBottom.getLayoutParams().height = sysBottom;
+            scrimBottom.requestLayout();
+        }
         if (topChrome != null) {
             topChrome.setPadding(sysLeft + Ui.dp(this, 10), sysTop + Ui.dp(this, 8),
                     sysRight + Ui.dp(this, 10), Ui.dp(this, 4));
@@ -1534,6 +1550,10 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     private void applyImmersiveBars(boolean on) {
         immersiveWanted = on;
+        if (scrimTop != null) {
+            scrimTop.setVisibility(on ? View.GONE : View.VISIBLE);
+            scrimBottom.setVisibility(on ? View.GONE : View.VISIBLE);
+        }
         if (insetsController == null) return;
         if (on) insetsController.hide(WindowInsetsCompat.Type.systemBars());
         else insetsController.show(WindowInsetsCompat.Type.systemBars());
@@ -1554,7 +1574,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         View open = findViewById(R.id.chooser_open);
         open.setOnClickListener(v -> launchPicker());
         Ui.applyPressFeedback(open);
-        findViewById(R.id.chooser_back).setOnClickListener(v -> {
+        ((MaterialToolbar) findViewById(R.id.chooser_toolbar)).setNavigationOnClickListener(v -> {
             if (renderer != null) hideChooser();
             else finish();
         });
@@ -1583,13 +1603,6 @@ public class PdfViewerActivity extends AppCompatActivity {
         chooserEmpty.setVisibility(none ? View.VISIBLE : View.GONE);
         for (int i = 0; i < items.size(); i++) {
             final PdfRecents.Item item = items.get(i);
-            if (i > 0) {
-                View div = new View(this);
-                div.setBackgroundColor(getColor(R.color.glass_border_soft));
-                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, Ui.dp(this, 1));
-                dl.setMarginStart(Ui.dp(this, 78));
-                chooserRecents.addView(div, dl);
-            }
             chooserRecents.addView(recentRow(item));
         }
         loadingBox.setVisibility(View.GONE);
@@ -1610,14 +1623,15 @@ public class PdfViewerActivity extends AppCompatActivity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setMinimumHeight(Ui.dp(this, 80));
-        row.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
+        row.setBackgroundResource(R.drawable.bg_glass_card_pressed);
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, -2);
+        rowLp.bottomMargin = Ui.dp(this, 10);
+        row.setLayoutParams(rowLp);
+        row.setMinimumHeight(Ui.dp(this, 68));
+        row.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
         row.setClickable(true);
         row.setFocusable(true);
         android.util.TypedValue tv = new android.util.TypedValue();
-        if (getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) {
-            row.setForeground(getDrawable(tv.resourceId));
-        }
         ImageView image = new ImageView(this);
         image.setBackgroundColor(Color.WHITE);
         image.setScaleType(ImageView.ScaleType.CENTER_CROP);
@@ -1639,12 +1653,13 @@ public class PdfViewerActivity extends AppCompatActivity {
             image.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmPrimary)));
             image.setBackgroundResource(R.drawable.bg_icon_chip);
         }
-        row.addView(image, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 62)));
+        row.addView(image, new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 52)));
         TextView t = new TextView(this);
         t.setText(item.title);
         t.setTextSize(15f);
+        t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
         t.setMaxLines(2);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
         t.setTextColor(getColor(R.color.text_primary));
         t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
