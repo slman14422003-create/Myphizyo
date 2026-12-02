@@ -911,6 +911,7 @@ public class MainActivity extends AppCompatActivity {
         DropMenu.Item[] items = new DropMenu.Item[]{
                 new DropMenu.Item(0, R.drawable.ic_settings, getString(R.string.ui_settings)),
                 new DropMenu.Item(1, R.drawable.ic_folder, getString(R.string.lf_title)),
+                new DropMenu.Item(3, R.drawable.ic_manual, getString(R.string.ui_user_guide)),
                 DropMenu.Item.divider(),
                 DropMenu.Item.custom(buildThemeBlock(ref)),
                 DropMenu.Item.divider(),
@@ -920,6 +921,7 @@ public class MainActivity extends AppCompatActivity {
         ref.set(DropMenu.showDown(this, anchor, items, id -> {
             if (id == 0) navigateTo(SettingsActivity.class);
             else if (id == 1) navigateTo(LocalFilesActivity.class);
+            else if (id == 3) navigateTo(UserGuideActivity.class);
             else startQuickBackup();
         }, () -> {
             chevron.animate().cancel();

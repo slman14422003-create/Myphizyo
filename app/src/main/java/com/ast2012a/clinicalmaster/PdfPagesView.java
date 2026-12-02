@@ -191,6 +191,13 @@ public class PdfPagesView extends View {
     private final LruCache<String, Bitmap> cache;
     private final SparseArray<WeakReference<Bitmap>> lastBmp = new SparseArray<>();
     private final HashSet<String> pending = new HashSet<>();
+    private final Paint placeholderPaint = new Paint();
+    private final LruCache<Integer, Bitmap> thumbs = new LruCache<Integer, Bitmap>(6 * 1024 * 1024) {
+        @Override
+        protected int sizeOf(Integer key, Bitmap b) {
+            return b.getByteCount();
+        }
+    };
     private final HashSet<String> failed = new HashSet<>();
     private final SparseArray<Tile> tiles = new SparseArray<>();
     private final HashSet<Integer> tilePending = new HashSet<>();
@@ -279,6 +286,7 @@ public class PdfPagesView extends View {
             }
         };
         pagePaint.setColor(Color.WHITE);
+        placeholderPaint.setColor(blendPlaceholder(Color.WHITE));
         thumbPaint.setColor(0xB38E8E93);
         hlOtherPaint.setColor(0x66FFD54F);
         hlCurrentPaint.setColor(0xB3FF8A3D);
@@ -422,6 +430,7 @@ public class PdfPagesView extends View {
         wordCache.clear();
         wordsPending.clear();
         cache.evictAll();
+        thumbs.evictAll();
         lastBmp.clear();
         tiles.clear();
         pending.clear();
@@ -445,9 +454,27 @@ public class PdfPagesView extends View {
         if (changed) relayoutKeepingAnchor();
     }
 
+    private static int blendPlaceholder(int paper) {
+        int r = (Color.red(paper) * 90 + 128 * 10) / 100;
+        int g = (Color.green(paper) * 90 + 128 * 10) / 100;
+        int b = (Color.blue(paper) * 90 + 128 * 10) / 100;
+        return Color.rgb(r, g, b);
+    }
+
+    private static Bitmap makeThumb(Bitmap src) {
+        try {
+            int w = 112;
+            int h = Math.max(1, Math.round(w * (float) src.getHeight() / Math.max(1, src.getWidth())));
+            return Bitmap.createScaledBitmap(src, w, h, true);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     public void setPaper(int paperColor, ColorMatrixColorFilter filter) {
         clearSelection();
         pagePaint.setColor(paperColor);
+        placeholderPaint.setColor(blendPlaceholder(paperColor));
         bmpPaint.setColorFilter(filter);
         invalidate();
     }
@@ -619,6 +646,7 @@ public class PdfPagesView extends View {
         if (slideAnim != null) slideAnim.cancel();
         ui.removeCallbacksAndMessages(null);
         cache.evictAll();
+        thumbs.evictAll();
         io.shutdownNow();
         textIo.shutdownNow();
     }
@@ -1306,17 +1334,20 @@ public class PdfPagesView extends View {
             float top = pageTopPx(i);
             float pageWpx = widths[i] * zoom;
             dst.set(left, top, left + pageWpx, top + heights[i] * zoom);
-            c.drawRect(dst, pagePaint);
             Bitmap b = cache.get(i + "@" + baseWidth(i, false));
+            boolean sharp = b != null;
             if (b == null) {
                 b = cache.get(i + "@" + baseWidth(i, true));
                 if (b == null) {
                     WeakReference<Bitmap> w = lastBmp.get(i);
                     b = w == null ? null : w.get();
                 }
+                if (b == null || b.isRecycled()) b = thumbs.get(i);
                 requestBase(i, false);
             }
-            if (b != null && !b.isRecycled()) c.drawBitmap(b, null, dst, bmpPaint);
+            boolean haveBmp = b != null && !b.isRecycled();
+            c.drawRect(dst, haveBmp ? pagePaint : placeholderPaint);
+            if (haveBmp) c.drawBitmap(b, null, dst, bmpPaint);
             Tile t = tiles.get(i);
             if (t != null && t.bmp != null && !t.bmp.isRecycled() && t.pageW > 0) {
                 float k = pageWpx / t.pageW;
@@ -1388,6 +1419,7 @@ public class PdfPagesView extends View {
                 }
             }
             final Bitmap fb = b;
+            final Bitmap th = (b != null && !low) ? makeThumb(b) : null;
             final float fr = ratio[0];
             final boolean sk = skipped;
             ui.post(() -> {
@@ -1395,6 +1427,7 @@ public class PdfPagesView extends View {
                 pending.remove(key);
                 if (fb != null) {
                     lastBmp.put(index, new WeakReference<>(fb));
+                    if (th != null) thumbs.put(index, th);
                     cache.put(key, fb);
                     if (fr > 0 && index < ratios.length && Math.abs(ratios[index] - fr) > 0.001f) {
                         ratios[index] = fr;

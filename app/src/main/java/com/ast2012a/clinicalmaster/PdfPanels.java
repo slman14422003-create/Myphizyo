@@ -72,6 +72,10 @@ final class PdfPanels {
         return box;
     }
 
+    static BottomSheetDialog sheet(Activity a, View content) {
+        return show(a, content);
+    }
+
     private static BottomSheetDialog show(Activity a, View content) {
         BottomSheetDialog d = new BottomSheetDialog(a);
         d.setContentView(content);

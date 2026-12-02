@@ -32,6 +32,8 @@ import android.view.KeyEvent;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.View;
+import android.view.ViewOutlineProvider;
+import android.graphics.Outline;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
@@ -53,8 +55,15 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
+import androidx.core.graphics.ColorUtils;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.textfield.TextInputEditText;
 
 import java.io.File;
@@ -100,6 +109,18 @@ public class PdfViewerActivity extends AppCompatActivity {
     private ImageButton zoomInBtn;
 
     private View topChrome;
+    private View chooserBox;
+    private View chooserColumn;
+    private LinearLayout chooserRecents;
+    private View chooserRecentLabel;
+    private View chooserEmpty;
+    private OnBackPressedCallback chooserBackCallback;
+    private WindowInsetsControllerCompat insetsController;
+    private int sysTop;
+    private int sysBottom;
+    private int sysLeft;
+    private int sysRight;
+    private boolean immersiveWanted;
     private View searchBar;
     private EditText searchInput;
     private TextView searchCount;
@@ -269,6 +290,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_pdf_viewer);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setupEdgeToEdge();
 
         prefs = getSharedPreferences("pdf_reader", MODE_PRIVATE);
         pagedMode = prefs.getBoolean("paged", false);
@@ -306,6 +328,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         emptyBox = findViewById(R.id.pdf_empty);
         pageIndicator = findViewById(R.id.pdf_page_indicator);
         bindChrome();
+        bindChooser();
 
         prefs.edit().remove("read_rate").apply();
         translator = new PdfTranslator();
@@ -323,8 +346,6 @@ public class PdfViewerActivity extends AppCompatActivity {
         pickLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
             if (uri != null) {
                 importAndLoad(uri, true);
-            } else if (renderer == null) {
-                finish();
             }
         });
 
@@ -348,7 +369,7 @@ public class PdfViewerActivity extends AppCompatActivity {
             importAndLoad(data, false);
             return;
         }
-        showRecents(true);
+        showChooser();
     }
 
     private void launchPicker() {
@@ -526,16 +547,7 @@ public class PdfViewerActivity extends AppCompatActivity {
             setRowText(content, R.id.txt_pdf_spread, getString(R.string.pdfv_spread_state, stateName(spreadPref)));
         }
 
-        int widthPx = Ui.dp(this, 264);
-        content.measure(View.MeasureSpec.makeMeasureSpec(widthPx, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        int maxH = Math.round(getResources().getDisplayMetrics().heightPixels * 0.70f);
-        int height = Math.min(content.getMeasuredHeight(), maxH);
-
-        PopupWindow popup = new PopupWindow(content, widthPx, height, true);
-        popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        popup.setOutsideTouchable(true);
-        popup.setElevation(Ui.dp(this, 8));
+        final BottomSheetDialog popup = PdfPanels.sheet(this, content);
 
         bindMoreMenuRow(content, popup, R.id.row_pdf_search, this::showSearchBar);
         bindMoreMenuRow(content, popup, R.id.row_pdf_outline, this::showOutline);
@@ -556,16 +568,6 @@ public class PdfViewerActivity extends AppCompatActivity {
         bindMoreMenuRow(content, popup, R.id.row_pdf_open_external, this::openExternally);
         bindMoreMenuRow(content, popup, R.id.row_pdf_pick_another, this::launchPicker);
 
-        popup.showAsDropDown(anchor, 0, Ui.dp(this, 4), Gravity.END);
-        if (Motion.animationsEnabled(this)) {
-            content.setAlpha(0f);
-            content.setScaleX(0.94f);
-            content.setScaleY(0.94f);
-            content.setPivotX(isRtl() ? 0f : widthPx);
-            content.setPivotY(0f);
-            content.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(160)
-                    .setInterpolator(new DecelerateInterpolator()).start();
-        }
     }
 
     private String modeName(int mode) {
@@ -582,7 +584,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         Toast.makeText(this, getString(R.string.pdfv_page_mode_toast, modeName(pageMode)), Toast.LENGTH_SHORT).show();
     }
 
-    private void bindMoreMenuRow(View root, PopupWindow popup, int rowId, Runnable action) {
+    private void bindMoreMenuRow(View root, BottomSheetDialog popup, int rowId, Runnable action) {
         View row = root.findViewById(rowId);
         if (row == null) return;
         row.setOnClickListener(v -> {
@@ -1004,6 +1006,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         subtitleView.setText(BidiText.fix(rt.length == 1 ? getString(R.string.pdfv_page_one)
                 : getString(R.string.pdfv_pages_n, rt.length)));
         subtitleView.setVisibility(View.VISIBLE);
+        hideChooserQuiet();
         loadingBox.setVisibility(View.GONE);
         emptyBox.setVisibility(View.GONE);
         host.setVisibility(View.VISIBLE);
@@ -1024,7 +1027,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         if (view != null) return;
         long budget = Math.max(16L * 1024 * 1024, Math.min(64L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 6));
         view = new PdfPagesView(this, (int) budget);
-        view.setTopInset(Ui.dp(this, 72));
+        view.setTopInset(topInset());
         view.setHooks(pageHooks);
         view.setListener(new PdfPagesView.Listener() {
             @Override
@@ -1471,16 +1474,191 @@ public class PdfViewerActivity extends AppCompatActivity {
     }
 
     private void showRecents(boolean startup) {
-        List<PdfRecents.Item> items = PdfRecents.list(this);
-        if (items.isEmpty()) {
-            if (startup) launchPicker();
-            else toast(R.string.pdfv_recent_none);
-            return;
+        showChooser();
+    }
+
+    private void setupEdgeToEdge() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        getWindow().setStatusBarColor(Color.TRANSPARENT);
+        getWindow().setNavigationBarColor(Color.TRANSPARENT);
+        if (Build.VERSION.SDK_INT >= 29) getWindow().setNavigationBarContrastEnforced(false);
+        if (Build.VERSION.SDK_INT >= 28) {
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.layoutInDisplayCutoutMode = Build.VERSION.SDK_INT >= 30
+                    ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                    : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            getWindow().setAttributes(lp);
         }
-        PdfPanels.recents(this, items, index -> openRecent(items.get(index)), this::launchPicker,
-                startup ? () -> {
-                    if (renderer == null) finish();
-                } : null);
+        View root = findViewById(R.id.pdf_root);
+        insetsController = WindowCompat.getInsetsController(getWindow(), root);
+        insetsController.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        boolean light = ColorUtils.calculateLuminance(getColor(R.color.bg_deep_1)) > 0.5;
+        insetsController.setAppearanceLightStatusBars(light);
+        insetsController.setAppearanceLightNavigationBars(light);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets sb = insets.getInsetsIgnoringVisibility(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            sysTop = sb.top;
+            sysBottom = sb.bottom;
+            sysLeft = sb.left;
+            sysRight = sb.right;
+            applyInsets();
+            return insets;
+        });
+    }
+
+    private int topInset() {
+        return sysTop + Ui.dp(this, 72);
+    }
+
+    private void applyInsets() {
+        if (topChrome != null) {
+            topChrome.setPadding(sysLeft + Ui.dp(this, 10), sysTop + Ui.dp(this, 8),
+                    sysRight + Ui.dp(this, 10), Ui.dp(this, 4));
+        }
+        if (navBar != null) {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) navBar.getLayoutParams();
+            lp.bottomMargin = Ui.dp(this, 14) + sysBottom;
+            lp.leftMargin = Ui.dp(this, 14) + sysLeft;
+            lp.rightMargin = Ui.dp(this, 14) + sysRight;
+            navBar.setLayoutParams(lp);
+        }
+        if (pageIndicator != null) {
+            FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) pageIndicator.getLayoutParams();
+            lp.bottomMargin = Ui.dp(this, 18) + sysBottom;
+            pageIndicator.setLayoutParams(lp);
+        }
+        if (chooserColumn != null) chooserColumn.setPadding(sysLeft, sysTop, sysRight, sysBottom);
+        if (view != null) view.setTopInset(topInset());
+    }
+
+    private void setImmersive(boolean on) {
+        immersiveWanted = on;
+        if (insetsController == null) return;
+        if (on) insetsController.hide(WindowInsetsCompat.Type.systemBars());
+        else insetsController.show(WindowInsetsCompat.Type.systemBars());
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && immersiveWanted) setImmersive(true);
+    }
+
+    private void bindChooser() {
+        chooserBox = findViewById(R.id.pdf_chooser);
+        chooserColumn = findViewById(R.id.chooser_column);
+        chooserRecents = findViewById(R.id.chooser_recents);
+        chooserRecentLabel = findViewById(R.id.chooser_recent_label);
+        chooserEmpty = findViewById(R.id.chooser_empty);
+        View open = findViewById(R.id.chooser_open);
+        open.setOnClickListener(v -> launchPicker());
+        Ui.applyPressFeedback(open);
+        findViewById(R.id.chooser_back).setOnClickListener(v -> {
+            if (renderer != null) hideChooser();
+            else finish();
+        });
+        chooserBackCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                hideChooser();
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, chooserBackCallback);
+        applyInsets();
+    }
+
+    private boolean chooserShown() {
+        return chooserBox != null && chooserBox.getVisibility() == View.VISIBLE;
+    }
+
+    private void showChooser() {
+        if (isFinishing() || isDestroyed() || chooserBox == null) return;
+        dismissSelection();
+        List<PdfRecents.Item> items = PdfRecents.list(this);
+        chooserRecents.removeAllViews();
+        boolean none = items.isEmpty();
+        chooserRecentLabel.setVisibility(none ? View.GONE : View.VISIBLE);
+        chooserRecents.setVisibility(none ? View.GONE : View.VISIBLE);
+        chooserEmpty.setVisibility(none ? View.VISIBLE : View.GONE);
+        for (int i = 0; i < items.size(); i++) {
+            final PdfRecents.Item item = items.get(i);
+            if (i > 0) {
+                View div = new View(this);
+                div.setBackgroundColor(getColor(R.color.glass_border_soft));
+                LinearLayout.LayoutParams dl = new LinearLayout.LayoutParams(-1, Ui.dp(this, 1));
+                dl.setMarginStart(Ui.dp(this, 78));
+                chooserRecents.addView(div, dl);
+            }
+            chooserRecents.addView(recentRow(item));
+        }
+        loadingBox.setVisibility(View.GONE);
+        emptyBox.setVisibility(View.GONE);
+        chooserBox.setVisibility(View.VISIBLE);
+        chooserBackCallback.setEnabled(renderer != null);
+        applyChrome();
+    }
+
+    private void hideChooser() {
+        if (chooserBox == null) return;
+        chooserBox.setVisibility(View.GONE);
+        chooserBackCallback.setEnabled(false);
+        applyChrome();
+    }
+
+    private View recentRow(final PdfRecents.Item item) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setMinimumHeight(Ui.dp(this, 80));
+        row.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
+        row.setClickable(true);
+        row.setFocusable(true);
+        android.util.TypedValue tv = new android.util.TypedValue();
+        if (getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) {
+            row.setForeground(getDrawable(tv.resourceId));
+        }
+        ImageView image = new ImageView(this);
+        image.setBackgroundColor(Color.WHITE);
+        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        final int radius = Ui.dp(this, 8);
+        image.setClipToOutline(true);
+        image.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+            }
+        });
+        Bitmap b = PdfRecents.thumb(this, item.key);
+        if (b != null) {
+            image.setImageBitmap(b);
+        } else {
+            image.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+            image.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+            image.setImageResource(R.drawable.ic_pdf);
+            image.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmPrimary)));
+            image.setBackgroundResource(R.drawable.bg_icon_chip);
+        }
+        row.addView(image, new LinearLayout.LayoutParams(Ui.dp(this, 48), Ui.dp(this, 62)));
+        TextView t = new TextView(this);
+        t.setText(item.title);
+        t.setTextSize(15f);
+        t.setMaxLines(2);
+        t.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        t.setTextColor(getColor(R.color.text_primary));
+        t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1f);
+        tl.setMarginStart(Ui.dp(this, 14));
+        tl.setMarginEnd(Ui.dp(this, 8));
+        row.addView(t, tl);
+        ImageView chev = new ImageView(this);
+        chev.setImageResource(R.drawable.ic_chevron_end);
+        chev.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.text_tertiary)));
+        chev.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        row.addView(chev, new LinearLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20)));
+        row.setOnClickListener(v -> openRecent(item));
+        return row;
     }
 
     private void openRecent(PdfRecents.Item item) {
@@ -1529,8 +1707,14 @@ public class PdfViewerActivity extends AppCompatActivity {
         });
     }
 
+    private void hideChooserQuiet() {
+        if (chooserBox != null) chooserBox.setVisibility(View.GONE);
+        if (chooserBackCallback != null) chooserBackCallback.setEnabled(false);
+    }
+
     private void showLoading(String text) {
         loadingText.setText(text);
+        hideChooserQuiet();
         loadingBox.setVisibility(View.VISIBLE);
         emptyBox.setVisibility(View.GONE);
         host.setVisibility(View.GONE);
@@ -1540,6 +1724,7 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     private void showError(String title, String body) {
         if (isFinishing() || isDestroyed()) return;
+        hideChooserQuiet();
         loadingBox.setVisibility(View.GONE);
         host.setVisibility(View.GONE);
         pageIndicator.setVisibility(View.GONE);
@@ -1667,12 +1852,14 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     private void applyChrome() {
         if (topChrome == null || navBar == null) return;
+        boolean chooser = chooserShown();
         boolean docShown = host.getVisibility() == View.VISIBLE && pageCount > 0;
         boolean searchOn = searchBar.getVisibility() == View.VISIBLE;
-        boolean topShow = chromeVisible || searchOn || !docShown;
-        boolean navShow = docShown && chromeVisible && !searchOn;
+        boolean topShow = !chooser && (chromeVisible || searchOn || !docShown);
+        boolean navShow = !chooser && docShown && chromeVisible && !searchOn;
         fadeSlide(topChrome, topShow, -Ui.dp(this, 22));
         fadeSlide(navBar, navShow, Ui.dp(this, 22));
+        setImmersive(!chooser && docShown && !chromeVisible && !searchOn);
     }
 
     private void fadeSlide(final View v, boolean show, float dy) {
