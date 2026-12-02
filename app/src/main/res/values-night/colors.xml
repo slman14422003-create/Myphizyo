@@ -63,4 +63,14 @@
     <color name="selection_bar_bg">#F2262A31</color>
     <color name="selection_bar_text">#FFFFFF</color>
     <color name="selection_bar_divider">#66FFFFFF</color>
+    <color name="state_done">#8CB894</color>
+    <color name="state_warn">#D3A461</color>
+
+    <color name="surface_0">#0E1014</color>
+    <color name="surface_1">#161A21</color>
+    <color name="surface_2">#1D222B</color>
+    <color name="surface_3">#262C37</color>
+    <color name="stroke_soft">#1FFFFFFF</color>
+    <color name="stroke_strong">#33FFFFFF</color>
+    <color name="state_danger">#F87171</color>
 </resources>

@@ -136,3 +136,27 @@
 - MainActivity: openSearch/closeSearch مع تلاشٍ سريع، زر الرجوع في النظام يغلق وضع البحث أولًا، الشريط السفلي العائم يختفي أثناء الكتابة ويعود عند الإغلاق، وشرائح البحث الأخيرة تفتح البحث.
 - restoreHomeChildren في onResume يعيد شفافية عناصر الرئيسية إلى 1 بعد 900ms إن علقت حركة الدخول.
 - لم يُبنَ المشروع هنا؛ يلزم assembleDebug واختبار: فتح البحث، الرجوع، النتائج، إعادة فتح التطبيق.
+
+## Motion, home redesign, schedule and calendar pass
+- Ui.java: reduceMotion, stagger, countUp, slideSwap.
+- Motion.java: forward/back use screen_enter/screen_exit; new tab() fade-through; MainActivity skips the generic entrance.
+- BottomNavigator.java: tab switches use Motion.tab.
+- res/anim: screen_enter, screen_exit, tab_fade_in, tab_fade_out; themes (values, values-night): style Anim.Screen set as windowAnimationStyle.
+- HomeSuggestions.java (pure rules) and HomeSuggestionsTest.java (10 cases).
+- MainActivity.java, activity_main.xml, item_home_chip.xml: greeting/date header, next-session hero or empty state, suggestion chips, today summary, 3 upcoming sessions, restyled quick access.
+- PatientDetailActivity.java: open_tab extra, month slide, summary read from calendar view data.
+- SchedulePanel.java, item_agenda_entry.xml, layout_schedule_panel.xml: timeline rows, header add button, swipe to mark done with undo, long-press menu, day slide.
+- SessionCalendarView.java: single RTL setting, soft circles, today ring, month counts from view data.
+- IllustrationView.java: scrolling ECG (startScroll/stopScroll from MainActivity onResume/onPause).
+- New resources: values*/home_ui.xml (ar/en/fa/tr), colors state_done/state_warn, drawables bg_card_elevated, bg_hero, bg_hero_pill, bg_hero_btn_filled, bg_hero_btn_outline, bg_suggestion_chip, bg_dot_done/accent/warn, bg_swipe_done, ids tag_count_to/tag_count_anim/tag_slide_busy.
+
+## UI foundation + day strip + nav
+- values and values-night colors.xml: surface_0..3, stroke_soft, stroke_strong, state_danger (dark values in values-night, light equivalents in values); state_done and state_warn kept as they were (names already existed).
+- values and values-night nav_colors.xml: nav_bar_top, nav_bar_bottom, nav_bar_shadow. nav_dimens.xml: side margin 16dp, bottom margin 12dp.
+- Drawables: bg_card_elevated, bg_hero, bg_suggestion_chip, bg_dot_accent rewritten; bg_dot_on_accent, bg_nav_bar, bg_nav_add, bg_nav_pill new; bg_day_cell_selected, bg_day_cell_today rewritten; bg_day_cell corners 16dp. New res/color/nav_pill_tint.xml.
+- layout_schedule_panel.xml: day_strip wrapped in a FrameLayout with the day_selector view behind it.
+- SchedulePanel.java: renderStrip rebuilt (2dp gaps, 5dp dot, INVISIBLE when empty, month name on day 1, tnum bold numbers, 48dp cells); tap moves the selector with SpringAnimation (translationX and width) and only recolors text; RTL uses the cell's real left; first layout snaps without animation.
+- Fmt.java: monthShort. Tr.java: short month entries (en, fa, tr).
+- view_floating_nav.xml, item_floating_nav_tab.xml: bg_nav_bar, bg_nav_pill, bg_nav_add (52dp, 6dp side margins, 28dp icon); label wrapped in nav_tab_label_box.
+- FloatingNavBar.java: label only on selected tab (height, alpha, scaleX 250ms), selected icon scale 1.12, CLOCK_TICK haptic on user tab change, pill alpha 16%.
+- Not built: no Android SDK here; run assembleDebug.

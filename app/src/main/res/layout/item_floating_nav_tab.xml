@@ -46,20 +46,28 @@
             android:visibility="gone" />
     </FrameLayout>
 
-    <androidx.appcompat.widget.AppCompatTextView
-        android:id="@+id/nav_tab_label"
+    <FrameLayout
+        android:id="@+id/nav_tab_label_box"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/nav_label_gap"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:importantForAccessibility="no"
-        android:includeFontPadding="false"
-        android:maxLines="1"
-        android:textSize="@dimen/nav_label_max_size"
-        android:textStyle="bold"
-        app:autoSizeMaxTextSize="@dimen/nav_label_max_size"
-        app:autoSizeMinTextSize="@dimen/nav_label_min_size"
-        app:autoSizeStepGranularity="0.5sp"
-        app:autoSizeTextType="uniform" />
+        android:clipChildren="true">
+
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/nav_tab_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:importantForAccessibility="no"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:textSize="@dimen/nav_label_max_size"
+            android:textStyle="bold"
+            app:autoSizeMaxTextSize="@dimen/nav_label_max_size"
+            app:autoSizeMinTextSize="@dimen/nav_label_min_size"
+            app:autoSizeStepGranularity="0.5sp"
+            app:autoSizeTextType="uniform" />
+    </FrameLayout>
 </LinearLayout>

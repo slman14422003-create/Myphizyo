@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <dimen name="nav_margin_side">14dp</dimen>
-    <dimen name="nav_margin_bottom">14dp</dimen>
+    <dimen name="nav_margin_side">16dp</dimen>
+    <dimen name="nav_margin_bottom">12dp</dimen>
     <dimen name="nav_height">68dp</dimen>
     <dimen name="nav_padding">6dp</dimen>
     <dimen name="nav_indicator_height">56dp</dimen>

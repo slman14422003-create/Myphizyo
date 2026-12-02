@@ -48,7 +48,7 @@
         <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.M3.Corner.Medium</item>
         <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.M3.Corner.Large</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.ClinicalMaster.Dialog</item>
-        <item name="android:windowAnimationStyle">@style/Animation.ClinicalMaster.Activity</item>
+        <item name="android:windowAnimationStyle">@style/Anim.Screen</item>
         <item name="android:colorControlHighlight">?attr/cmHighlight</item>
         <item name="colorControlHighlight">?attr/cmHighlight</item>
         <item name="android:colorEdgeEffect" tools:targetApi="lollipop">?attr/cmPrimary</item>

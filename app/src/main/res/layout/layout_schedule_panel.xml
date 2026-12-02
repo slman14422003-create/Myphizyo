@@ -1,19 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <LinearLayout
-        android:id="@+id/day_strip"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="16dp"
         android:layout_marginTop="12dp"
         android:layout_marginEnd="16dp"
         android:background="@drawable/bg_glass_card"
-        android:orientation="horizontal"
-        android:padding="6dp" />
+        android:padding="6dp">
+
+        <View
+            android:id="@+id/day_selector"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_gravity="left"
+            android:background="@drawable/bg_day_cell_selected"
+            android:importantForAccessibility="no"
+            android:visibility="invisible"
+            tools:ignore="RtlHardcoded" />
+
+        <LinearLayout
+            android:id="@+id/day_strip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </FrameLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -39,6 +55,20 @@
             android:background="@drawable/bg_capsule_soft"
             android:textColor="?attr/cmPrimaryDark"
             android:textDirection="locale" />
+
+        <TextView
+            android:id="@+id/btn_agenda_add"
+            style="@style/Phizyo.Chip"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_glass_chip_selected"
+            android:contentDescription="@string/sched_add_session_desc"
+            android:drawableStart="@drawable/ic_plus"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/white"
+            android:minHeight="40dp"
+            android:text="@string/sched_add_header"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
     </LinearLayout>
 
     <ScrollView

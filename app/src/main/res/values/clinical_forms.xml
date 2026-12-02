@@ -3,6 +3,9 @@
     <item name="tag_motion" type="id" />
     <item name="form_root" type="id" />
     <item name="tag_fab_intro" type="id" />
+    <item name="tag_count_to" type="id" />
+    <item name="tag_count_anim" type="id" />
+    <item name="tag_slide_busy" type="id" />
 
     <string name="case_form_new">إضافة حالة جديدة</string>
     <string name="case_form_edit">تعديل الحالة</string>

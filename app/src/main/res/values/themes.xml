@@ -50,13 +50,20 @@
         <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.M3.Corner.Medium</item>
         <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.M3.Corner.Large</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.ClinicalMaster.Dialog</item>
-        <item name="android:windowAnimationStyle">@style/Animation.ClinicalMaster.Activity</item>
+        <item name="android:windowAnimationStyle">@style/Anim.Screen</item>
         <item name="android:colorControlHighlight">?attr/cmHighlight</item>
         <item name="colorControlHighlight">?attr/cmHighlight</item>
         <item name="android:colorEdgeEffect" tools:targetApi="lollipop">?attr/cmPrimaryLight</item>
         <item name="android:textColorHighlight">?attr/cmPrimaryContainer</item>
         <item name="android:textColorLink">?attr/cmPrimaryDark</item>
         <item name="android:textCursorDrawable" tools:targetApi="q">@drawable/cursor_brand</item>
+    </style>
+
+    <style name="Anim.Screen" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_exit</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_enter</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_exit</item>
     </style>
 
     <style name="Animation.ClinicalMaster.Activity" parent="@android:style/Animation.Activity">
