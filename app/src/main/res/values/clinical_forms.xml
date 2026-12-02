@@ -2,6 +2,7 @@
 <resources>
     <item name="tag_motion" type="id" />
     <item name="tag_press_fx" type="id" />
+    <item name="tag_reveal" type="id" />
     <item name="form_root" type="id" />
     <item name="tag_fab_intro" type="id" />
     <item name="tag_count_to" type="id" />
