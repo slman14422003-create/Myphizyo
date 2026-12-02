@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -30,6 +31,35 @@
             android:paddingEnd="@dimen/space_16"
             android:paddingBottom="28dp">
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_hero_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="18dp"
+                android:layout_marginBottom="18dp">
+
+                <ImageView
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_icon_chip_round"
+                    android:padding="13dp"
+                    android:src="@drawable/ic_settings"
+                    android:tint="?attr/cmPrimary"
+                    android:importantForAccessibility="no" />
+
+                <TextView
+                    style="@style/Phizyo.HeroTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="16dp"
+                    android:text="@string/app_name"
+                    android:textSize="20sp" />
+
+            </LinearLayout>
+
             <TextView
                 style="@style/Settings.SectionLabel"
                 android:layout_width="match_parent"
@@ -48,9 +78,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_globe" />
 
                     <LinearLayout
@@ -70,102 +98,18 @@
                             style="@style/Settings.RowSubtitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content" />
+
                     </LinearLayout>
 
                     <ImageView
                         style="@style/Settings.RowChevron"
                         android:layout_width="20dp"
                         android:layout_height="20dp" />
+
                 </LinearLayout>
 
                 <View
-                    style="@style/Settings.Divider"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp" />
-
-                <LinearLayout
-                    android:id="@+id/btn_theme_mode"
-                    style="@style/Settings.Row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_moon" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            style="@style/Settings.RowTitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/ui_appearance" />
-
-                        <TextView
-                            android:id="@+id/theme_value"
-                            style="@style/Settings.RowSubtitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/ui_follow_device" />
-                    </LinearLayout>
-
-                    <ImageView
-                        style="@style/Settings.RowChevron"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp" />
-                </LinearLayout>
-
-                <View
-                    style="@style/Settings.Divider"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp" />
-
-                <LinearLayout
-                    android:id="@+id/btn_palette"
-                    style="@style/Settings.Row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_palette" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            style="@style/Settings.RowTitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/ui_color_theme" />
-
-                        <TextView
-                            android:id="@+id/palette_value"
-                            style="@style/Settings.RowSubtitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/pal_terracotta" />
-                    </LinearLayout>
-
-                    <ImageView
-                        style="@style/Settings.RowChevron"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp" />
-                </LinearLayout>
-
-                <View
-                    style="@style/Settings.Divider"
+                    style="@style/Settings.DividerChip"
                     android:layout_width="match_parent"
                     android:layout_height="1dp" />
 
@@ -176,9 +120,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_bell" />
 
                     <LinearLayout
@@ -199,6 +141,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/ui_disabled_f" />
+
                     </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
@@ -208,10 +151,105 @@
                         android:layout_marginStart="@dimen/space_8"
                         android:clickable="false"
                         android:focusable="false" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <TextView
+                style="@style/Settings.SectionLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/ui_appearance" />
+
+            <LinearLayout
+                style="@style/Settings.Group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:id="@+id/btn_theme_mode"
+                    style="@style/Settings.Row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <ImageView
+                        style="@style/Settings.RowIconChip"
+                        android:src="@drawable/ic_moon" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ui_appearance" />
+
+                        <TextView
+                            android:id="@+id/theme_value"
+                            style="@style/Settings.RowSubtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ui_follow_device" />
+
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.RowChevron"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp" />
+
                 </LinearLayout>
 
                 <View
-                    style="@style/Settings.Divider"
+                    style="@style/Settings.DividerChip"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp" />
+
+                <LinearLayout
+                    android:id="@+id/btn_palette"
+                    style="@style/Settings.Row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <ImageView
+                        style="@style/Settings.RowIconChip"
+                        android:src="@drawable/ic_palette" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ui_color_theme" />
+
+                        <TextView
+                            android:id="@+id/palette_value"
+                            style="@style/Settings.RowSubtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/pal_terracotta" />
+
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.RowChevron"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp" />
+
+                </LinearLayout>
+
+                <View
+                    style="@style/Settings.DividerChip"
                     android:layout_width="match_parent"
                     android:layout_height="1dp" />
 
@@ -222,9 +260,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_sparkle" />
 
                     <LinearLayout
@@ -244,6 +280,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/settings_reduce_motion_sub" />
+
                     </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
@@ -253,6 +290,7 @@
                         android:layout_marginStart="@dimen/space_8"
                         android:clickable="false"
                         android:focusable="false" />
+
                 </LinearLayout>
 
             </LinearLayout>
@@ -275,9 +313,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_lock" />
 
                     <LinearLayout
@@ -297,6 +333,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/lock_setting_sub" />
+
                     </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
@@ -306,10 +343,11 @@
                         android:layout_marginStart="@dimen/space_8"
                         android:clickable="false"
                         android:focusable="false" />
+
                 </LinearLayout>
 
                 <View
-                    style="@style/Settings.Divider"
+                    style="@style/Settings.DividerChip"
                     android:layout_width="match_parent"
                     android:layout_height="1dp" />
 
@@ -320,9 +358,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_shield" />
 
                     <LinearLayout
@@ -342,6 +378,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/secure_setting_sub" />
+
                     </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
@@ -351,7 +388,9 @@
                         android:layout_marginStart="@dimen/space_8"
                         android:clickable="false"
                         android:focusable="false" />
+
                 </LinearLayout>
+
             </LinearLayout>
 
             <TextView
@@ -372,9 +411,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_download" />
 
                     <LinearLayout
@@ -395,16 +432,18 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/bk_backup_sub" />
+
                     </LinearLayout>
 
                     <ImageView
                         style="@style/Settings.RowChevron"
                         android:layout_width="20dp"
                         android:layout_height="20dp" />
+
                 </LinearLayout>
 
                 <View
-                    style="@style/Settings.Divider"
+                    style="@style/Settings.DividerChip"
                     android:layout_width="match_parent"
                     android:layout_height="1dp" />
 
@@ -415,9 +454,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_share_out" />
 
                     <LinearLayout
@@ -437,16 +474,18 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/bk_share_sub" />
+
                     </LinearLayout>
 
                     <ImageView
                         style="@style/Settings.RowChevron"
                         android:layout_width="20dp"
                         android:layout_height="20dp" />
+
                 </LinearLayout>
 
                 <View
-                    style="@style/Settings.Divider"
+                    style="@style/Settings.DividerChip"
                     android:layout_width="match_parent"
                     android:layout_height="1dp" />
 
@@ -457,9 +496,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_refresh" />
 
                     <LinearLayout
@@ -479,6 +516,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/bk_auto_sub" />
+
                     </LinearLayout>
 
                     <com.google.android.material.materialswitch.MaterialSwitch
@@ -488,12 +526,14 @@
                         android:layout_marginStart="@dimen/space_8"
                         android:clickable="false"
                         android:focusable="false" />
+
                 </LinearLayout>
 
                 <View
-                    style="@style/Settings.Divider"
+                    style="@style/Settings.DividerChip"
                     android:layout_width="match_parent"
                     android:layout_height="1dp" />
+
                 <LinearLayout
                     android:id="@+id/btn_backup_folder"
                     style="@style/Settings.Row"
@@ -501,9 +541,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_folder" />
 
                     <LinearLayout
@@ -523,16 +561,111 @@
                             style="@style/Settings.RowSubtitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content" />
+
                     </LinearLayout>
 
                     <ImageView
                         style="@style/Settings.RowChevron"
                         android:layout_width="20dp"
                         android:layout_height="20dp" />
+
                 </LinearLayout>
 
                 <View
-                    style="@style/Settings.Divider"
+                    style="@style/Settings.DividerChip"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp" />
+
+                <LinearLayout
+                    android:id="@+id/btn_restore"
+                    style="@style/Settings.Row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <ImageView
+                        style="@style/Settings.RowIconChip"
+                        android:src="@drawable/ic_refresh" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/bk_restore_title" />
+
+                        <TextView
+                            android:id="@+id/restore_sub"
+                            style="@style/Settings.RowSubtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/bk_restore_sub" />
+
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.RowChevron"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp" />
+
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <TextView
+                style="@style/Settings.SectionLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_sec_files" />
+
+            <LinearLayout
+                style="@style/Settings.Group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:id="@+id/btn_cloud_files"
+                    style="@style/Settings.Row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <ImageView
+                        style="@style/Settings.RowIconChip"
+                        android:src="@drawable/ic_folder" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/lf_title" />
+
+                        <TextView
+                            style="@style/Settings.RowSubtitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/lf_desc" />
+
+                    </LinearLayout>
+
+                    <ImageView
+                        style="@style/Settings.RowChevron"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp" />
+
+                </LinearLayout>
+
+                <View
+                    style="@style/Settings.DividerChip"
                     android:layout_width="match_parent"
                     android:layout_height="1dp" />
 
@@ -543,9 +676,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_search" />
 
                     <LinearLayout
@@ -573,6 +704,7 @@
                             android:layout_height="wrap_content"
                             android:max="100"
                             android:visibility="gone" />
+
                     </LinearLayout>
 
                     <TextView
@@ -582,136 +714,11 @@
                         android:layout_marginStart="@dimen/space_8"
                         android:textColor="?attr/cmPrimary"
                         android:textStyle="bold" />
+
                 </LinearLayout>
 
                 <View
-                    style="@style/Settings.Divider"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp" />
-
-                <LinearLayout
-                    android:id="@+id/btn_restore"
-                    style="@style/Settings.Row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_refresh" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            style="@style/Settings.RowTitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/bk_restore_title" />
-
-                        <TextView
-                            android:id="@+id/restore_sub"
-                            style="@style/Settings.RowSubtitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/bk_restore_sub" />
-                    </LinearLayout>
-
-                    <ImageView
-                        style="@style/Settings.RowChevron"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp" />
-                </LinearLayout>
-
-                <View
-                    style="@style/Settings.Divider"
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp" />
-
-                <LinearLayout
-                    android:id="@+id/btn_clear_all"
-                    style="@style/Settings.Row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_trash"
-                        android:tint="@color/accent_red" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            style="@style/Settings.RowTitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/ui_clear_all_custom_cases"
-                            android:textColor="@color/accent_red" />
-                    </LinearLayout>
-                </LinearLayout>
-
-            </LinearLayout>
-
-            <TextView
-                style="@style/Settings.SectionLabel"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/settings_sec_files" />
-
-            <LinearLayout
-                style="@style/Settings.Group"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <LinearLayout
-                    android:id="@+id/btn_cloud_files"
-                    style="@style/Settings.Row"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_folder" />
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            style="@style/Settings.RowTitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/lf_title" />
-
-                        <TextView
-                            style="@style/Settings.RowSubtitle"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/lf_desc" />
-                    </LinearLayout>
-
-                    <ImageView
-                        style="@style/Settings.RowChevron"
-                        android:layout_width="20dp"
-                        android:layout_height="20dp" />
-                </LinearLayout>
-
-                <View
-                    style="@style/Settings.Divider"
+                    style="@style/Settings.DividerChip"
                     android:layout_width="match_parent"
                     android:layout_height="1dp" />
 
@@ -722,9 +729,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_manual" />
 
                     <LinearLayout
@@ -738,13 +743,16 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/ui_user_guide" />
+
                     </LinearLayout>
 
                     <ImageView
                         style="@style/Settings.RowChevron"
                         android:layout_width="20dp"
                         android:layout_height="20dp" />
+
                 </LinearLayout>
+
             </LinearLayout>
 
             <TextView
@@ -765,9 +773,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_info" />
 
                     <LinearLayout
@@ -788,13 +794,20 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="" />
+
                     </LinearLayout>
 
                     <ImageView
                         style="@style/Settings.RowChevron"
                         android:layout_width="20dp"
                         android:layout_height="20dp" />
+
                 </LinearLayout>
+
+                <View
+                    style="@style/Settings.DividerChip"
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp" />
 
                 <LinearLayout
                     android:id="@+id/btn_privacy_policy"
@@ -803,9 +816,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_lock" />
 
                     <LinearLayout
@@ -819,16 +830,18 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/ui_privacy_policy" />
+
                     </LinearLayout>
 
                     <ImageView
                         style="@style/Settings.RowChevron"
                         android:layout_width="20dp"
                         android:layout_height="20dp" />
+
                 </LinearLayout>
 
                 <View
-                    style="@style/Settings.Divider"
+                    style="@style/Settings.DividerChip"
                     android:layout_width="match_parent"
                     android:layout_height="1dp" />
 
@@ -839,9 +852,7 @@
                     android:layout_height="wrap_content">
 
                     <ImageView
-                        style="@style/Settings.RowIcon"
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
+                        style="@style/Settings.RowIconChip"
                         android:src="@drawable/ic_clipboard" />
 
                     <LinearLayout
@@ -855,15 +866,56 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/ui_terms_conditions" />
+
                     </LinearLayout>
 
                     <ImageView
                         style="@style/Settings.RowChevron"
                         android:layout_width="20dp"
                         android:layout_height="20dp" />
+
                 </LinearLayout>
+
+            </LinearLayout>
+
+            <LinearLayout
+                style="@style/Settings.Group"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_danger_card">
+
+                <LinearLayout
+                    android:id="@+id/btn_clear_all"
+                    style="@style/Settings.Row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <ImageView
+                        style="@style/Settings.RowIconChip"
+                        android:src="@drawable/ic_trash"
+                        android:tint="@color/accent_red" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Settings.RowTitle"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ui_clear_all_custom_cases"
+                            android:textColor="@color/accent_red" />
+
+                    </LinearLayout>
+
+                </LinearLayout>
+
             </LinearLayout>
 
         </LinearLayout>
+
     </ScrollView>
+
 </LinearLayout>
