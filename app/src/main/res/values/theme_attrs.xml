@@ -8,4 +8,10 @@
     <attr name="cmHighlight" format="color|reference" />
     <attr name="cmPrimaryContainer" format="color|reference" />
     <attr name="cmOnPrimaryContainer" format="color|reference" />
+    <attr name="cmHeroStart" format="color|reference" />
+    <attr name="cmHeroEnd" format="color|reference" />
+    <attr name="cmOnHero" format="color|reference" />
+    <attr name="cmOnHeroMuted" format="color|reference" />
+    <attr name="cmHeroButtonBg" format="color|reference" />
+    <attr name="cmOnHeroButton" format="color|reference" />
 </resources>

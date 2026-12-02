@@ -71,7 +71,7 @@
                 android:paddingStart="16dp"
                 android:paddingTop="14dp"
                 android:paddingEnd="16dp"
-                android:paddingBottom="100dp" />
+                android:paddingBottom="0dp" />
         </LinearLayout>
 
         <include

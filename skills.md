@@ -160,3 +160,13 @@
 - view_floating_nav.xml, item_floating_nav_tab.xml: bg_nav_bar, bg_nav_pill, bg_nav_add (52dp, 6dp side margins, 28dp icon); label wrapped in nav_tab_label_box.
 - FloatingNavBar.java: label only on selected tab (height, alpha, scaleX 250ms), selected icon scale 1.12, CLOCK_TICK haptic on user tab change, pill alpha 16%.
 - Not built: no Android SDK here; run assembleDebug.
+
+## Schedule strip, floating nav bar and hero card fixes
+- SchedulePanel.moveSelector: selector height now follows the selected cell (layout_schedule_panel.xml day_selector height 0dp); applied in both animated and snap paths, only when it differs.
+- FloatingNavBar: scrim as the bar background (bg_nav_scrim, colors set from android:colorBackground in refreshScrim), top fade padding, bottom margin raised to 16dp when the bottom inset is under 24dp, capsule colors opaque (nav_colors in values and values-night), label alpha = fraction squared with scaleX fixed at 1 and INVISIBLE at 0, INDICATOR_ALPHA 64, add button uses cmPrimaryContainer with cmOnPrimaryContainer icon tint.
+- BottomNavigator.attach takes extra padded views; reserveSpace sets bottom padding to occupied height + nav_content_gap (16dp) on top of the layout base padding, which is now 0dp in activity_main, activity_patients, activity_my_cases, activity_treatment_programs and layout_schedule_panel. MainActivity passes home_scroll_content and results_list; PatientsActivity passes agenda_container; MyCasesActivity passes the list.
+- Nav bar drawables and dimens: single-shape bg_nav_bar with 1dp stroke_soft, elevation 8dp with outlineProvider background, nav_height 60dp, nav_indicator_height 48dp, badge margins -4dp/-8dp.
+- Hero card: new attrs cmHeroStart, cmHeroEnd, cmOnHero, cmOnHeroMuted, cmHeroButtonBg, cmOnHeroButton in theme_attrs.xml; defined for every Pal.* style in values and values-night, base themes, and Pal.Device in values-v31 and values-night-v31 (color-night-v31/hero_muted_device.xml). Fixed palettes were darkened until every text/background pair is at least 4.6:1.
+- bg_hero, bg_hero_pill, bg_hero_btn_filled, bg_hero_btn_outline use the new attrs and color selectors hero_pill_fill, hero_pill_stroke, hero_outline_fill, hero_outline_stroke, hero_outline_ripple, hero_filled_ripple. Home empty card action uses bg_hero_action. Selected day cell uses cmHeroStart/cmHeroEnd with cmOnHero text.
+- Home date line: wrap_content, single line with ellipsis, 8dp top margin.
+- Not built here (no Android SDK): run assembleDebug and check the Device palette on a real device, since system accent values vary.

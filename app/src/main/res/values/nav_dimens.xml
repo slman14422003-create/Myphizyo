@@ -2,9 +2,13 @@
 <resources>
     <dimen name="nav_margin_side">16dp</dimen>
     <dimen name="nav_margin_bottom">12dp</dimen>
-    <dimen name="nav_height">68dp</dimen>
+    <dimen name="nav_margin_bottom_tight">16dp</dimen>
+    <dimen name="nav_inset_tight">24dp</dimen>
+    <dimen name="nav_scrim_fade">16dp</dimen>
+    <dimen name="nav_content_gap">16dp</dimen>
+    <dimen name="nav_height">60dp</dimen>
     <dimen name="nav_padding">6dp</dimen>
-    <dimen name="nav_indicator_height">56dp</dimen>
+    <dimen name="nav_indicator_height">48dp</dimen>
     <dimen name="nav_elevation">6dp</dimen>
     <dimen name="nav_stroke">1dp</dimen>
     <dimen name="nav_icon_size">22dp</dimen>

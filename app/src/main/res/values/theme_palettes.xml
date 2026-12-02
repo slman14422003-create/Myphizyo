@@ -9,6 +9,12 @@
         <item name="cmPrimaryContainer">@color/m3_primary_container</item>
         <item name="cmOnPrimaryContainer">@color/m3_on_primary_container</item>
         <item name="cmHighlight">@color/glass_highlight</item>
+        <item name="cmHeroStart">#733724</item>
+        <item name="cmHeroEnd">#5A2B1C</item>
+        <item name="cmOnHero">#FFFFFF</item>
+        <item name="cmOnHeroMuted">#E6FFFFFF</item>
+        <item name="cmHeroButtonBg">#FFFFFF</item>
+        <item name="cmOnHeroButton">#733724</item>
     </style>
     <style name="Pal.Ocean" parent="">
         <item name="cmAccent">#2C6EBA</item>
@@ -19,6 +25,12 @@
         <item name="cmPrimaryContainer">#D1DFF0</item>
         <item name="cmOnPrimaryContainer">#112C4A</item>
         <item name="cmHighlight">#1F2C6EBA</item>
+        <item name="cmHeroStart">#1E487A</item>
+        <item name="cmHeroEnd">#17385F</item>
+        <item name="cmOnHero">#FFFFFF</item>
+        <item name="cmOnHeroMuted">#E6FFFFFF</item>
+        <item name="cmHeroButtonBg">#FFFFFF</item>
+        <item name="cmOnHeroButton">#1E487A</item>
     </style>
     <style name="Pal.Emerald" parent="">
         <item name="cmAccent">#34B277</item>
@@ -29,6 +41,12 @@
         <item name="cmPrimaryContainer">#D3EEE1</item>
         <item name="cmOnPrimaryContainer">#154730</item>
         <item name="cmHighlight">#1F34B277</item>
+        <item name="cmHeroStart">#195136</item>
+        <item name="cmHeroEnd">#143F2A</item>
+        <item name="cmOnHero">#FFFFFF</item>
+        <item name="cmOnHeroMuted">#E6FFFFFF</item>
+        <item name="cmHeroButtonBg">#FFFFFF</item>
+        <item name="cmOnHeroButton">#195136</item>
     </style>
     <style name="Pal.Violet" parent="">
         <item name="cmAccent">#6339AC</item>
@@ -39,6 +57,12 @@
         <item name="cmPrimaryContainer">#DDD4ED</item>
         <item name="cmOnPrimaryContainer">#281745</item>
         <item name="cmHighlight">#1F6339AC</item>
+        <item name="cmHeroStart">#502E8A</item>
+        <item name="cmHeroEnd">#3E246C</item>
+        <item name="cmOnHero">#FFFFFF</item>
+        <item name="cmOnHeroMuted">#E6FFFFFF</item>
+        <item name="cmHeroButtonBg">#FFFFFF</item>
+        <item name="cmOnHeroButton">#502E8A</item>
     </style>
     <style name="Pal.Rose" parent="">
         <item name="cmAccent">#B53061</item>
@@ -49,6 +73,12 @@
         <item name="cmPrimaryContainer">#EFD2DD</item>
         <item name="cmOnPrimaryContainer">#491327</item>
         <item name="cmHighlight">#1FB53061</item>
+        <item name="cmHeroStart">#8B254B</item>
+        <item name="cmHeroEnd">#6C1D3A</item>
+        <item name="cmOnHero">#FFFFFF</item>
+        <item name="cmOnHeroMuted">#E6FFFFFF</item>
+        <item name="cmHeroButtonBg">#FFFFFF</item>
+        <item name="cmOnHeroButton">#8B254B</item>
     </style>
     <style name="Pal.Graphite" parent="">
         <item name="cmAccent">#6A717C</item>
@@ -59,6 +89,12 @@
         <item name="cmPrimaryContainer">#DEE0E2</item>
         <item name="cmOnPrimaryContainer">#2A2D32</item>
         <item name="cmHighlight">#1F6A717C</item>
+        <item name="cmHeroStart">#42484E</item>
+        <item name="cmHeroEnd">#33383D</item>
+        <item name="cmOnHero">#FFFFFF</item>
+        <item name="cmOnHeroMuted">#E6FFFFFF</item>
+        <item name="cmHeroButtonBg">#FFFFFF</item>
+        <item name="cmOnHeroButton">#42484E</item>
     </style>
     <style name="Pal.Device" parent="Pal.Terracotta" />
 </resources>

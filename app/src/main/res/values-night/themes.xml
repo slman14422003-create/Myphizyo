@@ -9,6 +9,12 @@
         <item name="cmHighlight">@color/glass_highlight</item>
         <item name="cmPrimaryContainer">@color/m3_primary_container</item>
         <item name="cmOnPrimaryContainer">@color/m3_on_primary_container</item>
+        <item name="cmHeroStart">#45241A</item>
+        <item name="cmHeroEnd">#361C14</item>
+        <item name="cmOnHero">#FADACB</item>
+        <item name="cmOnHeroMuted">#CCFADACB</item>
+        <item name="cmHeroButtonBg">#FADACB</item>
+        <item name="cmOnHeroButton">#361C14</item>
         <item name="colorPrimary">?attr/cmPrimary</item>
         <item name="colorPrimaryVariant">?attr/cmPrimaryDark</item>
         <item name="colorOnPrimary">@color/white</item>
@@ -49,6 +55,14 @@
         <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.M3.Corner.Large</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.ClinicalMaster.Dialog</item>
         <item name="android:windowAnimationStyle">@style/Anim.Screen</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:windowAllowEnterTransitionOverlap">true</item>
+        <item name="android:windowEnterTransition">@null</item>
+        <item name="android:windowExitTransition">@null</item>
+        <item name="android:windowReturnTransition">@null</item>
+        <item name="android:windowReenterTransition">@null</item>
+        <item name="android:windowSharedElementEnterTransition">@transition/nav_shared_bounds</item>
+        <item name="android:windowSharedElementExitTransition">@transition/nav_shared_bounds</item>
         <item name="android:colorControlHighlight">?attr/cmHighlight</item>
         <item name="colorControlHighlight">?attr/cmHighlight</item>
         <item name="android:colorEdgeEffect" tools:targetApi="lollipop">?attr/cmPrimary</item>
@@ -66,6 +80,12 @@
         <item name="cmHighlight">@color/glass_highlight</item>
         <item name="cmPrimaryContainer">@color/m3_primary_container</item>
         <item name="cmOnPrimaryContainer">@color/m3_on_primary_container</item>
+        <item name="cmHeroStart">#45241A</item>
+        <item name="cmHeroEnd">#361C14</item>
+        <item name="cmOnHero">#FADACB</item>
+        <item name="cmOnHeroMuted">#CCFADACB</item>
+        <item name="cmHeroButtonBg">#FADACB</item>
+        <item name="cmOnHeroButton">#361C14</item>
         <item name="android:windowBackground">@color/bg_deep_1</item>
         <item name="android:statusBarColor">@color/bg_deep_1</item>
         <item name="android:navigationBarColor">@color/bg_deep_1</item>

@@ -9,7 +9,8 @@
         android:layout_gravity="bottom|center_horizontal"
         android:background="@drawable/bg_nav_bar"
         android:clipChildren="false"
-        android:elevation="0dp">
+        android:elevation="8dp"
+        android:outlineProvider="background">
 
         <View
             android:id="@+id/nav_indicator"

@@ -6,7 +6,7 @@
     <color name="nav_shadow">#3D3929</color>
     <color name="nav_badge_text">#FFFFFF</color>
     <color name="nav_indicator_base">#FFFFFF</color>
-    <color name="nav_bar_top">#F2FFFFFF</color>
-    <color name="nav_bar_bottom">#F2FAF9F5</color>
+    <color name="nav_bar_top">#FFFFFFFF</color>
+    <color name="nav_bar_bottom">#FFFAF9F5</color>
     <color name="nav_bar_shadow">#26000000</color>
 </resources>

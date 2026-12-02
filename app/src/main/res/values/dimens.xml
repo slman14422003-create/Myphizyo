@@ -17,4 +17,7 @@
 
     <dimen name="touch_target_min">48dp</dimen>
     <dimen name="selection_item_min_width">56dp</dimen>
+
+    <dimen name="transition_slide">30dp</dimen>
+    <dimen name="transition_slide_tab">24dp</dimen>
 </resources>
