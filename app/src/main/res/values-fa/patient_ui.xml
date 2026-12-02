@@ -146,4 +146,5 @@
     <string name="cal_month_title">%1$s %2$d</string>
     <string name="cal_month_summary">%1$s · %2$s</string>
     <string name="pt_tools">ابزارهای بیشتر</string>
+    <string name="patient_form_intro">پرونده بیمار و برنامه جلساتش. فقط نام کامل الزامی است و بقیه را می‌توانید بعداً کامل کنید.</string>
 </resources>

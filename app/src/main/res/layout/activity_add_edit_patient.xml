@@ -11,20 +11,13 @@
         style="@style/Phizyo.Toolbar"
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        app:navigationIcon="@drawable/ic_close">
-
-        <TextView
-            android:id="@+id/toolbar_title"
-            style="@style/Phizyo.HeaderTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:text="@string/ui_new_patient" />
-    </com.google.android.material.appbar.MaterialToolbar>
+        app:navigationIcon="@drawable/ic_close"
+        app:title="@string/ui_new_patient" />
 
     <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:clipToPadding="false"
         android:fillViewport="true"
         android:scrollbars="none">
@@ -36,14 +29,13 @@
             android:paddingStart="@dimen/space_16"
             android:paddingTop="6dp"
             android:paddingEnd="@dimen/space_16"
-            android:paddingBottom="32dp">
+            android:paddingBottom="24dp">
 
-            <TextView
-                style="@style/Phizyo.FormSection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_4"
-                android:text="@string/ui_basic_info" />
+            <include layout="@layout/view_form_hero" />
+
+            <include
+                android:id="@+id/sec_basic"
+                layout="@layout/item_form_section" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -124,12 +116,9 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <TextView
-                style="@style/Phizyo.FormSection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/ui_session_schedule" />
+            <include
+                android:id="@+id/sec_schedule"
+                layout="@layout/item_form_section" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -267,12 +256,9 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <TextView
-                style="@style/Phizyo.FormSection"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/ui_status_and_billing" />
+            <include
+                android:id="@+id/sec_billing"
+                layout="@layout/item_form_section" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -326,21 +312,47 @@
                     android:gravity="top"
                     android:minLines="3" />
             </LinearLayout>
-
-                <TextView
-                    android:id="@+id/btn_save"
-                    style="@style/Phizyo.PillPrimary"
-                    android:layout_width="match_parent"
-                    android:layout_height="54dp"
-                    android:text="@string/ui_save" />
-
-                <TextView
-                    android:id="@+id/btn_cancel"
-                    style="@style/Phizyo.PillSecondary"
-                    android:layout_width="match_parent"
-                    android:layout_height="54dp"
-                    android:text="@string/ui_cancel" />
-
         </LinearLayout>
     </ScrollView>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_top_bar_modern"
+        android:orientation="vertical">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/stroke_soft" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="10dp">
+
+            <TextView
+                android:id="@+id/btn_cancel"
+                style="@style/Phizyo.PillSecondary"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginTop="0dp"
+                android:layout_weight="1"
+                android:text="@string/ui_cancel" />
+
+            <TextView
+                android:id="@+id/btn_save"
+                style="@style/Phizyo.PillPrimary"
+                android:layout_width="0dp"
+                android:layout_height="52dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginTop="0dp"
+                android:layout_weight="2"
+                android:text="@string/ui_save" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>

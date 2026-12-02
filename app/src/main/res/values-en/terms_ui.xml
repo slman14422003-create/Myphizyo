@@ -24,7 +24,7 @@
     <string name="ob_terms_must_agree">Agree to the terms to continue.</string>
 
     <string name="rights_footer">© All rights reserved - PT Slman</string>
-    <string name="rights_splash">© All rights reserved - PT Slman</string>
+    <string name="rights_splash">© All rights reserved</string>
 
     <string name="unofficial_title">Unofficial copy</string>
     <string name="unofficial_body">This copy of the app is not the official build signed by the developer, or it is running in an untrusted environment, so it was stopped to protect patient data. Get the official build from the developer.</string>

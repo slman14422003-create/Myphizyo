@@ -146,4 +146,5 @@
     <string name="pt_share_next">Sıradaki randevu: %s</string>
     <string name="pt_share_chooser">Hasta özetini paylaş</string>
     <string name="pt_tools">Ek araçlar</string>
+    <string name="patient_form_intro">Hasta dosyası ve seans programı. Yalnızca ad soyad zorunludur; gerisini sonra tamamlayabilirsiniz.</string>
 </resources>

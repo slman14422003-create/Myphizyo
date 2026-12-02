@@ -157,4 +157,5 @@
     <string name="pt_share_next">الموعد القادم: %s</string>
     <string name="pt_share_chooser">مشاركة ملخص المريض</string>
     <string name="pt_tools">أدوات إضافية</string>
+    <string name="patient_form_intro">ملف المريض وجدول جلساته. الاسم الكامل وحده مطلوب، والباقي يمكنك إكماله لاحقًا.</string>
 </resources>

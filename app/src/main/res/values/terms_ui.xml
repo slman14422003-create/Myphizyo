@@ -24,7 +24,8 @@
     <string name="ob_terms_must_agree">وافق على الشروط للمتابعة.</string>
 
     <string name="rights_footer">© جميع الحقوق محفوظة - PT Slman</string>
-    <string name="rights_splash">© All rights reserved - PT Slman</string>
+    <string name="rights_splash_name" translatable="false">PT Slman</string>
+    <string name="rights_splash">© All rights reserved</string>
 
     <string name="unofficial_title">نسخة غير رسمية</string>
     <string name="unofficial_body">هذه النسخة من التطبيق ليست النسخة الرسمية الموقّعة من المطوّر أو تعمل في بيئة غير موثوقة، ولذلك أُوقف التشغيل لحماية بيانات المرضى. نزّل النسخة الرسمية من المطوّر.</string>

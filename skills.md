@@ -170,3 +170,11 @@
 - bg_hero, bg_hero_pill, bg_hero_btn_filled, bg_hero_btn_outline use the new attrs and color selectors hero_pill_fill, hero_pill_stroke, hero_outline_fill, hero_outline_stroke, hero_outline_ripple, hero_filled_ripple. Home empty card action uses bg_hero_action. Selected day cell uses cmHeroStart/cmHeroEnd with cmOnHero text.
 - Home date line: wrap_content, single line with ellipsis, 8dp top margin.
 - Not built here (no Android SDK): run assembleDebug and check the Device palette on a real device, since system accent values vary.
+
+## تحديث: حذف باقة الجلسات، السبلاش، شاشات الإضافة، الدليل
+- حذف باقة الجلسات بالكامل: PatientTools (العنصر والرسالة)، Patient (packageTotal/packageStart والدوال)، ومفاتيح Tr الخاصة بها؛ النسخ الاحتياطية القديمة تُقرأ بلا مشكلة (الحقول تُتجاهل).
+- السبلاش: كتلة سفلية جديدة (خط تمييز بلون الثيم، PT Slman بخط serif متباعد الأحرف، ثم © All rights reserved) بحركة متتابعة؛ مفتاح rights_splash_name جديد وrights_splash بلا الاسم في اللغات الأربع.
+- شاشات إضافة مريض/حالة/برنامج: بطاقة تعريف موحّدة (view_form_hero) وعناوين أقسام بأيقونات (item_form_section) وشريط حفظ/إلغاء ثابت أسفل الشاشة؛ حذف الرسوم الكبيرة من FormKit؛ مفتاح patient_form_intro جديد.
+- الإعدادات: صف دليل الاستخدام انتقل إلى قسم «الملفات والدليل» بعد ملفاتي.
+- الدليل (ar/en/fa/tr): أُعيدت كتابته مختصرًا في 16 قسمًا تغطي التطبيق كله مع إبقاء المشاهد المتحركة، وصُحّحت خطوات الشاشة الرئيسية (الوصول السريع صار 4 عناصر).
+- لم يُبنَ المشروع هنا؛ يلزم assembleDebug.

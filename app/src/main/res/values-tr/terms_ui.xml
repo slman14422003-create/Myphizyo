@@ -24,7 +24,7 @@
     <string name="ob_terms_must_agree">Devam etmek için şartları kabul edin.</string>
 
     <string name="rights_footer">© Tüm hakları saklıdır - PT Slman</string>
-    <string name="rights_splash">© Tüm hakları saklıdır - PT Slman</string>
+    <string name="rights_splash">© Tüm hakları saklıdır</string>
 
     <string name="unofficial_title">Resmi olmayan kopya</string>
     <string name="unofficial_body">Uygulamanın bu kopyası geliştirici tarafından imzalanmış resmi sürüm değil veya güvenilmeyen bir ortamda çalışıyor; bu nedenle hasta verilerini korumak için durduruldu. Resmi sürümü geliştiriciden edinin.</string>
