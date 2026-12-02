@@ -51,3 +51,9 @@
 
 -keep class com.googlecode.tesseract.android.** { *; }
 -keep class com.googlecode.leptonica.android.** { *; }
+
+# ===== Stronger obfuscation (free, R8 built-in) =====
+# confusing names for classes/members/packages make decompiled code much harder to read
+-obfuscationdictionary obfuscation-dictionary.txt
+-classobfuscationdictionary obfuscation-dictionary.txt
+-packageobfuscationdictionary obfuscation-dictionary.txt

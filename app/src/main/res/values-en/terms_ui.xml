@@ -32,4 +32,5 @@
     <string name="unofficial_exit">Exit</string>
     <string name="integrity_soft_warning">The app was installed from an unusual source. Make sure it is the official build.</string>
     <string name="integrity_hook_warning">Modification or hooking tools were detected on this device. This is only a warning; nothing was blocked.</string>
+    <string name="integrity_root_warning">This device appears to be rooted. This is only a warning; nothing was blocked.</string>
 </resources>

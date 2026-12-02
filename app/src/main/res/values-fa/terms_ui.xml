@@ -32,4 +32,5 @@
     <string name="unofficial_exit">خروج</string>
     <string name="integrity_soft_warning">برنامه از منبعی غیرمعمول نصب شده است. مطمئن شوید نسخه رسمی است.</string>
     <string name="integrity_hook_warning">ابزارهای تغییر یا ردیابی روی این دستگاه شناسایی شد. این فقط یک هشدار است و چیزی مسدود نشد.</string>
+    <string name="integrity_root_warning">به نظر می‌رسد این دستگاه روت شده است. این فقط یک هشدار است و چیزی مسدود نشد.</string>
 </resources>

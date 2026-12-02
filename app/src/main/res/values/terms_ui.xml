@@ -33,4 +33,5 @@
     <string name="unofficial_exit">خروج</string>
     <string name="integrity_soft_warning">تم تثبيت التطبيق من مصدر غير معتاد. تأكد أنه النسخة الرسمية.</string>
     <string name="integrity_hook_warning">تم رصد أدوات تعديل أو تتبّع على الجهاز. هذا تنبيه فقط ولم يُمنع شيء.</string>
+    <string name="integrity_root_warning">تم رصد أن الجهاز مُجذَّر (Root). هذا تنبيه فقط ولم يُمنع شيء.</string>
 </resources>

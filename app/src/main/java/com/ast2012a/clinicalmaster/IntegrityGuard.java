@@ -59,6 +59,7 @@ public final class IntegrityGuard {
                 } else if (softReason != 0 && !softShown && !(a instanceof SplashActivity)) {
                     softShown = true;
                     Toast.makeText(a, softReason == 1 ? R.string.integrity_soft_warning
+                            : softReason == 3 ? R.string.integrity_root_warning
                             : R.string.integrity_hook_warning, Toast.LENGTH_LONG).show();
                 }
             }
@@ -136,6 +137,7 @@ public final class IntegrityGuard {
 
     private static int runSoftChecks(Context c) {
         if (hasHookingMarkers()) return 2;
+        if (hasRootMarkers()) return 3;
         return 0;
     }
 
@@ -149,6 +151,21 @@ public final class IntegrityGuard {
         } catch (Throwable t) {
             return null;
         }
+    }
+
+    private static boolean hasRootMarkers() {
+        String tags = Build.TAGS;
+        if (tags != null && tags.contains("test-keys")) return true;
+        String[] paths = {"/system/bin/su", "/system/xbin/su", "/sbin/su", "/system/sd/xbin/su",
+                "/data/local/xbin/su", "/data/local/bin/su", "/system/app/Superuser.apk",
+                "/data/adb/magisk", "/sbin/.magisk"};
+        for (String path : paths) {
+            try {
+                if (new File(path).exists()) return true;
+            } catch (Throwable ignored) {
+            }
+        }
+        return false;
     }
 
     private static boolean hasHookingMarkers() {
