@@ -46,7 +46,7 @@
     <View
         android:layout_width="1dp"
         android:layout_height="22dp"
-        android:background="@color/glass_border" />
+        android:background="?attr/cmStroke" />
 
     <LinearLayout
         android:id="@+id/sel_translate"
@@ -80,7 +80,7 @@
     <View
         android:layout_width="1dp"
         android:layout_height="22dp"
-        android:background="@color/glass_border" />
+        android:background="?attr/cmStroke" />
 
     <LinearLayout
         android:id="@+id/sel_search"

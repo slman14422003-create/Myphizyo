@@ -15,6 +15,13 @@
         <item name="cmOnHeroMuted">#CCFADACB</item>
         <item name="cmHeroButtonBg">#FADACB</item>
         <item name="cmOnHeroButton">#361C14</item>
+        <item name="cmSurface1">#26211F</item>
+        <item name="cmSurface2">#2E2825</item>
+        <item name="cmSurface3">#3B3431</item>
+        <item name="cmStroke">#4A413D</item>
+        <item name="cmStrokeSoft">#3A3330</item>
+        <item name="cmNavTop">#39312D</item>
+        <item name="cmNavBottom">#2A2422</item>
     </style>
     <style name="Pal.Ocean" parent="">
         <item name="cmAccent">#6A9FDC</item>
@@ -31,6 +38,13 @@
         <item name="cmOnHeroMuted">#CCD6E4F5</item>
         <item name="cmHeroButtonBg">#D6E4F5</item>
         <item name="cmOnHeroButton">#172431</item>
+        <item name="cmSurface1">#1F2226</item>
+        <item name="cmSurface2">#25292E</item>
+        <item name="cmSurface3">#31353B</item>
+        <item name="cmStroke">#3C434A</item>
+        <item name="cmStrokeSoft">#30353A</item>
+        <item name="cmNavTop">#2D3238</item>
+        <item name="cmNavBottom">#212529</item>
     </style>
     <style name="Pal.Emerald" parent="">
         <item name="cmAccent">#71D6A7</item>
@@ -47,6 +61,13 @@
         <item name="cmOnHeroMuted">#CCD7F4E6</item>
         <item name="cmHeroButtonBg">#D7F4E6</item>
         <item name="cmOnHeroButton">#162A21</item>
+        <item name="cmSurface1">#1F2522</item>
+        <item name="cmSurface2">#262E2A</item>
+        <item name="cmSurface3">#313A36</item>
+        <item name="cmStroke">#3D4944</item>
+        <item name="cmStrokeSoft">#303935</item>
+        <item name="cmNavTop">#2E3833</item>
+        <item name="cmNavBottom">#222926</item>
     </style>
     <style name="Pal.Violet" parent="">
         <item name="cmAccent">#9775D1</item>
@@ -63,6 +84,13 @@
         <item name="cmOnHeroMuted">#CCE2D9F2</item>
         <item name="cmHeroButtonBg">#E2D9F2</item>
         <item name="cmOnHeroButton">#261B35</item>
+        <item name="cmSurface1">#221F25</item>
+        <item name="cmSurface2">#29262D</item>
+        <item name="cmSurface3">#35323A</item>
+        <item name="cmStroke">#423E49</item>
+        <item name="cmStrokeSoft">#343139</item>
+        <item name="cmNavTop">#312E37</item>
+        <item name="cmNavBottom">#252229</item>
     </style>
     <style name="Pal.Rose" parent="">
         <item name="cmAccent">#D86E95</item>
@@ -79,6 +107,13 @@
         <item name="cmOnHeroMuted">#CCF4D7E2</item>
         <item name="cmHeroButtonBg">#F4D7E2</item>
         <item name="cmOnHeroButton">#341A24</item>
+        <item name="cmSurface1">#251F21</item>
+        <item name="cmSurface2">#2E2528</item>
+        <item name="cmSurface3">#3B3135</item>
+        <item name="cmStroke">#493D41</item>
+        <item name="cmStrokeSoft">#3A3034</item>
+        <item name="cmNavTop">#382D31</item>
+        <item name="cmNavBottom">#292224</item>
     </style>
     <style name="Pal.Graphite" parent="">
         <item name="cmAccent">#9CA2AB</item>
@@ -95,6 +130,13 @@
         <item name="cmOnHeroMuted">#CCE3E5E8</item>
         <item name="cmHeroButtonBg">#E3E5E8</item>
         <item name="cmOnHeroButton">#222425</item>
+        <item name="cmSurface1">#222223</item>
+        <item name="cmSurface2">#29292A</item>
+        <item name="cmSurface3">#353637</item>
+        <item name="cmStroke">#424344</item>
+        <item name="cmStrokeSoft">#343536</item>
+        <item name="cmNavTop">#323233</item>
+        <item name="cmNavBottom">#252526</item>
     </style>
     <style name="Pal.Device" parent="Pal.Terracotta" />
 </resources>

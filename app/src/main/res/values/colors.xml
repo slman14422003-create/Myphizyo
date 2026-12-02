@@ -68,7 +68,7 @@
     <color name="field_focus_border">#C96442</color>
     <color name="ripple_white_soft">#30FFFFFF</color>
     <color name="on_accent_muted">#CCFFFFFF</color>
-    <color name="selection_bar_bg">#F2262A31</color>
+    <color name="selection_bar_bg">#F2262424</color>
     <color name="selection_bar_text">#FFFFFF</color>
     <color name="selection_bar_divider">#66FFFFFF</color>
     <color name="state_done">#5F8768</color>

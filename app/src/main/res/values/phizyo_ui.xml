@@ -157,7 +157,7 @@
         <item name="android:ellipsize">end</item>
     </style>
     <style name="Phizyo.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
-        <item name="boxBackgroundColor">@color/glass_fill_soft</item>
+        <item name="boxBackgroundColor">?attr/cmSurface1</item>
         <item name="boxCornerRadiusBottomEnd">@dimen/radius_medium</item>
         <item name="boxCornerRadiusBottomStart">@dimen/radius_medium</item>
         <item name="boxCornerRadiusTopEnd">@dimen/radius_medium</item>

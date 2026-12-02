@@ -45,7 +45,7 @@
             android:layout_width="2dp"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="@color/glass_border" />
+            android:background="?attr/cmStroke" />
 
         <View
             android:id="@+id/agenda_dot"
@@ -58,7 +58,7 @@
             android:layout_width="2dp"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="@color/glass_border" />
+            android:background="?attr/cmStroke" />
     </LinearLayout>
 
     <FrameLayout

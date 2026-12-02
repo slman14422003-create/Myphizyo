@@ -24,7 +24,7 @@
         android:layout_height="1dp"
         android:layout_marginStart="10dp"
         android:layout_weight="1"
-        android:background="@color/glass_border_soft" />
+        android:background="?attr/cmStrokeSoft" />
 
     <TextView
         android:id="@+id/section_count"

@@ -178,3 +178,12 @@
 - الإعدادات: صف دليل الاستخدام انتقل إلى قسم «الملفات والدليل» بعد ملفاتي.
 - الدليل (ar/en/fa/tr): أُعيدت كتابته مختصرًا في 16 قسمًا تغطي التطبيق كله مع إبقاء المشاهد المتحركة، وصُحّحت خطوات الشاشة الرئيسية (الوصول السريع صار 4 عناصر).
 - لم يُبنَ المشروع هنا؛ يلزم assembleDebug.
+
+## تحديث: تناسق ألوان الأسطح والشريط السفلي مع الثيم + حركة عامة
+- ألوان البطاقات والحدود والشريط السفلي كانت ثابتة بدرجات زرقاء داكنة (surface_1..3 وnav_bar_top/bottom) ولا تتبع الثيم؛ صارت سمات theme_attrs: cmSurface1/2/3 وcmStroke وcmStrokeSoft وcmNavTop وcmNavBottom، معرّفة في كل ثيم (Terracotta وOcean وEmerald وViolet وRose وGraphite) فاتحًا وداكنًا، ومشتقة من لون الثيم (مزج 2-12% فوق الرمادي المحايد)، ولثيم Device من ألوان النظام (v31).
+- افتراضات احتياطية للسمات في Theme.ClinicalMaster وTheme.ClinicalMaster.Splash (فاتح وداكن).
+- 48 ملف drawable وlayout وثلاثة أنماط تستخدم الآن ?attr/cm... بدل glass_fill_strong وglass_fill_soft وglass_border وglass_border_soft وsurface_* وstroke_soft وnav_*؛ واستخدامات Java (MainActivity وWeeklyScheduleView وOnboardingActivity وRecurringSessions وPatientDialogs وIllustrationView وPainTrendView وDropMenu وPdfPanels وClaudeDialog) صارت Ui.attr.
+- PressFx جديد: ضغط بالحجم على كل عنصر قابل للنقر على مستوى النافذة (يشمل العناصر المضافة ديناميكيًا والحوارات وأوراق PdfPanels)، يتخطى العناصر المعالجة سابقًا (tag_motion وtag_press_fx) والحقول والتمرير والعناصر الكبيرة؛ يُحرَّر عند تجاوز مسافة اللمس أو تعدد الأصابع؛ مثبّت من Motion.install عند onActivityResumed ويحترم تقليل الحركة.
+- Ui.applyPressFeedback يستخدم نفس PressFx.down/up لتوحيد التوقيت والمنحنى (120ms نزول، 260ms رجوع بارتداد خفيف).
+- Motion.smoothLayout: انتقال سلس لظهور البطاقات وإخفائها وتغيّر الأحجام في الشاشة الرئيسية (home_content) بعد انتهاء الدخول الأولي.
+- لم يُبنَ المشروع هنا (لا Android SDK)؛ فُحصت صياغة XML وتوازن الأقواس وتطابق السمات. يلزم assembleDebug.

@@ -51,7 +51,7 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="14dp"
-        android:background="@color/glass_border_soft" />
+        android:background="?attr/cmStrokeSoft" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -89,7 +89,7 @@
         <View
             android:layout_width="1dp"
             android:layout_height="28dp"
-            android:background="@color/glass_border_soft" />
+            android:background="?attr/cmStrokeSoft" />
 
         <LinearLayout
             android:id="@+id/btn_rename"
@@ -121,7 +121,7 @@
         <View
             android:layout_width="1dp"
             android:layout_height="28dp"
-            android:background="@color/glass_border_soft" />
+            android:background="?attr/cmStrokeSoft" />
 
         <LinearLayout
             android:id="@+id/btn_share"
@@ -153,7 +153,7 @@
         <View
             android:layout_width="1dp"
             android:layout_height="28dp"
-            android:background="@color/glass_border_soft" />
+            android:background="?attr/cmStrokeSoft" />
 
         <LinearLayout
             android:id="@+id/btn_delete"

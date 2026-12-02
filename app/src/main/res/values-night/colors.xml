@@ -60,7 +60,7 @@
     <color name="danger_pill">#D0403A</color>
     <color name="ripple_white_soft">#30FFFFFF</color>
     <color name="on_accent_muted">#CCFFFFFF</color>
-    <color name="selection_bar_bg">#F2262A31</color>
+    <color name="selection_bar_bg">#F2262424</color>
     <color name="selection_bar_text">#FFFFFF</color>
     <color name="selection_bar_divider">#66FFFFFF</color>
     <color name="state_done">#8CB894</color>

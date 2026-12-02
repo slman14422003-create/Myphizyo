@@ -17,6 +17,13 @@
         <item name="cmOnHeroMuted">#CCFADACB</item>
         <item name="cmHeroButtonBg">#FADACB</item>
         <item name="cmOnHeroButton">#361C14</item>
+        <item name="cmSurface1">@color/glass_fill_soft</item>
+        <item name="cmSurface2">@color/glass_fill_strong</item>
+        <item name="cmSurface3">@color/surface_3</item>
+        <item name="cmStroke">@color/glass_border</item>
+        <item name="cmStrokeSoft">@color/glass_border_soft</item>
+        <item name="cmNavTop">@color/nav_bar_top</item>
+        <item name="cmNavBottom">@color/nav_bar_bottom</item>
         <item name="colorPrimary">?attr/cmPrimary</item>
         <item name="colorPrimaryVariant">?attr/cmPrimaryDark</item>
         <item name="colorOnPrimary">@color/white</item>
@@ -88,6 +95,13 @@
         <item name="cmOnHeroMuted">#CCFADACB</item>
         <item name="cmHeroButtonBg">#FADACB</item>
         <item name="cmOnHeroButton">#361C14</item>
+        <item name="cmSurface1">@color/glass_fill_soft</item>
+        <item name="cmSurface2">@color/glass_fill_strong</item>
+        <item name="cmSurface3">@color/surface_3</item>
+        <item name="cmStroke">@color/glass_border</item>
+        <item name="cmStrokeSoft">@color/glass_border_soft</item>
+        <item name="cmNavTop">@color/nav_bar_top</item>
+        <item name="cmNavBottom">@color/nav_bar_bottom</item>
         <item name="android:windowBackground">@color/bg_deep_1</item>
         <item name="android:statusBarColor">@color/bg_deep_1</item>
         <item name="android:navigationBarColor">@color/bg_deep_1</item>

@@ -15,5 +15,12 @@
         <item name="cmOnHeroMuted">#E6FFFFFF</item>
         <item name="cmHeroButtonBg">@color/white</item>
         <item name="cmOnHeroButton">@android:color/system_accent1_800</item>
+        <item name="cmSurface1">@android:color/system_accent1_10</item>
+        <item name="cmSurface2">@android:color/system_accent1_0</item>
+        <item name="cmSurface3">@android:color/system_accent1_50</item>
+        <item name="cmStroke">@android:color/system_accent1_100</item>
+        <item name="cmStrokeSoft">@android:color/system_accent1_50</item>
+        <item name="cmNavTop">@android:color/system_accent1_0</item>
+        <item name="cmNavBottom">@android:color/system_accent1_10</item>
     </style>
 </resources>

@@ -23,7 +23,7 @@
     <View
         android:layout_width="1dp"
         android:layout_height="18dp"
-        android:background="@color/glass_border_soft" />
+        android:background="?attr/cmStrokeSoft" />
 
     <ImageButton
         android:id="@+id/btn_pdf_zoom_in"

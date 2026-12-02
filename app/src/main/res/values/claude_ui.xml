@@ -84,7 +84,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
         <item name="android:layout_marginStart">58dp</item>
-        <item name="android:background">@color/glass_border_soft</item>
+        <item name="android:background">?attr/cmStrokeSoft</item>
     </style>
 
     <style name="Settings.SectionLabel" parent="">
@@ -200,7 +200,7 @@
         <item name="android:textDirection">locale</item>
         <item name="colorPrimary">?attr/cmPrimary</item>
         <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorSurface">@color/glass_fill_strong</item>
+        <item name="colorSurface">?attr/cmSurface2</item>
     </style>
 
     <style name="Phizyo.FormSection" parent="">

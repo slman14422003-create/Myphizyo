@@ -14,4 +14,11 @@
     <attr name="cmOnHeroMuted" format="color|reference" />
     <attr name="cmHeroButtonBg" format="color|reference" />
     <attr name="cmOnHeroButton" format="color|reference" />
+    <attr name="cmSurface1" format="color|reference" />
+    <attr name="cmSurface2" format="color|reference" />
+    <attr name="cmSurface3" format="color|reference" />
+    <attr name="cmStroke" format="color|reference" />
+    <attr name="cmStrokeSoft" format="color|reference" />
+    <attr name="cmNavTop" format="color|reference" />
+    <attr name="cmNavBottom" format="color|reference" />
 </resources>

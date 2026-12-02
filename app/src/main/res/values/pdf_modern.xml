@@ -14,7 +14,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
         <item name="android:layout_marginStart">68dp</item>
-        <item name="android:background">@color/glass_border_soft</item>
+        <item name="android:background">?attr/cmStrokeSoft</item>
     </style>
 
     <style name="Pdf.Row" parent="">
@@ -63,7 +63,7 @@
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">1dp</item>
         <item name="android:layout_marginStart">56dp</item>
-        <item name="android:background">@color/glass_border_soft</item>
+        <item name="android:background">?attr/cmStrokeSoft</item>
     </style>
 
     <style name="Pdf.TileIcon" parent="">

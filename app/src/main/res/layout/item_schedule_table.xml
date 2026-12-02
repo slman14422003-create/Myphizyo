@@ -81,7 +81,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginTop="8dp"
-                android:background="@color/glass_border_soft" />
+                android:background="?attr/cmStrokeSoft" />
 
             <TextView
                 style="@style/Phizyo.Caption"
