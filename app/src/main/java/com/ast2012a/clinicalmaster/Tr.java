@@ -56,6 +56,18 @@ final class Tr {
         put("تعذّر البحث: ", "Search failed: ", "جستجو ناموفق بود: ", "Arama başarısız: ");
         put("مسح", "Clear", "پاک کردن", "Temizle");
         put("إزالة", "Remove", "برداشتن", "Kaldır");
+        put("يناير", "Jan", "ژانویه", "Oca");
+        put("فبراير", "Feb", "فوریه", "Şub");
+        put("مارس", "Mar", "مارس", "Mar");
+        put("أبريل", "Apr", "آوریل", "Nis");
+        put("مايو", "May", "مه", "May");
+        put("يونيو", "Jun", "ژوئن", "Haz");
+        put("يوليو", "Jul", "ژوئیه", "Tem");
+        put("أغسطس", "Aug", "اوت", "Ağu");
+        put("سبتمبر", "Sep", "سپتامبر", "Eyl");
+        put("أكتوبر", "Oct", "اکتبر", "Eki");
+        put("نوفمبر", "Nov", "نوامبر", "Kas");
+        put("ديسمبر", "Dec", "دسامبر", "Ara");
         put("الأحد", "Sunday", "یکشنبه", "Pazar");
         put("الاثنين", "Monday", "دوشنبه", "Pazartesi");
         put("الثلاثاء", "Tuesday", "سه‌شنبه", "Salı");

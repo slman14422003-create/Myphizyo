@@ -7,7 +7,9 @@ import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -21,8 +23,10 @@ import com.google.android.material.textfield.TextInputEditText;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -41,6 +45,24 @@ public class MainActivity extends AppCompatActivity {
     private View todayPatientsCard;
     private LinearLayout todayPatientsList;
     private TextView todayPatientsTitle;
+    private View todayPatientsAll;
+    private ViewGroup homeContent;
+    private TextView greetingView;
+    private TextView homeDateView;
+    private View heroCard;
+    private TextView heroCountdown;
+    private TextView heroName;
+    private TextView heroTime;
+    private View heroOpen;
+    private View heroStart;
+    private View emptyCard;
+    private TextView emptyAction;
+    private View suggestionsContainer;
+    private LinearLayout suggestionsRow;
+    private TextView sumTotal;
+    private TextView sumDone;
+    private TextView sumLeft;
+    private boolean introPlayed;
     private String lastQuery = "";
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
 
@@ -68,10 +90,26 @@ public class MainActivity extends AppCompatActivity {
         cloudStorageBtn.setOnClickListener(v -> navigateTo(LocalFilesActivity.class));
         Ui.applyPressFeedback(cloudStorageBtn);
 
-        TextView heroTitle = findViewById(R.id.empty_hint_title);
-        if (heroTitle != null) heroTitle.setText(GreetingProvider.randomGreeting());
-        TextView homeDate = findViewById(R.id.home_date);
-        if (homeDate != null) homeDate.setText(Fmt.dayDate(System.currentTimeMillis()));
+        homeContent = findViewById(R.id.home_content);
+        greetingView = findViewById(R.id.home_greeting);
+        homeDateView = findViewById(R.id.home_date);
+        heroCard = findViewById(R.id.home_next_card);
+        heroCountdown = findViewById(R.id.home_next_countdown);
+        heroName = findViewById(R.id.home_next_name);
+        heroTime = findViewById(R.id.home_next_time);
+        heroOpen = findViewById(R.id.home_next_open);
+        heroStart = findViewById(R.id.home_next_start);
+        emptyCard = findViewById(R.id.home_empty_card);
+        emptyAction = findViewById(R.id.home_empty_action);
+        suggestionsContainer = findViewById(R.id.home_suggestions_container);
+        suggestionsRow = findViewById(R.id.home_suggestions_row);
+        sumTotal = findViewById(R.id.home_sum_total);
+        sumDone = findViewById(R.id.home_sum_done);
+        sumLeft = findViewById(R.id.home_sum_left);
+        for (View b : new View[]{heroOpen, heroStart, emptyAction}) {
+            Ui.applyPressFeedback(b);
+        }
+        bindGreeting();
 
         searchField = findViewById(R.id.search_field);
         emptyHintContainer = findViewById(R.id.empty_hint_container);
@@ -86,6 +124,7 @@ public class MainActivity extends AppCompatActivity {
         todayPatientsCard = findViewById(R.id.today_patients_card);
         todayPatientsList = findViewById(R.id.today_patients_list);
         todayPatientsTitle = findViewById(R.id.today_patients_title);
+        todayPatientsAll = findViewById(R.id.today_patients_all);
         Ui.applyPressFeedback(todayPatientsCard);
 
         adapter = new CaseAdapter(this::openDetail);
@@ -158,7 +197,6 @@ public class MainActivity extends AppCompatActivity {
         });
 
         doSearch("");
-        loadPatientsPreview();
         handleReminderIntent(getIntent());
     }
 
@@ -204,45 +242,57 @@ public class MainActivity extends AppCompatActivity {
         });
     }
 
-    private static final int PATIENTS_PREVIEW_MAX_ROWS = 6;
+    private static final int UPCOMING_MAX_ROWS = 3;
+    private static final long HERO_GRACE_MS = 15 * 60_000L;
+    private static final long DAY_MS = 86_400_000L;
 
-    private static final class PatientRow {
+    private static final int TAB_DETAIL_SESSIONS = 1;
+    private static final int TAB_DETAIL_FINANCE = 3;
+    private static final int TAB_PATIENTS_SCHEDULE = 1;
+
+    private static final class UpcomingRow {
         final String id;
         final String name;
-        final long sortKey;
-        final String when;
-        final boolean today;
+        final long at;
+        final boolean hasTime;
 
-        PatientRow(String id, String name, long sortKey, String when, boolean today) {
+        UpcomingRow(String id, String name, long at, boolean hasTime) {
             this.id = id;
             this.name = name;
-            this.sortKey = sortKey;
-            this.when = when;
-            this.today = today;
+            this.at = at;
+            this.hasTime = hasTime;
         }
+    }
+
+    private static final class HomeModel {
+        final List<UpcomingRow> upcoming = new ArrayList<>();
+        final List<HomeSuggestions.Suggestion> chips = new ArrayList<>();
+        int total;
+        int done;
+        int left;
+        boolean showStart;
+        boolean hasPatients;
+        String currency = "";
+        long todayStart;
+        long tomorrowStart;
     }
 
     private View startHereCard;
     private FloatingNavBar navBar;
 
-    private void loadPatientsPreview() {
+    private void loadHome() {
         executor.execute(() -> {
-            List<PatientRow> rows = buildPatientRows();
-            boolean empty;
+            final HomeModel model;
             try {
-                empty = PatientManager.loadPatients(this).isEmpty() && DataManager.loadCustomCases(this).isEmpty();
+                model = buildHomeModel();
             } catch (Throwable t) {
-                empty = false;
+                return;
             }
-            final boolean showStart = empty;
-            runOnUiThread(() -> {
-                if (startHereCard != null) startHereCard.setVisibility(showStart ? View.VISIBLE : View.GONE);
-                applyPatientsPreview(rows);
-            });
+            runOnUiThread(() -> applyHome(model));
         });
     }
 
-    private List<PatientRow> buildPatientRows() {
+    private HomeModel buildHomeModel() {
         long now = System.currentTimeMillis();
         long todayStart = Fmt.startOfDay(now);
         java.util.Calendar cal = java.util.Calendar.getInstance();
@@ -250,51 +300,253 @@ public class MainActivity extends AppCompatActivity {
         cal.add(java.util.Calendar.DAY_OF_YEAR, 1);
         long tomorrowStart = cal.getTimeInMillis();
 
-        List<PatientRow> out = new ArrayList<>();
+        List<Patient> patients = PatientManager.loadPatients(this);
+        HomeModel m = new HomeModel();
+        m.todayStart = todayStart;
+        m.tomorrowStart = tomorrowStart;
+        m.hasPatients = !patients.isEmpty();
+        m.currency = PatientManager.getCurrency(this);
+
+        List<SessionReminder.Entry> todayLeft = SessionReminder.patientsOnDay(patients, todayStart);
         Set<String> todayIds = new HashSet<>();
-
-        for (SessionReminder.Entry e : SessionReminder.patientsToday(this, now)) {
+        List<UpcomingRow> rows = new ArrayList<>();
+        for (SessionReminder.Entry e : todayLeft) {
             if (e.id != null) todayIds.add(e.id);
-            long key = e.minutes >= 0 ? todayStart + e.minutes * 60_000L : tomorrowStart - 1;
-            String when = e.minutes >= 0 ? Tr.s("اليوم · ") + Fmt.minutesToTime(e.minutes) : Tr.s("اليوم");
-            out.add(new PatientRow(e.id, e.name, key, BidiText.fix(when), true));
+            long at = e.minutes >= 0 ? todayStart + e.minutes * 60_000L : tomorrowStart - 1;
+            rows.add(new UpcomingRow(e.id, e.name, at, e.minutes >= 0));
         }
-
-        for (Patient p : PatientManager.loadPatients(this)) {
+        for (Patient p : patients) {
             if (p.id != null && todayIds.contains(p.id)) continue;
             long t = p.effectiveNextAppointment(tomorrowStart);
-            if (t <= 0) {
-                out.add(new PatientRow(p.id, p.displayName(), Long.MAX_VALUE, "", false));
-                continue;
-            }
-            long days = Math.round((Fmt.startOfDay(t) - todayStart) / 86400000.0);
-            String day = days == 1 ? Tr.s("غدًا") : Fmt.dayDate(t);
-            String when = p.nextAppointmentHasTime(tomorrowStart) ? day + " · " + Fmt.time(t) : day;
-            out.add(new PatientRow(p.id, p.displayName(), t, BidiText.fix(when), false));
+            if (t <= 0) continue;
+            rows.add(new UpcomingRow(p.id, p.displayName(), t, p.nextAppointmentHasTime(tomorrowStart)));
         }
-
-        Collections.sort(out, (a, b) -> {
-            int c = Long.compare(a.sortKey, b.sortKey);
+        Collections.sort(rows, (a, b) -> {
+            int c = Long.compare(a.at, b.at);
             return c != 0 ? c : a.name.compareTo(b.name);
         });
-        return out;
+
+        Map<String, Long> nextTimed = new HashMap<>();
+        for (UpcomingRow r : rows) {
+            if (r.at >= now - HERO_GRACE_MS) m.upcoming.add(r);
+            if (r.id != null && r.hasTime && r.at >= now && !nextTimed.containsKey(r.id)) {
+                nextTimed.put(r.id, r.at);
+            }
+        }
+
+        int done = 0;
+        List<HomeSuggestions.PatientInfo> infos = new ArrayList<>();
+        for (Patient p : patients) {
+            HomeSuggestions.PatientInfo info = new HomeSuggestions.PatientInfo(p.id, p.displayName());
+            info.createdAt = p.createdAt;
+            info.balance = p.balance();
+            Long next = p.id == null ? null : nextTimed.get(p.id);
+            info.nextSessionAt = next == null ? 0L : next;
+            for (Patient.Session s : p.sessions) {
+                if (!s.isDone()) continue;
+                if (s.date >= todayStart && s.date < tomorrowStart) done++;
+                if (s.date <= now && s.date > info.lastDoneSession) info.lastDoneSession = s.date;
+                info.doneSessions.add(new HomeSuggestions.DoneSession(s.date,
+                        HomeSuggestions.isDocumented(s.notes, s.protocol)));
+            }
+            infos.add(info);
+        }
+        m.done = done;
+        m.left = todayLeft.size();
+        m.total = done + m.left;
+
+        int tomorrowCount = SessionReminder.patientsOnDay(patients, tomorrowStart).size();
+        m.chips.addAll(HomeSuggestions.build(infos, tomorrowCount, now));
+
+        boolean empty;
+        try {
+            empty = patients.isEmpty() && DataManager.loadCustomCases(this).isEmpty();
+        } catch (Throwable t) {
+            empty = false;
+        }
+        m.showStart = empty;
+        return m;
     }
 
-    private void applyPatientsPreview(List<PatientRow> rows) {
-        if (isFinishing()) return;
+    private void applyHome(HomeModel m) {
+        if (isFinishing() || isDestroyed()) return;
+        bindGreeting();
+        if (startHereCard != null) startHereCard.setVisibility(m.showStart ? View.VISIBLE : View.GONE);
+        bindHero(m);
+        bindSuggestions(m);
+        Ui.countUp(sumTotal, m.total);
+        Ui.countUp(sumDone, m.done);
+        Ui.countUp(sumLeft, m.left);
+        bindUpcoming(m);
+
+        homeContent.setVisibility(View.VISIBLE);
+        if (!introPlayed) {
+            introPlayed = true;
+            Ui.stagger(homeContent);
+        }
+    }
+
+    private void bindGreeting() {
+        long now = System.currentTimeMillis();
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.setTimeInMillis(now);
+        int slot = HomeSuggestions.greetingSlot(c.get(java.util.Calendar.HOUR_OF_DAY));
+        int[] res = {R.string.greet_morning, R.string.greet_day, R.string.greet_evening, R.string.greet_night};
+        greetingView.setText(res[slot]);
+        homeDateView.setText(BidiText.fix(Fmt.dayDate(now)));
+    }
+
+    private void bindHero(HomeModel m) {
+        UpcomingRow hero = m.upcoming.isEmpty() ? null : m.upcoming.get(0);
+        if (hero == null) {
+            heroCard.setVisibility(View.GONE);
+            emptyCard.setVisibility(View.VISIBLE);
+            emptyAction.setText(m.hasPatients ? R.string.home_empty_action : R.string.home_add_first_patient);
+            emptyAction.setOnClickListener(v -> scheduleSession(m.todayStart));
+            return;
+        }
+        emptyCard.setVisibility(View.GONE);
+        heroCard.setVisibility(View.VISIBLE);
+        long now = System.currentTimeMillis();
+        heroName.setText(BidiText.fix(hero.name));
+        heroTime.setText(hero.hasTime ? Fmt.time(hero.at) : getString(R.string.home_no_time));
+        heroCountdown.setText(BidiText.fix(countdownLabel(hero, now)));
+        heroOpen.setOnClickListener(v -> openPatient(hero.id, 0));
+        heroStart.setOnClickListener(v -> {
+            if (hero.id == null) return;
+            PatientDialogs.showSession(this, hero.id, null, null, Fmt.startOfDay(hero.at), this::loadHome);
+        });
+    }
+
+    private String countdownLabel(UpcomingRow r, long now) {
+        if (r.hasTime) {
+            long diff = r.at - now;
+            if (diff <= 60_000L) return getString(R.string.home_count_now);
+            if (diff < 60 * 60_000L) {
+                return getString(R.string.home_count_in_min, String.valueOf((diff + 59_999L) / 60_000L));
+            }
+        }
+        long days = Math.round((Fmt.startOfDay(r.at) - Fmt.startOfDay(now)) / (double) DAY_MS);
+        if (days <= 0) return getString(R.string.home_today);
+        if (days == 1) return getString(R.string.home_tomorrow);
+        return Fmt.dayDate(r.at);
+    }
+
+    private void bindSuggestions(final HomeModel m) {
+        suggestionsRow.removeAllViews();
+        if (m.chips.isEmpty()) {
+            suggestionsContainer.setVisibility(View.GONE);
+            return;
+        }
+        suggestionsContainer.setVisibility(View.VISIBLE);
+        for (final HomeSuggestions.Suggestion s : m.chips) {
+            View chip = getLayoutInflater().inflate(R.layout.item_home_chip, suggestionsRow, false);
+            ((ImageView) chip.findViewById(R.id.chip_icon)).setImageResource(suggestionIcon(s.type));
+            ((TextView) chip.findViewById(R.id.chip_title)).setText(BidiText.fix(suggestionTitle(s, m)));
+            ((TextView) chip.findViewById(R.id.chip_cta)).setText(suggestionCta(s.type));
+            chip.setOnClickListener(v -> onSuggestionClick(s, m));
+            Ui.applyPressFeedback(chip);
+            suggestionsRow.addView(chip);
+        }
+    }
+
+    private static int suggestionIcon(HomeSuggestions.Type type) {
+        switch (type) {
+            case SESSION_SOON:
+                return R.drawable.ic_bell;
+            case UNDOCUMENTED:
+                return R.drawable.ic_edit;
+            case UNPAID:
+                return R.drawable.ic_alert;
+            case NO_SESSION_TOMORROW:
+                return R.drawable.ic_calendar;
+            default:
+                return R.drawable.ic_history;
+        }
+    }
+
+    private String suggestionTitle(HomeSuggestions.Suggestion s, HomeModel m) {
+        switch (s.type) {
+            case SESSION_SOON:
+                return getString(R.string.sug_soon_title, s.patientName,
+                        String.valueOf(Math.max(1, s.minutes)));
+            case UNDOCUMENTED:
+                return getString(R.string.sug_undoc_title, String.valueOf(s.count));
+            case UNPAID:
+                return getString(R.string.sug_unpaid_title, Fmt.money(s.amount, m.currency));
+            case NO_SESSION_TOMORROW:
+                return getString(R.string.sug_tomorrow_title);
+            default:
+                return getString(R.string.sug_idle_title, String.valueOf(s.count));
+        }
+    }
+
+    private int suggestionCta(HomeSuggestions.Type type) {
+        switch (type) {
+            case SESSION_SOON:
+                return R.string.sug_soon_cta;
+            case UNDOCUMENTED:
+                return R.string.sug_undoc_cta;
+            case UNPAID:
+                return R.string.sug_unpaid_cta;
+            case NO_SESSION_TOMORROW:
+                return R.string.sug_tomorrow_cta;
+            default:
+                return R.string.sug_idle_cta;
+        }
+    }
+
+    private void onSuggestionClick(HomeSuggestions.Suggestion s, HomeModel m) {
+        switch (s.type) {
+            case SESSION_SOON:
+                openPatient(s.patientId, 0);
+                break;
+            case UNDOCUMENTED:
+                openPatient(s.patientId, TAB_DETAIL_SESSIONS);
+                break;
+            case UNPAID:
+                openPatient(s.patientId, TAB_DETAIL_FINANCE);
+                break;
+            case NO_SESSION_TOMORROW:
+                scheduleSession(m.tomorrowStart);
+                break;
+            default:
+                if (s.count == 1) openPatient(s.patientId, 0);
+                else navigateTo(PatientsActivity.class);
+                break;
+        }
+    }
+
+    private void openPatient(String patientId, int tab) {
+        if (patientId == null) {
+            navigateTo(PatientsActivity.class);
+            return;
+        }
+        if (Ui.isDoubleClick()) return;
+        Intent i = new Intent(this, PatientDetailActivity.class);
+        i.putExtra("patient_id", patientId);
+        if (tab > 0) i.putExtra(PatientDetailActivity.EXTRA_TAB, tab);
+        startActivity(i);
+        Motion.forward(this);
+    }
+
+    private void scheduleSession(final long dayStart) {
+        if (PatientManager.loadPatients(this).isEmpty()) {
+            startActivity(new Intent(this, AddEditPatientActivity.class));
+            Motion.forward(this);
+            return;
+        }
+        PatientDialogs.pickPatient(this, getString(R.string.sched_add_for_whom), patient ->
+                PatientDialogs.showSession(this, patient.id, null, null, dayStart, this::loadHome));
+    }
+
+    private void bindUpcoming(HomeModel m) {
         todayPatientsList.removeAllViews();
         todayPatientsCard.setVisibility(View.VISIBLE);
 
-        if (rows.isEmpty()) {
-            todayPatientsTitle.setText(Tr.s("المرضى"));
-            TextView empty = new TextView(this);
-            empty.setText(Tr.s("لا يوجد مرضى بعد. اضغط هنا لإضافة أول مريض."));
-            empty.setTextColor(getColor(R.color.text_secondary));
-            empty.setTextSize(13.5f);
-            empty.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-            empty.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-            empty.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 2));
-            todayPatientsList.addView(empty);
+        if (!m.hasPatients) {
+            todayPatientsAll.setVisibility(View.GONE);
+            addCardNote(getString(R.string.home_add_first_patient));
             todayPatientsCard.setOnClickListener(v -> {
                 startActivity(new Intent(this, AddEditPatientActivity.class));
                 Motion.forward(this);
@@ -302,31 +554,38 @@ public class MainActivity extends AppCompatActivity {
             return;
         }
 
-        todayPatientsCard.setOnClickListener(v -> navigateTo(PatientsActivity.class));
-        int todayCount = 0;
-        for (PatientRow r : rows) if (r.today) todayCount++;
-        todayPatientsTitle.setText(todayCount > 0
-                ? Tr.s("المرضى (") + rows.size() + Tr.s(")  ·  اليوم ") + todayCount
-                : Tr.s("المرضى (") + rows.size() + ")");
-
-        int shown = Math.min(rows.size(), PATIENTS_PREVIEW_MAX_ROWS);
-        for (int i = 0; i < shown; i++) {
-            addPatientRow(rows.get(i), i > 0);
+        todayPatientsAll.setVisibility(View.VISIBLE);
+        todayPatientsAll.setOnClickListener(v -> navigateToPatientsTab(TAB_PATIENTS_SCHEDULE));
+        todayPatientsCard.setOnClickListener(v -> navigateToPatientsTab(TAB_PATIENTS_SCHEDULE));
+        if (m.upcoming.isEmpty()) {
+            addCardNote(getString(R.string.home_empty_title));
+            return;
         }
-        if (rows.size() > shown) {
-            TextView more = new TextView(this);
-            more.setText(Tr.s("عرض كل المرضى (+") + (rows.size() - shown) + ")");
-            more.setTextColor(Ui.attr(this, R.attr.cmPrimary));
-            more.setTextSize(13.5f);
-            more.setTextDirection(View.TEXT_DIRECTION_LOCALE);
-            more.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-            more.setPadding(0, Ui.dp(this, 10), 0, 0);
-            more.setOnClickListener(v -> navigateTo(PatientsActivity.class));
-            todayPatientsList.addView(more);
+        int shown = Math.min(m.upcoming.size(), UPCOMING_MAX_ROWS);
+        for (int i = 0; i < shown; i++) {
+            addUpcomingRow(m.upcoming.get(i), m.todayStart, i > 0);
         }
     }
 
-    private void addPatientRow(PatientRow entry, boolean withDivider) {
+    private void addCardNote(String text) {
+        TextView note = new TextView(this);
+        note.setText(text);
+        note.setTextColor(getColor(R.color.text_secondary));
+        note.setTextSize(13.5f);
+        note.setTextDirection(View.TEXT_DIRECTION_LOCALE);
+        note.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        note.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 2));
+        todayPatientsList.addView(note);
+    }
+
+    private String whenLabel(UpcomingRow r, long todayStart) {
+        long days = Math.round((Fmt.startOfDay(r.at) - todayStart) / (double) DAY_MS);
+        String day = days <= 0 ? getString(R.string.home_today)
+                : days == 1 ? getString(R.string.home_tomorrow) : Fmt.dayDate(r.at);
+        return r.hasTime ? day + " \u00B7 " + Fmt.time(r.at) : day;
+    }
+
+    private void addUpcomingRow(final UpcomingRow entry, long todayStart, boolean withDivider) {
         if (withDivider) {
             View divider = new View(this);
             divider.setBackgroundColor(getColor(R.color.glass_border_soft));
@@ -338,6 +597,7 @@ public class MainActivity extends AppCompatActivity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(Ui.dp(this, 48));
         row.setPadding(0, Ui.dp(this, 8), 0, Ui.dp(this, 8));
         row.setClickable(true);
         row.setFocusable(true);
@@ -357,7 +617,7 @@ public class MainActivity extends AppCompatActivity {
         row.addView(avatar, new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)));
 
         TextView nameView = new TextView(this);
-        nameView.setText(entry.name);
+        nameView.setText(BidiText.fix(entry.name));
         nameView.setTextColor(getColor(R.color.text_primary));
         nameView.setTextSize(14.5f);
         nameView.setTextDirection(View.TEXT_DIRECTION_LOCALE);
@@ -368,25 +628,16 @@ public class MainActivity extends AppCompatActivity {
         nlp.setMarginStart(Ui.dp(this, 10));
         row.addView(nameView, nlp);
 
+        boolean today = Fmt.startOfDay(entry.at) <= todayStart;
         TextView whenView = new TextView(this);
-        boolean hasWhen = entry.when != null && !entry.when.isEmpty();
-        whenView.setText(hasWhen ? entry.when : Tr.s("بدون موعد"));
+        whenView.setText(BidiText.fix(whenLabel(entry, todayStart)));
         whenView.setTextSize(12.5f);
-        whenView.setTextColor((entry.today ? Ui.attr(this, R.attr.cmPrimary) : getColor(R.color.text_tertiary)));
-        if (entry.today) whenView.setTypeface(null, android.graphics.Typeface.BOLD);
+        whenView.setTextColor(today ? Ui.attr(this, R.attr.cmPrimary) : getColor(R.color.text_tertiary));
+        if (today) whenView.setTypeface(null, android.graphics.Typeface.BOLD);
         whenView.setPadding(Ui.dp(this, 10), 0, 0, 0);
         row.addView(whenView);
 
-        row.setOnClickListener(v -> {
-            if (entry.id == null) {
-                navigateTo(PatientsActivity.class);
-                return;
-            }
-            Intent i = new Intent(this, PatientDetailActivity.class);
-            i.putExtra("patient_id", entry.id);
-            startActivity(i);
-            Motion.forward(this);
-        });
+        row.setOnClickListener(v -> openPatient(entry.id, 0));
         todayPatientsList.addView(row);
     }
 
@@ -408,12 +659,21 @@ public class MainActivity extends AppCompatActivity {
         if (searchField.getText() != null) {
             doSearch(searchField.getText().toString());
         }
-        loadPatientsPreview();
+        loadHome();
+        IllustrationView ecg = Motion.findIllustration(this, IllustrationView.PULSE);
+        if (ecg != null) ecg.startScroll();
         if (navBar != null) {
             navBar.setSelectedTab(BottomNavigator.TAB_HOME, false);
             BottomNavigator.remember(this, BottomNavigator.TAB_HOME);
             BottomNavigator.refreshBadge(this, navBar);
         }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        IllustrationView ecg = Motion.findIllustration(this, IllustrationView.PULSE);
+        if (ecg != null) ecg.stopScroll();
     }
 
     @Override
@@ -442,6 +702,11 @@ public class MainActivity extends AppCompatActivity {
         android.view.ViewGroup scroll = (android.view.ViewGroup) emptyHintContainer;
         if (scroll.getChildCount() == 0 || !(scroll.getChildAt(0) instanceof android.view.ViewGroup)) return;
         android.view.ViewGroup box = (android.view.ViewGroup) scroll.getChildAt(0);
+        restoreChildren(box);
+        if (homeContent != null && homeContent.getVisibility() == View.VISIBLE) restoreChildren(homeContent);
+    }
+
+    private static void restoreChildren(android.view.ViewGroup box) {
         for (int i = 0; i < box.getChildCount(); i++) {
             View c = box.getChildAt(i);
             if (c.getAlpha() < 1f || c.getTranslationY() != 0f) {

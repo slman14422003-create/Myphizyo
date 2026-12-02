@@ -10,6 +10,15 @@ public final class Fmt {
             "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"
     };
 
+    private static final String[] MONTHS = {
+            "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+            "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+    };
+
+    public static String monthShort(long millis) {
+        return Tr.s(MONTHS[cal(millis).get(Calendar.MONTH)]);
+    }
+
     public static String dayName(int calendarDayOfWeek) {
         return Tr.s(DAYS[calendarDayOfWeek - 1]);
     }

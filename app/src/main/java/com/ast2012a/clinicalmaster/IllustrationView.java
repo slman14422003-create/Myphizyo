@@ -2,6 +2,7 @@ package com.ast2012a.clinicalmaster;
 
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
+import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.res.TypedArray;
@@ -36,6 +37,7 @@ public class IllustrationView extends View {
 
     private static final int CYCLE_MS = 4200;
     private static final int PULSE_MS = 1200;
+    private static final int SCROLL_MS = 2400;
     private static final int MAX_CYCLES = 2;
 
     private static final float TWO_PI = (float) (Math.PI * 2.0);
@@ -45,6 +47,9 @@ public class IllustrationView extends View {
     private ValueAnimator animator;
     private ValueAnimator pulseAnimator;
     private float pulseT = 1f;
+    private ObjectAnimator scrollAnimator;
+    private boolean scrollWanted;
+    private float scrollPhase;
     private boolean loop;
     private boolean frozen;
 
@@ -105,6 +110,44 @@ public class IllustrationView extends View {
 
     public void setLoop(boolean loop) {
         this.loop = loop;
+    }
+
+    public float getScrollPhase() {
+        return scrollPhase;
+    }
+
+    public void setScrollPhase(float phase) {
+        scrollPhase = phase;
+        invalidate();
+    }
+
+    /** Scrolls the ECG trace horizontally forever; call from onResume. */
+    public void startScroll() {
+        scrollWanted = true;
+        runScroll();
+    }
+
+    /** Stops the scrolling trace; call from onPause. */
+    public void stopScroll() {
+        scrollWanted = false;
+        cancelScroll();
+    }
+
+    private void runScroll() {
+        if (!scrollWanted || scene != PULSE || !isAttachedToWindow() || !motionAllowed()) return;
+        if (scrollAnimator != null && scrollAnimator.isRunning()) return;
+        scrollAnimator = ObjectAnimator.ofFloat(this, "scrollPhase", 0f, 1f);
+        scrollAnimator.setDuration(SCROLL_MS);
+        scrollAnimator.setRepeatCount(ValueAnimator.INFINITE);
+        scrollAnimator.setInterpolator(new LinearInterpolator());
+        scrollAnimator.start();
+    }
+
+    private void cancelScroll() {
+        if (scrollAnimator != null) {
+            scrollAnimator.cancel();
+            scrollAnimator = null;
+        }
     }
 
     public void pulseOnce() {
@@ -173,6 +216,7 @@ public class IllustrationView extends View {
 
     private void startAnim() {
         if (!isAttachedToWindow()) return;
+        runScroll();
         if (!motionAllowed()) {
             stopAnim();
             t = 0f;
@@ -255,6 +299,7 @@ public class IllustrationView extends View {
     }
 
     private void stopAnim() {
+        cancelScroll();
         if (animator != null) {
             animator.cancel();
             animator = null;
@@ -401,8 +446,9 @@ public class IllustrationView extends View {
         float head = x0 + span * pulseT;
         path.reset();
         boolean first = true;
-        for (float x = x0; x <= span / 2f; x += 1.5f) {
-            float px = frac((x - x0) / period);
+        float step = scrollWanted ? 0.5f : 1.5f;
+        for (float x = x0; x <= span / 2f; x += step) {
+            float px = frac((x - x0) / period + scrollPhase);
             float y = 16f + ecg(px);
             if (first) {
                 path.moveTo(x, y);
@@ -419,7 +465,7 @@ public class IllustrationView extends View {
         stroke.setShader(null);
         c.restore();
         if (pulseT < 1f) {
-            float hy = 16f + ecg(frac((head - x0) / period));
+            float hy = 16f + ecg(frac((head - x0) / period + scrollPhase));
             c.drawCircle(head, hy, 2.6f, F(cAccent));
         }
 

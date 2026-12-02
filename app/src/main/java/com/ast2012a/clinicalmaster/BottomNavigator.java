@@ -192,20 +192,12 @@ final class BottomNavigator {
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             activity.startActivity(intent);
             activity.finish();
-            Motion.back(activity);
+            Motion.tab(activity);
             return;
         }
         activity.startActivity(intent);
-        if (from == TAB_HOME) {
-            Motion.forward(activity);
-            return;
-        }
-        activity.finish();
-        if (Motion.animationsEnabled(activity)) {
-            activity.overridePendingTransition(R.anim.nav_fade_in, R.anim.nav_fade_out);
-        } else {
-            activity.overridePendingTransition(0, 0);
-        }
+        if (from != TAB_HOME) activity.finish();
+        Motion.tab(activity);
     }
 
     static void syncDock(@Nullable FloatingNavBar bar, @Nullable View dock, boolean collapsed) {

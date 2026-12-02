@@ -123,12 +123,18 @@ public final class Motion {
     }
 
     public static void forward(Activity a) {
-        if (animationsEnabled(a)) a.overridePendingTransition(R.anim.nav_forward_enter, R.anim.nav_forward_exit);
+        if (animationsEnabled(a)) a.overridePendingTransition(R.anim.screen_enter, R.anim.screen_exit);
         else a.overridePendingTransition(0, 0);
     }
 
     public static void back(Activity a) {
-        if (animationsEnabled(a)) a.overridePendingTransition(R.anim.nav_back_enter, R.anim.nav_back_exit);
+        if (animationsEnabled(a)) a.overridePendingTransition(R.anim.screen_enter, R.anim.screen_exit);
+        else a.overridePendingTransition(0, 0);
+    }
+
+    /** Fade-through between bottom-nav tabs: old screen out in 90ms, new screen in over 210ms. */
+    public static void tab(Activity a) {
+        if (animationsEnabled(a)) a.overridePendingTransition(R.anim.tab_fade_in, R.anim.tab_fade_out);
         else a.overridePendingTransition(0, 0);
     }
 
@@ -191,7 +197,7 @@ public final class Motion {
                 try {
                     if (animationsEnabled(a)) {
                         pressify(content);
-                        if (!(a instanceof SettingsActivity)) entrance(content);
+                        if (!(a instanceof SettingsActivity || a instanceof MainActivity)) entrance(content);
                         decorate(content);
                     }
                 } catch (Throwable ignored) {

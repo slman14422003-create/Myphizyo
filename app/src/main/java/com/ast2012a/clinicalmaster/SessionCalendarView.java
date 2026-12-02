@@ -2,7 +2,6 @@ package com.ast2012a.clinicalmaster;
 
 import android.content.Context;
 import android.graphics.Canvas;
-import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.util.AttributeSet;
@@ -20,6 +19,7 @@ public class SessionCalendarView extends View {
     }
 
     private static final int COLS = 7;
+    private static final float MIN_CELL_DP = 44f;
 
     private final Paint numberPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint smallPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -40,6 +40,8 @@ public class SessionCalendarView extends View {
     private int firstCol;
     private int rows = 5;
     private int scheduleMask;
+    private int monthCount;
+    private int monthMinutes;
     private long selectedDay;
     private long todayStart;
     private OnDayClickListener listener;
@@ -52,7 +54,7 @@ public class SessionCalendarView extends View {
         super(context, attrs);
         density = context.getResources().getDisplayMetrics().density;
         headerHeight = 30f * density;
-        cellHeight = 54f * density;
+        cellHeight = Math.max(MIN_CELL_DP, 54f) * density;
         weekdays = context.getResources().getStringArray(R.array.cal_weekdays_short);
         minutesFormat = context.getString(R.string.cal_minutes_short);
 
@@ -89,6 +91,7 @@ public class SessionCalendarView extends View {
         firstCol = c.get(Calendar.DAY_OF_WEEK) % 7;
         rows = (int) Math.ceil((firstCol + daysInMonth) / (double) COLS);
         todayStart = Fmt.startOfDay(System.currentTimeMillis());
+        recount();
         requestLayout();
         invalidate();
     }
@@ -121,7 +124,41 @@ public class SessionCalendarView extends View {
             d[0]++;
             d[1] += Math.max(0, s.durationMin);
         }
+        recount();
         invalidate();
+    }
+
+    private void recount() {
+        monthCount = 0;
+        monthMinutes = 0;
+        int prefix = year * 10000 + month * 100;
+        for (int i = 0; i < dayData.size(); i++) {
+            int key = dayData.keyAt(i);
+            if (key / 100 * 100 != prefix) continue;
+            int[] d = dayData.valueAt(i);
+            monthCount += d[0];
+            monthMinutes += d[1];
+        }
+    }
+
+    public int getMonthSessionCount() {
+        return monthCount;
+    }
+
+    public int getMonthSessionMinutes() {
+        return monthMinutes;
+    }
+
+    private boolean isRtl() {
+        return getLayoutDirection() == LAYOUT_DIRECTION_RTL;
+    }
+
+    private float cellLeft(int col, float cellW) {
+        return isRtl() ? getWidth() - (col + 1) * cellW : col * cellW;
+    }
+
+    private int colAt(float x, float cellW) {
+        return (int) ((isRtl() ? getWidth() - x : x) / cellW);
     }
 
     private static int keyOf(int y, int m, int d) {
@@ -142,26 +179,29 @@ public class SessionCalendarView extends View {
 
         headerPaint.setColor(getContext().getColor(R.color.text_tertiary));
         for (int col = 0; col < COLS; col++) {
-            float cx = w - (col + 0.5f) * cellW;
+            float cx = cellLeft(col, cellW) + cellW / 2f;
             canvas.drawText(weekdays[col], cx, headerHeight * 0.68f, headerPaint);
         }
 
         int primary = Ui.attr(getContext(), R.attr.cmPrimary);
-        int primarySoft = Ui.attr(getContext(), R.attr.cmPrimarySoft);
         int textPrimary = getContext().getColor(R.color.text_primary);
         int textTertiary = getContext().getColor(R.color.text_tertiary);
         int white = getContext().getColor(R.color.white);
-        float pad = 3f * density;
-        float radius = 14f * density;
+        int sessionFill = (primary & 0x00FFFFFF) | (0x38 << 24);
+        int plannedFill = (primary & 0x00FFFFFF) | (0x18 << 24);
+        float pad = 2f * density;
         Calendar c = Calendar.getInstance();
 
         for (int day = 1; day <= daysInMonth; day++) {
             int idx = firstCol + day - 1;
             int row = idx / COLS;
             int col = idx % COLS;
-            float left = w - (col + 1) * cellW;
+            float left = cellLeft(col, cellW);
             float top = headerHeight + row * cellHeight;
             rect.set(left + pad, top + pad, left + cellW - pad, top + cellHeight - pad);
+            float cx = rect.centerX();
+            float cy = rect.centerY();
+            float radius = Math.min(rect.width(), rect.height()) / 2f;
 
             c.clear();
             c.set(year, month, day);
@@ -178,30 +218,27 @@ public class SessionCalendarView extends View {
 
             if (selected) {
                 fillPaint.setColor(primary);
-                canvas.drawRoundRect(rect, radius, radius, fillPaint);
+                canvas.drawCircle(cx, cy, radius, fillPaint);
                 numberColor = white;
                 smallColor = white;
             } else if (hasSession) {
-                fillPaint.setColor(primarySoft);
-                canvas.drawRoundRect(rect, radius, radius, fillPaint);
+                fillPaint.setColor(sessionFill);
+                canvas.drawCircle(cx, cy, radius, fillPaint);
             } else if (scheduled) {
-                strokePaint.setColor(primary);
-                strokePaint.setPathEffect(new DashPathEffect(new float[]{4f * density, 3f * density}, 0));
-                canvas.drawRoundRect(rect, radius, radius, strokePaint);
-                strokePaint.setPathEffect(null);
+                fillPaint.setColor(plannedFill);
+                canvas.drawCircle(cx, cy, radius, fillPaint);
             } else if (dayStart < todayStart) {
                 numberColor = textTertiary;
             }
 
             if (today && !selected) {
                 strokePaint.setColor(primary);
-                strokePaint.setPathEffect(null);
-                canvas.drawRoundRect(rect, radius, radius, strokePaint);
+                canvas.drawCircle(cx, cy, radius - strokePaint.getStrokeWidth() / 2f, strokePaint);
             }
 
-            float cx = rect.centerX();
             numberPaint.setColor(numberColor);
-            float numberY = hasSession ? rect.top + rect.height() * 0.50f : rect.centerY() + numberPaint.getTextSize() * 0.35f;
+            float baseline = cy + numberPaint.getTextSize() * 0.35f;
+            float numberY = hasSession ? baseline - 6f * density : baseline;
             canvas.drawText(String.format(Locale.US, "%d", day), cx, numberY, numberPaint);
 
             if (hasSession) {
@@ -209,7 +246,7 @@ public class SessionCalendarView extends View {
                 String label = data[1] > 0
                         ? String.format(Locale.US, minutesFormat, data[1])
                         : String.format(Locale.US, "x%d", data[0]);
-                canvas.drawText(label, cx, rect.bottom - 7f * density, smallPaint);
+                canvas.drawText(label, cx, baseline + 9f * density, smallPaint);
             }
         }
     }
@@ -222,7 +259,7 @@ public class SessionCalendarView extends View {
             float y = e.getY() - headerHeight;
             if (y >= 0) {
                 int row = (int) (y / cellHeight);
-                int col = (int) ((w - e.getX()) / cellW);
+                int col = colAt(e.getX(), cellW);
                 if (col >= 0 && col < COLS && row >= 0 && row < rows) {
                     int day = row * COLS + col - firstCol + 1;
                     if (day >= 1 && day <= daysInMonth) {

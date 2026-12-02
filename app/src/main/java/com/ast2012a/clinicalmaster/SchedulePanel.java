@@ -3,17 +3,25 @@ package com.ast2012a.clinicalmaster;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.view.Gravity;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewConfiguration;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
+import androidx.dynamicanimation.animation.DynamicAnimation;
+import androidx.dynamicanimation.animation.FloatPropertyCompat;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
+
+import com.google.android.material.snackbar.Snackbar;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -62,6 +70,31 @@ public class SchedulePanel {
     private int todayIdx;
     private int selected;
     private boolean selectionInitialized;
+    private boolean rendered;
+    private final View addButton;
+    private final View daySelector;
+    private final SpringAnimation selectorX;
+    private final SpringAnimation selectorW;
+    private LinearLayout[] stripCells = new LinearLayout[0];
+    private TextView[] stripNames = new TextView[0];
+    private TextView[] stripNums = new TextView[0];
+    private View[] stripDots = new View[0];
+    private boolean[] stripMonthStart = new boolean[0];
+
+    private static final FloatPropertyCompat<View> VIEW_WIDTH = new FloatPropertyCompat<View>("selectorWidth") {
+        @Override
+        public float getValue(View v) {
+            ViewGroup.LayoutParams lp = v.getLayoutParams();
+            return lp.width > 0 ? lp.width : v.getWidth();
+        }
+
+        @Override
+        public void setValue(View v, float value) {
+            ViewGroup.LayoutParams lp = v.getLayoutParams();
+            lp.width = Math.max(0, Math.round(value));
+            v.setLayoutParams(lp);
+        }
+    };
 
     public SchedulePanel(Activity host, View root, Runnable onDataChanged, Runnable onSelectionChanged) {
         this.host = host;
@@ -72,6 +105,25 @@ public class SchedulePanel {
         this.dayCount = root.findViewById(R.id.day_count);
         this.onDataChanged = onDataChanged;
         this.onSelectionChanged = onSelectionChanged;
+        this.addButton = root.findViewById(R.id.btn_agenda_add);
+        this.daySelector = root.findViewById(R.id.day_selector);
+        if (daySelector != null) {
+            selectorX = newSelectorSpring(daySelector, DynamicAnimation.TRANSLATION_X);
+            selectorW = newSelectorSpring(daySelector, VIEW_WIDTH);
+            dayStrip.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                if (!selectorX.isRunning() && !selectorW.isRunning()) moveSelector(false);
+            });
+        } else {
+            selectorX = null;
+            selectorW = null;
+        }
+        if (addButton != null) {
+            addButton.setOnClickListener(v -> PatientDialogs.pickPatient(host,
+                    host.getString(R.string.sched_add_for_whom), patient ->
+                            PatientDialogs.showSession(host, patient.id, null, null,
+                                    dayStart[selected], this::afterSessionSaved)));
+            Ui.applyPressFeedback(addButton);
+        }
     }
 
     public void onResume() {
@@ -82,7 +134,8 @@ public class SchedulePanel {
             selectionInitialized = true;
         }
         renderStrip();
-        renderDay();
+        renderDay(!rendered);
+        rendered = true;
     }
 
     public int getSelected() {
@@ -143,72 +196,141 @@ public class SchedulePanel {
         }
     }
 
+    private static SpringAnimation newSelectorSpring(View target, FloatPropertyCompat<View> property) {
+        SpringAnimation animation = new SpringAnimation(target, property);
+        animation.setSpring(new SpringForce()
+                .setStiffness(SpringForce.STIFFNESS_MEDIUM)
+                .setDampingRatio(SpringForce.DAMPING_RATIO_LOW_BOUNCY));
+        animation.setMinimumVisibleChange(DynamicAnimation.MIN_VISIBLE_CHANGE_PIXELS);
+        return animation;
+    }
+
     private void renderStrip() {
         dayStrip.removeAllViews();
         String[] shortNames = host.getResources().getStringArray(R.array.pt_sched_days_short);
         Calendar c = Calendar.getInstance();
+        int margin = Ui.dp(host, 2);
+        int minHeight = Ui.dp(host, 48);
+        int dotSize = Ui.dp(host, 5);
+        stripCells = new LinearLayout[7];
+        stripNames = new TextView[7];
+        stripNums = new TextView[7];
+        stripDots = new View[7];
+        stripMonthStart = new boolean[7];
         for (int i = 0; i < 7; i++) {
             final int idx = i;
-            boolean sel = i == selected;
             boolean today = i == todayIdx;
             int count = week.get(i).size();
+            c.setTimeInMillis(dayStart[i]);
+            int dayOfMonth = c.get(Calendar.DAY_OF_MONTH);
 
             LinearLayout cell = new LinearLayout(host);
             cell.setOrientation(LinearLayout.VERTICAL);
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
-            cell.setPadding(0, Ui.dp(host, 10), 0, Ui.dp(host, 8));
-            cell.setBackgroundResource(sel ? R.drawable.bg_day_cell_selected
-                    : today ? R.drawable.bg_day_cell_today : R.drawable.bg_day_cell);
+            cell.setMinimumHeight(minHeight);
+            cell.setPadding(0, Ui.dp(host, 8), 0, Ui.dp(host, 8));
+            cell.setBackgroundResource(today ? R.drawable.bg_day_cell_today : R.drawable.bg_day_cell);
             cell.setClickable(true);
             cell.setFocusable(true);
-            cell.setOnClickListener(v -> {
-                selected = idx;
-                renderStrip();
-                renderDay();
-                if (onSelectionChanged != null) onSelectionChanged.run();
-            });
-            dayStrip.addView(cell, new LinearLayout.LayoutParams(0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            cell.setOnClickListener(v -> changeDay(idx));
+            LinearLayout.LayoutParams cellParams = new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            cellParams.setMargins(margin, 0, margin, 0);
+            dayStrip.addView(cell, cellParams);
 
-            int main = host.getColor(sel ? R.color.white : R.color.text_primary);
-            int muted = sel ? host.getColor(R.color.on_accent_muted) : host.getColor(R.color.text_tertiary);
-
+            boolean monthStart = dayOfMonth == 1;
             TextView name = new TextView(host);
-            name.setText(shortNames[i]);
+            name.setText(monthStart ? Fmt.monthShort(dayStart[i]) : shortNames[i]);
             name.setTextSize(11.5f);
-            name.setTextColor(muted);
+            name.setMaxLines(1);
             name.setGravity(Gravity.CENTER);
+            if (monthStart) name.setTypeface(name.getTypeface(), android.graphics.Typeface.BOLD);
             cell.addView(name);
 
-            c.setTimeInMillis(dayStart[i]);
             TextView num = new TextView(host);
-            num.setText(String.valueOf(c.get(Calendar.DAY_OF_MONTH)));
+            num.setText(String.valueOf(dayOfMonth));
             num.setTextSize(18f);
-            num.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD);
-            num.setTextColor(today && !sel ? Ui.attr(host, R.attr.cmPrimaryDark) : main);
+            num.setTypeface(num.getTypeface(), android.graphics.Typeface.BOLD);
+            num.setFontFeatureSettings("tnum");
             num.setTextDirection(View.TEXT_DIRECTION_LTR);
             num.setGravity(Gravity.CENTER);
             num.setPadding(0, Ui.dp(host, 2), 0, Ui.dp(host, 4));
             cell.addView(num);
 
-            TextView dot = new TextView(host);
-            dot.setGravity(Gravity.CENTER);
-            dot.setTextSize(10.5f);
-            dot.setTypeface(null, android.graphics.Typeface.BOLD);
-            dot.setTextDirection(View.TEXT_DIRECTION_LTR);
-            int size = Ui.dp(host, 18);
-            if (count > 0) {
-                dot.setText(String.valueOf(count));
-                dot.setBackgroundResource(sel ? R.drawable.bg_count_dot_light : R.drawable.bg_count_dot);
-                dot.setTextColor(sel ? Ui.attr(host, R.attr.cmPrimaryDark) : host.getColor(R.color.white));
-            } else {
-                dot.setText("");
-            }
-            cell.addView(dot, new LinearLayout.LayoutParams(size, size));
+            View dot = new View(host);
+            dot.setVisibility(count > 0 ? View.VISIBLE : View.INVISIBLE);
+            LinearLayout.LayoutParams dotParams = new LinearLayout.LayoutParams(dotSize, dotSize);
+            dotParams.topMargin = Ui.dp(host, 3);
+            cell.addView(dot, dotParams);
+
+            stripCells[i] = cell;
+            stripNames[i] = name;
+            stripNums[i] = num;
+            stripDots[i] = dot;
+            stripMonthStart[i] = monthStart;
+        }
+        updateStripColors();
+        if (daySelector != null) {
+            dayStrip.getViewTreeObserver().addOnGlobalLayoutListener(
+                    new android.view.ViewTreeObserver.OnGlobalLayoutListener() {
+                        @Override
+                        public void onGlobalLayout() {
+                            if (dayStrip.getViewTreeObserver().isAlive()) {
+                                dayStrip.getViewTreeObserver().removeOnGlobalLayoutListener(this);
+                            }
+                            moveSelector(false);
+                        }
+                    });
         }
     }
 
-    private void renderDay() {
+    private void updateStripColors() {
+        for (int i = 0; i < stripCells.length; i++) {
+            boolean sel = i == selected;
+            boolean today = i == todayIdx;
+            int main = host.getColor(sel ? R.color.white : R.color.text_primary);
+            int muted = sel ? host.getColor(R.color.on_accent_muted) : host.getColor(R.color.text_tertiary);
+            if (stripMonthStart[i] && !sel) muted = Ui.attr(host, R.attr.cmPrimaryDark);
+            stripNames[i].setTextColor(muted);
+            stripNums[i].setTextColor(today && !sel ? Ui.attr(host, R.attr.cmPrimaryDark) : main);
+            stripDots[i].setBackgroundResource(sel ? R.drawable.bg_dot_on_accent : R.drawable.bg_dot_accent);
+        }
+    }
+
+    private void moveSelector(boolean animate) {
+        if (daySelector == null || selected < 0 || selected >= stripCells.length) return;
+        View cell = stripCells[selected];
+        if (cell == null || cell.getWidth() <= 0) return;
+        float targetX = cell.getLeft();
+        int targetW = cell.getWidth();
+        ViewGroup.LayoutParams lp = daySelector.getLayoutParams();
+        boolean widthDiffers = lp.width != targetW;
+        if (!animate || Ui.reduceMotion(host) || daySelector.getVisibility() != View.VISIBLE) {
+            selectorX.cancel();
+            selectorW.cancel();
+            if (widthDiffers) {
+                lp.width = targetW;
+                daySelector.setLayoutParams(lp);
+            }
+            daySelector.setTranslationX(targetX);
+            daySelector.setVisibility(View.VISIBLE);
+            return;
+        }
+        selectorX.animateToFinalPosition(targetX);
+        if (widthDiffers) selectorW.animateToFinalPosition(targetW);
+    }
+
+    private void changeDay(int idx) {
+        if (idx == selected) return;
+        int direction = idx > selected ? 1 : -1;
+        selected = idx;
+        updateStripColors();
+        moveSelector(true);
+        Ui.slideSwap(agenda, direction, () -> renderDay(false));
+        if (onSelectionChanged != null) onSelectionChanged.run();
+    }
+
+    private void renderDay(boolean stagger) {
         List<Item> items = week.get(selected);
         String name = Fmt.dayName(Patient.WEEK_ORDER[selected]);
         String date = Fmt.date(dayStart[selected]).substring(0, 5);
@@ -228,7 +350,8 @@ public class SchedulePanel {
         boolean hasTimed = items.get(0).minutes >= 0;
         boolean markerAdded = !isToday || !hasTimed;
         boolean noTimeHeader = false;
-        for (Item it : items) {
+        for (int i = 0; i < items.size(); i++) {
+            Item it = items.get(i);
             if (!markerAdded && (it.minutes < 0 || it.minutes >= nowMin)) {
                 agenda.addView(buildNowMarker(nowMin));
                 markerAdded = true;
@@ -240,10 +363,10 @@ public class SchedulePanel {
                 h.findViewById(R.id.section_count).setVisibility(View.GONE);
                 agenda.addView(h);
             }
-            agenda.addView(buildEntry(it, isToday && it.minutes >= 0 && it.minutes + 60 < nowMin));
+            agenda.addView(buildEntry(it, i == 0, i == items.size() - 1, isToday, nowMin));
         }
         if (!markerAdded) agenda.addView(buildNowMarker(nowMin));
-        Motion.playOnce(agenda);
+        if (stagger) Ui.stagger(agenda);
     }
 
     private View buildNowMarker(int nowMin) {
@@ -281,29 +404,33 @@ public class SchedulePanel {
         return false;
     }
 
-    private int statusOf(Patient p) {
-        long day = Fmt.startOfDay(dayStart[selected]);
-        if (hasSessionOnDay(p, day)) return STATUS_DONE;
-        return selected < todayIdx ? STATUS_UNLOGGED : STATUS_UPCOMING;
+    private int statusOf(Item it, boolean isToday, int nowMin) {
+        if (hasSessionOnDay(it.patient, Fmt.startOfDay(dayStart[selected]))) return STATUS_DONE;
+        if (selected < todayIdx) return STATUS_UNLOGGED;
+        if (isToday && it.minutes >= 0 && it.minutes + 60 < nowMin) return STATUS_UNLOGGED;
+        return STATUS_UPCOMING;
     }
 
-    private void bindStatus(TextView badge, int status) {
+    private void bindStatus(TextView badge, View dot, int status) {
         if (status == STATUS_DONE) {
             badge.setText(R.string.sched_status_done);
             badge.setBackgroundResource(R.drawable.bg_capsule_soft);
-            badge.setTextColor(host.getColor(R.color.accent_green));
+            badge.setTextColor(host.getColor(R.color.state_done));
+            dot.setBackgroundResource(R.drawable.bg_dot_done);
         } else if (status == STATUS_UNLOGGED) {
             badge.setText(R.string.sched_status_unlogged);
             badge.setBackgroundResource(R.drawable.bg_badge_due);
-            badge.setTextColor(host.getColor(R.color.accent_red));
+            badge.setTextColor(host.getColor(R.color.state_warn));
+            dot.setBackgroundResource(R.drawable.bg_dot_warn);
         } else {
             badge.setText(R.string.sched_status_upcoming);
             badge.setBackgroundResource(R.drawable.bg_capsule_soft);
             badge.setTextColor(Ui.attr(host, R.attr.cmPrimaryDark));
+            dot.setBackgroundResource(R.drawable.bg_dot_accent);
         }
     }
 
-    private View buildEntry(final Item it, boolean past) {
+    private View buildEntry(final Item it, boolean first, boolean last, boolean isToday, int nowMin) {
         final Patient p = it.patient;
         View row = inflater.inflate(R.layout.item_agenda_entry, agenda, false);
 
@@ -318,11 +445,8 @@ public class SchedulePanel {
             ampm.setText("");
         }
 
-        int color = colorFor(host, p.id);
-        GradientDrawable bar = new GradientDrawable();
-        bar.setCornerRadius(Ui.dp(host, 4));
-        bar.setColor(color);
-        row.findViewById(R.id.agenda_bar).setBackground(bar);
+        row.findViewById(R.id.agenda_line_top).setVisibility(first ? View.INVISIBLE : View.VISIBLE);
+        row.findViewById(R.id.agenda_line_bottom).setVisibility(last ? View.INVISIBLE : View.VISIBLE);
 
         ((TextView) row.findViewById(R.id.agenda_name)).setText(BidiText.fix(p.displayName()));
         TextView sub = row.findViewById(R.id.agenda_sub);
@@ -333,29 +457,170 @@ public class SchedulePanel {
             sub.setText(BidiText.fix(s));
         }
 
-        bindStatus((TextView) row.findViewById(R.id.agenda_status), statusOf(p));
-
-        View call = row.findViewById(R.id.agenda_call);
-        if (p.phone != null && !p.phone.trim().isEmpty()) {
-            call.setVisibility(View.VISIBLE);
-            call.setOnClickListener(v -> dial(p.phone));
-        }
-
-        View add = row.findViewById(R.id.agenda_add);
-        add.setOnClickListener(v -> PatientDialogs.showSession(host, p.id, null, null,
-                dayStart[selected], this::afterSessionSaved));
+        final int status = statusOf(it, isToday, nowMin);
+        bindStatus((TextView) row.findViewById(R.id.agenda_status), row.findViewById(R.id.agenda_dot), status);
 
         View card = row.findViewById(R.id.agenda_card);
         card.setOnClickListener(v -> {
             if (Ui.isDoubleClick()) return;
-            Intent i = new Intent(host, PatientDetailActivity.class);
-            i.putExtra("patient_id", p.id);
-            host.startActivity(i);
-            Motion.forward(host);
+            openPatient(p);
         });
-        Ui.applyPressFeedback(card);
-        if (past) row.setAlpha(0.55f);
+        card.setTag(R.id.tag_motion, Boolean.TRUE);
+        final boolean canMarkDone = status != STATUS_DONE && selected <= todayIdx;
+        card.setOnLongClickListener(v -> {
+            Ui.tick(v);
+            showMenu(it, canMarkDone);
+            return true;
+        });
+        card.setOnTouchListener(new SwipeDone(card, row.findViewById(R.id.agenda_swipe_bg),
+                canMarkDone, () -> markDone(it)));
         return row;
+    }
+
+    private void openPatient(Patient p) {
+        Intent i = new Intent(host, PatientDetailActivity.class);
+        i.putExtra("patient_id", p.id);
+        host.startActivity(i);
+        Motion.forward(host);
+    }
+
+    private void showMenu(final Item it, boolean canMarkDone) {
+        final Patient p = it.patient;
+        List<String> labels = new ArrayList<>();
+        List<Integer> icons = new ArrayList<>();
+        final List<Runnable> actions = new ArrayList<>();
+
+        labels.add(host.getString(R.string.sched_menu_open_file));
+        icons.add(R.drawable.ic_folder);
+        actions.add(() -> openPatient(p));
+
+        labels.add(host.getString(R.string.sched_menu_log_session));
+        icons.add(R.drawable.ic_plus);
+        actions.add(() -> PatientDialogs.showSession(host, p.id, null, null,
+                dayStart[selected], this::afterSessionSaved));
+
+        if (canMarkDone) {
+            labels.add(host.getString(R.string.sched_menu_mark_done));
+            icons.add(R.drawable.ic_check);
+            actions.add(() -> markDone(it));
+        }
+        if (p.phone != null && !p.phone.trim().isEmpty()) {
+            labels.add(host.getString(R.string.pt_call));
+            icons.add(R.drawable.ic_phone);
+            actions.add(() -> dial(p.phone));
+        }
+
+        int[] iconRes = new int[icons.size()];
+        for (int i = 0; i < iconRes.length; i++) iconRes[i] = icons.get(i);
+        new ClaudeDialog(host)
+                .setTitle(BidiText.fix(p.displayName()))
+                .setItemIcons(iconRes)
+                .setItems(labels.toArray(new String[0]), (d, which) -> actions.get(which).run())
+                .show();
+    }
+
+    private void markDone(Item it) {
+        final Patient p = it.patient;
+        Calendar c = Calendar.getInstance();
+        c.setTimeInMillis(dayStart[selected]);
+        if (it.minutes >= 0) {
+            c.set(Calendar.HOUR_OF_DAY, it.minutes / 60);
+            c.set(Calendar.MINUTE, it.minutes % 60);
+        } else if (selected == todayIdx) {
+            c.setTimeInMillis(System.currentTimeMillis());
+        } else {
+            c.set(Calendar.HOUR_OF_DAY, 12);
+        }
+        final Patient.Session session = Patient.Session.create();
+        session.date = c.getTimeInMillis();
+        session.fee = p.sessionFee;
+        PatientManager.saveSession(host, p.id, session);
+        afterSessionSaved();
+        View anchor = host.findViewById(android.R.id.content);
+        if (anchor != null) {
+            Snackbar.make(anchor, R.string.sched_marked_done, Snackbar.LENGTH_LONG)
+                    .setAction(R.string.sched_undo, v -> {
+                        PatientManager.deleteSession(host, p.id, session.id);
+                        afterSessionSaved();
+                    })
+                    .show();
+        }
+    }
+
+    private final class SwipeDone implements View.OnTouchListener {
+        private final View card;
+        private final View reveal;
+        private final boolean enabled;
+        private final Runnable onDone;
+        private final float slop;
+        private final float threshold;
+        private final float maxPull;
+        private float downX;
+        private float downY;
+        private float pulled;
+        private boolean dragging;
+
+        SwipeDone(View card, View reveal, boolean enabled, Runnable onDone) {
+            this.card = card;
+            this.reveal = reveal;
+            this.enabled = enabled;
+            this.onDone = onDone;
+            this.slop = ViewConfiguration.get(host).getScaledTouchSlop();
+            this.threshold = Ui.dp(host, 96);
+            this.maxPull = Ui.dp(host, 140);
+        }
+
+        private float endSign() {
+            return card.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? -1f : 1f;
+        }
+
+        @Override
+        public boolean onTouch(View v, MotionEvent e) {
+            if (!enabled) return false;
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_DOWN:
+                    downX = e.getRawX();
+                    downY = e.getRawY();
+                    pulled = 0f;
+                    dragging = false;
+                    return false;
+                case MotionEvent.ACTION_MOVE: {
+                    float dx = (e.getRawX() - downX) * endSign();
+                    float dy = e.getRawY() - downY;
+                    if (!dragging) {
+                        if (dx > slop && dx > Math.abs(dy) * 1.5f) {
+                            dragging = true;
+                            if (v.getParent() != null) v.getParent().requestDisallowInterceptTouchEvent(true);
+                            v.setPressed(false);
+                            v.cancelLongPress();
+                            reveal.setVisibility(View.VISIBLE);
+                        } else {
+                            return false;
+                        }
+                    }
+                    pulled = Math.max(0f, Math.min(dx, maxPull));
+                    card.setTranslationX(pulled * endSign());
+                    return true;
+                }
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL: {
+                    if (!dragging) return false;
+                    dragging = false;
+                    boolean fire = e.getActionMasked() == MotionEvent.ACTION_UP && pulled >= threshold;
+                    card.animate().translationX(0f).setDuration(180)
+                            .setInterpolator(MotionTokens.ENTER)
+                            .withEndAction(() -> reveal.setVisibility(View.INVISIBLE))
+                            .start();
+                    if (fire) {
+                        Ui.tick(v);
+                        onDone.run();
+                    }
+                    return true;
+                }
+                default:
+                    return false;
+            }
+        }
     }
 
     private void afterSessionSaved() {

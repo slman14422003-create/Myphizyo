@@ -47,6 +47,7 @@ public class PatientDetailActivity extends AppCompatActivity {
     private TextView calendarSummary;
     private View clearDayButton;
 
+    static final String EXTRA_TAB = "open_tab";
     private static final String STATE_TAB = "detail_tab";
 
     private View[] sections;
@@ -106,6 +107,7 @@ public class PatientDetailActivity extends AppCompatActivity {
                 findViewById(R.id.sec_finance)
         };
         if (savedInstanceState != null) currentTab = savedInstanceState.getInt(STATE_TAB, 0);
+        else currentTab = getIntent().getIntExtra(EXTRA_TAB, 0);
         setupTabs();
         final View scrollContent = ((ViewGroup) detailScroll).getChildAt(0);
         final int basePad = scrollContent.getPaddingBottom();
@@ -377,7 +379,7 @@ public class PatientDetailActivity extends AppCompatActivity {
         viewMonth = c.get(Calendar.MONTH);
         selectedDay = 0L;
         showAllSessions = false;
-        bindCalendar();
+        Ui.slideSwap(calendarView, delta, this::bindCalendar);
         bindSessions();
     }
 
@@ -398,16 +400,15 @@ public class PatientDetailActivity extends AppCompatActivity {
     private void updateCalendarSummary() {
         int count = 0;
         int minutes = 0;
-        Calendar c = Calendar.getInstance();
-        for (Patient.Session s : patient.sessions) {
-            if (selectedDay != 0L) {
+        if (selectedDay != 0L) {
+            for (Patient.Session s : patient.sessions) {
                 if (Fmt.startOfDay(s.date) != selectedDay) continue;
-            } else {
-                c.setTimeInMillis(s.date);
-                if (c.get(Calendar.YEAR) != viewYear || c.get(Calendar.MONTH) != viewMonth) continue;
+                count++;
+                minutes += Math.max(0, s.durationMin);
             }
-            count++;
-            minutes += Math.max(0, s.durationMin);
+        } else {
+            count = calendarView.getMonthSessionCount();
+            minutes = calendarView.getMonthSessionMinutes();
         }
         String text;
         if (selectedDay != 0L) {

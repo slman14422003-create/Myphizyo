@@ -1,12 +1,20 @@
 package com.ast2012a.clinicalmaster;
 
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ObjectAnimator;
+import android.animation.PropertyValuesHolder;
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.os.SystemClock;
+import android.provider.Settings;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.Interpolator;
 import android.view.animation.PathInterpolator;
+import android.widget.TextView;
 
 public final class Ui {
     private Ui() {}
@@ -134,5 +142,122 @@ public final class Ui {
                 .setDuration(durationMs)
                 .setInterpolator(STANDARD)
                 .start();
+    }
+
+    private static final int STAGGER_MAX_DELAYED = 8;
+    private static final long STAGGER_STEP_MS = 45L;
+    private static final long STAGGER_DURATION_MS = 320L;
+    private static final long COUNT_UP_MS = 500L;
+    private static final long SLIDE_HALF_MS = 110L;
+
+    /** True when the system animator scale is 0 or the in-app reduce-motion toggle is on. */
+    public static boolean reduceMotion(Context c) {
+        try {
+            float scale = Settings.Global.getFloat(c.getContentResolver(),
+                    Settings.Global.ANIMATOR_DURATION_SCALE, 1f);
+            if (scale == 0f) return true;
+        } catch (Exception ignored) {
+        }
+        return Motion.isReduceMotion(c);
+    }
+
+    public static void stagger(ViewGroup g) {
+        if (g == null || reduceMotion(g.getContext())) return;
+        float dy = dp(g.getContext(), 14);
+        int n = 0;
+        for (int i = 0; i < g.getChildCount() && n < STAGGER_MAX_DELAYED; i++) {
+            final View child = g.getChildAt(i);
+            if (child.getVisibility() != View.VISIBLE) continue;
+            child.animate().cancel();
+            child.setAlpha(0f);
+            child.setTranslationY(dy);
+            child.animate()
+                    .alpha(1f)
+                    .translationY(0f)
+                    .setStartDelay(n * STAGGER_STEP_MS)
+                    .setDuration(STAGGER_DURATION_MS)
+                    .setInterpolator(ENTER)
+                    .withEndAction(() -> child.animate().setStartDelay(0))
+                    .start();
+            n++;
+        }
+    }
+
+    public static void countUp(final TextView t, int to) {
+        if (t == null) return;
+        Object running = t.getTag(R.id.tag_count_anim);
+        if (running instanceof ValueAnimator) ((ValueAnimator) running).cancel();
+        t.setTag(R.id.tag_count_anim, null);
+        Object last = t.getTag(R.id.tag_count_to);
+        boolean same = last instanceof Integer && ((Integer) last) == to;
+        t.setTag(R.id.tag_count_to, to);
+        final String finalText = String.valueOf(to);
+        if (to <= 0 || same || reduceMotion(t.getContext())) {
+            t.setText(finalText);
+            return;
+        }
+        ValueAnimator va = ValueAnimator.ofInt(0, to);
+        va.setDuration(COUNT_UP_MS);
+        va.setInterpolator(ENTER);
+        va.addUpdateListener(a -> t.setText(String.valueOf((int) a.getAnimatedValue())));
+        va.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                t.setText(finalText);
+            }
+        });
+        t.setTag(R.id.tag_count_anim, va);
+        va.start();
+    }
+
+    /**
+     * Slides {@code v} out, runs {@code swap}, then slides the new content in (two halves of 110ms).
+     * {@code direction} > 0 means moving to a later item; the side is mirrored in RTL.
+     */
+    public static void slideSwap(final View v, int direction, final Runnable swap) {
+        if (v == null) {
+            swap.run();
+            return;
+        }
+        final Context ctx = v.getContext();
+        boolean busy = v.getTag(R.id.tag_slide_busy) != null;
+        if (busy || direction == 0 || reduceMotion(ctx) || !v.isAttachedToWindow() || v.getWidth() == 0) {
+            v.animate().cancel();
+            v.setTranslationX(0f);
+            v.setAlpha(1f);
+            swap.run();
+            return;
+        }
+        v.setTag(R.id.tag_slide_busy, Boolean.TRUE);
+        boolean rtl = v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        final float side = (rtl ? -1f : 1f) * (direction > 0 ? 1f : -1f);
+        final float dist = dp(ctx, 56);
+
+        ObjectAnimator out = ObjectAnimator.ofPropertyValuesHolder(v,
+                PropertyValuesHolder.ofFloat(View.TRANSLATION_X, 0f, -side * dist),
+                PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0f));
+        out.setDuration(SLIDE_HALF_MS);
+        out.setInterpolator(EXIT);
+        out.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                swap.run();
+                ObjectAnimator in = ObjectAnimator.ofPropertyValuesHolder(v,
+                        PropertyValuesHolder.ofFloat(View.TRANSLATION_X, side * dist, 0f),
+                        PropertyValuesHolder.ofFloat(View.ALPHA, 0f, 1f));
+                in.setDuration(SLIDE_HALF_MS);
+                in.setInterpolator(ENTER);
+                in.addListener(new AnimatorListenerAdapter() {
+                    @Override
+                    public void onAnimationEnd(Animator a) {
+                        v.setTranslationX(0f);
+                        v.setAlpha(1f);
+                        v.setTag(R.id.tag_slide_busy, null);
+                    }
+                });
+                in.start();
+            }
+        });
+        out.start();
     }
 }

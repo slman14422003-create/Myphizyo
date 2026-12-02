@@ -1,6 +1,7 @@
 package com.ast2012a.clinicalmaster;
 
 import android.animation.ArgbEvaluator;
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
@@ -9,6 +10,7 @@ import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
 import android.util.AttributeSet;
+import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -64,7 +66,14 @@ public class FloatingNavBar extends FrameLayout {
         View root;
         ImageView icon;
         TextView label;
+        FrameLayout labelBox;
         TextView badge;
+        ValueAnimator labelAnim;
+        float labelFraction;
+        boolean labelShown;
+        boolean labelInit;
+        int labelFull;
+        int labelFullWidth;
         CharSequence description;
         int lastColor = Integer.MIN_VALUE;
     }
@@ -72,7 +81,9 @@ public class FloatingNavBar extends FrameLayout {
     private static final float DAMPING_RATIO = 0.75f;
     private static final float STIFFNESS_TRAILING = SpringForce.STIFFNESS_MEDIUM;
     private static final float STIFFNESS_LEADING = SpringForce.STIFFNESS_MEDIUM * 1.7f;
-    private static final int INDICATOR_ALPHA = 36;
+    private static final int INDICATOR_ALPHA = 41;
+    private static final float SELECTED_ICON_SCALE = 1.12f;
+    private static final float HIDDEN_LABEL_SCALE_X = 0.6f;
     private static final int BADGE_CAP = 9;
 
     private static final FloatPropertyCompat<FloatingNavBar> EDGE_LEFT =
@@ -118,6 +129,7 @@ public class FloatingNavBar extends FrameLayout {
     private final int sideMargin;
     private final int bottomMargin;
     private final int tabsPadding;
+    private final int labelGap;
     private final int maxWidth;
     private final int hideThreshold;
     private final int showThreshold;
@@ -167,6 +179,7 @@ public class FloatingNavBar extends FrameLayout {
         sideMargin = getResources().getDimensionPixelSize(R.dimen.nav_margin_side);
         bottomMargin = getResources().getDimensionPixelSize(R.dimen.nav_margin_bottom);
         tabsPadding = getResources().getDimensionPixelSize(R.dimen.nav_padding);
+        labelGap = getResources().getDimensionPixelSize(R.dimen.nav_label_gap);
         maxWidth = getResources().getDimensionPixelSize(R.dimen.nav_max_width);
         hideThreshold = getResources().getDimensionPixelSize(R.dimen.nav_hide_threshold);
         showThreshold = getResources().getDimensionPixelSize(R.dimen.nav_show_threshold);
@@ -213,6 +226,7 @@ public class FloatingNavBar extends FrameLayout {
             h.root = inflater.inflate(R.layout.item_floating_nav_tab, tabsRow, false);
             h.icon = h.root.findViewById(R.id.nav_tab_icon);
             h.label = h.root.findViewById(R.id.nav_tab_label);
+            h.labelBox = h.root.findViewById(R.id.nav_tab_label_box);
             h.badge = h.root.findViewById(R.id.nav_tab_badge);
             h.description = tab.description;
             h.icon.setImageResource(tab.iconRes);
@@ -234,7 +248,7 @@ public class FloatingNavBar extends FrameLayout {
         selectedIndex = holders.isEmpty() ? 0 : Math.max(0, Math.min(selectedIndex, holders.size() - 1));
         indicator.setVisibility(holders.isEmpty() ? INVISIBLE : VISIBLE);
         for (int i = 0; i < holders.size(); i++) renderBadge(i);
-        updateSelectionState();
+        updateSelectionState(false);
         geometryReady = false;
         geometryDirty = true;
         requestLayout();
@@ -436,7 +450,8 @@ public class FloatingNavBar extends FrameLayout {
         int clamped = Math.max(0, Math.min(index, holders.size() - 1));
         boolean changed = clamped != selectedIndex;
         selectedIndex = clamped;
-        updateSelectionState();
+        updateSelectionState(animated && changed);
+        if (changed && fromUser) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
         if (geometryReady) {
             boolean slide = animated && changed && Motion.animationsEnabled(getContext());
             moveIndicator(slide);
@@ -446,7 +461,7 @@ public class FloatingNavBar extends FrameLayout {
         if (changed && listener != null) listener.onTabSelected(clamped, fromUser);
     }
 
-    private void updateSelectionState() {
+    private void updateSelectionState(boolean animated) {
         String selectedText = getContext().getString(R.string.nav_state_selected);
         for (int i = 0; i < holders.size(); i++) {
             Holder h = holders.get(i);
@@ -454,7 +469,68 @@ public class FloatingNavBar extends FrameLayout {
             h.root.setSelected(selected);
             ViewCompat.setStateDescription(h.root, selected ? selectedText : null);
             updateDescription(i);
+            setLabelShown(h, selected, animated);
+            setIconScale(h, selected, animated);
         }
+    }
+
+    private void setIconScale(Holder h, boolean selected, boolean animated) {
+        float scale = selected ? SELECTED_ICON_SCALE : 1f;
+        h.icon.animate().cancel();
+        if (!animated || !Motion.animationsEnabled(getContext())) {
+            h.icon.setScaleX(scale);
+            h.icon.setScaleY(scale);
+            return;
+        }
+        h.icon.animate().scaleX(scale).scaleY(scale)
+                .setDuration(MotionTokens.DUR_NORMAL)
+                .setInterpolator(MotionTokens.ENTER)
+                .start();
+    }
+
+    private void setLabelShown(Holder h, boolean shown, boolean animated) {
+        if (h.labelInit && h.labelShown == shown) return;
+        h.labelInit = true;
+        h.labelShown = shown;
+        if (h.labelAnim != null) h.labelAnim.cancel();
+        float target = shown ? 1f : 0f;
+        if (!animated || !Motion.animationsEnabled(getContext())) {
+            applyLabelFraction(h, target);
+            return;
+        }
+        ValueAnimator animator = ValueAnimator.ofFloat(h.labelFraction, target);
+        animator.setDuration(MotionTokens.DUR_NORMAL);
+        animator.setInterpolator(MotionTokens.ENTER);
+        animator.addUpdateListener(a -> applyLabelFraction(h, (Float) a.getAnimatedValue()));
+        h.labelAnim = animator;
+        animator.start();
+    }
+
+    private void applyLabelFraction(Holder h, float fraction) {
+        h.labelFraction = fraction;
+        int full = labelNaturalHeight(h);
+        int height = Math.round(full * fraction);
+        int gap = Math.round(labelGap * fraction);
+        ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) h.labelBox.getLayoutParams();
+        if (lp.height != height || lp.topMargin != gap) {
+            lp.height = height;
+            lp.topMargin = gap;
+            h.labelBox.setLayoutParams(lp);
+        }
+        h.label.setAlpha(fraction);
+        h.label.setScaleX(HIDDEN_LABEL_SCALE_X + (1f - HIDDEN_LABEL_SCALE_X) * fraction);
+    }
+
+    private int labelNaturalHeight(Holder h) {
+        int width = tabWidth > 0 ? tabWidth - 2 * (int) (4 * getResources().getDisplayMetrics().density)
+                : (int) (48 * getResources().getDisplayMetrics().density);
+        if (h.labelFull > 0 && h.labelFullWidth == width) return h.labelFull;
+        h.label.measure(MeasureSpec.makeMeasureSpec(Math.max(width, 1), MeasureSpec.AT_MOST),
+                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+        int measured = h.label.getMeasuredHeight();
+        h.labelFull = measured > 0 ? measured : (int) (14 * getResources().getDisplayMetrics().density);
+        h.labelFullWidth = width;
+        return h.labelFull;
     }
 
     private void renderBadge(int index) {
@@ -601,6 +677,10 @@ public class FloatingNavBar extends FrameLayout {
         cancelSprings();
         detachFromScrollingView();
         animate().cancel();
+        for (Holder h : holders) {
+            if (h.labelAnim != null) h.labelAnim.cancel();
+            h.icon.animate().cancel();
+        }
         super.onDetachedFromWindow();
     }
 
@@ -637,6 +717,9 @@ public class FloatingNavBar extends FrameLayout {
             cancelSprings();
             float targetLeft = slotLeft(selectedIndex);
             snapTo(targetLeft, targetLeft + tabWidth);
+            for (Holder h : holders) {
+                if (h.labelAnim == null || !h.labelAnim.isRunning()) applyLabelFraction(h, h.labelFraction);
+            }
         }
     }
 
@@ -666,7 +749,7 @@ public class FloatingNavBar extends FrameLayout {
         } else {
             int clamped = Math.max(0, Math.min(saved.selected, holders.size() - 1));
             selectedIndex = clamped;
-            updateSelectionState();
+            updateSelectionState(false);
             if (geometryReady) {
                 cancelSprings();
                 float targetLeft = slotLeft(selectedIndex);
