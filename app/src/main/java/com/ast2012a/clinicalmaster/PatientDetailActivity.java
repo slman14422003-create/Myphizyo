@@ -83,20 +83,9 @@ public class PatientDetailActivity extends AppCompatActivity {
                 shareSummary();
                 return true;
             }
-            if (item.getItemId() == R.id.action_report_pdf) {
-                sharePatientReport();
-                return true;
-            }
-            if (item.getItemId() == R.id.action_tools) {
-                PatientTools.show(this, patientId, this::reload);
-                return true;
-            }
-            if (item.getItemId() == R.id.action_edit_patient) {
-                openEditPatient();
-                return true;
-            }
-            if (item.getItemId() == R.id.action_delete_patient) {
-                confirmDeletePatient();
+            if (item.getItemId() == R.id.action_more) {
+                View anchor = toolbar.findViewById(R.id.action_more);
+                showPatientMenu(anchor != null ? anchor : toolbar);
                 return true;
             }
             return false;
@@ -174,6 +163,21 @@ public class PatientDetailActivity extends AppCompatActivity {
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putInt(STATE_TAB, currentTab);
+    }
+
+    private void showPatientMenu(View anchor) {
+        DropMenu.showDown(this, anchor, new DropMenu.Item[]{
+                new DropMenu.Item(1, R.drawable.ic_pdf, getString(R.string.rp_menu_report)),
+                new DropMenu.Item(2, R.drawable.ic_settings, getString(R.string.pt_tools)),
+                new DropMenu.Item(3, R.drawable.ic_edit, getString(R.string.pt_edit_patient)),
+                DropMenu.Item.divider(),
+                DropMenu.Item.danger(4, R.drawable.ic_trash, getString(R.string.pt_delete_patient))
+        }, id -> {
+            if (id == 1) sharePatientReport();
+            else if (id == 2) PatientTools.show(this, patientId, this::reload);
+            else if (id == 3) openEditPatient();
+            else if (id == 4) confirmDeletePatient();
+        });
     }
 
     private void setupTabs() {

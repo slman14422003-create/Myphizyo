@@ -9,7 +9,9 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
+import android.text.TextPaint;
 import android.util.AttributeSet;
+import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -550,15 +552,33 @@ public class FloatingNavBar extends FrameLayout {
     }
 
     private int labelNaturalHeight(Holder h) {
-        int width = tabWidth > 0 ? tabWidth - 2 * (int) (4 * getResources().getDisplayMetrics().density)
-                : (int) (48 * getResources().getDisplayMetrics().density);
-        if (h.labelFull > 0 && h.labelFullWidth == width) return h.labelFull;
-        h.label.measure(MeasureSpec.makeMeasureSpec(Math.max(width, 1), MeasureSpec.AT_MOST),
-                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-        int measured = h.label.getMeasuredHeight();
+        if (h.labelFull > 0) return h.labelFull;
+        int measured = h.label.getLineHeight();
         h.labelFull = measured > 0 ? measured : (int) (14 * getResources().getDisplayMetrics().density);
-        h.labelFullWidth = width;
         return h.labelFull;
+    }
+
+    private void fitLabels() {
+        if (tabWidth <= 0) return;
+        android.util.DisplayMetrics dm = getResources().getDisplayMetrics();
+        float avail = tabWidth - 8 * dm.density;
+        float max = getResources().getDimension(R.dimen.nav_label_max_size);
+        float min = getResources().getDimension(R.dimen.nav_label_min_size);
+        float step = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 0.5f, dm);
+        for (Holder h : holders) {
+            CharSequence text = h.label.getText();
+            TextPaint paint = new TextPaint(h.label.getPaint());
+            float size = max;
+            paint.setTextSize(size);
+            while (size > min && paint.measureText(text, 0, text.length()) > avail) {
+                size -= step;
+                paint.setTextSize(size);
+            }
+            if (Math.abs(h.label.getTextSize() - size) > 0.25f) {
+                h.label.setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+                h.labelFull = 0;
+            }
+        }
     }
 
     private void renderBadge(int index) {
@@ -735,6 +755,7 @@ public class FloatingNavBar extends FrameLayout {
         if (capsuleParams.width != capsuleWidth) capsuleParams.width = capsuleWidth;
         ViewGroup.LayoutParams indicatorParams = indicator.getLayoutParams();
         if (indicatorParams.width != tabWidth) indicatorParams.width = tabWidth;
+        fitLabels();
         super.onMeasure(widthMeasureSpec, heightMeasureSpec);
     }
 

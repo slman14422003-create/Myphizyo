@@ -26,16 +26,19 @@ final class DropMenu {
         final CharSequence sub;
         final View custom;
         final boolean divider;
+        final boolean danger;
 
         Item(int id, int icon, CharSequence label) {
-            this(id, icon, label, null, null, false);
+            this(id, icon, label, null, null, false, false);
         }
 
         Item(int id, int icon, CharSequence label, CharSequence sub) {
-            this(id, icon, label, sub, null, false);
+            this(id, icon, label, sub, null, false, false);
         }
 
-        private Item(int id, int icon, CharSequence label, CharSequence sub, View custom, boolean divider) {
+        private Item(int id, int icon, CharSequence label, CharSequence sub, View custom,
+                     boolean divider, boolean danger) {
+            this.danger = danger;
             this.id = id;
             this.icon = icon;
             this.label = label;
@@ -45,11 +48,15 @@ final class DropMenu {
         }
 
         static Item divider() {
-            return new Item(-1, 0, null, null, null, true);
+            return new Item(-1, 0, null, null, null, true, false);
         }
 
         static Item custom(View v) {
-            return new Item(-1, 0, null, null, v, false);
+            return new Item(-1, 0, null, null, v, false, false);
+        }
+
+        static Item danger(int id, int icon, CharSequence label) {
+            return new Item(id, icon, label, null, null, false, true);
         }
     }
 
@@ -92,7 +99,7 @@ final class DropMenu {
                 column.addView(item.custom, lp);
                 continue;
             }
-            View row = buildRow(activity, item, false);
+            View row = buildRow(activity, item, true);
             row.setOnClickListener(v -> {
                 popup.dismiss();
                 onPick.onPick(item.id);
@@ -255,9 +262,11 @@ final class DropMenu {
         ImageView icon = new ImageView(activity);
         icon.setImageResource(item.icon);
         if (tile) {
-            icon.setBackgroundResource(R.drawable.bg_drop_icon_tile);
+            icon.setBackgroundResource(item.danger ? R.drawable.bg_drop_icon_tile_danger
+                    : R.drawable.bg_drop_icon_tile);
             icon.setPadding(Ui.dp(activity, 8), Ui.dp(activity, 8), Ui.dp(activity, 8), Ui.dp(activity, 8));
-            icon.setColorFilter(Ui.attr(activity, R.attr.cmOnPrimaryContainer));
+            icon.setColorFilter(item.danger ? activity.getColor(R.color.accent_red)
+                    : Ui.attr(activity, R.attr.cmOnPrimaryContainer));
             row.addView(icon, new LinearLayout.LayoutParams(Ui.dp(activity, 38), Ui.dp(activity, 38)));
         } else {
             icon.setColorFilter(primary);
@@ -269,7 +278,7 @@ final class DropMenu {
         TextView label = new TextView(activity);
         label.setText(item.label);
         label.setTextSize(15f);
-        label.setTextColor(activity.getColor(R.color.text_primary));
+        label.setTextColor(activity.getColor(item.danger ? R.color.accent_red : R.color.text_primary));
         label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         textBox.addView(label, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
