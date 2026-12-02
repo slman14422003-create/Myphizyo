@@ -727,16 +727,17 @@ public class PatientDetailActivity extends AppCompatActivity {
         if (balance < -0.004) {
             balanceLabel.setText(R.string.pt_finance_credit);
             balanceView.setText(Fmt.money(-balance, currency));
-            balanceView.setTextColor(getColor(R.color.accent_green));
-        } else if (balance > 0.004) {
-            balanceLabel.setText(R.string.pt_finance_remaining);
-            balanceView.setText(Fmt.money(balance, currency));
-            balanceView.setTextColor(getColor(R.color.accent_red));
         } else {
             balanceLabel.setText(R.string.pt_finance_remaining);
-            balanceView.setText(Fmt.money(0, currency));
-            balanceView.setTextColor(getColor(R.color.accent_green));
+            balanceView.setText(Fmt.money(balance > 0.004 ? balance : 0, currency));
         }
+
+        int percent = charged > 0.004
+                ? (int) Math.max(0, Math.min(100, Math.round(paid / charged * 100)))
+                : (paid > 0.004 ? 100 : 0);
+        ((android.widget.ProgressBar) findViewById(R.id.finance_progress)).setProgress(percent);
+        ((TextView) findViewById(R.id.finance_progress_label)).setText(
+                getString(R.string.pt_finance_progress) + " " + percent + "%");
 
         paymentsContainer.removeAllViews();
         List<Patient.Payment> sorted = new ArrayList<>(patient.payments);
