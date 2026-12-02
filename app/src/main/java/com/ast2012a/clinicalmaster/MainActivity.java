@@ -388,6 +388,7 @@ public class MainActivity extends AppCompatActivity {
         if (!introPlayed) {
             introPlayed = true;
             Ui.stagger(homeContent);
+            homeContent.postDelayed(() -> Motion.smoothLayout(homeContent), 700L);
         }
     }
 
@@ -602,7 +603,7 @@ public class MainActivity extends AppCompatActivity {
     private void addUpcomingRow(final UpcomingRow entry, long todayStart, boolean withDivider) {
         if (withDivider) {
             View divider = new View(this);
-            divider.setBackgroundColor(getColor(R.color.glass_border_soft));
+            divider.setBackgroundColor(Ui.attr(this, R.attr.cmStrokeSoft));
             LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 1));
             todayPatientsList.addView(divider, dlp);

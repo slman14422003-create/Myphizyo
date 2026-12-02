@@ -4,6 +4,6 @@
     <solid android:color="?attr/cmPrimary" />
     <stroke
         android:width="1.5dp"
-        android:color="@color/nav_surface" />
+        android:color="?attr/cmSurface2" />
     <corners android:radius="999dp" />
 </shape>

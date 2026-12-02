@@ -83,8 +83,8 @@ public class IllustrationView extends View {
         cAccent = Ui.attr(context, R.attr.cmAccent);
         cInk = context.getColor(R.color.text_secondary);
         cSoft = Ui.attr(context, R.attr.cmPrimaryContainer);
-        cLine = context.getColor(R.color.glass_border);
-        cCard = context.getColor(R.color.glass_fill_strong);
+        cLine = Ui.attr(context, R.attr.cmStroke);
+        cCard = Ui.attr(context, R.attr.cmSurface2);
         cGreen = context.getColor(R.color.accent_green);
         cGold = context.getColor(R.color.accent_gold);
         if (attrs != null) {

@@ -40,38 +40,25 @@ public final class Ui {
 
     public static void applyPressFeedback(final View view) {
         if (view == null) return;
+        view.setTag(R.id.tag_press_fx, Boolean.TRUE);
         view.setOnTouchListener((v, event) -> {
             if (!Motion.animationsEnabled(v.getContext())) return false;
             switch (event.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN:
-                    v.animate().cancel();
-                    float target = pressScaleFor(v);
-                    v.animate()
-                            .scaleX(target)
-                            .scaleY(target)
-                            .setDuration(MotionTokens.DUR_FAST)
-                            .setInterpolator(MotionTokens.ENTER)
-                            .start();
+                    PressFx.down(v);
                     break;
                 case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
-                    v.animate().cancel();
-                    v.animate()
-                            .scaleX(1f)
-                            .scaleY(1f)
-                            .setDuration(MotionTokens.DUR_FAST)
-                            .setInterpolator(MotionTokens.ENTER)
-                            .start();
+                    PressFx.up(v);
                     break;
                 default:
                     break;
             }
-
             return false;
         });
     }
 
-    private static float pressScaleFor(View v) {
+    static float pressScaleFor(View v) {
         int size = Math.max(v.getWidth(), v.getHeight());
         if (size <= 0) return MIN_PRESS_SCALE;
         float shrinkPx = dp(v.getContext(), 10);

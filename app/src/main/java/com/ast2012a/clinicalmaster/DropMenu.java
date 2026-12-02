@@ -89,7 +89,7 @@ final class DropMenu {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             if (item.divider) {
                 View line = new View(activity);
-                line.setBackgroundColor(activity.getColor(R.color.glass_border));
+                line.setBackgroundColor(Ui.attr(activity, R.attr.cmStroke));
                 lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 1));
                 lp.setMargins(Ui.dp(activity, 10), Ui.dp(activity, 6), Ui.dp(activity, 10), Ui.dp(activity, 6));
                 column.addView(line, lp);

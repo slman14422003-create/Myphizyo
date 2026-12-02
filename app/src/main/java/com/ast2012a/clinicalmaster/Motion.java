@@ -25,6 +25,7 @@ import android.view.animation.LayoutAnimationController;
 import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.RecyclerView;
 
+import android.animation.LayoutTransition;
 import java.util.ArrayDeque;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -75,6 +76,7 @@ public final class Motion {
             public void onActivityResumed(Activity a) {
                 takePending();
                 settle(a);
+                if (!isSystemScreen(a) && !isManualScreen(a)) PressFx.attach(a.getWindow());
             }
 
             @Override
@@ -297,6 +299,27 @@ public final class Motion {
         if (c.getLayerType() != View.LAYER_TYPE_NONE && c.getAnimation() == null) {
             c.setLayerType(View.LAYER_TYPE_NONE, null);
         }
+    }
+
+    public static void smoothLayout(ViewGroup g) {
+        if (g == null || !animationsEnabled(g.getContext())) return;
+        LayoutTransition lt = new LayoutTransition();
+        lt.setDuration(LayoutTransition.APPEARING, MotionTokens.DUR_NORMAL);
+        lt.setDuration(LayoutTransition.DISAPPEARING, MotionTokens.DUR_FAST);
+        lt.setDuration(LayoutTransition.CHANGE_APPEARING, MotionTokens.DUR_NORMAL);
+        lt.setDuration(LayoutTransition.CHANGE_DISAPPEARING, MotionTokens.DUR_NORMAL);
+        lt.setDuration(LayoutTransition.CHANGING, MotionTokens.DUR_NORMAL);
+        lt.setStartDelay(LayoutTransition.APPEARING, MotionTokens.DUR_FAST);
+        lt.setStartDelay(LayoutTransition.CHANGE_APPEARING, 0L);
+        lt.setStartDelay(LayoutTransition.CHANGE_DISAPPEARING, 0L);
+        lt.setStartDelay(LayoutTransition.CHANGING, 0L);
+        lt.setInterpolator(LayoutTransition.APPEARING, MotionTokens.ENTER);
+        lt.setInterpolator(LayoutTransition.DISAPPEARING, MotionTokens.EXIT);
+        lt.setInterpolator(LayoutTransition.CHANGE_APPEARING, MotionTokens.SMOOTH);
+        lt.setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, MotionTokens.SMOOTH);
+        lt.setInterpolator(LayoutTransition.CHANGING, MotionTokens.SMOOTH);
+        lt.enableTransitionType(LayoutTransition.CHANGING);
+        g.setLayoutTransition(lt);
     }
 
     public static void fabIn(View fab) {

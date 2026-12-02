@@ -407,7 +407,7 @@ public class OnboardingActivity extends AppCompatActivity {
     private GradientDrawable dotBg(boolean on) {
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(Ui.dp(this, 4));
-        g.setColor(on ? Ui.attr(this, R.attr.cmAccent) : getColor(R.color.glass_border_soft));
+        g.setColor(on ? Ui.attr(this, R.attr.cmAccent) : Ui.attr(this, R.attr.cmStrokeSoft));
         return g;
     }
 

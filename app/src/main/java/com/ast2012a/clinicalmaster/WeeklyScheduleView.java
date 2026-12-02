@@ -87,7 +87,7 @@ public class WeeklyScheduleView extends View {
         pm = c.getString(R.string.pt_sched_pm);
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeWidth(Math.max(1f, dp * 0.6f));
-        line.setColor(ContextCompat.getColor(c, R.color.glass_border));
+        line.setColor(Ui.attr(c, R.attr.cmStroke));
         dayText.setTextSize(11.5f * dp);
         dayText.setFakeBoldText(true);
         dayText.setTextAlign(Paint.Align.CENTER);

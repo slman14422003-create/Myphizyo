@@ -121,15 +121,15 @@ final class RecurringSessions {
                 boolean on = (mask[0] & (1 << (Patient.WEEK_ORDER[i] - 1))) != 0;
                 GradientDrawable bg = new GradientDrawable();
                 bg.setCornerRadius(Ui.dp(activity, 14));
-                bg.setColor(on ? ColorUtils.setAlphaComponent(primary, 46) : activity.getColor(R.color.glass_fill_soft));
-                bg.setStroke(Ui.dp(activity, 1), on ? primary : activity.getColor(R.color.glass_border));
+                bg.setColor(on ? ColorUtils.setAlphaComponent(primary, 46) : Ui.attr(activity, R.attr.cmSurface1));
+                bg.setStroke(Ui.dp(activity, 1), on ? primary : Ui.attr(activity, R.attr.cmStroke));
                 chips[i].setBackground(bg);
                 chips[i].setTextColor(on ? primary : activity.getColor(R.color.text_secondary));
             }
             GradientDrawable tb = new GradientDrawable();
             tb.setCornerRadius(Ui.dp(activity, 16));
-            tb.setColor(activity.getColor(R.color.glass_fill_soft));
-            tb.setStroke(Ui.dp(activity, 1), activity.getColor(R.color.glass_border));
+            tb.setColor(Ui.attr(activity, R.attr.cmSurface1));
+            tb.setStroke(Ui.dp(activity, 1), Ui.attr(activity, R.attr.cmStroke));
             timeButton.setBackground(tb);
             timeButton.setTextColor(activity.getColor(R.color.text_primary));
             timeButton.setText(Tr.s("وقت الجلسة") + "  ·  " + Fmt.minutesToTime(timeMin[0]));
@@ -178,8 +178,8 @@ final class RecurringSessions {
         t.setTextColor(activity.getColor(R.color.text_primary));
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(activity.getColor(R.color.glass_fill_soft));
-        bg.setStroke(Ui.dp(activity, 1), activity.getColor(R.color.glass_border));
+        bg.setColor(Ui.attr(activity, R.attr.cmSurface1));
+        bg.setStroke(Ui.dp(activity, 1), Ui.attr(activity, R.attr.cmStroke));
         t.setBackground(bg);
         t.setClickable(true);
         t.setFocusable(true);

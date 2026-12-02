@@ -84,6 +84,7 @@ final class PdfPanels {
             if (sheet != null) sheet.setBackgroundColor(Color.TRANSPARENT);
         });
         if (d.getWindow() != null && !Motion.animationsEnabled(a)) d.getWindow().setWindowAnimations(0);
+        PressFx.attach(d.getWindow());
         d.getBehavior().setSkipCollapsed(true);
         d.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
         d.show();
@@ -399,7 +400,7 @@ final class PdfPanels {
                 g.setShape(GradientDrawable.OVAL);
                 g.setColor(PdfMarks.COLORS[i]);
                 if (PdfMarks.COLORS[i] == color) g.setStroke(Ui.dp(a, 3), Ui.attr(a, R.attr.cmPrimary));
-                else g.setStroke(Ui.dp(a, 1), a.getColor(R.color.glass_border_soft));
+                else g.setStroke(Ui.dp(a, 1), Ui.attr(a, R.attr.cmStrokeSoft));
                 dots[i].setBackground(g);
             }
         }

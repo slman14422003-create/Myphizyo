@@ -101,6 +101,7 @@ public final class PatientDialogs {
         if (initial != null) input.setText(initial);
 
         final AlertDialog dialog = new MaterialAlertDialogBuilder(activity).setView(view).create();
+        PressFx.attach(dialog.getWindow());
         view.findViewById(R.id.dlg_cancel).setOnClickListener(v -> dialog.dismiss());
         view.findViewById(R.id.dlg_save).setOnClickListener(v -> {
             String text = input.getText() == null ? "" : input.getText().toString().trim();
@@ -178,6 +179,7 @@ public final class PatientDialogs {
         buildStatusChips(activity, (LinearLayout) view.findViewById(R.id.dlg_status_row), statusValue);
 
         final AlertDialog dialog = new MaterialAlertDialogBuilder(activity).setView(view).create();
+        PressFx.attach(dialog.getWindow());
         view.findViewById(R.id.dlg_cancel).setOnClickListener(v -> dialog.dismiss());
         view.findViewById(R.id.dlg_save).setOnClickListener(v -> {
             int painBefore = parsePain(painBeforeField);
@@ -227,8 +229,8 @@ public final class PatientDialogs {
                 android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
                 bg.setCornerRadius(Ui.dp(activity, 14));
                 bg.setColor(on ? androidx.core.graphics.ColorUtils.setAlphaComponent(primary, 46)
-                        : activity.getColor(R.color.glass_fill_soft));
-                bg.setStroke(Ui.dp(activity, 1), on ? primary : activity.getColor(R.color.glass_border));
+                        : Ui.attr(activity, R.attr.cmSurface1));
+                bg.setStroke(Ui.dp(activity, 1), on ? primary : Ui.attr(activity, R.attr.cmStroke));
                 chips[i].setBackground(bg);
                 chips[i].setTextColor(on ? primary : activity.getColor(R.color.text_secondary));
             }
@@ -431,6 +433,7 @@ public final class PatientDialogs {
         if (balance > 0.004) amountField.setText(numText(balance));
 
         final AlertDialog dialog = new MaterialAlertDialogBuilder(activity).setView(view).create();
+        PressFx.attach(dialog.getWindow());
         view.findViewById(R.id.dlg_cancel).setOnClickListener(v -> dialog.dismiss());
         view.findViewById(R.id.dlg_save).setOnClickListener(v -> {
             double amount = parseNumber(amountField);

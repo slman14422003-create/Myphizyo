@@ -40,7 +40,7 @@ public class PainTrendView extends View {
         int red = getContext().getColor(R.color.accent_red);
         int green = getContext().getColor(R.color.accent_green);
 
-        gridPaint.setColor(getContext().getColor(R.color.glass_border_soft));
+        gridPaint.setColor(Ui.attr(getContext(), R.attr.cmStrokeSoft));
         gridPaint.setStrokeWidth(density);
         gridPaint.setStyle(Paint.Style.STROKE);
 

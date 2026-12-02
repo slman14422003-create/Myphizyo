@@ -169,7 +169,7 @@ public class ClaudeDialog {
 
                 if (i < items.length - 1) {
                     View divider = new View(dctx);
-                    divider.setBackgroundColor(dctx.getColor(R.color.glass_border_soft));
+                    divider.setBackgroundColor(Ui.attr(dctx, R.attr.cmStrokeSoft));
                     itemsBox.addView(divider, new LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT, dp(dctx, 1)));
                 }
@@ -217,6 +217,7 @@ public class ClaudeDialog {
         dialog.setContentView(root);
 
         Window window = dialog.getWindow();
+        PressFx.attach(window);
         if (window != null) {
             window.setBackgroundDrawableResource(android.R.color.transparent);
             DisplayMetrics dm = dctx.getResources().getDisplayMetrics();
