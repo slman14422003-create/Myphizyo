@@ -21,6 +21,7 @@ public class AddEditPatientActivity extends AppCompatActivity {
 
     @Override
     public void finish() {
+        if (ContainerTransition.interceptFinish(this)) return;
         super.finish();
         Motion.back(this);
     }
@@ -43,8 +44,10 @@ public class AddEditPatientActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ContainerTransition.prepareDestination(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_edit_patient);
+        ContainerTransition.bindDestination(this);
 
         editingId = getIntent().getStringExtra("edit_patient_id");
 

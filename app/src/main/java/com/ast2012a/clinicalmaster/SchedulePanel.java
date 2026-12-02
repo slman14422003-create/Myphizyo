@@ -288,8 +288,8 @@ public class SchedulePanel {
         for (int i = 0; i < stripCells.length; i++) {
             boolean sel = i == selected;
             boolean today = i == todayIdx;
-            int main = host.getColor(sel ? R.color.white : R.color.text_primary);
-            int muted = sel ? host.getColor(R.color.on_accent_muted) : host.getColor(R.color.text_tertiary);
+            int main = sel ? Ui.attr(host, R.attr.cmOnHero) : host.getColor(R.color.text_primary);
+            int muted = sel ? Ui.attr(host, R.attr.cmOnHeroMuted) : host.getColor(R.color.text_tertiary);
             if (stripMonthStart[i] && !sel) muted = Ui.attr(host, R.attr.cmPrimaryDark);
             stripNames[i].setTextColor(muted);
             stripNums[i].setTextColor(today && !sel ? Ui.attr(host, R.attr.cmPrimaryDark) : main);
@@ -303,18 +303,25 @@ public class SchedulePanel {
         if (cell == null || cell.getWidth() <= 0) return;
         float targetX = cell.getLeft();
         int targetW = cell.getWidth();
+        int targetH = cell.getHeight();
         ViewGroup.LayoutParams lp = daySelector.getLayoutParams();
         boolean widthDiffers = lp.width != targetW;
+        boolean heightDiffers = lp.height != targetH;
         if (!animate || Ui.reduceMotion(host) || daySelector.getVisibility() != View.VISIBLE) {
             selectorX.cancel();
             selectorW.cancel();
-            if (widthDiffers) {
+            if (widthDiffers || heightDiffers) {
                 lp.width = targetW;
+                lp.height = targetH;
                 daySelector.setLayoutParams(lp);
             }
             daySelector.setTranslationX(targetX);
             daySelector.setVisibility(View.VISIBLE);
             return;
+        }
+        if (heightDiffers) {
+            lp.height = targetH;
+            daySelector.setLayoutParams(lp);
         }
         selectorX.animateToFinalPosition(targetX);
         if (widthDiffers) selectorW.animateToFinalPosition(targetW);

@@ -1,14 +1,17 @@
 package com.ast2012a.clinicalmaster;
 
 import android.app.Activity;
+import android.app.ActivityOptions;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import androidx.annotation.Nullable;
+import androidx.core.view.ViewCompat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,6 +20,8 @@ import java.util.concurrent.Executors;
 
 final class BottomNavigator {
     static final String EXTRA_NAV_FROM = "nav_from_tab";
+    static final String NAV_BAR_TRANSITION = "nav_bar";
+    static final String NAV_ADD_TRANSITION = "nav_add_action";
 
     static final int TAB_HOME = 0;
     static final int TAB_PATIENTS = 1;
@@ -48,7 +53,8 @@ final class BottomNavigator {
     }
 
     static FloatingNavBar attach(final Activity activity, final int selectedTab,
-                                 @Nullable View scrollingView, @Nullable View fab, @Nullable View paddedContent) {
+                                 @Nullable View scrollingView, @Nullable View fab, @Nullable View paddedContent,
+                                 View... morePadded) {
         ViewGroup content = activity.findViewById(android.R.id.content);
         if (content == null || content.getChildCount() == 0) return null;
         View root = content.getChildAt(0);
@@ -64,6 +70,7 @@ final class BottomNavigator {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         final FloatingNavBar bar = host.findViewById(R.id.floating_nav);
+        ViewCompat.setTransitionName(bar, NAV_BAR_TRANSITION);
         bar.setTabs(defaultTabs(activity));
 
         Intent intent = activity.getIntent();
@@ -88,7 +95,14 @@ final class BottomNavigator {
                 v -> showQuickCreate(activity));
         retireFab(fab);
         bar.attachToScrollingView(scrollingView);
-        reserveSpace(bar, fab, paddedContent);
+        List<View> padded = new ArrayList<>();
+        if (paddedContent != null) padded.add(paddedContent);
+        if (morePadded != null) {
+            for (View extra : morePadded) {
+                if (extra != null && !padded.contains(extra)) padded.add(extra);
+            }
+        }
+        reserveSpace(bar, fab, padded);
         refreshBadge(activity, bar);
         return bar;
     }
@@ -131,16 +145,16 @@ final class BottomNavigator {
                 .setItems(options, (dialog, which) -> {
                     switch (which) {
                         case 0:
-                            activity.startActivity(new Intent(activity, AddEditPatientActivity.class));
-                            Motion.forward(activity);
+                            ContainerTransition.launch(activity, new Intent(activity, AddEditPatientActivity.class),
+                                    activity.findViewById(R.id.nav_action), NAV_ADD_TRANSITION);
                             break;
                         case 1:
-                            activity.startActivity(new Intent(activity, AddEditCaseActivity.class));
-                            Motion.forward(activity);
+                            ContainerTransition.launch(activity, new Intent(activity, AddEditCaseActivity.class),
+                                    activity.findViewById(R.id.nav_action), NAV_ADD_TRANSITION);
                             break;
                         case 2:
-                            activity.startActivity(new Intent(activity, AddEditTreatmentProgramActivity.class));
-                            Motion.forward(activity);
+                            ContainerTransition.launch(activity, new Intent(activity, AddEditTreatmentProgramActivity.class),
+                                    activity.findViewById(R.id.nav_action), NAV_ADD_TRANSITION);
                             break;
                         case 3:
                             PatientDialogs.pickPatient(activity, Tr.s("لأي مريض؟"), patient ->
@@ -185,19 +199,34 @@ final class BottomNavigator {
         return tabs;
     }
 
+    @Nullable
+    private static Bundle sharedBarOptions(Activity activity) {
+        if (!Motion.animationsEnabled(activity)) return null;
+        View bar = activity.findViewById(R.id.floating_nav);
+        if (bar == null || !bar.isAttachedToWindow() || bar.getWidth() <= 0) return null;
+        try {
+            return ActivityOptions.makeSceneTransitionAnimation(activity, bar, NAV_BAR_TRANSITION).toBundle();
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
     private static void open(Activity activity, int from, int to) {
+        if (activity.isFinishing() || activity.isDestroyed()) return;
         Intent intent = new Intent(activity, TARGETS[to]);
         intent.putExtra(EXTRA_NAV_FROM, from);
         if (to == TAB_HOME) {
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             activity.startActivity(intent);
             activity.finish();
-            Motion.tab(activity);
+            Motion.tab(activity, from, to);
             return;
         }
-        activity.startActivity(intent);
+        Bundle options = sharedBarOptions(activity);
+        if (options != null) activity.startActivity(intent, options);
+        else activity.startActivity(intent);
         if (from != TAB_HOME) activity.finish();
-        Motion.tab(activity);
+        Motion.tab(activity, from, to);
     }
 
     static void syncDock(@Nullable FloatingNavBar bar, @Nullable View dock, boolean collapsed) {
@@ -230,27 +259,29 @@ final class BottomNavigator {
         return capsule == null || capsule.getHeight() <= 0;
     }
 
-    private static void reserveSpace(final FloatingNavBar bar, @Nullable final View fab, @Nullable final View padded) {
+    private static void reserveSpace(final FloatingNavBar bar, @Nullable final View fab, final List<View> padded) {
         final int[] lastHeight = {-1};
+        final int gap = bar.getResources().getDimensionPixelSize(R.dimen.nav_content_gap);
         bar.addOnLayoutChangeListener((v, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-            int height = Math.min(bar.getOccupiedHeight(), maxReserve(bar));
             if (capsuleMissing(bar)) return;
+            int height = Math.min(bar.getOccupiedHeight(), maxReserve(bar));
             if (height == lastHeight[0]) return;
             lastHeight[0] = height;
             syncDock(bar, fab, Boolean.TRUE.equals(bar.getTag(R.id.nav_base_value)));
-            if (padded != null) {
-                Object tag = padded.getTag(R.id.nav_base_value);
+            for (View view : padded) {
+                Object tag = view.getTag(R.id.nav_base_value);
                 int base;
                 if (tag instanceof Integer) {
                     base = (Integer) tag;
                 } else {
-                    base = padded.getPaddingBottom();
-                    padded.setTag(R.id.nav_base_value, base);
+                    base = view.getPaddingBottom();
+                    view.setTag(R.id.nav_base_value, base);
                 }
-                int target = base + height;
-                if (padded.getPaddingBottom() != target) {
-                    padded.setPadding(padded.getPaddingLeft(), padded.getPaddingTop(),
-                            padded.getPaddingRight(), target);
+                if (view instanceof ViewGroup) ((ViewGroup) view).setClipToPadding(false);
+                int target = base + height + gap;
+                if (view.getPaddingBottom() != target) {
+                    view.setPadding(view.getPaddingLeft(), view.getPaddingTop(),
+                            view.getPaddingRight(), target);
                 }
             }
         });

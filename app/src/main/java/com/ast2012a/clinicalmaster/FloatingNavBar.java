@@ -81,9 +81,8 @@ public class FloatingNavBar extends FrameLayout {
     private static final float DAMPING_RATIO = 0.75f;
     private static final float STIFFNESS_TRAILING = SpringForce.STIFFNESS_MEDIUM;
     private static final float STIFFNESS_LEADING = SpringForce.STIFFNESS_MEDIUM * 1.7f;
-    private static final int INDICATOR_ALPHA = 41;
+    private static final int INDICATOR_ALPHA = 64;
     private static final float SELECTED_ICON_SCALE = 1.12f;
-    private static final float HIDDEN_LABEL_SCALE_X = 0.6f;
     private static final int BADGE_CAP = 9;
 
     private static final FloatPropertyCompat<FloatingNavBar> EDGE_LEFT =
@@ -128,6 +127,9 @@ public class FloatingNavBar extends FrameLayout {
 
     private final int sideMargin;
     private final int bottomMargin;
+    private final int bottomMarginTight;
+    private final int insetTight;
+    private final int scrimFade;
     private final int tabsPadding;
     private final int labelGap;
     private final int maxWidth;
@@ -178,6 +180,9 @@ public class FloatingNavBar extends FrameLayout {
 
         sideMargin = getResources().getDimensionPixelSize(R.dimen.nav_margin_side);
         bottomMargin = getResources().getDimensionPixelSize(R.dimen.nav_margin_bottom);
+        bottomMarginTight = getResources().getDimensionPixelSize(R.dimen.nav_margin_bottom_tight);
+        insetTight = getResources().getDimensionPixelSize(R.dimen.nav_inset_tight);
+        scrimFade = getResources().getDimensionPixelSize(R.dimen.nav_scrim_fade);
         tabsPadding = getResources().getDimensionPixelSize(R.dimen.nav_padding);
         labelGap = getResources().getDimensionPixelSize(R.dimen.nav_label_gap);
         maxWidth = getResources().getDimensionPixelSize(R.dimen.nav_max_width);
@@ -189,9 +194,10 @@ public class FloatingNavBar extends FrameLayout {
         capsule.setSaveFromParentEnabled(false);
         capsule.setContentDescription(getContext().getString(R.string.nav_bar_description));
         indicator.setVisibility(INVISIBLE);
+        setBackgroundResource(R.drawable.bg_nav_scrim);
         applyShadowColors();
         refreshColors();
-        setPadding(sideMargin, 0, sideMargin, bottomMargin);
+        setPadding(sideMargin, scrimFade, sideMargin, effectiveBottomMargin(0));
 
         springLeft = createSpring(EDGE_LEFT);
         springRight = createSpring(EDGE_RIGHT);
@@ -275,7 +281,7 @@ public class FloatingNavBar extends FrameLayout {
                           @NonNull final OnClickListener onClick) {
         hasAction = true;
         actionButton.setImageResource(iconRes);
-        actionButton.setColorFilter(0xFFFFFFFF, PorterDuff.Mode.SRC_IN);
+        actionButton.setColorFilter(Ui.attr(getContext(), R.attr.cmOnPrimaryContainer), PorterDuff.Mode.SRC_IN);
         actionButton.setContentDescription(description);
         actionButton.setVisibility(VISIBLE);
         actionButton.setOnClickListener(v -> {
@@ -431,7 +437,21 @@ public class FloatingNavBar extends FrameLayout {
         insetLeft = left;
         insetRight = right;
         insetBottom = bottom;
-        setPadding(sideMargin + left, 0, sideMargin + right, bottomMargin + bottom);
+        setPadding(sideMargin + left, scrimFade, sideMargin + right, effectiveBottomMargin(bottom) + bottom);
+    }
+
+    private int effectiveBottomMargin(int bottomInset) {
+        return bottomInset < insetTight ? Math.max(bottomMargin, bottomMarginTight) : bottomMargin;
+    }
+
+    private void refreshScrim() {
+        Drawable background = getBackground();
+        if (background == null) return;
+        Drawable mutated = background.mutate();
+        if (mutated instanceof GradientDrawable) {
+            int solid = Ui.attr(getContext(), android.R.attr.colorBackground) | 0xFF000000;
+            ((GradientDrawable) mutated).setColors(new int[]{ColorUtils.setAlphaComponent(solid, 0), solid});
+        }
     }
 
     private void onTabClicked(int index) {
@@ -517,8 +537,10 @@ public class FloatingNavBar extends FrameLayout {
             lp.topMargin = gap;
             h.labelBox.setLayoutParams(lp);
         }
-        h.label.setAlpha(fraction);
-        h.label.setScaleX(HIDDEN_LABEL_SCALE_X + (1f - HIDDEN_LABEL_SCALE_X) * fraction);
+        h.label.setScaleX(1f);
+        h.label.setAlpha(fraction * fraction);
+        int visibility = fraction <= 0.001f ? View.INVISIBLE : View.VISIBLE;
+        if (h.label.getVisibility() != visibility) h.label.setVisibility(visibility);
     }
 
     private int labelNaturalHeight(Holder h) {
@@ -653,7 +675,11 @@ public class FloatingNavBar extends FrameLayout {
             }
         }
         for (Holder h : holders) h.lastColor = Integer.MIN_VALUE;
-        if (hasAction) applyActionShadow();
+        refreshScrim();
+        if (hasAction) {
+            actionButton.setColorFilter(Ui.attr(getContext(), R.attr.cmOnPrimaryContainer), PorterDuff.Mode.SRC_IN);
+            applyActionShadow();
+        }
         if (geometryReady) applyEdges();
     }
 

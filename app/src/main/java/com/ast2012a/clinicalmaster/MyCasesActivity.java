@@ -33,6 +33,7 @@ public class MyCasesActivity extends AppCompatActivity implements CaseRowAdapter
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ContainerTransition.prepareSource(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_my_cases);
 
@@ -81,7 +82,7 @@ public class MyCasesActivity extends AppCompatActivity implements CaseRowAdapter
             }
         });
 
-        navBar = BottomNavigator.attach(this, BottomNavigator.TAB_PROTOCOLS, list, fab, null);
+        navBar = BottomNavigator.attach(this, BottomNavigator.TAB_PROTOCOLS, list, fab, list);
     }
 
     @Override

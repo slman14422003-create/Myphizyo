@@ -60,14 +60,17 @@ public class PatientDetailActivity extends AppCompatActivity {
 
     @Override
     public void finish() {
+        if (ContainerTransition.interceptFinish(this)) return;
         super.finish();
         Motion.back(this);
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ContainerTransition.prepareDestination(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_patient_detail);
+        ContainerTransition.bindDestination(this);
         inflater = LayoutInflater.from(this);
 
         patientId = getIntent().getStringExtra("patient_id");

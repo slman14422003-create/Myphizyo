@@ -58,6 +58,7 @@ public class OnboardingActivity extends AppCompatActivity {
     private TextView skipBtn;
     private SplashMarkView mark;
     private int step = 0;
+    private OnBackPressedCallback stepBack;
     private int[] order = ORDER_FULL;
     private boolean agreed = false;
     private boolean lastStorageGranted;
@@ -116,13 +117,13 @@ public class OnboardingActivity extends AppCompatActivity {
             }
         });
 
-        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+        stepBack = new OnBackPressedCallback(step > 0) {
             @Override
             public void handleOnBackPressed() {
                 if (step > 0) goTo(step - 1);
-                else finish();
             }
-        });
+        };
+        getOnBackPressedDispatcher().addCallback(this, stepBack);
 
         showPage(step, 0);
         buildDots();
@@ -192,6 +193,7 @@ public class OnboardingActivity extends AppCompatActivity {
         if (target < 0 || target == step) return;
         int dir = target > step ? 1 : -1;
         step = target;
+        if (stepBack != null) stepBack.setEnabled(step > 0);
         refreshChrome();
         showPage(step, dir);
     }

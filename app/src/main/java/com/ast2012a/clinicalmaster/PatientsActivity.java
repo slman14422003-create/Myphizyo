@@ -74,6 +74,7 @@ public class PatientsActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ContainerTransition.prepareSource(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_patients);
         inflater = LayoutInflater.from(this);
@@ -132,7 +133,8 @@ public class PatientsActivity extends AppCompatActivity {
         setupTabs();
 
         navBar = BottomNavigator.attach(this, BottomNavigator.TAB_PATIENTS,
-                (View) container.getParent(), fab, container);
+                (View) container.getParent(), fab, container,
+                findViewById(R.id.agenda_container));
     }
 
     @Override
@@ -410,11 +412,11 @@ public class PatientsActivity extends AppCompatActivity {
         return v;
     }
 
-    private void openPatient(Patient p) {
+    private void openPatient(Patient p, View card) {
+        if (Ui.isDoubleClick()) return;
         Intent i = new Intent(this, PatientDetailActivity.class);
         i.putExtra("patient_id", p.id);
-        startActivity(i);
-        Motion.forward(this);
+        ContainerTransition.launch(this, i, card, "patient_card_" + p.id);
     }
 
     private boolean matches(Patient p, String q, String qDigits) {
@@ -497,7 +499,8 @@ public class PatientsActivity extends AppCompatActivity {
             Ui.applyPressFeedback(call);
         }
 
-        row.setOnClickListener(v -> openPatient(p));
+        row.setTransitionName("patient_card_" + p.id);
+        row.setOnClickListener(v -> openPatient(p, row));
         Ui.applyPressFeedback(row);
         return row;
     }

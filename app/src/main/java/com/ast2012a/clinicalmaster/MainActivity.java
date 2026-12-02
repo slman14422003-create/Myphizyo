@@ -72,6 +72,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ContainerTransition.prepareSource(this);
         super.onCreate(savedInstanceState);
 
         if (!Ownership.isAccepted(this)) {
@@ -161,7 +162,8 @@ public class MainActivity extends AppCompatActivity {
         });
 
         navBar = BottomNavigator.attach(this, BottomNavigator.TAB_HOME,
-                findViewById(R.id.empty_hint_container), null, null);
+                findViewById(R.id.empty_hint_container), null,
+                findViewById(R.id.home_scroll_content), resultsList);
         setupHeaderSearch();
         searchField.setOnFocusChangeListener((v, hasFocus) -> {
             if (navBar == null) return;
@@ -411,7 +413,8 @@ public class MainActivity extends AppCompatActivity {
         heroName.setText(BidiText.fix(hero.name));
         heroTime.setText(hero.hasTime ? Fmt.time(hero.at) : getString(R.string.home_no_time));
         heroCountdown.setText(BidiText.fix(countdownLabel(hero, now)));
-        heroOpen.setOnClickListener(v -> openPatient(hero.id, 0));
+        heroOpen.setOnClickListener(v -> openPatient(hero.id, 0, heroCard));
+        heroCard.setOnClickListener(v -> openPatient(hero.id, 0, heroCard));
         heroStart.setOnClickListener(v -> {
             if (hero.id == null) return;
             PatientDialogs.showSession(this, hero.id, null, null, Fmt.startOfDay(hero.at), this::loadHome);
@@ -518,6 +521,10 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void openPatient(String patientId, int tab) {
+        openPatient(patientId, tab, null);
+    }
+
+    private void openPatient(String patientId, int tab, View card) {
         if (patientId == null) {
             navigateTo(PatientsActivity.class);
             return;
@@ -526,8 +533,12 @@ public class MainActivity extends AppCompatActivity {
         Intent i = new Intent(this, PatientDetailActivity.class);
         i.putExtra("patient_id", patientId);
         if (tab > 0) i.putExtra(PatientDetailActivity.EXTRA_TAB, tab);
-        startActivity(i);
-        Motion.forward(this);
+        if (card != null) {
+            ContainerTransition.launch(this, i, card, "patient_card_" + patientId);
+        } else {
+            startActivity(i);
+            Motion.forward(this);
+        }
     }
 
     private void scheduleSession(final long dayStart) {
@@ -718,6 +729,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private boolean searchActive;
+    private androidx.activity.OnBackPressedCallback searchBack;
     private View headerNormal;
     private View headerSearch;
     private View clearButton;
@@ -742,23 +754,19 @@ public class MainActivity extends AppCompatActivity {
             hideKeyboard();
             return true;
         });
-        getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true) {
+        searchBack = new androidx.activity.OnBackPressedCallback(false) {
             @Override
             public void handleOnBackPressed() {
-                if (searchActive) {
-                    closeSearch();
-                    return;
-                }
-                setEnabled(false);
-                getOnBackPressedDispatcher().onBackPressed();
-                setEnabled(true);
+                closeSearch();
             }
-        });
+        };
+        getOnBackPressedDispatcher().addCallback(this, searchBack);
     }
 
     private void openSearch() {
         if (searchActive) return;
         searchActive = true;
+        if (searchBack != null) searchBack.setEnabled(true);
         headerSearch.animate().cancel();
         headerSearch.setAlpha(0f);
         headerSearch.setVisibility(View.VISIBLE);
@@ -774,6 +782,7 @@ public class MainActivity extends AppCompatActivity {
     private void closeSearch() {
         if (!searchActive) return;
         searchActive = false;
+        if (searchBack != null) searchBack.setEnabled(false);
         hideKeyboard();
         searchField.setText("");
         searchField.clearFocus();

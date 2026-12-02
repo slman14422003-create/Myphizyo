@@ -4,11 +4,14 @@ import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.transition.Transition;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.view.Window;
 import android.widget.AbsListView;
 import android.widget.AdapterView;
 import android.widget.EditText;
@@ -35,13 +38,32 @@ public final class Motion {
     private static volatile boolean scaleOff;
     private static volatile long scaleCheckedAt;
 
+    public static final int MODE_NONE = 0;
+    public static final int MODE_FADE = 1;
+    public static final int MODE_FULL = 2;
+
+    private static final int K_FORWARD = 0;
+    private static final int K_BACK = 1;
+    private static final int K_TAB_FWD = 2;
+    private static final int K_TAB_BACK = 3;
+    private static final int K_NONE = 4;
+    private static final long PENDING_TTL_MS = 3000L;
+    private static int pendingKind = -1;
+    private static long pendingAt;
+
     private Motion() {}
 
     public static void install(Application app) {
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity a, Bundle b) {
-                if (!animationsEnabled(a)) a.overridePendingTransition(0, 0);
+                int kind = takePending();
+                if (!isSystemScreen(a)) excludeBars(a.getWindow());
+                if (kind >= 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    if (!isSystemScreen(a)) apply(a, true, pair(a, kind));
+                } else if (transitionMode(a) != MODE_FULL) {
+                    apply(a, true, pair(a, K_FORWARD));
+                }
             }
 
             @Override
@@ -50,11 +72,14 @@ public final class Motion {
             }
 
             @Override
-            public void onActivityResumed(Activity a) {}
+            public void onActivityResumed(Activity a) {
+                takePending();
+                settle(a);
+            }
 
             @Override
             public void onActivityPaused(Activity a) {
-                if (a.isFinishing() && !animationsEnabled(a)) a.overridePendingTransition(0, 0);
+                if (a.isFinishing() && transitionMode(a) != MODE_FULL) apply(a, false, pair(a, K_BACK));
             }
 
             @Override
@@ -87,18 +112,30 @@ public final class Motion {
         }
     }
 
-    public static boolean animationsEnabled(Context c) {
+    private static boolean systemAnimationsOff(Context c) {
         long now = android.os.SystemClock.elapsedRealtime();
         if (now - scaleCheckedAt > SCALE_CACHE_MS) {
             try {
-                scaleOff = Settings.Global.getFloat(c.getContentResolver(),
-                        Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
+                android.content.ContentResolver cr = c.getContentResolver();
+                scaleOff = Settings.Global.getFloat(cr, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+                        || Settings.Global.getFloat(cr, Settings.Global.TRANSITION_ANIMATION_SCALE, 1f) == 0f
+                        || Settings.Global.getFloat(cr, Settings.Global.WINDOW_ANIMATION_SCALE, 1f) == 0f;
             } catch (Exception ignored) {
                 scaleOff = false;
             }
             scaleCheckedAt = now;
         }
-        return !scaleOff && !isReduceMotion(c);
+        return scaleOff;
+    }
+
+    public static int transitionMode(Context c) {
+        if (systemAnimationsOff(c)) return MODE_NONE;
+        if (isReduceMotion(c)) return MODE_FADE;
+        return MODE_FULL;
+    }
+
+    public static boolean animationsEnabled(Context c) {
+        return transitionMode(c) == MODE_FULL;
     }
 
     public static void staggerIn(ViewGroup group) {
@@ -122,25 +159,141 @@ public final class Motion {
         }
     }
 
+    private static boolean isRtl(Context c) {
+        return c.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+    }
+
+    private static int[] pair(Context c, int kind) {
+        int mode = transitionMode(c);
+        if (mode == MODE_NONE || kind == K_NONE) return new int[]{0, 0};
+        if (mode == MODE_FADE) return new int[]{R.anim.reduce_fade_in, R.anim.reduce_fade_out};
+        boolean rtl = isRtl(c);
+        switch (kind) {
+            case K_BACK:
+                return rtl ? new int[]{R.anim.sa_back_enter_rtl, R.anim.sa_back_exit_rtl}
+                        : new int[]{R.anim.sa_back_enter, R.anim.sa_back_exit};
+            case K_TAB_FWD:
+                return rtl ? new int[]{R.anim.tab_fwd_enter_rtl, R.anim.tab_fwd_exit_rtl}
+                        : new int[]{R.anim.tab_fwd_enter, R.anim.tab_fwd_exit};
+            case K_TAB_BACK:
+                return rtl ? new int[]{R.anim.tab_back_enter_rtl, R.anim.tab_back_exit_rtl}
+                        : new int[]{R.anim.tab_back_enter, R.anim.tab_back_exit};
+            default:
+                return rtl ? new int[]{R.anim.sa_fwd_enter_rtl, R.anim.sa_fwd_exit_rtl}
+                        : new int[]{R.anim.sa_fwd_enter, R.anim.sa_fwd_exit};
+        }
+    }
+
+    private static void apply(Activity a, boolean open, int[] p) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            a.overrideActivityTransition(open ? Activity.OVERRIDE_TRANSITION_OPEN
+                    : Activity.OVERRIDE_TRANSITION_CLOSE, p[0], p[1]);
+        } else {
+            a.overridePendingTransition(p[0], p[1]);
+        }
+    }
+
+    private static synchronized void setPending(int kind) {
+        pendingKind = kind;
+        pendingAt = android.os.SystemClock.elapsedRealtime();
+    }
+
+    private static synchronized int takePending() {
+        int k = pendingKind;
+        pendingKind = -1;
+        if (k < 0 || android.os.SystemClock.elapsedRealtime() - pendingAt > PENDING_TTL_MS) return -1;
+        return k;
+    }
+
+    /**
+     * API 34+ applies the open transition to the activity being opened, so the launching side only
+     * records the kind and the new activity picks it up in onActivityCreated.
+     */
+    private static void launch(Activity a, int kind) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) setPending(kind);
+        else apply(a, true, pair(a, kind));
+    }
+
     public static void forward(Activity a) {
-        if (animationsEnabled(a)) a.overridePendingTransition(R.anim.screen_enter, R.anim.screen_exit);
-        else a.overridePendingTransition(0, 0);
+        launch(a, K_FORWARD);
     }
 
+    /** Launch whose visuals are fully owned by a container transform or shared element. */
+    public static void noAnimation(Activity a) {
+        launch(a, K_NONE);
+    }
+
+    /**
+     * Called right after finish(). On API 34+ a system back gesture is left alone so the system
+     * draws its own preview/commit animation; in-app back buttons get the shared axis.
+     */
     public static void back(Activity a) {
-        if (animationsEnabled(a)) a.overridePendingTransition(R.anim.screen_enter, R.anim.screen_exit);
-        else a.overridePendingTransition(0, 0);
+        if (ContainerTransition.isActive(a)) {
+            apply(a, false, new int[]{0, 0});
+            return;
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+                && transitionMode(a) == MODE_FULL && finishedBySystemBack(a)) {
+            return;
+        }
+        apply(a, false, pair(a, K_BACK));
     }
 
-    /** Fade-through between bottom-nav tabs: old screen out in 90ms, new screen in over 210ms. */
-    public static void tab(Activity a) {
-        if (animationsEnabled(a)) a.overridePendingTransition(R.anim.tab_fade_in, R.anim.tab_fade_out);
-        else a.overridePendingTransition(0, 0);
+    private static boolean finishedBySystemBack(Activity a) {
+        StackTraceElement[] st = new Throwable().getStackTrace();
+        String self = a.getClass().getName();
+        for (int i = 0; i < st.length - 1; i++) {
+            if (st[i].getClassName().equals(self) && "finish".equals(st[i].getMethodName())) {
+                String caller = st[i + 1].getClassName();
+                return caller.startsWith("android.") || caller.startsWith("androidx.");
+            }
+        }
+        return false;
+    }
+
+    /** Bottom-nav tab switch: content slides in the direction of travel (toIndex > fromIndex = forward). */
+    public static void tab(Activity a, int fromIndex, int toIndex) {
+        int kind = toIndex > fromIndex ? K_TAB_FWD : K_TAB_BACK;
+        launch(a, kind);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && a.isFinishing()) {
+            apply(a, false, pair(a, kind));
+        }
     }
 
     public static void fade(Activity a) {
         if (animationsEnabled(a)) a.overridePendingTransition(R.anim.splash_fade_in, R.anim.splash_fade_out);
         else a.overridePendingTransition(0, 0);
+    }
+
+    private static void excludeBars(Window w) {
+        if (w == null) return;
+        try {
+            exclude(w.getEnterTransition());
+            exclude(w.getExitTransition());
+            exclude(w.getReturnTransition());
+            exclude(w.getReenterTransition());
+            exclude(w.getSharedElementEnterTransition());
+            exclude(w.getSharedElementExitTransition());
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    private static void exclude(Transition t) {
+        if (t == null) return;
+        t.excludeTarget(android.R.id.statusBarBackground, true);
+        t.excludeTarget(android.R.id.navigationBarBackground, true);
+    }
+
+    /** Never leave the content root half-faded or offset after a transition was interrupted. */
+    private static void settle(Activity a) {
+        if (a.isFinishing() || isSystemScreen(a)) return;
+        View c = a.findViewById(android.R.id.content);
+        if (c == null) return;
+        if (c.getAlpha() != 1f) c.setAlpha(1f);
+        if (c.getTranslationX() != 0f) c.setTranslationX(0f);
+        if (c.getLayerType() != View.LAYER_TYPE_NONE && c.getAnimation() == null) {
+            c.setLayerType(View.LAYER_TYPE_NONE, null);
+        }
     }
 
     public static void fabIn(View fab) {

@@ -23,8 +23,10 @@ public class AddEditTreatmentProgramActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ContainerTransition.prepareDestination(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_edit_treatment_program);
+        ContainerTransition.bindDestination(this);
 
         toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
@@ -163,6 +165,7 @@ public class AddEditTreatmentProgramActivity extends AppCompatActivity {
 
     @Override
     public void finish() {
+        if (ContainerTransition.interceptFinish(this)) return;
         super.finish();
         Motion.back(this);
     }

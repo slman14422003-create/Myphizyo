@@ -40,6 +40,7 @@ public class TreatmentProgramsActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ContainerTransition.prepareSource(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_treatment_programs);
         inflater = LayoutInflater.from(this);

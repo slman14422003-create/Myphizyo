@@ -213,6 +213,7 @@ public class LocalFilesActivity extends AppCompatActivity {
             i.setData(uriFor(f.name));
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(i);
+            Motion.forward(this);
             return;
         }
         Intent view = new Intent(Intent.ACTION_VIEW);
@@ -344,5 +345,11 @@ public class LocalFilesActivity extends AppCompatActivity {
                 delete = v.findViewById(R.id.btn_delete);
             }
         }
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        Motion.back(this);
     }
 }
