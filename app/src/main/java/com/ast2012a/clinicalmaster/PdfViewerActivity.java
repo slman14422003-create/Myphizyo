@@ -517,65 +517,93 @@ public class PdfViewerActivity extends AppCompatActivity {
         }
     }
 
-    private void setRowText(View root, int id, CharSequence text) {
-        TextView t = root.findViewById(id);
-        if (t != null) t.setText(text);
-    }
-
-    private void setRowVisible(View root, int id, boolean visible) {
-        View v = root.findViewById(id);
-        if (v != null) v.setVisibility(visible ? View.VISIBLE : View.GONE);
-    }
-
     private String stateName(boolean on) {
         return getString(on ? R.string.pdfv_on : R.string.pdfv_off);
     }
 
+    private static final int MENU_SEARCH = 1;
+    private static final int MENU_OUTLINE = 2;
+    private static final int MENU_THUMBS = 3;
+    private static final int MENU_BOOKMARK = 4;
+    private static final int MENU_GOTO = 5;
+    private static final int MENU_PAGE_MODE = 6;
+    private static final int MENU_BOOKMARKS = 10;
+    private static final int MENU_ROTATE = 11;
+    private static final int MENU_PAGED = 12;
+    private static final int MENU_SPREAD = 13;
+    private static final int MENU_CROP = 14;
+    private static final int MENU_PRINT = 15;
+    private static final int MENU_SHARE = 16;
+    private static final int MENU_SAVE = 17;
+    private static final int MENU_EXTERNAL = 18;
+    private static final int MENU_INFO = 19;
+    private static final int MENU_RECENT = 20;
+    private static final int MENU_PICK = 21;
+
     private void showMoreMenu(View anchor) {
-        View content = LayoutInflater.from(this).inflate(R.layout.popup_pdf_more_menu, null);
-
-        setRowText(content, R.id.txt_pdf_night_pages, getString(R.string.pdfv_page_mode_hint, modeName(pageMode)));
-        if (pageCount > 0) {
-            setRowText(content, R.id.txt_pdf_bookmark, getString(bookmarks.contains(currentPageIndex())
-                    ? R.string.pdfv_bm_remove : R.string.pdfv_bm_add));
-        }
-        setRowText(content, R.id.txt_pdf_rotate, getString(R.string.pdfv_rotate_state, geometry.rotation));
-        setRowText(content, R.id.txt_pdf_paged, getString(R.string.pdfv_paged_state, stateName(pagedMode)));
-        setRowText(content, R.id.txt_pdf_crop, getString(R.string.pdfv_crop_state, stateName(cropOn)));
+        boolean marked = pageCount > 0 && bookmarks.contains(currentPageIndex());
+        DropMenu.Item[] root = new DropMenu.Item[]{
+                new DropMenu.Item(MENU_SEARCH, R.drawable.ic_search, getString(R.string.ui_search_in_file)),
+                new DropMenu.Item(MENU_OUTLINE, R.drawable.ic_list, getString(R.string.pdft_outline)),
+                new DropMenu.Item(MENU_THUMBS, R.drawable.ic_grid, getString(R.string.pdft_pages)),
+                new DropMenu.Item(MENU_BOOKMARK, R.drawable.ic_bookmark,
+                        getString(marked ? R.string.pdfv_bm_remove : R.string.ui_add_page_bookmark)),
+                new DropMenu.Item(MENU_GOTO, R.drawable.ic_arrow_up, getString(R.string.ui_go_to_page)),
+                DropMenu.Item.divider(),
+                new DropMenu.Item(MENU_PAGE_MODE, R.drawable.ic_moon,
+                        getString(R.string.pdfv_page_mode_toast, modeName(pageMode))),
+                new DropMenu.Item(DropMenu.ID_MORE, R.drawable.ic_more_vert, getString(R.string.ui_more))
+        };
         boolean spreadOk = spreadAvailable();
-        setRowVisible(content, R.id.row_pdf_spread, spreadOk);
-        setRowVisible(content, R.id.div_pdf_spread, spreadOk);
+        java.util.ArrayList<DropMenu.Item> more = new java.util.ArrayList<>();
+        more.add(new DropMenu.Item(DropMenu.ID_BACK, R.drawable.ic_arrow_back, getString(R.string.ui_more)));
+        more.add(DropMenu.Item.divider());
+        more.add(new DropMenu.Item(MENU_BOOKMARKS, R.drawable.ic_clipboard, getString(R.string.ui_bookmarks)));
+        more.add(new DropMenu.Item(MENU_ROTATE, R.drawable.ic_rotate,
+                getString(R.string.pdfv_rotate_state, geometry.rotation)));
+        more.add(new DropMenu.Item(MENU_PAGED, R.drawable.ic_paged,
+                getString(R.string.pdfv_paged_state, stateName(pagedMode))));
         if (spreadOk) {
-            setRowText(content, R.id.txt_pdf_spread, getString(R.string.pdfv_spread_state, stateName(spreadPref)));
+            more.add(new DropMenu.Item(MENU_SPREAD, R.drawable.ic_spread,
+                    getString(R.string.pdfv_spread_state, stateName(spreadPref))));
         }
+        more.add(new DropMenu.Item(MENU_CROP, R.drawable.ic_crop,
+                getString(R.string.pdfv_crop_state, stateName(cropOn))));
+        more.add(DropMenu.Item.divider());
+        more.add(new DropMenu.Item(MENU_PRINT, R.drawable.ic_printer, getString(R.string.pdfv_print_range)));
+        more.add(new DropMenu.Item(MENU_SHARE, R.drawable.ic_share, getString(R.string.pdfv_share_range)));
+        more.add(new DropMenu.Item(MENU_SAVE, R.drawable.ic_download, getString(R.string.ui_save_copy_to_device)));
+        more.add(new DropMenu.Item(MENU_EXTERNAL, R.drawable.ic_share_out, getString(R.string.ui_open_in_other_app)));
+        more.add(DropMenu.Item.divider());
+        more.add(new DropMenu.Item(MENU_INFO, R.drawable.ic_info, getString(R.string.pdft_info)));
+        more.add(new DropMenu.Item(MENU_RECENT, R.drawable.ic_history, getString(R.string.pdft_recent)));
+        more.add(new DropMenu.Item(MENU_PICK, R.drawable.ic_folder, getString(R.string.ui_open_other_pdf)));
 
-        int sw = getResources().getDisplayMetrics().widthPixels;
-        content.measure(View.MeasureSpec.makeMeasureSpec(sw, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        int maxH = Math.round(getResources().getDisplayMetrics().heightPixels * 0.60f);
-        content.setLayoutParams(new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                Math.min(content.getMeasuredHeight(), maxH)));
-        final BottomSheetDialog popup = PdfPanels.sheet(this, content);
+        DropMenu.showDownPaged(this, anchor, root, more.toArray(new DropMenu.Item[0]), this::onMoreMenuPick);
+    }
 
-        bindMoreMenuRow(content, popup, R.id.row_pdf_search, this::showSearchBar);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_outline, this::showOutline);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_thumbnails, this::showThumbnails);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_bookmark, this::toggleBookmark);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_bookmarks, this::showBookmarksDialog);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_goto, this::showGoToPageDialog);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_rotate, this::rotateClockwise);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_paged, this::togglePaged);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_spread, this::toggleSpread);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_crop, this::toggleCrop);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_night_pages, this::cyclePageMode);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_print_range, () -> askRange(false, "1", String.valueOf(pageCount)));
-        bindMoreMenuRow(content, popup, R.id.row_pdf_share_range, () -> askRange(true, "1", String.valueOf(pageCount)));
-        bindMoreMenuRow(content, popup, R.id.row_pdf_info, this::showInfo);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_recent, () -> showRecents(false));
-        bindMoreMenuRow(content, popup, R.id.row_pdf_save_copy, this::saveCurrentFileCopy);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_open_external, this::openExternally);
-        bindMoreMenuRow(content, popup, R.id.row_pdf_pick_another, this::launchPicker);
-
+    private void onMoreMenuPick(int id) {
+        switch (id) {
+            case MENU_SEARCH: showSearchBar(); break;
+            case MENU_OUTLINE: showOutline(); break;
+            case MENU_THUMBS: showThumbnails(); break;
+            case MENU_BOOKMARK: toggleBookmark(); break;
+            case MENU_GOTO: showGoToPageDialog(); break;
+            case MENU_PAGE_MODE: cyclePageMode(); break;
+            case MENU_BOOKMARKS: showBookmarksDialog(); break;
+            case MENU_ROTATE: rotateClockwise(); break;
+            case MENU_PAGED: togglePaged(); break;
+            case MENU_SPREAD: toggleSpread(); break;
+            case MENU_CROP: toggleCrop(); break;
+            case MENU_PRINT: askRange(false, "1", String.valueOf(pageCount)); break;
+            case MENU_SHARE: askRange(true, "1", String.valueOf(pageCount)); break;
+            case MENU_SAVE: saveCurrentFileCopy(); break;
+            case MENU_EXTERNAL: openExternally(); break;
+            case MENU_INFO: showInfo(); break;
+            case MENU_RECENT: showRecents(false); break;
+            case MENU_PICK: launchPicker(); break;
+            default: break;
+        }
     }
 
     private String modeName(int mode) {
@@ -590,15 +618,6 @@ public class PdfViewerActivity extends AppCompatActivity {
         prefs.edit().putInt("page_mode", pageMode).apply();
         applyPaper();
         Toast.makeText(this, getString(R.string.pdfv_page_mode_toast, modeName(pageMode)), Toast.LENGTH_SHORT).show();
-    }
-
-    private void bindMoreMenuRow(View root, BottomSheetDialog popup, int rowId, Runnable action) {
-        View row = root.findViewById(rowId);
-        if (row == null) return;
-        row.setOnClickListener(v -> {
-            popup.dismiss();
-            action.run();
-        });
     }
 
     private void openExternally() {

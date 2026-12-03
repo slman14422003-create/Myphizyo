@@ -3,6 +3,7 @@ package com.ast2012a.clinicalmaster;
 import android.app.Activity;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
+import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -126,6 +127,188 @@ final class DropMenu {
                     .setDuration(MotionTokens.DUR_NORMAL).setInterpolator(MotionTokens.ENTER).start();
         }
         return popup;
+    }
+
+    static final int ID_MORE = -2;
+    static final int ID_BACK = -3;
+
+    private static final class Paged {
+        final Activity activity;
+        final View anchor;
+        final Item[] root;
+        final Item[] more;
+        final OnPick onPick;
+        final LinearLayout column;
+        final ScrollView scroll;
+        final boolean rtl;
+        final int width;
+        final int maxHeight;
+        final int posX;
+        final int posY;
+        PopupWindow popup;
+        boolean inMore;
+        boolean busy;
+
+        Paged(Activity activity, View anchor, Item[] root, Item[] more, OnPick onPick) {
+            this.activity = activity;
+            this.anchor = anchor;
+            this.root = root;
+            this.more = more;
+            this.onPick = onPick;
+            this.rtl = anchor.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+            DisplayMetrics dm = activity.getResources().getDisplayMetrics();
+            int margin = Ui.dp(activity, 12);
+            width = Math.min(Ui.dp(activity, 290), dm.widthPixels - 2 * margin);
+            int[] loc = new int[2];
+            anchor.getLocationOnScreen(loc);
+            int x = loc[0] + anchor.getWidth() / 2 < dm.widthPixels / 2 ? loc[0] : loc[0] + anchor.getWidth() - width;
+            posX = Math.max(margin, Math.min(x, dm.widthPixels - width - margin));
+            posY = loc[1] + anchor.getHeight() + Ui.dp(activity, 8);
+            maxHeight = Math.max(Ui.dp(activity, 160), dm.heightPixels - posY - Ui.dp(activity, 28));
+
+            column = new LinearLayout(activity);
+            column.setOrientation(LinearLayout.VERTICAL);
+            int pad = Ui.dp(activity, 8);
+            column.setPadding(pad, pad, pad, pad);
+            scroll = new ScrollView(activity);
+            scroll.setVerticalScrollBarEnabled(false);
+            scroll.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+            scroll.setBackgroundResource(R.drawable.bg_drop_menu);
+            scroll.setClipToOutline(true);
+            scroll.addView(column, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+
+        void fill(Item[] list) {
+            column.removeAllViews();
+            for (int i = 0; i < list.length; i++) {
+                final Item item = list[i];
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                if (item.divider) {
+                    View line = new View(activity);
+                    line.setBackgroundColor(Ui.attr(activity, R.attr.cmStrokeSoft));
+                    lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 1));
+                    lp.setMargins(Ui.dp(activity, 10), Ui.dp(activity, 6), Ui.dp(activity, 10), Ui.dp(activity, 6));
+                    column.addView(line, lp);
+                    continue;
+                }
+                View row = buildRow(activity, item, true);
+                row.setOnClickListener(v -> {
+                    if (busy) return;
+                    if (item.id == ID_MORE) {
+                        swap(true);
+                    } else if (item.id == ID_BACK) {
+                        swap(false);
+                    } else {
+                        pick(item.id);
+                    }
+                });
+                if (i > 0 && !list[i - 1].divider) lp.topMargin = Ui.dp(activity, 2);
+                column.addView(row, lp);
+            }
+        }
+
+        int measuredHeight() {
+            column.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            return Math.min(column.getMeasuredHeight(), maxHeight);
+        }
+
+        void show() {
+            fill(root);
+            popup = new PopupWindow(scroll, width, measuredHeight(), true);
+            popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            popup.setElevation(Ui.dp(activity, 14));
+            popup.setOutsideTouchable(true);
+            popup.showAtLocation(anchor, Gravity.TOP | Gravity.LEFT, posX, posY);
+            if (!Motion.animationsEnabled(activity)) return;
+            int[] loc = new int[2];
+            anchor.getLocationOnScreen(loc);
+            scroll.setPivotX(Math.max(0, Math.min(width, loc[0] + anchor.getWidth() / 2f - posX)));
+            scroll.setPivotY(0f);
+            scroll.setAlpha(0f);
+            scroll.setScaleX(0.82f);
+            scroll.setScaleY(0.7f);
+            scroll.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL + 40)
+                    .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).start();
+            rowsIn(0f);
+        }
+
+        void rowsIn(float dx) {
+            float dy = Ui.dp(activity, 8);
+            for (int i = 0; i < column.getChildCount(); i++) {
+                View c = column.getChildAt(i);
+                c.setAlpha(0f);
+                c.setTranslationY(-dy);
+                c.setTranslationX(dx);
+                c.animate().alpha(1f).translationY(0f).translationX(0f)
+                        .setStartDelay(30L + Math.min(i, 8) * 28L)
+                        .setDuration(MotionTokens.DUR_NORMAL)
+                        .setInterpolator(MotionTokens.ENTER)
+                        .setListener(null)
+                        .start();
+            }
+        }
+
+        void swap(final boolean toMore) {
+            final Item[] next = toMore ? more : root;
+            if (!Motion.animationsEnabled(activity)) {
+                inMore = toMore;
+                fill(next);
+                popup.update(posX, posY, width, measuredHeight());
+                scroll.scrollTo(0, 0);
+                return;
+            }
+            busy = true;
+            final float shift = Ui.dp(activity, 22) * (toMore == rtl ? 1f : -1f);
+            column.animate().cancel();
+            column.animate().alpha(0f).translationX(-shift)
+                    .setStartDelay(0L)
+                    .setDuration(MotionTokens.DUR_FAST)
+                    .setInterpolator(MotionTokens.EXIT)
+                    .setListener(null)
+                    .withEndAction(() -> {
+                        inMore = toMore;
+                        fill(next);
+                        scroll.scrollTo(0, 0);
+                        popup.update(posX, posY, width, measuredHeight());
+                        column.setTranslationX(shift);
+                        column.setAlpha(0f);
+                        column.animate().alpha(1f).translationX(0f)
+                                .setStartDelay(0L)
+                                .setDuration(MotionTokens.DUR_NORMAL)
+                                .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE)
+                                .withEndAction(() -> busy = false)
+                                .start();
+                    })
+                    .start();
+        }
+
+        void pick(final int id) {
+            if (!Motion.animationsEnabled(activity)) {
+                popup.dismiss();
+                onPick.onPick(id);
+                return;
+            }
+            busy = true;
+            scroll.animate().alpha(0f).scaleX(0.92f).scaleY(0.88f)
+                    .setStartDelay(0L)
+                    .setDuration(MotionTokens.DUR_FAST)
+                    .setInterpolator(MotionTokens.EXIT)
+                    .setListener(null)
+                    .withEndAction(() -> {
+                        popup.dismiss();
+                        onPick.onPick(id);
+                    })
+                    .start();
+        }
+    }
+
+    static PopupWindow showDownPaged(Activity activity, View anchor, Item[] root, Item[] more, OnPick onPick) {
+        Paged m = new Paged(activity, anchor, root, more, onPick);
+        m.show();
+        return m.popup;
     }
 
     static void showUp(final Activity activity, final View button, CharSequence title, Item[] items,
