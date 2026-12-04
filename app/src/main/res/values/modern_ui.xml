@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="finance_green_soft">#1F5F8768</color>
-    <color name="finance_red_soft">#1FBC4C34</color>
+    <color name="finance_green_soft">#1F16A34A</color>
+    <color name="finance_red_soft">#1FDC2626</color>
     <color name="icon_tile_fill">#0F000000</color>
     <color name="finance_track">#26000000</color>
     <string name="pt_finance_progress">نسبة السداد</string>

@@ -9,7 +9,7 @@
     <path
         android:fillColor="#00000000"
         android:pathData="M25,57 L38,57 L45,41 L55,73 L62,50 L67,57 L83,57"
-        android:strokeColor="#33D97757"
+        android:strokeColor="#335EEAD4"
         android:strokeLineCap="round"
         android:strokeLineJoin="round"
         android:strokeWidth="11" />
@@ -27,8 +27,8 @@
                 android:startX="25"
                 android:startY="0"
                 android:type="linear">
-                <item android:color="#FFF4A582" android:offset="0" />
-                <item android:color="#FFD97757" android:offset="1" />
+                <item android:color="#FF99F6E4" android:offset="0" />
+                <item android:color="#FF2DD4BF" android:offset="1" />
             </gradient>
         </aapt:attr>
     </path>
@@ -36,7 +36,7 @@
     <path
         android:fillColor="#00000000"
         android:pathData="M72,28 L72,44 M64,36 L80,36 M67,31 L77,41 M77,31 L67,41"
-        android:strokeColor="#FFFFE6D8"
+        android:strokeColor="#FFE6FFFB"
         android:strokeLineCap="round"
         android:strokeWidth="3.2" />
 </vector>

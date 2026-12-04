@@ -3,7 +3,7 @@
         <item name="actionOverflowButtonStyle">@style/Phizyo.OverflowButton</item>
         <item name="actionButtonStyle">@style/Phizyo.ActionButton</item>
         <item name="toolbarNavigationButtonStyle">@style/Phizyo.ToolbarNavButton</item>
-        <item name="cmAccent">@color/claude_orange</item>
+        <item name="cmAccent">@color/brand_accent</item>
         <item name="cmPrimary">@color/primary_cyan</item>
         <item name="cmPrimaryDark">@color/primary_cyan_dark</item>
         <item name="cmPrimaryLight">@color/primary_cyan_light</item>
@@ -11,12 +11,12 @@
         <item name="cmHighlight">@color/glass_highlight</item>
         <item name="cmPrimaryContainer">@color/m3_primary_container</item>
         <item name="cmOnPrimaryContainer">@color/m3_on_primary_container</item>
-        <item name="cmHeroStart">#733724</item>
-        <item name="cmHeroEnd">#5A2B1C</item>
+        <item name="cmHeroStart">#0F766E</item>
+        <item name="cmHeroEnd">#0B4F4A</item>
         <item name="cmOnHero">#FFFFFF</item>
         <item name="cmOnHeroMuted">#E6FFFFFF</item>
         <item name="cmHeroButtonBg">#FFFFFF</item>
-        <item name="cmOnHeroButton">#733724</item>
+        <item name="cmOnHeroButton">#0F766E</item>
         <item name="cmSurface1">@color/glass_fill_soft</item>
         <item name="cmSurface2">@color/glass_fill_strong</item>
         <item name="cmSurface3">@color/surface_3</item>
@@ -95,7 +95,7 @@
     </style>
 
     <style name="Theme.ClinicalMaster.Splash" parent="Theme.Material3.Light.NoActionBar">
-        <item name="cmAccent">@color/claude_orange</item>
+        <item name="cmAccent">@color/brand_accent</item>
         <item name="cmPrimary">@color/primary_cyan</item>
         <item name="cmPrimaryDark">@color/primary_cyan_dark</item>
         <item name="cmPrimaryLight">@color/primary_cyan_light</item>
@@ -103,12 +103,12 @@
         <item name="cmHighlight">@color/glass_highlight</item>
         <item name="cmPrimaryContainer">@color/m3_primary_container</item>
         <item name="cmOnPrimaryContainer">@color/m3_on_primary_container</item>
-        <item name="cmHeroStart">#733724</item>
-        <item name="cmHeroEnd">#5A2B1C</item>
+        <item name="cmHeroStart">#0F766E</item>
+        <item name="cmHeroEnd">#0B4F4A</item>
         <item name="cmOnHero">#FFFFFF</item>
         <item name="cmOnHeroMuted">#E6FFFFFF</item>
         <item name="cmHeroButtonBg">#FFFFFF</item>
-        <item name="cmOnHeroButton">#733724</item>
+        <item name="cmOnHeroButton">#0F766E</item>
         <item name="cmSurface1">@color/glass_fill_soft</item>
         <item name="cmSurface2">@color/glass_fill_strong</item>
         <item name="cmSurface3">@color/surface_3</item>

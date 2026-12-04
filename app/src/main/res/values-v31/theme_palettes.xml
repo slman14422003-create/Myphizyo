@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Pal.Device" parent="Pal.Terracotta">
+    <style name="Pal.Device" parent="Pal.Teal">
         <item name="cmAccent">@android:color/system_accent1_600</item>
         <item name="cmPrimary">@android:color/system_accent1_600</item>
         <item name="cmPrimaryDark">@android:color/system_accent1_700</item>

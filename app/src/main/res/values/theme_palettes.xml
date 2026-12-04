@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Pal.Terracotta" parent="">
-        <item name="cmAccent">@color/claude_orange</item>
+    <style name="Pal.Teal" parent="">
+        <item name="cmAccent">@color/brand_accent</item>
         <item name="cmPrimary">@color/primary_cyan</item>
         <item name="cmPrimaryDark">@color/primary_cyan_dark</item>
         <item name="cmPrimaryLight">@color/primary_cyan_light</item>
@@ -9,19 +9,19 @@
         <item name="cmPrimaryContainer">@color/m3_primary_container</item>
         <item name="cmOnPrimaryContainer">@color/m3_on_primary_container</item>
         <item name="cmHighlight">@color/glass_highlight</item>
-        <item name="cmHeroStart">#733724</item>
-        <item name="cmHeroEnd">#5A2B1C</item>
+        <item name="cmHeroStart">#0F766E</item>
+        <item name="cmHeroEnd">#0B4F4A</item>
         <item name="cmOnHero">#FFFFFF</item>
         <item name="cmOnHeroMuted">#E6FFFFFF</item>
         <item name="cmHeroButtonBg">#FFFFFF</item>
-        <item name="cmOnHeroButton">#733724</item>
-        <item name="cmSurface1">#F8F3EE</item>
-        <item name="cmSurface2">#FEFCFB</item>
-        <item name="cmSurface3">#EEE6DC</item>
-        <item name="cmStroke">#E3D5C7</item>
-        <item name="cmStrokeSoft">#EBE0D5</item>
-        <item name="cmNavTop">#FEFCFB</item>
-        <item name="cmNavBottom">#F8F2EC</item>
+        <item name="cmOnHeroButton">#0F766E</item>
+        <item name="cmSurface1">#F1F6F6</item>
+        <item name="cmSurface2">#FFFFFF</item>
+        <item name="cmSurface3">#E6ECEC</item>
+        <item name="cmStroke">#DCE7E6</item>
+        <item name="cmStrokeSoft">#E8F0EF</item>
+        <item name="cmNavTop">#FFFFFF</item>
+        <item name="cmNavBottom">#F1F6F6</item>
     </style>
     <style name="Pal.Ocean" parent="">
         <item name="cmAccent">#2C6EBA</item>
@@ -138,5 +138,5 @@
         <item name="cmNavTop">#FCFCFC</item>
         <item name="cmNavBottom">#F3F2EF</item>
     </style>
-    <style name="Pal.Device" parent="Pal.Terracotta" />
+    <style name="Pal.Device" parent="Pal.Teal" />
 </resources>

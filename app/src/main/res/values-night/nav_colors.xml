@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="nav_surface">#1F1F1F</color>
-    <color name="nav_border">#363636</color>
-    <color name="nav_inactive">#A6A6A6</color>
+    <color name="nav_surface">#122023</color>
+    <color name="nav_border">#254046</color>
+    <color name="nav_inactive">#9DB5B7</color>
     <color name="nav_shadow">#000000</color>
     <color name="nav_badge_text">#FFFFFF</color>
     <color name="nav_indicator_base">#FFFFFF</color>
-    <color name="nav_bar_top">#FF222834</color>
-    <color name="nav_bar_bottom">#FF161A21</color>
+    <color name="nav_bar_top">#FF1B2D31</color>
+    <color name="nav_bar_bottom">#FF0F1A1D</color>
     <color name="nav_bar_shadow">#40000000</color>
 </resources>
