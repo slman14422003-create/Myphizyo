@@ -1,6 +1,7 @@
 package com.ast2012a.clinicalmaster;
 
 import com.google.android.gms.tasks.Task;
+import com.google.mlkit.common.MlKitException;
 import com.google.mlkit.common.model.DownloadConditions;
 import com.google.mlkit.common.model.RemoteModelManager;
 import com.google.mlkit.nl.translate.TranslateLanguage;
@@ -13,6 +14,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -23,6 +25,7 @@ final class MlKitTranslate {
 
     private static Boolean available;
     private static final Map<String, Translator> TRANSLATORS = new HashMap<>();
+    private static final Map<String, String> ERRORS = new ConcurrentHashMap<>();
 
     private MlKitTranslate() {
     }
@@ -83,9 +86,32 @@ final class MlKitTranslate {
         return out;
     }
 
+    static String lastError(String lang) {
+        return ERRORS.get(lang);
+    }
+
+    private static String describe(Throwable e) {
+        StringBuilder sb = new StringBuilder();
+        if (e instanceof MlKitException) sb.append(((MlKitException) e).getErrorCode()).append(": ");
+        String m = e.getMessage();
+        if (m == null || m.isEmpty()) m = "unknown";
+        m = m.replace('\n', ' ');
+        if (m.length() > 120) m = m.substring(0, 120);
+        sb.append(m);
+        Throwable cause = e.getCause();
+        if (cause != null && cause != e && cause.getMessage() != null) {
+            String cm = cause.getMessage().replace('\n', ' ');
+            if (cm.length() > 80) cm = cm.substring(0, 80);
+            sb.append(" / ").append(cm);
+        }
+        return sb.toString();
+    }
+
     static void download(String lang, Done done) {
         String c = code(lang);
+        ERRORS.remove(lang);
         if (!available() || c == null) {
+            ERRORS.put(lang, "unavailable");
             done.onDone(false);
             return;
         }
@@ -93,8 +119,12 @@ final class MlKitTranslate {
             TranslateRemoteModel model = new TranslateRemoteModel.Builder(c).build();
             RemoteModelManager.getInstance().download(model, new DownloadConditions.Builder().build())
                     .addOnSuccessListener(v -> done.onDone(true))
-                    .addOnFailureListener(e -> done.onDone(false));
+                    .addOnFailureListener(e -> {
+                        ERRORS.put(lang, describe(e));
+                        done.onDone(false);
+                    });
         } catch (Throwable t) {
+            ERRORS.put(lang, describe(t));
             done.onDone(false);
         }
     }

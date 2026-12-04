@@ -236,8 +236,11 @@ final class OcrTranslateSettings {
                 act.setText(R.string.pdft_delete);
                 act.setOnClickListener(v -> confirmDelete(lang));
             } else {
-                st.setText(a.getString(TranslationModels.failed(lang) ? R.string.set_models_failed : R.string.set_models_off,
-                        size(TranslationModels.APPROX_BYTES)));
+                boolean failedNow = TranslationModels.failed(lang);
+                String detail = failedNow ? TranslationModels.error(lang) : null;
+                String line = a.getString(failedNow ? R.string.set_models_failed : R.string.set_models_off,
+                        size(TranslationModels.APPROX_BYTES));
+                st.setText(detail == null ? line : line + "\n" + detail);
                 act.setText(R.string.pdft_download);
                 act.setOnClickListener(v -> confirmDownload(lang));
             }

@@ -75,6 +75,10 @@ final class TranslationModels {
         return FAILED.contains(lang);
     }
 
+    static String error(String lang) {
+        return MlKitTranslate.lastError(lang);
+    }
+
     static int installedCount() {
         int n = 0;
         for (String l : LANGS) if (has(l)) n++;

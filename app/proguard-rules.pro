@@ -5,8 +5,13 @@
 -renamesourcefileattribute SourceFile
 
 # PDFBox-Android: يحمّل الخطوط والفلاتر والموارد بالاسم ديناميكيًا
--keep class com.tom_roush.pdfbox.** { *; }
--keep class com.tom_roush.harmony.** { *; }
+-keep class com.tom_roush.pdfbox.android.** { *; }
+-keepclassmembers class com.tom_roush.pdfbox.** { <init>(...); }
+-keepclassmembers class com.tom_roush.harmony.** { <init>(...); }
+-keep class com.tom_roush.pdfbox.pdmodel.encryption.** { *; }
+-keep class com.tom_roush.pdfbox.filter.** { *; }
+-keep class com.tom_roush.pdfbox.pdmodel.font.** { *; }
+-keep class com.tom_roush.pdfbox.cos.** { *; }
 -dontwarn com.tom_roush.pdfbox.**
 -dontwarn com.gemalto.jp2.**
 -dontwarn org.bouncycastle.**
@@ -57,3 +62,9 @@
 -obfuscationdictionary obfuscation-dictionary.txt
 -classobfuscationdictionary obfuscation-dictionary.txt
 -packageobfuscationdictionary obfuscation-dictionary.txt
+
+-dontwarn org.slf4j.**
+-dontwarn javax.annotation.**
+-dontwarn org.checkerframework.**
+-dontwarn com.google.errorprone.annotations.**
+-keep class com.tom_roush.pdfbox.pdmodel.graphics.image.** { *; }

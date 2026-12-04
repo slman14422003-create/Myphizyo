@@ -49,6 +49,15 @@ android {
         localeFilters += listOf("ar", "en", "fa", "tr")
     }
 
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a")
+            isUniversalApk = true
+        }
+    }
+
     buildTypes {
         debug {
             signingConfig = signingConfigs.findByName("release")
@@ -59,9 +68,6 @@ android {
             buildConfigField("boolean", "ENFORCE_INTEGRITY", "true")
             isMinifyEnabled = true
             isShrinkResources = true
-            ndk {
-                abiFilters += listOf("arm64-v8a", "armeabi-v7a")
-            }
             signingConfig = signingConfigs.findByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
@@ -73,8 +79,23 @@ android {
     }
 
     packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
         resources {
-            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += listOf(
+                "/META-INF/{AL2.0,LGPL2.1}",
+                "/META-INF/LICENSE*",
+                "/META-INF/NOTICE*",
+                "/META-INF/DEPENDENCIES",
+                "/META-INF/INDEX.LIST",
+                "/META-INF/*.version",
+                "/META-INF/*.kotlin_module",
+                "/META-INF/proguard/**",
+                "/META-INF/com.android.tools/**",
+                "/kotlin/**",
+                "/DebugProbesKt.bin"
+            )
         }
     }
 
