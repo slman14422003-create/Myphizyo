@@ -10,7 +10,10 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.ColorMatrix;
 import android.graphics.ColorMatrixColorFilter;
+import android.graphics.Canvas;
+import android.graphics.DashPathEffect;
 import android.graphics.Matrix;
+import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.pdf.PdfRenderer;
@@ -159,6 +162,22 @@ public class PdfViewerActivity extends AppCompatActivity {
     private String sourceUri;
     private PdfSelectionUi selectionUi;
     private PdfTranslator translator;
+    private OcrQueue ocrQueue;
+    private String ocrHash = "";
+    private boolean ocrFullStarted;
+    private boolean ocrErrorShown;
+    private View ocrChip;
+    private TextView ocrChipText;
+    private final SparseArray<List<RectF>> uncertainBoxes = new SparseArray<>();
+    private boolean regionMode;
+    private int regionPage = -1;
+    private float regionX0;
+    private float regionY0;
+    private float regionX1;
+    private float regionY1;
+    private final Paint uncertainPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint regionFill = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint regionStroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private OnBackPressedCallback selectionBack;
     private final Object selectionLock = new Object();
     private PdfTextSource.Source selectionSource;
@@ -261,7 +280,21 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     private final PdfPagesView.PageHooks pageHooks = new PdfPagesView.PageHooks() {
         @Override
-        public void paint(android.graphics.Canvas c, int page, RectF pageRect) {
+        public void paint(Canvas c, int page, RectF pr) {
+            List<RectF> u = uncertainBoxes.get(page);
+            if (u != null && !u.isEmpty() && OcrSettings.showUncertain(PdfViewerActivity.this)) {
+                for (RectF r : u) {
+                    RectF v = geometry.toView(r);
+                    float y = pr.top + v.bottom * pr.height();
+                    c.drawLine(pr.left + v.left * pr.width(), y, pr.left + v.right * pr.width(), y, uncertainPaint);
+                }
+            }
+            if (regionMode && page == regionPage) {
+                RectF v = geometry.toView(new RectF(Math.min(regionX0, regionX1), Math.min(regionY0, regionY1), Math.max(regionX0, regionX1), Math.max(regionY0, regionY1)));
+                RectF d = new RectF(pr.left + v.left * pr.width(), pr.top + v.top * pr.height(), pr.left + v.right * pr.width(), pr.top + v.bottom * pr.height());
+                c.drawRect(d, regionFill);
+                c.drawRect(d, regionStroke);
+            }
         }
 
         @Override
@@ -271,19 +304,33 @@ public class PdfViewerActivity extends AppCompatActivity {
 
         @Override
         public boolean toolActive() {
-            return false;
+            return regionMode;
         }
 
         @Override
         public void toolStart(int page, float x, float y) {
+            regionPage = page;
+            regionX0 = x;
+            regionY0 = y;
+            regionX1 = x;
+            regionY1 = y;
         }
 
         @Override
         public void toolMove(float x, float y) {
+            regionX1 = x;
+            regionY1 = y;
         }
 
         @Override
         public void toolEnd(boolean commit) {
+            boolean big = Math.abs(regionX1 - regionX0) > 0.02f && Math.abs(regionY1 - regionY0) > 0.01f;
+            int page = regionPage;
+            RectF r = new RectF(Math.max(0f, Math.min(regionX0, regionX1)), Math.max(0f, Math.min(regionY0, regionY1)), Math.min(1f, Math.max(regionX0, regionX1)), Math.min(1f, Math.max(regionY0, regionY1)));
+            regionMode = false;
+            regionPage = -1;
+            if (view != null) view.invalidate();
+            if (commit && big && page >= 0) runRegionOcr(page, r);
         }
     };
 
@@ -333,7 +380,8 @@ public class PdfViewerActivity extends AppCompatActivity {
         bindChooser();
 
         prefs.edit().remove("read_rate").apply();
-        translator = new PdfTranslator();
+        translator = new PdfTranslator(this);
+        initOcrUi();
         selectionUi = new PdfSelectionUi(this, findViewById(R.id.pdf_root), prefs, translator, selectionActions);
         selectionBack = new OnBackPressedCallback(false) {
             @Override
@@ -434,6 +482,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         structureCancel.set(true);
         pendingStructureAction = null;
         if (translator != null) translator.shutdown();
+        closeOcr();
         if (selectionUi != null) selectionUi.release();
         uiHandler.removeCallbacksAndMessages(null);
         if (view != null) view.destroy();
@@ -539,6 +588,11 @@ public class PdfViewerActivity extends AppCompatActivity {
     private static final int MENU_INFO = 19;
     private static final int MENU_RECENT = 20;
     private static final int MENU_PICK = 21;
+    private static final int MENU_OCR_ALL = 30;
+    private static final int MENU_OCR_PAGE = 31;
+    private static final int MENU_OCR_REGION = 32;
+    private static final int MENU_OCR_STOP = 33;
+    private static final int MENU_TR_PAGE = 34;
 
     private void showMoreMenu(View anchor) {
         boolean marked = pageCount > 0 && bookmarks.contains(currentPageIndex());
@@ -569,6 +623,15 @@ public class PdfViewerActivity extends AppCompatActivity {
         }
         more.add(new DropMenu.Item(MENU_CROP, R.drawable.ic_crop,
                 getString(R.string.pdfv_crop_state, stateName(cropOn))));
+        more.add(DropMenu.Item.divider());
+        more.add(new DropMenu.Item(MENU_TR_PAGE, R.drawable.ic_globe, getString(R.string.ocr_tr_translate_page)));
+        if (ocrQueue != null && ocrQueue.isBusy()) {
+            more.add(new DropMenu.Item(MENU_OCR_STOP, R.drawable.ic_close, getString(R.string.menu_ocr_stop)));
+        } else {
+            more.add(new DropMenu.Item(MENU_OCR_ALL, R.drawable.ic_search, getString(R.string.menu_ocr_all)));
+        }
+        more.add(new DropMenu.Item(MENU_OCR_PAGE, R.drawable.ic_refresh, getString(R.string.menu_ocr_page)));
+        more.add(new DropMenu.Item(MENU_OCR_REGION, R.drawable.ic_crop, getString(R.string.menu_ocr_region)));
         more.add(DropMenu.Item.divider());
         more.add(new DropMenu.Item(MENU_PRINT, R.drawable.ic_printer, getString(R.string.pdfv_print_range)));
         more.add(new DropMenu.Item(MENU_SHARE, R.drawable.ic_share, getString(R.string.pdfv_share_range)));
@@ -602,6 +665,11 @@ public class PdfViewerActivity extends AppCompatActivity {
             case MENU_INFO: showInfo(); break;
             case MENU_RECENT: showRecents(false); break;
             case MENU_PICK: launchPicker(); break;
+            case MENU_OCR_ALL: startFullOcr(); break;
+            case MENU_OCR_PAGE: showOcrRerun(); break;
+            case MENU_OCR_REGION: beginRegionOcr(); break;
+            case MENU_OCR_STOP: stopOcr(); break;
+            case MENU_TR_PAGE: translateCurrentPage(); break;
             default: break;
         }
     }
@@ -1048,6 +1116,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         applyChrome();
         startStructure(file);
         saveRecent(file, displayTitle(), sourceUri);
+        startOcr(file);
     }
 
     private void ensureView() {
@@ -1060,6 +1129,7 @@ public class PdfViewerActivity extends AppCompatActivity {
             @Override
             public void onPage(int index) {
                 updateIndicator();
+                onOcrFocus(index);
             }
 
             @Override
@@ -2174,7 +2244,45 @@ public class PdfViewerActivity extends AppCompatActivity {
         public void onBubbleVisibility(boolean visible) {
             if (selectionBack != null) selectionBack.setEnabled(visible || (view != null && view.hasSelection()));
         }
+
+        @Override
+        public void onTranslatePage() {
+            translateCurrentPage();
+        }
+
+        @Override
+        public void onSaveNote(String original, String translation, String targetName) {
+            NoteSaver.show(PdfViewerActivity.this, displayTitle(), view != null ? view.getCurrentPage() : -1, original, translation, targetName);
+        }
     };
+
+    private void translateCurrentPage() {
+        if (view == null || currentFile == null || pageCount == 0) return;
+        final int page = view.getCurrentPage();
+        final File file = currentFile;
+        final int gen = docGeneration;
+        dismissSelection();
+        textExecutor.execute(() -> {
+            List<PdfTextSource.Word> words = selectionTextProvider.words(page);
+            List<PdfTextSource.Word> prev = page > 0 ? selectionTextProvider.words(page - 1) : null;
+            List<PdfTextSource.Word> next = page + 1 < pageCount ? selectionTextProvider.words(page + 1) : null;
+            final List<String> paragraphs = TextCleaner.paragraphs(words, prev, next);
+            String h = "";
+            try {
+                h = PdfDocs.hash(file);
+            } catch (Throwable ignored) {
+            }
+            final String hash = h;
+            uiHandler.post(() -> {
+                if (destroyed || gen != docGeneration) return;
+                if (paragraphs.isEmpty()) {
+                    Toast.makeText(this, R.string.ocr_tr_no_text, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                PageTranslateSheet.show(this, translator, prefs, hash, displayTitle(), page, false, paragraphs);
+            });
+        });
+    }
 
     private void dismissSelection() {
         if (selectionUi != null) selectionUi.reset();
@@ -2203,6 +2311,191 @@ public class PdfViewerActivity extends AppCompatActivity {
         searchInput.setText(q);
         searchInput.setSelection(searchInput.getText().length());
         startSearch(q);
+    }
+
+    private void initOcrUi() {
+        float d = getResources().getDisplayMetrics().density;
+        uncertainPaint.setStyle(Paint.Style.STROKE);
+        uncertainPaint.setStrokeWidth(1.6f * d);
+        uncertainPaint.setColor(Ui.attr(this, R.attr.cmAccent));
+        uncertainPaint.setPathEffect(new DashPathEffect(new float[]{4f * d, 3f * d}, 0f));
+        regionFill.setStyle(Paint.Style.FILL);
+        regionFill.setColor((Ui.attr(this, R.attr.cmPrimary) & 0x00FFFFFF) | 0x26000000);
+        regionStroke.setStyle(Paint.Style.STROKE);
+        regionStroke.setStrokeWidth(2f * d);
+        regionStroke.setColor(Ui.attr(this, R.attr.cmPrimary));
+        ViewGroup root = findViewById(R.id.pdf_root);
+        ocrChip = getLayoutInflater().inflate(R.layout.view_pdf_ocr_status, root, false);
+        ocrChipText = ocrChip.findViewById(R.id.pdf_ocr_chip_text);
+        ocrChip.findViewById(R.id.pdf_ocr_chip_cancel).setOnClickListener(v -> stopOcr());
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        lp.bottomMargin = Math.round(112 * d);
+        ocrChip.setVisibility(View.GONE);
+        root.addView(ocrChip, lp);
+    }
+
+    private void closeOcr() {
+        if (ocrQueue != null) ocrQueue.close();
+        ocrQueue = null;
+        ocrHash = "";
+        ocrFullStarted = false;
+        uncertainBoxes.clear();
+        if (ocrChip != null) ocrChip.setVisibility(View.GONE);
+    }
+
+    private void startOcr(final File file) {
+        closeOcr();
+        final int gen = docGeneration;
+        ocrErrorShown = false;
+        textExecutor.execute(() -> {
+            final String hash;
+            try {
+                hash = PdfDocs.hash(file);
+            } catch (Throwable t) {
+                return;
+            }
+            uiHandler.postDelayed(() -> {
+                if (destroyed || gen != docGeneration) return;
+                ocrHash = hash;
+                ocrQueue = new OcrQueue(getApplicationContext(), file, hash, ocrListener);
+                int page = view != null ? view.getCurrentPage() : 0;
+                ensureUncertain(page);
+                if (OcrSettings.autoRun(this)) ocrQueue.start(page, false);
+            }, 1200L);
+        });
+    }
+
+    private void onOcrFocus(int page) {
+        if (ocrQueue == null) return;
+        ocrQueue.setFocus(page);
+        ensureUncertain(page);
+    }
+
+    private void ensureUncertain(final int page) {
+        if (ocrHash.isEmpty() || page < 0) return;
+        for (int p = Math.max(0, page - 1); p <= page + 1 && p < pageCount; p++) {
+            if (uncertainBoxes.indexOfKey(p) >= 0) continue;
+            uncertainBoxes.put(p, new ArrayList<>());
+            refreshUncertain(p);
+        }
+    }
+
+    private void refreshUncertain(final int page) {
+        final String hash = ocrHash;
+        final int gen = docGeneration;
+        if (hash.isEmpty()) return;
+        textExecutor.execute(() -> {
+            final List<RectF> out = new ArrayList<>();
+            for (PdfTextSource.Word w : OcrEngine.words(getApplicationContext(), hash, page)) {
+                if (w.conf >= 0 && w.conf < OcrText.UNCERTAIN_BELOW) out.add(new RectF(w.box));
+            }
+            uiHandler.post(() -> {
+                if (destroyed || gen != docGeneration) return;
+                uncertainBoxes.put(page, out);
+                if (view != null) view.invalidate();
+            });
+        });
+    }
+
+    private final OcrQueue.Listener ocrListener = new OcrQueue.Listener() {
+        @Override
+        public void onPage(int page) {
+            if (view != null) view.invalidateWords(page);
+            refreshUncertain(page);
+            if (!ocrFullStarted && ocrQueue != null && OcrSettings.autoRun(PdfViewerActivity.this)) {
+                ocrFullStarted = true;
+                ocrQueue.start(view != null ? view.getCurrentPage() : page, true);
+            }
+        }
+
+        @Override
+        public void onWork(int page) {
+            if (ocrChip == null || ocrChipText == null) return;
+            if (ocrQueue != null && ocrQueue.isFull()) return;
+            ocrChipText.setText(BidiText.fix(getString(R.string.ocr_chip_reading, page + 1)));
+            ocrChip.setVisibility(View.VISIBLE);
+        }
+
+        @Override
+        public void onProgress(int done, int total, boolean full) {
+            if (ocrChip == null || ocrChipText == null) return;
+            if (full && total > 0 && done < total) {
+                ocrChipText.setText(BidiText.fix(getString(R.string.ocr_chip_progress, done, total)));
+                ocrChip.setVisibility(View.VISIBLE);
+            }
+        }
+
+        @Override
+        public void onIdle() {
+            if (ocrChip != null) ocrChip.setVisibility(View.GONE);
+        }
+
+        @Override
+        public void onNeedsModels() {
+            if (ocrChip != null) ocrChip.setVisibility(View.GONE);
+            Toast.makeText(PdfViewerActivity.this, R.string.ocr_need_models, Toast.LENGTH_LONG).show();
+        }
+
+        @Override
+        public void onError(int page) {
+            if (ocrChip != null) ocrChip.setVisibility(View.GONE);
+            if (!ocrErrorShown) {
+                ocrErrorShown = true;
+                Toast.makeText(PdfViewerActivity.this, R.string.ocr_failed, Toast.LENGTH_SHORT).show();
+            }
+        }
+    };
+
+    private void startFullOcr() {
+        if (ocrQueue == null || view == null) return;
+        ocrFullStarted = true;
+        ocrQueue.start(view.getCurrentPage(), true);
+    }
+
+    private void stopOcr() {
+        if (ocrQueue != null) ocrQueue.cancelAll();
+        if (ocrChip != null) ocrChip.setVisibility(View.GONE);
+    }
+
+    private void showOcrRerun() {
+        if (ocrQueue == null || view == null || ocrHash.isEmpty()) return;
+        final int page = view.getCurrentPage();
+        OcrDialogs.showRerun(this, ocrHash, page, o -> {
+            ocrFullStarted = true;
+            ocrQueue.rerun(page, o);
+        });
+    }
+
+    private void beginRegionOcr() {
+        if (ocrQueue == null || view == null) return;
+        dismissSelection();
+        regionMode = true;
+        regionPage = -1;
+        Toast.makeText(this, R.string.ocr_region_hint, Toast.LENGTH_SHORT).show();
+    }
+
+    private void runRegionOcr(int page, RectF region) {
+        if (ocrQueue == null || ocrHash.isEmpty()) return;
+        ocrFullStarted = true;
+        OcrEngine.Options o = OcrEngine.Options.forDoc(this, ocrHash);
+        ocrQueue.region(page, region, o, result -> {
+            if (destroyed) return;
+            if (ocrChip != null) ocrChip.setVisibility(View.GONE);
+            String text = result == null ? "" : result.text;
+            OcrDialogs.showRegion(this, text, new OcrDialogs.RegionActions() {
+                @Override
+                public void onSearch(String q) {
+                    searchFromSelection(q);
+                }
+
+                @Override
+                public void onTranslate(String q) {
+                    PageTranslateSheet.show(PdfViewerActivity.this, translator, prefs, ocrHash, displayTitle(), page, true,
+                            TextCleaner.fromText(q));
+                }
+            });
+        });
     }
 
     private void closeSelectionSourceAsync() {

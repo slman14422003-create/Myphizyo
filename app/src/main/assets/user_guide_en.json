@@ -234,17 +234,42 @@
         "caption": "PDF reader",
         "steps": [
           "Zoom: with the + button, two fingers or a double tap.",
-          "More: go to page, page mode, save a copy.",
+          "More: go to page, page mode, save a copy, read text (OCR) or translate the page.",
           "The page: tap to hide the bars and drag with one finger; long-press a word to select text, then copy, translate or search it.",
           "Scroll bar: jump quickly between pages.",
-          "Search in file: results are highlighted (not available for scanned files)."
+          "Search in file: results are highlighted, and scanned files are included once their text has been read with OCR."
+        ]
+      },
+      {
+        "id": "pdf_ocr",
+        "caption": "Reading scanned files (OCR)",
+        "steps": [
+          "More: read the whole file, re-run this page, or read a region.",
+          "Progress chip: shows the page being read; tap it to stop.",
+          "Scanned page: once read, long-press a word to select text like any PDF, and search works.",
+          "Region: drag a frame around a table or paragraph to read only that part.",
+          "Language: choose Auto or a specific language, then re-run if the result is inaccurate."
+        ]
+      },
+      {
+        "id": "pdf_translate",
+        "caption": "Translating a page or selection",
+        "steps": [
+          "More → Translate this page: the whole page is translated.",
+          "Select text: long-press a word, drag the handles, then tap Translate, or open the dictionary for a single word.",
+          "Original and translation: shown stacked or side by side, as you choose.",
+          "Listen: the device reads the original or the translation in its language.",
+          "Save as note: adds the translation with its original to a patient file or a case.",
+          "Source line: shows whether it was translated offline (nothing is sent) or online (only the selected or page text is sent)."
         ]
       }
     ],
     "bullets": [
       "Zoom with two fingers or double-tap; one tap hides the bars. Jump with the scrollbar or \"Go to page\".",
-      "Search inside the file (not for scanned files), bookmarks, and it remembers your last page.",
-      "Long-press a word to select text, then copy, translate (needs internet; only the selected text is sent) or search.",
+      "Search inside the file, bookmarks, and it remembers your last page. Scanned files become searchable once their text has been read.",
+      "Scanned files: the app reads their text on your device (OCR). Choose the language, re-run a page, or read just a region from the More menu.",
+      "Long-press a word to select text, then copy, translate, open the dictionary, listen or search. You can also translate a region or a whole page and save the result as a note in a patient file or case.",
+      "Offline translation (ML Kit) sends nothing. Text leaves the device only when the online provider is used, and it sends only the selected or page text.",
       "Page mode: normal, night or warm. You can also save a copy, print or open in another app."
     ]
   },
@@ -307,6 +332,18 @@
           "Quiet hours: no alerts arrive during them.",
           "Reminder days: choose the days you want alerts on."
         ]
+      },
+      {
+        "id": "settings_ocr",
+        "caption": "Settings: recognition and translation",
+        "steps": [
+          "OCR engine, default language and image enhancement before reading.",
+          "Highlight uncertain words, and read scanned files automatically when opened.",
+          "Offline translation models: download each language once; after that nothing is sent when translating.",
+          "Translation provider: Prefer offline goes online only if the models are missing, and sends only the selected or page text.",
+          "Term in parentheses: the original medical term is written next to its translation.",
+          "Clear the translation cache and the recognized text to free space."
+        ]
       }
     ],
     "bullets": [
@@ -323,7 +360,7 @@
         "id": "security",
         "caption": "Security and privacy",
         "steps": [
-          "Your data: stays on your device; nothing is sent to any server except text you choose to translate.",
+          "Your data: stays on your device. Offline translation sends nothing; only the selected or page text goes out, and only through the online provider.",
           "App lock: unlock is required on launch and after a short absence.",
           "Block screenshots: hides the content in the recent apps list.",
           "Backup file: share it with no one, it contains your patients' data."
@@ -331,7 +368,7 @@
       }
     ],
     "bullets": [
-      "Your data stays on your device. The internet is used only to translate text you select in the PDF reader and for the optional OCR engine download, and none of your data is sent.",
+      "Your data stays on your device. Offline (ML Kit) text recognition and translation send nothing. The internet is used to download the optional models and when you use the online translation provider, which sends only the text you selected or the page text, and nothing else.",
       "From Settings: app lock with your fingerprint or device PIN, and block screenshots.",
       "A backup file contains your patients' data, so don't share it with anyone."
     ]
@@ -342,6 +379,7 @@
     "bullets": [
       "Deleting a patient, case, program, session or payment cannot be undone.",
       "Uninstalling the app or clearing its data erases everything, so take a backup first.",
+      "Clearing custom cases in Settings also removes the recognized text and translation cache stored on the device.",
       "The content is a supporting reference only; treatment decisions are the responsibility of the qualified therapist."
     ],
     "warning": true

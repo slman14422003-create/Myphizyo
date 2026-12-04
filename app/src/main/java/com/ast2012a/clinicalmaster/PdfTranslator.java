@@ -1,60 +1,74 @@
 package com.ast2012a.clinicalmaster;
 
+import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
-import android.util.LruCache;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.net.ConnectException;
-import java.net.HttpURLConnection;
-import java.net.NoRouteToHostException;
-import java.net.SocketTimeoutException;
-import java.net.URL;
-import java.net.URLEncoder;
-import java.net.UnknownHostException;
-import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 
 final class PdfTranslator {
-    static final int MAX_CHARS = 4000;
+    static final int MAX_TOTAL_CHARS = 60000;
     static final int ERR_NONE = 0;
     static final int ERR_OFFLINE = 1;
     static final int ERR_TIMEOUT = 2;
     static final int ERR_RATE = 3;
     static final int ERR_GENERIC = 4;
 
-    private static final String ENDPOINT = "https://translate.googleapis.com/translate_a/single";
-    private static final String USER_AGENT = "Mozilla/5.0 (Linux; Android 10; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36";
-    private static final int GET_LIMIT = 1500;
-    private static final int CONNECT_TIMEOUT_MS = 8000;
-    private static final int READ_TIMEOUT_MS = 12000;
-    private static final int MAX_BODY_CHARS = 1_000_000;
+    private static final int CHUNK = 1000;
+    private static final long JOB_DEADLINE_MS = 10L * 60L * 1000L;
 
     static final class Result {
         final String text;
         final String source;
         final int error;
         final boolean truncated;
+        final boolean skipped;
+        final String provider;
+        final List<String> originals;
+        final List<String> parts;
 
-        Result(String text, String source, int error, boolean truncated) {
+        Result(String text, String source, int error, boolean truncated, boolean skipped, String provider,
+               List<String> originals, List<String> parts) {
             this.text = text;
             this.source = source;
             this.error = error;
             this.truncated = truncated;
+            this.skipped = skipped;
+            this.provider = provider;
+            this.originals = originals;
+            this.parts = parts;
         }
 
         static Result failure(int error) {
-            return new Result(null, null, error, false);
+            return new Result(null, null, error, false, false, null, null, null);
+        }
+    }
+
+    static final class DictResult {
+        final String main;
+        final String source;
+        final List<TranslationProvider.Alt> alternatives;
+        final List<String> definitions;
+        final boolean onlineData;
+        final boolean skipped;
+        final int error;
+
+        DictResult(String main, String source, List<TranslationProvider.Alt> alternatives, List<String> definitions,
+                   boolean onlineData, boolean skipped, int error) {
+            this.main = main;
+            this.source = source;
+            this.alternatives = alternatives;
+            this.definitions = definitions;
+            this.onlineData = onlineData;
+            this.skipped = skipped;
+            this.error = error;
         }
     }
 
@@ -62,69 +76,127 @@ final class PdfTranslator {
         void onResult(Result result);
     }
 
+    interface Progress {
+        void onProgress(int done, int total);
+    }
+
+    interface DictCallback {
+        void onResult(DictResult result);
+    }
+
+    private static final class Unit {
+        String text;
+        String lang;
+        boolean keep;
+
+        Unit(String text, String lang, boolean keep) {
+            this.text = text;
+            this.lang = lang;
+            this.keep = keep;
+        }
+    }
+
+    private static final class Cancelled extends Exception {
+    }
+
+    private final Context ctx;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService pool = Executors.newCachedThreadPool(r -> {
         Thread t = new Thread(r, "pdf-translate");
         t.setDaemon(true);
         return t;
     });
-    private final LruCache<String, Result> cache = new LruCache<>(64);
     private final AtomicInteger latest = new AtomicInteger();
-    private volatile HttpURLConnection active;
+    private final OfflineProvider offline = new OfflineProvider();
+    private final GtxProvider online = new GtxProvider();
     private volatile boolean shut = false;
 
+    PdfTranslator(Context context) {
+        this.ctx = context.getApplicationContext();
+    }
+
     void translate(String raw, String target, Callback cb) {
+        List<String> paragraphs = new ArrayList<>();
+        if (raw != null) {
+            if (raw.indexOf('\n') >= 0) {
+                paragraphs.addAll(TextCleaner.fromText(raw));
+            } else {
+                String t = raw.replaceAll("\\s+", " ").trim();
+                if (!t.isEmpty()) paragraphs.add(t);
+            }
+        }
+        translateParagraphs(paragraphs, "", -1, target, null, cb);
+    }
+
+    void translateParagraphs(final List<String> paragraphs, final String docHash, final int page, final String target,
+                             final Progress progress, final Callback cb) {
         final int id = latest.incrementAndGet();
-        abortActive();
+        abortProviders();
         if (shut) return;
-        final boolean[] cut = new boolean[1];
-        final String text = prepare(raw, cut);
         final String tl = target == null || target.isEmpty() ? "en" : target;
-        if (text.isEmpty()) {
+        if (paragraphs == null || paragraphs.isEmpty()) {
             deliver(id, Result.failure(ERR_GENERIC), cb);
             return;
         }
-        final String key = text + "\u0000" + tl;
-        Result hit = cache.get(key);
-        if (hit != null) {
-            deliver(id, new Result(hit.text, hit.source, ERR_NONE, cut[0]), cb);
-            return;
-        }
+        final List<String> input = new ArrayList<>(paragraphs);
         try {
             pool.execute(() -> {
-                Result r = fetch(text, tl, id);
-                if (r.error == ERR_NONE) cache.put(key, r);
-                deliver(id, r.error == ERR_NONE ? new Result(r.text, r.source, ERR_NONE, cut[0]) : r, cb);
+                Result r;
+                try {
+                    r = process(input, docHash == null ? "" : docHash, page, tl, id, progress);
+                } catch (Cancelled c) {
+                    return;
+                } catch (Throwable t) {
+                    r = Result.failure(ERR_GENERIC);
+                }
+                deliver(id, r, cb);
             });
         } catch (RejectedExecutionException e) {
             deliver(id, Result.failure(ERR_GENERIC), cb);
         }
     }
 
+    void dictionary(final String word, final String target, final boolean forceOnline, final DictCallback cb) {
+        final int id = latest.incrementAndGet();
+        abortProviders();
+        if (shut) return;
+        final String tl = target == null || target.isEmpty() ? "en" : target;
+        try {
+            pool.execute(() -> {
+                DictResult r;
+                try {
+                    r = lookup(word == null ? "" : word.trim(), tl, forceOnline, id);
+                } catch (Cancelled c) {
+                    return;
+                } catch (Throwable t) {
+                    r = new DictResult(null, null, null, null, false, false, ERR_GENERIC);
+                }
+                final DictResult fr = r;
+                main.post(() -> {
+                    if (shut || latest.get() != id) return;
+                    cb.onResult(fr);
+                });
+            });
+        } catch (RejectedExecutionException e) {
+            main.post(() -> cb.onResult(new DictResult(null, null, null, null, false, false, ERR_GENERIC)));
+        }
+    }
+
     void cancel() {
         latest.incrementAndGet();
-        abortActive();
+        abortProviders();
     }
 
     void shutdown() {
         shut = true;
         latest.incrementAndGet();
-        HttpURLConnection c = active;
-        active = null;
+        abortProviders();
         pool.shutdownNow();
-        if (c != null) {
-            new Thread(c::disconnect, "pdf-translate-abort").start();
-        }
     }
 
-    private void abortActive() {
-        final HttpURLConnection c = active;
-        active = null;
-        if (c == null) return;
-        try {
-            pool.execute(c::disconnect);
-        } catch (RejectedExecutionException ignored) {
-        }
+    private void abortProviders() {
+        offline.abort();
+        online.abort();
     }
 
     private void deliver(final int id, final Result r, final Callback cb) {
@@ -134,98 +206,280 @@ final class PdfTranslator {
         });
     }
 
-    private static String prepare(String raw, boolean[] cut) {
-        if (raw == null) return "";
-        String t = raw.replaceAll("\\s+", " ").trim();
-        if (t.length() <= MAX_CHARS) return t;
-        cut[0] = true;
-        int end = t.lastIndexOf(' ', MAX_CHARS);
-        if (end < MAX_CHARS * 3 / 4) end = MAX_CHARS;
-        return t.substring(0, end).trim();
+    private boolean cancelled(int id) {
+        return shut || latest.get() != id || Thread.currentThread().isInterrupted();
     }
 
-    private Result fetch(String text, String target, int id) {
-        HttpURLConnection conn = null;
-        try {
-            String enc = URLEncoder.encode(text, "UTF-8");
-            boolean post = enc.length() > GET_LIMIT;
-            String base = ENDPOINT + "?client=gtx&sl=auto&tl=" + URLEncoder.encode(target, "UTF-8")
-                    + "&dt=t&ie=UTF-8&oe=UTF-8";
-            URL url = new URL(post ? base : base + "&q=" + enc);
-            conn = (HttpURLConnection) url.openConnection();
-            active = conn;
-            conn.setConnectTimeout(CONNECT_TIMEOUT_MS);
-            conn.setReadTimeout(READ_TIMEOUT_MS);
-            conn.setUseCaches(false);
-            conn.setRequestProperty("User-Agent", USER_AGENT);
-            conn.setRequestProperty("Accept", "application/json, text/plain, */*");
-            if (post) {
-                byte[] body = ("q=" + enc).getBytes(StandardCharsets.UTF_8);
-                conn.setRequestMethod("POST");
-                conn.setDoOutput(true);
-                conn.setFixedLengthStreamingMode(body.length);
-                conn.setRequestProperty("Content-Type", "application/x-www-form-urlencoded;charset=UTF-8");
-                try (OutputStream out = conn.getOutputStream()) {
-                    out.write(body);
-                }
-            } else {
-                conn.setRequestMethod("GET");
+    private List<TranslationProvider> chain() {
+        List<TranslationProvider> list = new ArrayList<>(2);
+        if (OcrSettings.providerOrder(ctx) == OcrSettings.PROVIDER_ONLINE_FIRST) {
+            list.add(online);
+            list.add(offline);
+        } else {
+            list.add(offline);
+            list.add(online);
+        }
+        return list;
+    }
+
+    private static String base(String lang) {
+        if (lang == null) return "";
+        int i = lang.indexOf('-');
+        return (i > 0 ? lang.substring(0, i) : lang).toLowerCase(Locale.ROOT);
+    }
+
+    private static String detect(String sentence) {
+        String g = OcrText.guessLang(sentence);
+        if (g.equals("other")) {
+            String id = MlKitLangId.identify(sentence);
+            if (!id.equals("und")) return base(id);
+        }
+        return g;
+    }
+
+    private List<Unit> units(String paragraph, String tbase) {
+        List<Unit> out = new ArrayList<>();
+        for (String s : TextCleaner.sentences(paragraph)) {
+            String lang = detect(s);
+            Unit last = out.isEmpty() ? null : out.get(out.size() - 1);
+            if (lang.equals("und") && last != null) {
+                last.text = last.text + " " + s;
+                continue;
             }
-            int code = conn.getResponseCode();
-            if (code == 429) return Result.failure(ERR_RATE);
-            if (code != HttpURLConnection.HTTP_OK) return Result.failure(ERR_GENERIC);
-            String json = readAll(conn.getInputStream());
-            return parse(json);
-        } catch (UnknownHostException | ConnectException | NoRouteToHostException e) {
-            return Result.failure(ERR_OFFLINE);
-        } catch (SocketTimeoutException e) {
-            return Result.failure(ERR_TIMEOUT);
-        } catch (IOException | JSONException | RuntimeException e) {
-            return Result.failure(ERR_GENERIC);
-        } finally {
-            if (conn != null) {
-                if (active == conn) active = null;
-                try {
-                    conn.disconnect();
-                } catch (RuntimeException ignored) {
+            if (last != null && last.lang.equals("und") && !lang.equals("und")) {
+                last.lang = lang;
+                last.keep = lang.equals(tbase);
+                last.text = last.text + " " + s;
+                continue;
+            }
+            if (last != null && last.lang.equals(lang) && last.text.length() + s.length() + 1 <= CHUNK) {
+                last.text = last.text + " " + s;
+                continue;
+            }
+            out.add(new Unit(s, lang, lang.equals(tbase)));
+        }
+        List<Unit> split = new ArrayList<>();
+        for (Unit u : out) {
+            if (u.text.length() <= CHUNK) {
+                split.add(u);
+                continue;
+            }
+            for (String piece : splitLong(u.text)) split.add(new Unit(piece, u.lang, u.keep));
+        }
+        return split;
+    }
+
+    private static List<String> splitLong(String text) {
+        List<String> out = new ArrayList<>();
+        String rest = text;
+        while (rest.length() > CHUNK) {
+            int cut = -1;
+            String[] seps = {". ", "\u061f ", "; ", ", ", "\u060c ", " "};
+            for (String sep : seps) {
+                int i = rest.lastIndexOf(sep, CHUNK);
+                if (i > CHUNK / 3) {
+                    cut = i + sep.length();
+                    break;
+                }
+            }
+            if (cut < 0) cut = CHUNK;
+            out.add(rest.substring(0, cut).trim());
+            rest = rest.substring(cut).trim();
+        }
+        if (!rest.isEmpty()) out.add(rest);
+        return out;
+    }
+
+    private Result process(List<String> paragraphs, String docHash, int page, String target, int id, Progress progress) throws Cancelled {
+        boolean truncated = false;
+        List<String> input = new ArrayList<>();
+        int total = 0;
+        for (String p : paragraphs) {
+            String t = p.replaceAll("[ \\t]+", " ").trim();
+            if (t.isEmpty()) continue;
+            if (total + t.length() > MAX_TOTAL_CHARS) {
+                truncated = true;
+                int room = MAX_TOTAL_CHARS - total;
+                if (room > 200) {
+                    int end = t.lastIndexOf(' ', room);
+                    if (end < room * 3 / 4) end = room;
+                    input.add(t.substring(0, end).trim());
+                }
+                break;
+            }
+            input.add(t);
+            total += t.length() + 1;
+        }
+        if (input.isEmpty()) return Result.failure(ERR_GENERIC);
+        String tbase = base(target);
+        boolean parentheses = OcrSettings.termParentheses(ctx);
+        List<List<Unit>> all = new ArrayList<>();
+        int work = 0;
+        boolean anyTranslate = false;
+        for (String p : input) {
+            List<Unit> u = units(p, tbase);
+            all.add(u);
+            for (Unit x : u) {
+                if (!x.keep) {
+                    work++;
+                    anyTranslate = true;
                 }
             }
         }
-    }
-
-    private static String readAll(InputStream in) throws IOException {
-        try (BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+        List<String> parts = new ArrayList<>();
+        if (!anyTranslate) {
+            parts.addAll(input);
+            return new Result(join(parts), tbase, ERR_NONE, truncated, true, null, input, parts);
+        }
+        long deadline = System.currentTimeMillis() + JOB_DEADLINE_MS;
+        String detected = null;
+        String providerUsed = null;
+        int done = 0;
+        int bestError = ERR_NONE;
+        boolean failed = false;
+        for (List<Unit> units : all) {
             StringBuilder sb = new StringBuilder();
-            char[] buf = new char[4096];
-            int n;
-            while ((n = r.read(buf)) != -1) {
-                sb.append(buf, 0, n);
-                if (sb.length() > MAX_BODY_CHARS) break;
+            for (Unit u : units) {
+                if (cancelled(id)) throw new Cancelled();
+                String out;
+                if (u.keep) {
+                    out = u.text;
+                } else {
+                    if (System.currentTimeMillis() > deadline) return Result.failure(ERR_TIMEOUT);
+                    TranslationProvider.Out o;
+                    int[] err = new int[1];
+                    String[] prov = new String[1];
+                    o = chunk(u.text, u.lang, target, docHash, page, parentheses, id, err, prov);
+                    if (o == null) {
+                        bestError = err[0];
+                        failed = true;
+                        break;
+                    }
+                    out = o.text;
+                    if (detected == null && o.source != null) detected = o.source;
+                    if (providerUsed == null || prov[0] != null) providerUsed = prov[0];
+                    done++;
+                    final int d = done;
+                    final int w = work;
+                    if (progress != null) {
+                        main.post(() -> {
+                            if (shut || latest.get() != id) return;
+                            progress.onProgress(d, w);
+                        });
+                    }
+                }
+                if (sb.length() > 0) sb.append(' ');
+                sb.append(out);
             }
-            return sb.toString();
+            if (failed) break;
+            parts.add(sb.toString());
         }
+        if (failed) return Result.failure(bestError == ERR_NONE ? ERR_GENERIC : bestError);
+        String src = detected;
+        if (src == null) {
+            String g = OcrText.guessLang(join(input));
+            src = g.length() == 2 ? g : null;
+        }
+        return new Result(join(parts), src, ERR_NONE, truncated, false, providerUsed, input, parts);
     }
 
-    private static Result parse(String json) throws JSONException {
-        JSONArray root = new JSONArray(json);
-        JSONArray segs = root.optJSONArray(0);
-        if (segs == null) return Result.failure(ERR_GENERIC);
+    private static String join(List<String> parts) {
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < segs.length(); i++) {
-            JSONArray seg = segs.optJSONArray(i);
-            if (seg == null || seg.isNull(0)) continue;
-            sb.append(seg.optString(0, ""));
+        for (String p : parts) {
+            if (sb.length() > 0) sb.append("\n\n");
+            sb.append(p);
         }
-        String out = sb.toString().trim();
-        if (out.isEmpty()) return Result.failure(ERR_GENERIC);
-        String src = null;
-        if (root.length() > 2 && !root.isNull(2)) src = root.optString(2, null);
-        if (src == null || src.isEmpty()) {
-            JSONArray alt = root.optJSONArray(8);
-            JSONArray inner = alt == null ? null : alt.optJSONArray(0);
-            if (inner != null && inner.length() > 0 && !inner.isNull(0)) src = inner.optString(0, null);
+        return sb.toString();
+    }
+
+    private TranslationProvider.Out chunk(String text, String lang, String target, String docHash, int page,
+                                          boolean parentheses, int id, int[] err, String[] prov) throws Cancelled {
+        final TranslationProvider.Control control = () -> cancelled(id);
+        List<TranslationProvider> chain = chain();
+        for (TranslationProvider p : chain) {
+            String key = TranslationCache.key(docHash, page, text, target, p.id(), parentheses);
+            String[] hit = TranslationCache.get(ctx, key);
+            if (hit != null) {
+                prov[0] = p.id();
+                return new TranslationProvider.Out(hit[0], hit[1].isEmpty() ? lang : hit[1]);
+            }
         }
-        if (src != null && src.isEmpty()) src = null;
-        return new Result(out, src, ERR_NONE, false);
+        int online_err = ERR_NONE;
+        int other_err = ERR_NONE;
+        for (TranslationProvider p : chain) {
+            if (cancelled(id)) throw new Cancelled();
+            String src = lang;
+            if (!p.usable(ctx, src, target)) continue;
+            try {
+                TermProtector.Guard g = TermProtector.protect(ctx, text, lang, target, parentheses);
+                TranslationProvider.Out o = p.translate(g.text, lang, target, control);
+                String restored = g.empty() ? o.text : g.restore(o.text);
+                if (restored == null) {
+                    o = p.translate(text, lang, target, control);
+                    restored = o.text;
+                }
+                String source = o.source == null ? lang : o.source;
+                String key = TranslationCache.key(docHash, page, text, target, p.id(), parentheses);
+                TranslationCache.put(ctx, key, restored, source);
+                prov[0] = p.id();
+                return new TranslationProvider.Out(restored, source);
+            } catch (TranslationProvider.Failure f) {
+                if (cancelled(id)) throw new Cancelled();
+                if (p.online()) online_err = f.code;
+                else other_err = f.code;
+            }
+        }
+        err[0] = online_err != ERR_NONE ? online_err : (other_err != ERR_NONE ? other_err : ERR_GENERIC);
+        return null;
+    }
+
+    private DictResult lookup(String word, String target, boolean forceOnline, int id) throws Cancelled {
+        if (word.isEmpty()) return new DictResult(null, null, null, null, false, false, ERR_GENERIC);
+        String tbase = base(target);
+        String lang = detect(word);
+        if (lang.equals("other") || lang.equals("und")) {
+            String idl = MlKitLangId.identify(word);
+            if (!idl.equals("und")) lang = base(idl);
+        }
+        if (lang.equals(tbase)) return new DictResult(word, lang, null, null, false, true, ERR_NONE);
+        boolean onlineFirst = forceOnline || OcrSettings.providerOrder(ctx) == OcrSettings.PROVIDER_ONLINE_FIRST;
+        int err = ERR_NONE;
+        if (onlineFirst) {
+            try {
+                TranslationProvider.Dict d = online.dictionary(word, lang, target);
+                return new DictResult(d.main, d.source == null ? lang : d.source, d.alternatives, d.definitions, true, false, ERR_NONE);
+            } catch (TranslationProvider.Failure f) {
+                err = f.code;
+                if (cancelled(id)) throw new Cancelled();
+            }
+        }
+        DictResult off = offlineLookup(word, lang, target, id);
+        if (off != null) return off;
+        if (!onlineFirst) {
+            try {
+                TranslationProvider.Dict d = online.dictionary(word, lang, target);
+                return new DictResult(d.main, d.source == null ? lang : d.source, d.alternatives, d.definitions, true, false, ERR_NONE);
+            } catch (TranslationProvider.Failure f) {
+                err = f.code;
+                if (cancelled(id)) throw new Cancelled();
+            }
+        }
+        return new DictResult(null, lang, null, null, false, false, err == ERR_NONE ? ERR_GENERIC : err);
+    }
+
+    private DictResult offlineLookup(String word, String lang, String target, int id) throws Cancelled {
+        String g = TermProtector.lookup(ctx, word, lang, target);
+        if (g != null && !g.isEmpty()) {
+            return new DictResult(g, lang, Collections.emptyList(), Collections.emptyList(), false, false, ERR_NONE);
+        }
+        if (offline.usable(ctx, lang, target)) {
+            try {
+                TranslationProvider.Out o = offline.translate(word, lang, target, () -> cancelled(id));
+                return new DictResult(o.text, lang, Collections.emptyList(), Collections.emptyList(), false, false, ERR_NONE);
+            } catch (TranslationProvider.Failure f) {
+                if (cancelled(id)) throw new Cancelled();
+            }
+        }
+        return null;
     }
 }

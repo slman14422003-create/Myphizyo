@@ -25,11 +25,17 @@ final class PdfTextSource {
         final String text;
         final RectF box;
         final int line;
+        final int conf;
 
         Word(String text, RectF box, int line) {
+            this(text, box, line, -1);
+        }
+
+        Word(String text, RectF box, int line, int conf) {
             this.text = text;
             this.box = box;
             this.line = line;
+            this.conf = conf;
         }
     }
 
@@ -62,6 +68,10 @@ final class PdfTextSource {
 
         int pageCount() {
             return doc.getNumberOfPages();
+        }
+
+        PDDocument document() {
+            return doc;
         }
 
         boolean hasNativeText(int pageIndex) {

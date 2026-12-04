@@ -962,6 +962,49 @@ public class GuideSceneView extends View {
                 s.reveal(srch, 4, 4);
                 return s.tg(zoom, more, page, seek, srch);
             }
+            case "pdf_ocr": {
+                s = new Scene(160);
+                s.add(ICONBTN, 4, 4, 10, 10, R.drawable.ic_arrow_back);
+                s.add(LINES, 18, 6, 36, 6, 0, false, 1);
+                int more = s.add(ICONBTN, 86, 4, 10, 10, R.drawable.ic_more_vert);
+                s.add(CARD, 8, 20, 84, 100);
+                int page = s.add(LINES, 14, 28, 72, 84, 0, false, 9);
+                int region = s.add(GHOST, 12, 52, 76, 24);
+                int chip = s.add(CHIP, 4, 126, 56, 10, 0, true, 0);
+                s.add(PILL, 4, 142, 44, 12, R.drawable.ic_globe, false, 0);
+                s.add(PILL, 52, 142, 44, 12, R.drawable.ic_refresh, true, 0);
+                int langs = s.add(GHOST, 3, 141, 94, 14);
+                return s.tg(more, chip, page, region, langs);
+            }
+            case "pdf_translate": {
+                s = new Scene(170);
+                s.add(ICONBTN, 4, 4, 10, 10, R.drawable.ic_arrow_back);
+                s.add(LINES, 18, 6, 36, 6, 0, false, 1);
+                int more = s.add(ICONBTN, 86, 4, 10, 10, R.drawable.ic_more_vert);
+                s.add(CARD, 8, 18, 84, 44);
+                s.add(LINES, 14, 24, 72, 32, 0, false, 4);
+                int sel = s.add(GHOST, 12, 30, 50, 8);
+                s.add(SHEET, 2, 66, 96, 100);
+                s.add(LINES, 8, 72, 36, 4, 0, false, 1);
+                int both = s.add(CARD, 8, 80, 84, 36);
+                s.add(LINES, 12, 84, 76, 12, 0, false, 2);
+                s.add(LINES, 12, 100, 76, 12, 0, false, 2);
+                int listen = s.add(ICONBTN, 8, 122, 10, 10, R.drawable.ic_volume);
+                int note = s.add(PILL, 22, 121, 40, 12, R.drawable.ic_clipboard, false, 0);
+                s.add(ICONBTN, 66, 122, 10, 10, R.drawable.ic_share);
+                int via = s.add(CHIP, 8, 142, 50, 10, 0, true, 0);
+                return s.tg(more, sel, both, listen, note, via);
+            }
+            case "settings_ocr": {
+                s = new Scene(164);
+                int eng = s.add(SWITCH, 4, 4, 92, 17, R.drawable.ic_sliders, false, 2);
+                int auto = s.add(SWITCH, 4, 27, 92, 17, R.drawable.ic_pulse, false, 1);
+                int models = s.add(SWITCH, 4, 50, 92, 17, R.drawable.ic_download, false, 1);
+                int prov = s.add(SWITCH, 4, 73, 92, 17, R.drawable.ic_wifi, false, 1);
+                int paren = s.add(SWITCH, 4, 96, 92, 17, R.drawable.ic_book, false, 1);
+                int clr = s.add(SWITCH, 4, 119, 92, 17, R.drawable.ic_trash, false, 1);
+                return s.tg(eng, auto, models, prov, paren, clr);
+            }
             case "files": {
                 s = new Scene(130);
                 s.add(ICONBTN, 4, 4, 10, 10, R.drawable.ic_arrow_back);

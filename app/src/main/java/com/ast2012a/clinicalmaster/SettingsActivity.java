@@ -36,6 +36,7 @@ public class SettingsActivity extends AppCompatActivity {
     private ActivityResultLauncher<android.net.Uri> folderLauncher;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private OcrSettingsRow ocrRow;
+    private OcrTranslateSettings ocrTranslate;
     private ActivityResultLauncher<Intent> disableLockLauncher;
     private MaterialSwitch lockSwitchRef;
     private char[] pendingBackupPw;
@@ -52,6 +53,7 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         if (ocrRow != null) ocrRow.detach();
+        if (ocrTranslate != null) ocrTranslate.detach();
     }
 
     @Override
@@ -138,6 +140,7 @@ public class SettingsActivity extends AppCompatActivity {
         });
         refreshBackupFolderRow();
         ocrRow = new OcrSettingsRow(this);
+        ocrTranslate = new OcrTranslateSettings(this);
         findViewById(R.id.btn_share_backup).setOnClickListener(v -> promptPassword(
                 R.string.bk_pw_title, R.string.bk_pw_export_msg, true, this::shareBackup));
         findViewById(R.id.btn_clear_all).setOnClickListener(v -> confirmClearAll());
@@ -395,6 +398,7 @@ public class SettingsActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (ocrRow != null) ocrRow.attach();
+        if (ocrTranslate != null) ocrTranslate.attach();
         refreshNotifRow();
     }
 
@@ -406,9 +410,11 @@ public class SettingsActivity extends AppCompatActivity {
     private void confirmClearAll() {
         new ClaudeDialog(this)
                 .setTitle(Tr.s("مسح كل الحالات المخصصة"))
-                .setMessage(Tr.s("سيتم حذف كل الحالات المخصصة نهائيًا. متأكد؟"))
+                .setMessage(getString(R.string.set_clear_all_msg))
                 .setPositiveButton(Tr.s("مسح الكل"), (dialog, which) -> {
                     DataManager.clearAllCustomCases(this);
+                    TranslationCache.clear(this);
+                    OcrEngine.clearAll(this);
                     Toast.makeText(this, Tr.s("تم مسح كل الحالات المخصصة."), Toast.LENGTH_SHORT).show();
                 })
                 .setNegativeButton(Tr.s("إلغاء"), null)

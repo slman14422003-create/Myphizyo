@@ -234,17 +234,42 @@
         "caption": "PDF okuyucu",
         "steps": [
           "Yakınlaştırma: + düğmesi, iki parmak veya çift dokunuşla.",
-          "Daha fazla: sayfaya git, sayfa modu, kopya kaydet.",
+          "Daha fazla: sayfaya git, sayfa modu, kopya kaydet, metni oku (OCR) veya sayfayı çevir.",
           "Sayfa: çubukları gizlemek için dokunun, tek parmakla kaydırın; bir sözcüğe uzun basarak metni seçin, ardından kopyalayın, çevirin veya arayın.",
           "Kaydırma çubuğu: sayfalar arasında hızla geçin.",
-          "Dosyada ara: sonuçlar vurgulanır (taranmış dosyalarda çalışmaz)."
+          "Dosyada ara: sonuçlar vurgulanır; taranmış dosyalar metinleri OCR ile okunduktan sonra aramaya dahil olur."
+        ]
+      },
+      {
+        "id": "pdf_ocr",
+        "caption": "Taranmış dosyaları okuma (OCR)",
+        "steps": [
+          "Daha fazla: tüm dosyayı oku, bu sayfayı yeniden oku veya bir bölgeyi oku.",
+          "İlerleme çipi: okunan sayfayı gösterir; durdurmak için dokunun.",
+          "Taranmış sayfa: okunduktan sonra bir kelimeye uzun basarak metni seçin, arama da çalışır.",
+          "Bölge: yalnızca o kısmı okumak için bir tablo veya paragrafın etrafına çerçeve çizin.",
+          "Dil: Otomatik veya belirli bir dil seçin; sonuç hatalıysa yeniden okuyun."
+        ]
+      },
+      {
+        "id": "pdf_translate",
+        "caption": "Sayfa ve seçim çevirisi",
+        "steps": [
+          "Daha fazla → Bu sayfayı çevir: sayfanın tamamı çevrilir.",
+          "Metin seçimi: bir kelimeye uzun basın, tutamaçları sürükleyin ve Çevir'e dokunun; tek kelime için sözlüğü açın.",
+          "Orijinal ve çeviri: seçiminize göre alt alta veya yan yana gösterilir.",
+          "Dinle: cihaz orijinali veya çeviriyi kendi dilinde okur.",
+          "Not olarak kaydet: çeviri, orijinaliyle birlikte bir hasta dosyasına veya vakaya eklenir.",
+          "Kaynak satırı: çevrimdışı mı (hiçbir şey gönderilmez) yoksa çevrimiçi mi (yalnızca seçilen veya sayfa metni gönderilir) çevrildiğini gösterir."
         ]
       }
     ],
     "bullets": [
       "İki parmakla veya çift dokunuşla yakınlaştırın; tek dokunuş çubukları gizler. Hızlı geçiş için kaydırma çubuğunu veya \"Sayfaya git\"i kullanın.",
-      "Dosya içinde arama (taranmış dosyalarda çalışmaz), yer imleri ve son okuduğunuz sayfayı hatırlar.",
-      "Bir kelimeye uzun basarak metni seçin; sonra kopyalayın, çevirin (internet gerekir, yalnızca seçilen metin gönderilir) veya arayın.",
+      "Dosya içinde arama, yer imleri ve son okuduğunuz sayfayı hatırlar. Taranmış dosyalar metinleri okunduktan sonra aranabilir olur.",
+      "Taranmış dosyalar: uygulama metni cihazınızda okur (OCR). Dili seçin, bir sayfayı yeniden okuyun veya Daha fazla menüsünden yalnızca bir bölgeyi okuyun.",
+      "Bir kelimeye uzun basarak metni seçin; sonra kopyalayın, çevirin, sözlüğü açın, dinleyin veya arayın. Bir bölgeyi veya tüm sayfayı da çevirip sonucu hasta dosyasına ya da vakaya not olarak kaydedebilirsiniz.",
+      "Çevrimdışı çeviri (ML Kit) hiçbir şey göndermez. Metin cihazdan yalnızca çevrimiçi sağlayıcı kullanıldığında çıkar ve yalnızca seçilen veya sayfa metni gönderilir.",
       "Sayfa modu: normal, gece veya sıcak. Ayrıca kopya kaydedebilir, yazdırabilir veya başka uygulamada açabilirsiniz."
     ]
   },
@@ -307,6 +332,18 @@
           "Sessiz saatler: bu saatlerde hiç uyarı gelmez.",
           "Hatırlatma günleri: uyarı istediğiniz günleri seçin."
         ]
+      },
+      {
+        "id": "settings_ocr",
+        "caption": "Ayarlar: tanıma ve çeviri",
+        "steps": [
+          "OCR motoru, varsayılan dil ve okumadan önce görüntü iyileştirme.",
+          "Belirsiz kelimeleri vurgulayın ve taranmış dosyaları açılırken otomatik okuyun.",
+          "Çevrimdışı çeviri modelleri: her dili bir kez indirin; sonrasında çeviri sırasında hiçbir şey gönderilmez.",
+          "Çeviri sağlayıcısı: Çevrimdışını tercih et yalnızca modeller yoksa çevrimiçine geçer ve yalnızca seçilen veya sayfa metnini gönderir.",
+          "Parantez içinde terim: orijinal tıbbi terim çevirisinin yanına yazılır.",
+          "Yer açmak için çeviri önbelleğini ve tanınan metni temizleyin."
+        ]
       }
     ],
     "bullets": [
@@ -323,7 +360,7 @@
         "id": "security",
         "caption": "Güvenlik ve gizlilik",
         "steps": [
-          "Verileriniz: yalnızca cihazınızda kalır; çevirmeyi seçtiğiniz metin dışında hiçbir sunucuya bir şey gönderilmez.",
+          "Verileriniz: yalnızca cihazınızda kalır. Çevrimdışı çeviri hiçbir şey göndermez; yalnızca seçilen veya sayfa metni ve sadece çevrimiçi sağlayıcı üzerinden çıkar.",
           "Uygulama kilidi: açılışta ve kısa bir aradan sonra kilit açma gerekir.",
           "Ekran görüntüsünü engelle: içeriği son uygulamalar listesinde gizler.",
           "Yedek dosyası: kimseyle paylaşmayın, hastalarınızın verilerini içerir."
@@ -331,7 +368,7 @@
       }
     ],
     "bullets": [
-      "Verileriniz yalnızca cihazınızda kalır. İnternet yalnızca PDF okuyucuda seçtiğiniz metni çevirmek ve isteğe bağlı OCR motoru indirmek için kullanılır; verilerinizden hiçbiri gönderilmez.",
+      "Verileriniz yalnızca cihazınızda kalır. Çevrimdışı (ML Kit) metin tanıma ve çeviri hiçbir şey göndermez. İnternet, isteğe bağlı modelleri indirmek ve çevrimiçi çeviri sağlayıcısını kullanırken kullanılır; bu sağlayıcı yalnızca seçtiğiniz metni veya sayfa metnini gönderir, başka hiçbir şey göndermez.",
       "Ayarlar'dan: parmak iziniz veya cihaz PIN'iyle uygulama kilidi ve ekran görüntüsü engelleme.",
       "Yedek dosyası hastalarınızın verilerini içerir; kimseyle paylaşmayın."
     ]
@@ -342,6 +379,7 @@
     "bullets": [
       "Hasta, vaka, program, seans veya ödeme silme geri alınamaz.",
       "Uygulamayı silmek veya verilerini temizlemek her şeyi yok eder; önce yedek alın.",
+      "Ayarlar'da özel vakaları temizlemek, cihazda saklanan tanınan metni ve çeviri önbelleğini de siler.",
       "İçerik yalnızca yardımcı bir referanstır; tedavi kararı yetkili terapistin sorumluluğundadır."
     ],
     "warning": true

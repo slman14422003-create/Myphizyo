@@ -398,6 +398,13 @@ public class PdfPagesView extends View {
         rtlPages = rtl;
     }
 
+    public void invalidateWords(int page) {
+        if (page == selPage) clearSelection();
+        wordCache.remove(page);
+        wordsPending.remove(page);
+        invalidate();
+    }
+
     public void clearWords() {
         clearSelection();
         docGen++;
@@ -1222,7 +1229,7 @@ public class PdfPagesView extends View {
             }
             final List<PdfTextSource.Word> fw = new ArrayList<>();
             if (got != null) {
-                for (PdfTextSource.Word w : got) fw.add(new PdfTextSource.Word(w.text, geometry.toView(w.box), w.line));
+                for (PdfTextSource.Word w : got) fw.add(new PdfTextSource.Word(w.text, geometry.toView(w.box), w.line, w.conf));
             }
             ui.post(() -> {
                 wordsPending.remove(page);
