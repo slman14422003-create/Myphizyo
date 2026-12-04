@@ -12,13 +12,13 @@
         "id": "home",
         "caption": "Ana ekran",
         "steps": [
-          "Ayarlar (üstteki My Phizyo menüsünden).",
-          "Dosyalarım: belgeleriniz ve PDF'leriniz (aynı menüden).",
+          "My Phizyo menüsü: Ayarlar, Dosyalarım, Görünüm ve hızlı yedeği açar.",
+          "Arama düğmesi: vakalarınızı başlık, anahtar kelime veya belirtiyle bulun.",
           "Hastalar kartı: bugünkü ve yaklaşan hastalar saatleriyle. Hastalar ekranını açmak için dokunun.",
           "\"Buradan başlayın\" kartı: bu kılavuzu açar ve ilk eklemeden sonra kaybolur.",
           "Hızlı erişim: Program, Vakalarım, Favoriler ve PDF okuyucu.",
-          "Arama kutusu: vakalarınızı başlık, anahtar kelime veya belirtiyle bulun.",
-          "\"+\" düğmesi: yeni vaka, tedavi programı veya hasta ekler."
+          "Alt çubuk: Ana sayfa, Hastalar, Protokoller ve Tedavi programları. Geçmek için bir sekmeye dokunun.",
+          "Alt çubuktaki \"+\": yeni vaka, tedavi programı veya hasta ekler."
         ]
       }
     ],
@@ -37,7 +37,7 @@
         "id": "chooser",
         "caption": "+ düğmesi ve ekleme menüsü",
         "steps": [
-          "\"+\" düğmesi: ana ekrandan ekleme menüsünü açar.",
+          "Alt çubuktaki \"+\": herhangi bir ana sekmeden ekleme menüsünü açar.",
           "Yeni vaka: kendi yazdığınız klinik dosya veya protokol.",
           "Tam fizyoterapi programı: aşamalar ve egzersizlerle eksiksiz plan.",
           "Hasta ekle: seans programıyla yeni hasta dosyası."
@@ -119,7 +119,7 @@
           "İki sekme: Hastalar ve Program; tek dokunuşla geçiş yapın.",
           "Sırala: en yeni, ada, en yüksek bakiyeye veya en yakın randevuya göre.",
           "Hasta satırı: tam dosyayı açmak için dokunun.",
-          "\"+\" düğmesi: yeni hasta ekle."
+          "Alt çubuktaki \"+\": yeni hasta ekler."
         ]
       },
       {
@@ -290,7 +290,7 @@
         "steps": [
           "Dil: Arapça, İngilizce, Farsça veya Türkçe; anında uygulanır.",
           "Görünüm: açık, koyu veya cihazı izle.",
-          "Uygulama renkleri: altı palet ve cihaz renkleri (Android 12 ve üzeri).",
+          "Uygulama renkleri: altı palet (varsayılan \"Klinik Turkuaz\") ve cihaz renkleri (Android 12 ve üzeri).",
           "Bildirimler: bugünün seanslarıyla sabah uyarısı; daha fazla seçenek için dokunun.",
           "Hareketi azalt: geçişleri ve animasyonları, bu gösterimler dahil, durdurur.",
           "Uygulama kilidi: her açılışta parmak izi veya cihaz kodu.",

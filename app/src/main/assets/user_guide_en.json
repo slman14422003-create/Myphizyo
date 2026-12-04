@@ -12,13 +12,13 @@
         "id": "home",
         "caption": "Home screen",
         "steps": [
-          "Settings (from the My Phizyo menu at the top).",
-          "My files: your documents and PDFs (same menu).",
+          "My Phizyo menu: opens Settings, My files, Appearance and a quick backup.",
+          "Search button: find your cases by title, keywords or symptoms.",
           "Patients card: today's and upcoming patients with their times. Tap to open Patients.",
           "\"Start here\" card: opens this guide and disappears after your first addition.",
           "Quick access: Schedule, My cases, Favorites and PDF Reader.",
-          "Search box: find your cases by title, keywords or symptoms.",
-          "\"+\" button: adds a new case, treatment program or patient."
+          "Bottom bar: Home, Patients, Protocols and Treatment programs. Tap a tab to switch.",
+          "\"+\" in the bottom bar: adds a new case, treatment program or patient."
         ]
       }
     ],
@@ -37,7 +37,7 @@
         "id": "chooser",
         "caption": "The + button and add menu",
         "steps": [
-          "\"+\" button: opens the add menu from the home screen.",
+          "\"+\" in the bottom bar: opens the add menu from any main tab.",
           "New case: a clinical file or protocol you write yourself.",
           "Full physiotherapy program: a complete plan with phases and exercises.",
           "Add patient: a new patient file with a session schedule."
@@ -119,7 +119,7 @@
           "The two tabs: Patients and Schedule; switch with one tap.",
           "Sort: by newest, name, highest balance or nearest appointment.",
           "Patient row: tap it to open the full file.",
-          "\"+\" button: add a new patient."
+          "\"+\" in the bottom bar: adds a new patient."
         ]
       },
       {
@@ -290,7 +290,7 @@
         "steps": [
           "Language: Arabic, English, Persian or Turkish, applied instantly.",
           "Appearance: light, dark or follow the device.",
-          "App colors: six palettes plus device colors (Android 12 and up).",
+          "App colors: six palettes (default \"Clinical Teal\") plus device colors (Android 12 and up).",
           "Notifications: a morning alert with today's sessions; tap for more options.",
           "Reduce motion: stops transitions and animations, including these demos.",
           "App lock: fingerprint or device code on every launch.",

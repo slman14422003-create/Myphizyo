@@ -2,6 +2,8 @@ package com.ast2012a.clinicalmaster;
 
 import android.content.Context;
 import android.graphics.Canvas;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -14,6 +16,7 @@ import android.util.SparseArray;
 import android.view.View;
 
 import androidx.core.content.ContextCompat;
+import androidx.core.graphics.ColorUtils;
 
 import java.util.ArrayList;
 import java.util.Locale;
@@ -41,6 +44,9 @@ public class GuideSceneView extends View {
     private static final int DIM = 15;
     private static final int SEEK = 16;
     private static final int AVATAR = 17;
+    private static final int HERO = 18;
+    private static final int MENU = 19;
+    private static final int NAV = 20;
 
     private static final long INTRO_MS = 900;
     private static final long STEP_MS = 2300;
@@ -115,7 +121,9 @@ public class GuideSceneView extends View {
 
     private int accent;
     private int ink;
-    private int surface;
+    private int pageCol;
+    private int cardCol;
+    private int strokeCol;
     private boolean rtl;
     private boolean still;
 
@@ -129,11 +137,21 @@ public class GuideSceneView extends View {
         init();
     }
 
-    private void init() {
+    private void refreshColors() {
         accent = Ui.attr(getContext(), R.attr.cmPrimary);
         ink = getContext().getColor(R.color.text_primary);
-        boolean darkInk = Color.luminance(ink) < 0.5f;
-        surface = darkInk ? 0xFFF6F3EC : 0xFF2B2926;
+        pageCol = Ui.attr(getContext(), R.attr.cmSurface1);
+        cardCol = Ui.attr(getContext(), R.attr.cmSurface2);
+        strokeCol = Ui.attr(getContext(), R.attr.cmStroke);
+    }
+
+    private int tone(int color, float a) {
+        int al = Math.max(0, Math.min(255, Math.round(255f * a)));
+        return (color & 0x00FFFFFF) | (al << 24);
+    }
+
+    private void init() {
+        refreshColors();
         line.setStyle(Paint.Style.STROKE);
         line.setStrokeCap(Paint.Cap.ROUND);
         line.setStrokeJoin(Paint.Join.ROUND);
@@ -172,7 +190,7 @@ public class GuideSceneView extends View {
         super.onAttachedToWindow();
         running = true;
         still = !Motion.animationsEnabled(getContext());
-        accent = Ui.attr(getContext(), R.attr.cmPrimary);
+        refreshColors();
         lastTarget = -2;
         startTime = SystemClock.uptimeMillis();
         postInvalidateOnAnimation();
@@ -269,10 +287,10 @@ public class GuideSceneView extends View {
         rect.set(ox, oy, ox + drawW, oy + sh);
         float corner = 6f * u;
         fill.setStyle(Paint.Style.FILL);
-        fill.setColor(ink(0.035f));
+        fill.setColor(pageCol);
         c.drawRoundRect(rect, corner, corner, fill);
         line.setStrokeWidth(0.8f * u);
-        line.setColor(ink(0.22f));
+        line.setColor(strokeCol);
         c.drawRoundRect(rect, corner, corner, line);
 
         c.save();
@@ -426,12 +444,12 @@ public class GuideSceneView extends View {
     }
 
     private void card(Canvas c, RectF r, float u, float a, float fillA) {
-        float rr = Math.min(r.height() * 0.28f, 3.6f * u);
+        float rr = Math.min(r.height() * 0.3f, 4.5f * u);
         fill.setStyle(Paint.Style.FILL);
-        fill.setColor(ink(fillA * a));
+        fill.setColor(tone(cardCol, a));
         c.drawRoundRect(r, rr, rr, fill);
         line.setStrokeWidth(0.5f * u);
-        line.setColor(ink(0.13f * a));
+        line.setColor(tone(strokeCol, a));
         c.drawRoundRect(r, rr, rr, line);
     }
 
@@ -447,10 +465,10 @@ public class GuideSceneView extends View {
             case SHEET: {
                 float rr = 4f * u;
                 fill.setStyle(Paint.Style.FILL);
-                fill.setColor((surface & 0x00FFFFFF) | (Math.round(255 * a) << 24));
+                fill.setColor(tone(cardCol, a));
                 c.drawRoundRect(r, rr, rr, fill);
                 line.setStrokeWidth(0.6f * u);
-                line.setColor(ink(0.2f * a));
+                line.setColor(tone(strokeCol, a));
                 c.drawRoundRect(r, rr, rr, line);
                 return;
             }
@@ -474,6 +492,73 @@ public class GuideSceneView extends View {
                 drawIcon(c, e.icon, r.centerX(), r.centerY(), Math.min(r.width(), r.height()) * 0.55f, ink(0.8f * a));
                 return;
             }
+            case HERO: {
+                float rr = Math.min(4.5f * u, r.height() * 0.3f);
+                fill.setStyle(Paint.Style.FILL);
+                int c0 = tone(accent, a);
+                int c1 = tone(ColorUtils.blendARGB(accent, 0xFF000000, 0.35f), a);
+                fill.setShader(new LinearGradient(r.left, r.top, r.right, r.bottom, c0, c1, Shader.TileMode.CLAMP));
+                c.drawRoundRect(r, rr, rr, fill);
+                fill.setShader(null);
+                bar(c, r, 3.5f * u, r.width() * 0.26f, r.top + 4.5f * u, 1.4f * u, white(0.6f * a));
+                bar(c, r, 3.5f * u, r.width() * 0.55f, r.top + r.height() * 0.46f, 2.2f * u, white(0.95f * a));
+                bar(c, r, 3.5f * u, r.width() * 0.34f, r.top + r.height() * 0.46f + 4.2f * u, 1.4f * u, white(0.6f * a));
+                float bh = r.height() * 0.24f;
+                float bw = r.width() * 0.4f;
+                float by = r.bottom - 3f * u - bh;
+                float l1 = rtl ? r.right - 3.5f * u - bw : r.left + 3.5f * u;
+                tmp.set(l1, by, l1 + bw, by + bh);
+                fill.setColor(white(0.95f * a));
+                c.drawRoundRect(tmp, bh / 2f, bh / 2f, fill);
+                float l2 = rtl ? l1 - 2f * u - bw : l1 + bw + 2f * u;
+                tmp.set(l2, by, l2 + bw, by + bh);
+                line.setStrokeWidth(0.7f * u);
+                line.setColor(white(0.85f * a));
+                c.drawRoundRect(tmp, bh / 2f, bh / 2f, line);
+                return;
+            }
+            case MENU: {
+                float rr = r.height() / 2f;
+                fill.setStyle(Paint.Style.FILL);
+                fill.setColor(tone(cardCol, a));
+                c.drawRoundRect(r, rr, rr, fill);
+                line.setStrokeWidth(0.5f * u);
+                line.setColor(tone(strokeCol, a));
+                c.drawRoundRect(r, rr, rr, line);
+                float d = r.height() * 0.72f;
+                float ax = startX(r, r.height() * 0.14f, d);
+                fill.setColor(acc(0.22f * a));
+                c.drawCircle(ax, r.centerY(), d / 2f, fill);
+                drawIcon(c, e.icon, ax, r.centerY(), d * 0.58f, acc(a));
+                bar(c, r, r.height() * 0.14f + d + 2.2f * u, r.width() * 0.34f, r.centerY(), 1.8f * u, ink(0.5f * a));
+                drawIcon(c, R.drawable.ic_chevron_down, endX(r, r.height() * 0.3f, r.height() * 0.45f), r.centerY(), r.height() * 0.45f, ink(0.55f * a));
+                return;
+            }
+            case NAV: {
+                float rr = r.height() / 2f;
+                fill.setStyle(Paint.Style.FILL);
+                fill.setColor(tone(cardCol, a));
+                c.drawRoundRect(r, rr, rr, fill);
+                line.setStrokeWidth(0.5f * u);
+                line.setColor(tone(strokeCol, a));
+                c.drawRoundRect(r, rr, rr, line);
+                int[] tabIcons = {R.drawable.ic_nav_home, R.drawable.ic_nav_patients,
+                        R.drawable.ic_nav_protocols, R.drawable.ic_nav_programs};
+                float cell = r.width() / 4f;
+                float pad = r.height() * 0.1f;
+                for (int i = 0; i < 4; i++) {
+                    int pos = rtl ? 3 - i : i;
+                    float cx = r.left + cell * (pos + 0.5f);
+                    boolean on = i == e.n;
+                    if (on) {
+                        tmp.set(cx - cell / 2f + pad, r.top + pad, cx + cell / 2f - pad, r.bottom - pad);
+                        fill.setColor(acc(0.16f * a));
+                        c.drawRoundRect(tmp, tmp.height() / 2f, tmp.height() / 2f, fill);
+                    }
+                    drawIcon(c, tabIcons[i], cx, r.centerY(), r.height() * 0.44f, on ? acc(a) : ink(0.5f * a));
+                }
+                return;
+            }
             case AVATAR: {
                 fill.setStyle(Paint.Style.FILL);
                 fill.setColor(acc(0.3f * a));
@@ -491,10 +576,10 @@ public class GuideSceneView extends View {
             case INPUT: {
                 float rr = r.height() / 2f;
                 fill.setStyle(Paint.Style.FILL);
-                fill.setColor(ink(0.08f * a));
+                fill.setColor(tone(cardCol, a));
                 c.drawRoundRect(r, rr, rr, fill);
                 line.setStrokeWidth(0.5f * u);
-                line.setColor(ink(0.14f * a));
+                line.setColor(tone(strokeCol, a));
                 c.drawRoundRect(r, rr, rr, line);
                 float size = r.height() * 0.5f;
                 drawIcon(c, e.icon != 0 ? e.icon : R.drawable.ic_search, startX(r, r.height() * 0.3f, size), r.centerY(), size, ink(0.5f * a));
@@ -570,7 +655,7 @@ public class GuideSceneView extends View {
                     fill.setColor(ink(0.1f * a));
                     c.drawRoundRect(tmp, h / 2f, h / 2f, fill);
                 } else if (e.n == 3) {
-                    int[] cols = {0xFFC96F4A, 0xFF3F7FA6, 0xFF3F9170, 0xFF7A5BB0, 0xFFC5607E, 0xFF6B6B6B};
+                    int[] cols = {0xFF0F766E, 0xFF2C6EBA, 0xFF34B277, 0xFF6339AC, 0xFFB53061, 0xFF6A717C};
                     float d = 2.3f * u;
                     for (int i = 0; i < cols.length; i++) {
                         float cx = rtl ? ex + d + i * (d * 2f + 0.6f * u) : ex - d - i * (d * 2f + 0.6f * u);
@@ -674,38 +759,35 @@ public class GuideSceneView extends View {
         Scene s;
         switch (id == null ? "" : id) {
             case "home": {
-                s = new Scene(152);
-                int set = s.add(ICONBTN, 4, 4, 10, 10, R.drawable.ic_settings);
-                int fil = s.add(ICONBTN, 16, 4, 10, 10, R.drawable.ic_folder);
-                s.add(LINES, 56, 6, 28, 6, 0, false, 1);
-                s.add(AVATAR, 86, 4, 10, 10, R.drawable.ic_pulse, false, 0);
-                s.add(CHART, 4, 17, 92, 12);
-                s.add(LINES, 4, 33, 70, 10, 0, false, 2);
-                int pc = s.add(TILE, 4, 47, 92, 20, R.drawable.ic_users);
-                int sh = s.add(TILE, 4, 70, 92, 15, R.drawable.ic_manual);
-                s.add(LINES, 4, 89, 30, 3, 0, false, 1);
+                s = new Scene(160);
+                int menu = s.add(MENU, 4, 4, 46, 10, R.drawable.ic_pulse);
+                int srch = s.add(ICONBTN, 86, 4, 10, 10, R.drawable.ic_search);
+                s.add(LINES, 4, 18, 46, 8, 0, false, 2);
+                s.add(HERO, 4, 29, 92, 26);
+                s.add(STATS, 4, 58, 92, 12);
+                int pc = s.add(TILE, 4, 73, 92, 17, R.drawable.ic_users);
+                int sh = s.add(TILE, 4, 93, 92, 12, R.drawable.ic_manual);
                 int[] ic = {R.drawable.ic_calendar, R.drawable.ic_folder,
                         R.drawable.ic_star_stroke, R.drawable.ic_pdf};
                 for (int i = 0; i < 4; i++) {
-                    s.add(TILE, (i % 2 == 0) ? 4 : 52, 96 + (i / 2) * 14, 44, 11, ic[i]);
+                    s.add(TILE, (i % 2 == 0) ? 4 : 52, 108 + (i / 2) * 13, 44, 11, ic[i]);
                 }
-                int grid = s.add(GHOST, 3, 95, 94, 28);
-                int se = s.add(INPUT, 4, 132, 72, 12);
-                int fab = s.add(FAB, 82, 131, 14, 14);
-                return s.tg(set, fil, pc, sh, grid, se, fab);
+                int grid = s.add(GHOST, 3, 107, 94, 25);
+                int nav = s.add(NAV, 4, 141, 74, 14, 0, false, 0);
+                int fab = s.add(FAB, 82, 141, 14, 14);
+                return s.tg(menu, srch, pc, sh, grid, nav, fab);
             }
             case "chooser": {
                 s = new Scene(150);
-                s.add(ICONBTN, 4, 4, 10, 10, R.drawable.ic_settings);
-                s.add(LINES, 56, 6, 28, 6, 0, false, 1);
-                s.add(CARD, 4, 20, 92, 22);
+                s.add(MENU, 4, 4, 46, 10, R.drawable.ic_pulse);
+                s.add(HERO, 4, 20, 92, 22);
                 s.add(CARD, 4, 46, 92, 16);
                 s.add(TILE, 4, 68, 44, 11, R.drawable.ic_users);
                 s.add(TILE, 52, 68, 44, 11, R.drawable.ic_calendar);
                 s.add(TILE, 4, 82, 44, 11, R.drawable.ic_folder);
                 s.add(TILE, 52, 82, 44, 11, R.drawable.ic_clipboard);
-                s.add(INPUT, 4, 132, 72, 12);
-                int fab = s.add(FAB, 82, 131, 14, 14);
+                s.add(NAV, 4, 134, 74, 14, 0, false, 0);
+                int fab = s.add(FAB, 82, 134, 14, 14);
                 int dim = s.add(DIM, 0, 0, 100, 150);
                 int sheet = s.add(SHEET, 6, 40, 88, 82);
                 int t = s.add(LINES, 12, 46, 40, 5, 0, false, 1);
@@ -771,6 +853,7 @@ public class GuideSceneView extends View {
                 int r1 = s.add(ROW, 4, 46, 92, 18);
                 s.add(ROW, 4, 67, 92, 18);
                 s.add(ROW, 4, 88, 92, 18);
+                s.add(NAV, 4, 140, 74, 14, 0, false, 1);
                 int fab = s.add(FAB, 82, 140, 14, 14);
                 return s.tg(tabs, sort, r1, fab);
             }
