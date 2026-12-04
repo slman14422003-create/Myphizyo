@@ -57,7 +57,7 @@ final class PdfSelectionUi {
     private TextView trText;
     private View trError;
     private TextView trErrorText;
-    private View trNote;
+    private TextView trNote;
     private TextView trCopy;
     private View trMore;
     private TtsHelper tts;
