@@ -5,5 +5,5 @@
         android:endColor="?attr/cmHeroEnd"
         android:startColor="?attr/cmHeroStart"
         android:type="linear" />
-    <corners android:radius="28dp" />
+    <corners android:radius="24dp" />
 </shape>

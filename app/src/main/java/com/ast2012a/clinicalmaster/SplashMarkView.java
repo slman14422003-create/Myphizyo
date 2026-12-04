@@ -51,7 +51,7 @@ public class SplashMarkView extends View {
     private final DecelerateInterpolator decel = new DecelerateInterpolator(1.6f);
     private final DecelerateInterpolator softDecel = new DecelerateInterpolator(2.2f);
 
-    private int accent = 0xFFD97757;
+    private int accent = 0xFF0F766E;
     private int badgeTop, badgeBottom, lineStart, starColor;
 
     private float t = 0f;

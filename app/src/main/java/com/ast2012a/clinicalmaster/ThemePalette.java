@@ -9,10 +9,10 @@ import android.os.Bundle;
 import android.util.TypedValue;
 
 public final class ThemePalette {
-    public static final String[] IDS = {"terracotta", "ocean", "emerald", "violet", "rose", "graphite", "device"};
-    private static final int[] STYLES = {R.style.Pal_Terracotta, R.style.Pal_Ocean, R.style.Pal_Emerald,
+    public static final String[] IDS = {"teal", "ocean", "emerald", "violet", "rose", "graphite", "device"};
+    private static final int[] STYLES = {R.style.Pal_Teal, R.style.Pal_Ocean, R.style.Pal_Emerald,
             R.style.Pal_Violet, R.style.Pal_Rose, R.style.Pal_Graphite, R.style.Pal_Device};
-    private static final int[] NAMES = {R.string.pal_terracotta, R.string.pal_ocean, R.string.pal_emerald,
+    private static final int[] NAMES = {R.string.pal_teal, R.string.pal_ocean, R.string.pal_emerald,
             R.string.pal_violet, R.string.pal_rose, R.string.pal_graphite, R.string.pal_device};
 
     private ThemePalette() { }
@@ -22,7 +22,7 @@ public final class ThemePalette {
     }
 
     public static int index(Context c) {
-        String id = c.getSharedPreferences("settings_prefs", Context.MODE_PRIVATE).getString("palette", "terracotta");
+        String id = c.getSharedPreferences("settings_prefs", Context.MODE_PRIVATE).getString("palette", "teal");
         for (int i = 0; i < IDS.length; i++) if (IDS[i].equals(id) && available(i)) return i;
         return 0;
     }
