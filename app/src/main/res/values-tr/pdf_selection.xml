@@ -14,7 +14,7 @@
     <string name="ui_tr_err_timeout">Bağlantı zaman aşımına uğradı. Tekrar deneyin.</string>
     <string name="ui_tr_err_rate">İstek sınırı geçici olarak aşıldı. Biraz bekleyip tekrar deneyin.</string>
     <string name="ui_tr_err_generic">Çeviri yapılamadı. Tekrar deneyin.</string>
-    <string name="ui_tr_truncated">Seçimin yalnızca ilk 4000 karakteri çevrildi.</string>
+    <string name="ui_tr_truncated">Yalnızca ilk %1$d karakter çevrildi.</string>
     <string name="ui_pp_net_title">Çevrimiçi çeviri</string>
     <string name="ui_pp_net_body">PDF okuyucuda seçtiğiniz metin için Çevir\'i seçtiğinizde, yalnızca seçtiğiniz bu metin çevrilmek üzere Google Çeviri hizmetine gönderilir. Hiçbir dosya, hasta verisi veya başka bir şey gönderilmez; uygulama interneti yalnızca bu durumda kullanır. Ayarlar bölümünden OCR motorunu indirmeyi seçerseniz uygulama yalnızca model dosyalarını almak için Hugging Face\'e bağlanır; metin tanıma cihazınızda yapılır.</string>
 </resources>
