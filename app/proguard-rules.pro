@@ -68,3 +68,17 @@
 -dontwarn org.checkerframework.**
 -dontwarn com.google.errorprone.annotations.**
 -keep class com.tom_roush.pdfbox.pdmodel.graphics.image.** { *; }
+
+# ===== ML Kit Translate (تنزيل نماذج الترجمة) =====
+# ML Kit يسجّل مديري النماذج عبر ComponentRegistrar ويبحث عنها بمفتاح الكلاس (getClass) والأسماء من الـ manifest؛
+# أي إعادة تسمية أو دمج للكلاسات من R8 يجعل المدير null فيظهر "Attempt to invoke virtual method ... on a null object reference"
+-keep class com.google.mlkit.** { *; }
+-keep class com.google.android.gms.internal.mlkit_translate.** { *; }
+-keep class com.google.android.gms.internal.mlkit_common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_language_id_common.** { *; }
+-keep class com.google.android.gms.internal.mlkit_vision_text_common.** { *; }
+-keep class com.google.android.odml.** { *; }
+-keep class com.google.firebase.components.** { *; }
+-keep class * implements com.google.firebase.components.ComponentRegistrar { *; }
+-keep class com.google.android.gms.tasks.** { *; }
+-dontwarn com.google.mlkit.**
