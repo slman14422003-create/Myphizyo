@@ -211,3 +211,14 @@
 - MlKitTranslate.download كان يبتلع الاستثناء فلا يظهر السبب؛ صار يحفظ رمز MlKitException ورسالته (وسبب الاستثناء الداخلي) لكل لغة، ويعرضه TranslationModels.error في صف اللغة الفاشلة داخل OcrTranslateSettings تحت سطر «فشل التنزيل».
 - المطلوب: تثبيت النسخة الجديدة، محاولة التنزيل، ثم قراءة النص الظاهر لتحديد السبب (شبكة/مساحة/خدمات جوجل/DownloadManager معطّل/حجب dl.google.com).
 - لم يُبنَ المشروع هنا.
+
+## تحديث: تقوية الأمان
+- SecureStore وLocalIo: تشفير patients/treatment_programs/custom_cases بمفتاح Android Keystore مع ترحيل تلقائي للملفات القديمة.
+- BackupCrypto: PBKDF2 بـ 600 ألف تكرار مخزّنة في الترويسة مع ربط الترويسة بـ AAD (الصيغ القديمة ما زالت تُقرأ).
+- كلمة سر النسخ إلزامية (10 أحرف)، والنسخ التلقائي مشفّر وافتراضيًا مُطفأ وداخل التطبيق فقط ولا يعمل أثناء القفل.
+- قفل التطبيق: لا فتح تلقائي عند غياب قفل الجهاز، وFLAG_SECURE افتراضيًا.
+- PdfViewerActivity: رفض file://، قصر pdf_path على مجلدات التطبيق، التحقق من ترويسة PDF.
+- حذف MANAGE_EXTERNAL_STORAGE وFileProvider الخارجي والروابط الرمزية (النسخ بدل الربط).
+- الإشعارات VISIBILITY_PRIVATE مع نسخة عامة، CSV يحيّد الصيغ، الاستعادة بـ staging والتحقق والتراجع، موافقة قبل الترجمة عبر الإنترنت وPOST دائمًا.
+- networkSecurityConfig وdataExtractionRules، حذف JitPack، storepass:env، retention لـ mapping، lint للإصدار.
+- لم يُبنَ المشروع هنا؛ يلزم assembleDebug.

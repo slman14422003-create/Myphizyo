@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="bk_pw_title">Yedeği parolayla koru</string>
-    <string name="bk_pw_export_msg">Bu yedeği parolayla şifreleyebilirsiniz (en az 6 karakter). Parola olmadan yedek geri yüklenemez, güvenle saklayın.</string>
+    <string name="bk_pw_export_msg">Bu yedeği parolayla şifreleyin (en az 10 karakter). Parola olmadan yedek geri yüklenemez, güvenle saklayın.</string>
     <string name="bk_pw_hint">Parola</string>
     <string name="bk_pw_protect">Şifrele</string>
     <string name="bk_pw_skip">Parolasız</string>
     <string name="bk_pw_continue">Devam</string>
-    <string name="bk_pw_short">Parola çok kısa: en az 6 karakter.</string>
+    <string name="bk_pw_short">Parola çok kısa: en az 10 karakter.</string>
     <string name="bk_pw_wrong">Parola yanlış.</string>
     <string name="bk_pw_restore_title">Şifreli yedek</string>
     <string name="bk_pw_restore_msg">Geri yüklemek için bu yedeğin parolasını girin.</string>

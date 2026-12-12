@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="bk_pw_title">Protect backup with a password</string>
-    <string name="bk_pw_export_msg">You can encrypt this backup with a password (at least 6 characters). Without it the backup cannot be restored, so keep it safe.</string>
+    <string name="bk_pw_export_msg">Encrypt this backup with a password (at least 10 characters). Without it the backup cannot be restored, so keep it safe.</string>
     <string name="bk_pw_hint">Password</string>
     <string name="bk_pw_protect">Encrypt</string>
     <string name="bk_pw_skip">No password</string>
     <string name="bk_pw_continue">Continue</string>
-    <string name="bk_pw_short">Password too short: at least 6 characters.</string>
+    <string name="bk_pw_short">Password too short: at least 10 characters.</string>
     <string name="bk_pw_wrong">Wrong password.</string>
     <string name="bk_pw_restore_title">Encrypted backup</string>
     <string name="bk_pw_restore_msg">Enter this backup\'s password to restore it.</string>
