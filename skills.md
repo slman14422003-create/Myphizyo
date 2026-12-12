@@ -220,5 +220,5 @@
 - PdfViewerActivity: رفض file://، قصر pdf_path على مجلدات التطبيق، التحقق من ترويسة PDF.
 - حذف MANAGE_EXTERNAL_STORAGE وFileProvider الخارجي والروابط الرمزية (النسخ بدل الربط).
 - الإشعارات VISIBILITY_PRIVATE مع نسخة عامة، CSV يحيّد الصيغ، الاستعادة بـ staging والتحقق والتراجع، موافقة قبل الترجمة عبر الإنترنت وPOST دائمًا.
-- networkSecurityConfig وdataExtractionRules، حذف JitPack، storepass:env، retention لـ mapping، lint للإصدار.
+- networkSecurityConfig وdataExtractionRules، حصر JitPack بمجموعة tesseract4android فقط، storepass:env، retention لـ mapping، lint للإصدار.
 - لم يُبنَ المشروع هنا؛ يلزم assembleDebug.
