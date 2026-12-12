@@ -6,6 +6,7 @@ import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.security.GeneralSecurityException;
 import java.security.SecureRandom;
+import java.util.Arrays;
 
 import javax.crypto.Cipher;
 import javax.crypto.SecretKey;
@@ -20,15 +21,23 @@ final class BackupCrypto {
     private static final int IV_PREFIX_LEN = 8;
     private static final int CHUNK = 64 * 1024;
     private static final int TAG_BITS = 128;
-    private static final int ITERATIONS = 150_000;
+    private static final int LEGACY_ITERATIONS = 150_000;
+    private static final int ITER_SHA256 = 600_000;
+    private static final int ITER_SHA1 = 1_000_000;
+    private static final int MIN_ITER = 100_000;
+    private static final int MAX_ITER = 5_000_000;
     private static final int MAX_CHUNK_CIPHER = CHUNK + 16;
+    private static final int V_SHA1_LEGACY = 0;
+    private static final int V_SHA256_LEGACY = 1;
+    private static final int V_SHA256 = 2;
+    private static final int V_SHA1 = 3;
 
     private BackupCrypto() {
     }
 
-    private static SecretKey derive(char[] pw, byte[] salt, boolean sha256) throws GeneralSecurityException {
+    private static SecretKey derive(char[] pw, byte[] salt, boolean sha256, int iterations) throws GeneralSecurityException {
         String alg = sha256 ? "PBKDF2WithHmacSHA256" : "PBKDF2WithHmacSHA1";
-        PBEKeySpec spec = new PBEKeySpec(pw, salt, sha256 ? ITERATIONS : ITERATIONS * 2, 256);
+        PBEKeySpec spec = new PBEKeySpec(pw, salt, iterations, 256);
         try {
             byte[] k = SecretKeyFactory.getInstance(alg).generateSecret(spec).getEncoded();
             return new SecretKeySpec(k, "AES");
@@ -41,7 +50,15 @@ final class BackupCrypto {
         return ByteBuffer.allocate(12).put(prefix).putInt(counter).array();
     }
 
+    private static byte[] aad(byte[] header, boolean last) {
+        if (header == null) return new byte[]{(byte) (last ? 1 : 0)};
+        byte[] out = Arrays.copyOf(header, header.length + 1);
+        out[header.length] = (byte) (last ? 1 : 0);
+        return out;
+    }
+
     static OutputStream encrypt(OutputStream out, char[] pw) throws IOException {
+        if (pw == null || pw.length == 0) throw new IOException("password");
         try {
             SecureRandom rnd = new SecureRandom();
             byte[] salt = new byte[SALT_LEN];
@@ -49,28 +66,50 @@ final class BackupCrypto {
             rnd.nextBytes(salt);
             rnd.nextBytes(prefix);
             boolean sha256 = android.os.Build.VERSION.SDK_INT >= 26;
-            SecretKey key = derive(pw, salt, sha256);
-            out.write(MAGIC);
-            out.write(sha256 ? 1 : 0);
-            out.write(salt);
-            out.write(prefix);
-            return new EncStream(out, key, prefix);
+            int iterations = sha256 ? ITER_SHA256 : ITER_SHA1;
+            ByteBuffer hb = ByteBuffer.allocate(MAGIC.length + 1 + 4 + SALT_LEN + IV_PREFIX_LEN);
+            hb.put(MAGIC).put((byte) (sha256 ? V_SHA256 : V_SHA1)).putInt(iterations).put(salt).put(prefix);
+            byte[] header = hb.array();
+            SecretKey key = derive(pw, salt, sha256, iterations);
+            Arrays.fill(pw, '\0');
+            out.write(header);
+            return new EncStream(out, key, prefix, header);
         } catch (GeneralSecurityException e) {
             throw new IOException("crypto", e);
         }
     }
 
     static InputStream decrypt(InputStream in, char[] pw) throws IOException {
-        byte[] head = new byte[MAGIC.length + 1 + SALT_LEN + IV_PREFIX_LEN];
-        readFully(in, head, head.length);
-        for (int i = 0; i < MAGIC.length; i++) if (head[i] != MAGIC[i]) throw new IOException("invalid");
-        boolean sha256 = head[MAGIC.length] == 1;
+        byte[] first = new byte[MAGIC.length + 1];
+        readFully(in, first, first.length);
+        for (int i = 0; i < MAGIC.length; i++) if (first[i] != MAGIC[i]) throw new IOException("invalid");
+        int version = first[MAGIC.length];
+        if (version < V_SHA1_LEGACY || version > V_SHA1) throw new IOException("invalid");
+        boolean current = version >= V_SHA256;
+        boolean sha256 = version == V_SHA256_LEGACY || version == V_SHA256;
+        byte[] rest = new byte[(current ? 4 : 0) + SALT_LEN + IV_PREFIX_LEN];
+        readFully(in, rest, rest.length);
+        ByteBuffer rb = ByteBuffer.wrap(rest);
+        int iterations;
+        if (current) {
+            iterations = rb.getInt();
+            if (iterations < MIN_ITER || iterations > MAX_ITER) throw new IOException("invalid");
+        } else {
+            iterations = sha256 ? LEGACY_ITERATIONS : LEGACY_ITERATIONS * 2;
+        }
         byte[] salt = new byte[SALT_LEN];
         byte[] prefix = new byte[IV_PREFIX_LEN];
-        System.arraycopy(head, MAGIC.length + 1, salt, 0, SALT_LEN);
-        System.arraycopy(head, MAGIC.length + 1 + SALT_LEN, prefix, 0, IV_PREFIX_LEN);
+        rb.get(salt);
+        rb.get(prefix);
+        byte[] header = null;
+        if (current) {
+            header = Arrays.copyOf(first, first.length + rest.length);
+            System.arraycopy(rest, 0, header, first.length, rest.length);
+        }
         try {
-            return new DecStream(in, derive(pw, salt, sha256), prefix);
+            SecretKey key = derive(pw, salt, sha256, iterations);
+            Arrays.fill(pw, '\0');
+            return new DecStream(in, key, prefix, header);
         } catch (GeneralSecurityException e) {
             throw new IOException("crypto", e);
         }
@@ -89,15 +128,17 @@ final class BackupCrypto {
         private final OutputStream out;
         private final SecretKey key;
         private final byte[] prefix;
+        private final byte[] header;
         private final byte[] buf = new byte[CHUNK];
         private int len;
         private int counter;
         private boolean closed;
 
-        EncStream(OutputStream out, SecretKey key, byte[] prefix) {
+        EncStream(OutputStream out, SecretKey key, byte[] prefix, byte[] header) {
             this.out = out;
             this.key = key;
             this.prefix = prefix;
+            this.header = header;
         }
 
         @Override
@@ -121,7 +162,7 @@ final class BackupCrypto {
             try {
                 Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
                 c.init(Cipher.ENCRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, iv(prefix, counter++)));
-                c.updateAAD(new byte[]{(byte) (last ? 1 : 0)});
+                c.updateAAD(aad(header, last));
                 byte[] ct = c.doFinal(buf, 0, len);
                 out.write(ByteBuffer.allocate(4).putInt(ct.length).array());
                 out.write(ct);
@@ -153,15 +194,17 @@ final class BackupCrypto {
         private final InputStream in;
         private final SecretKey key;
         private final byte[] prefix;
+        private final byte[] header;
         private byte[] cur = new byte[0];
         private int pos;
         private int counter;
         private boolean done;
 
-        DecStream(InputStream in, SecretKey key, byte[] prefix) {
+        DecStream(InputStream in, SecretKey key, byte[] prefix, byte[] header) {
             this.in = in;
             this.key = key;
             this.prefix = prefix;
+            this.header = header;
         }
 
         private boolean next() throws IOException {
@@ -179,7 +222,7 @@ final class BackupCrypto {
                 try {
                     Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
                     c.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(TAG_BITS, iv(prefix, idx)));
-                    c.updateAAD(new byte[]{(byte) pass});
+                    c.updateAAD(aad(header, pass == 1));
                     plain = c.doFinal(ct);
                     last = pass == 1;
                 } catch (GeneralSecurityException ignored) {

@@ -212,12 +212,13 @@ final class PdfTranslator {
 
     private List<TranslationProvider> chain() {
         List<TranslationProvider> list = new ArrayList<>(2);
+        boolean consent = OnlineConsent.granted(ctx);
         if (OcrSettings.providerOrder(ctx) == OcrSettings.PROVIDER_ONLINE_FIRST) {
-            list.add(online);
+            if (consent) list.add(online);
             list.add(offline);
         } else {
             list.add(offline);
-            list.add(online);
+            if (consent) list.add(online);
         }
         return list;
     }
@@ -442,7 +443,8 @@ final class PdfTranslator {
             if (!idl.equals("und")) lang = base(idl);
         }
         if (lang.equals(tbase)) return new DictResult(word, lang, null, null, false, true, ERR_NONE);
-        boolean onlineFirst = forceOnline || OcrSettings.providerOrder(ctx) == OcrSettings.PROVIDER_ONLINE_FIRST;
+        boolean consent = OnlineConsent.granted(ctx);
+        boolean onlineFirst = consent && (forceOnline || OcrSettings.providerOrder(ctx) == OcrSettings.PROVIDER_ONLINE_FIRST);
         int err = ERR_NONE;
         if (onlineFirst) {
             try {
@@ -455,7 +457,7 @@ final class PdfTranslator {
         }
         DictResult off = offlineLookup(word, lang, target, id);
         if (off != null) return off;
-        if (!onlineFirst) {
+        if (!onlineFirst && consent) {
             try {
                 TranslationProvider.Dict d = online.dictionary(word, lang, target);
                 return new DictResult(d.main, d.source == null ? lang : d.source, d.alternatives, d.definitions, true, false, ERR_NONE);

@@ -25,6 +25,10 @@ final class CsvExport {
 
     private static String q(String v) {
         if (v == null) v = "";
+        if (!v.isEmpty()) {
+            char first = v.charAt(0);
+            if (first == '=' || first == '+' || first == '-' || first == '@' || first == '\t' || first == '\r') v = "'" + v;
+        }
         return "\"" + v.replace("\"", "\"\"").replace("\r", " ").replace("\n", " ") + "\"";
     }
 

@@ -42,7 +42,7 @@ final class BackupUi {
                     int len = input.length();
                     char[] pw = new char[len];
                     input.getText().getChars(0, len, pw, 0);
-                    if (allowSkip && len < 6) {
+                    if (allowSkip && len < 10) {
                         Toast.makeText(activity, R.string.bk_pw_short, Toast.LENGTH_LONG).show();
                         promptPassword(activity, titleRes, msgRes, true, cb);
                         return;
@@ -51,9 +51,6 @@ final class BackupUi {
                     cb.accept(pw);
                 })
                 .setNegativeButton(activity.getString(R.string.ui_cancel), null);
-        if (allowSkip) {
-            d.setNeutralButton(activity.getString(R.string.bk_pw_skip), (dlg, w) -> cb.accept(null));
-        }
         d.show();
     }
 }

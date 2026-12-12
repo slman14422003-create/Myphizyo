@@ -408,7 +408,11 @@ public class PdfViewerActivity extends AppCompatActivity {
     private void handleIntent(Intent intent) {
         String path = intent.getStringExtra(EXTRA_PATH);
         if (path != null) {
-            File f = new File(path);
+            File f = trustedFile(path);
+            if (f == null) {
+                showChooser();
+                return;
+            }
             String title = intent.getStringExtra(EXTRA_TITLE);
             sourceUri = null;
             loadFile(f, title != null && !title.trim().isEmpty() ? title : f.getName(), null);
@@ -416,10 +420,38 @@ public class PdfViewerActivity extends AppCompatActivity {
         }
         Uri data = intent.getData();
         if (Intent.ACTION_VIEW.equals(intent.getAction()) && data != null) {
+            if (!"content".equals(data.getScheme())) {
+                showChooser();
+                return;
+            }
             importAndLoad(data, false);
             return;
         }
         showChooser();
+    }
+
+    private File trustedFile(String path) {
+        try {
+            File c = new File(path).getCanonicalFile();
+            String p = c.getPath();
+            String cache = getCacheDir().getCanonicalPath() + File.separator;
+            String lib = new File(getFilesDir(), "library").getCanonicalPath() + File.separator;
+            if (p.startsWith(cache) || p.startsWith(lib)) return c;
+        } catch (IOException ignored) {
+        }
+        return null;
+    }
+
+    private static boolean hasPdfHeader(File f) {
+        try (java.io.FileInputStream in = new java.io.FileInputStream(f)) {
+            byte[] b = new byte[1024];
+            int n = in.read(b);
+            for (int i = 0; i + 4 < n; i++) {
+                if (b[i] == '%' && b[i + 1] == 'P' && b[i + 2] == 'D' && b[i + 3] == 'F' && b[i + 4] == '-') return true;
+            }
+        } catch (IOException ignored) {
+        }
+        return false;
     }
 
     private void launchPicker() {
@@ -716,6 +748,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         loadExecutor.execute(() -> {
             File dest = null;
             try {
+                if (!"content".equals(uri.getScheme())) throw new IOException("scheme");
                 String name = queryDisplayName(uri);
                 long declared = querySize(uri);
                 if (declared > MAX_FILE_BYTES) {
@@ -742,6 +775,7 @@ public class PdfViewerActivity extends AppCompatActivity {
                         out.write(buf, 0, n);
                     }
                 }
+                if (!hasPdfHeader(dest)) throw new IOException("not pdf");
                 String recentUri = null;
                 if (persist) {
                     try {

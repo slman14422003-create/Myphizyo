@@ -2,12 +2,14 @@ package com.ast2012a.clinicalmaster;
 
 import android.content.ContentResolver;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.database.Cursor;
 import android.net.Uri;
 import android.provider.DocumentsContract;
-import android.os.Environment;
+import android.util.Base64;
 
 import java.io.File;
+import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,36 +22,74 @@ final class AutoBackup {
     private static final int KEEP = 7;
     private static final String PREFS = "auto_backup_prefs";
     private static final String KEY_ENABLED = "enabled";
+    private static final String KEY_PW = "pw_sealed";
+
+    private static SharedPreferences prefs(Context c) {
+        return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+    }
 
     static boolean isEnabled(Context c) {
-        return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_ENABLED, true);
+        return prefs(c).getBoolean(KEY_ENABLED, false) && hasPassword(c);
     }
 
     static void setEnabled(Context c, boolean on) {
-        c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putBoolean(KEY_ENABLED, on).apply();
+        prefs(c).edit().putBoolean(KEY_ENABLED, on).apply();
+    }
+
+    static boolean hasPassword(Context c) {
+        return prefs(c).getString(KEY_PW, null) != null;
+    }
+
+    static boolean setPassword(Context c, char[] pw) {
+        SharedPreferences.Editor e = prefs(c).edit();
+        if (pw == null || pw.length == 0) {
+            e.remove(KEY_PW).apply();
+            return true;
+        }
+        byte[] utf = new String(pw).getBytes(StandardCharsets.UTF_8);
+        Arrays.fill(pw, '\0');
+        try {
+            e.putString(KEY_PW, Base64.encodeToString(SecureStore.seal(utf), Base64.NO_WRAP)).apply();
+            return true;
+        } catch (java.io.IOException ex) {
+            return false;
+        } finally {
+            Arrays.fill(utf, (byte) 0);
+        }
+    }
+
+    private static char[] password(Context c) {
+        String s = prefs(c).getString(KEY_PW, null);
+        if (s == null) return null;
+        try {
+            byte[] b = SecureStore.open(Base64.decode(s, Base64.NO_WRAP));
+            char[] out = new String(b, StandardCharsets.UTF_8).toCharArray();
+            Arrays.fill(b, (byte) 0);
+            return out;
+        } catch (Exception e) {
+            return null;
+        }
     }
 
     private static final String KEY_LAST = "last_backup_at";
 
     static long lastBackup(Context c) {
-        return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).getLong(KEY_LAST, 0L);
+        return prefs(c).getLong(KEY_LAST, 0L);
     }
 
     static void markBackup(Context c) {
-        c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putLong(KEY_LAST, System.currentTimeMillis()).apply();
+        prefs(c).edit().putLong(KEY_LAST, System.currentTimeMillis()).apply();
     }
 
     private static final String KEY_TREE = "tree_uri";
 
     static Uri treeUri(Context c) {
-        String s = c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_TREE, null);
+        String s = prefs(c).getString(KEY_TREE, null);
         return s == null ? null : Uri.parse(s);
     }
 
     static void setTree(Context c, Uri uri) {
-        c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-                .putString(KEY_TREE, uri == null ? null : uri.toString()).apply();
+        prefs(c).edit().putString(KEY_TREE, uri == null ? null : uri.toString()).apply();
     }
 
     static String treeLabel(Context c) {
@@ -66,6 +106,8 @@ final class AutoBackup {
     }
 
     private static boolean runToTree(Context app, Uri tree, String name) {
+        char[] pw = password(app);
+        if (pw == null) return false;
         try {
             ContentResolver cr = app.getContentResolver();
             String rootId = DocumentsContract.getTreeDocumentId(tree);
@@ -84,7 +126,7 @@ final class AutoBackup {
             if (doc == null) return false;
             try (java.io.OutputStream os = cr.openOutputStream(doc)) {
                 if (os == null) return false;
-                BackupManager.export(app, os);
+                BackupManager.exportEncrypted(app, os, pw);
             }
             found.add(new String[]{DocumentsContract.getDocumentId(doc), name});
             Collections.sort(found, (a, b) -> b[1].compareTo(a[1]));
@@ -97,11 +139,9 @@ final class AutoBackup {
             return true;
         } catch (Exception e) {
             return false;
+        } finally {
+            Arrays.fill(pw, '\0');
         }
-    }
-
-    static File createShareFile(Context c) throws java.io.IOException {
-        return createShareFile(c, null);
     }
 
     static File createShareFile(Context c, char[] password) throws java.io.IOException {
@@ -112,6 +152,9 @@ final class AutoBackup {
         File out = new File(dir, "my_phizyo_backup_" + new SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(new Date()) + ".zip");
         try (java.io.FileOutputStream os = new java.io.FileOutputStream(out)) {
             BackupManager.exportEncrypted(c, os, password);
+        } catch (java.io.IOException | RuntimeException e) {
+            out.delete();
+            throw e;
         }
         return out;
     }
@@ -120,24 +163,27 @@ final class AutoBackup {
         return new File(c.getFilesDir(), "auto_backup");
     }
 
-    private static File publicDir() {
-        return new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS), "Myphizyo");
-    }
-
     static void runDaily(Context c) {
         if (!isEnabled(c)) return;
-        Context app = c.getApplicationContext();
+        final Context app = c.getApplicationContext();
         if (!OnboardingActivity.isDone(app)) return;
+        if (AppLock.isLocked(app)) return;
         new Thread(() -> {
             try {
-                String day0 = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
-                Uri tree = treeUri(app);
-                if (tree != null && runToTree(app, tree, "auto_" + day0 + ".zip")) return;
-                File dir = StorageAccess.granted(app) ? publicDir() : internalDir(app);
-                dir.mkdirs();
                 String day = new SimpleDateFormat("yyyyMMdd", Locale.US).format(new Date());
+                Uri tree = treeUri(app);
+                if (tree != null && runToTree(app, tree, "auto_" + day + ".zip")) return;
+                File dir = internalDir(app);
+                dir.mkdirs();
                 File target = new File(dir, "auto_" + day + ".zip");
-                if (target.exists() || !BackupManager.exportData(app, target)) return;
+                if (target.exists()) return;
+                char[] pw = password(app);
+                if (pw == null) return;
+                try {
+                    if (!BackupManager.exportData(app, target, pw)) return;
+                } finally {
+                    Arrays.fill(pw, '\0');
+                }
                 List<File> all = in(dir);
                 for (int i = KEEP; i < all.size(); i++) all.get(i).delete();
             } catch (Throwable ignored) {
@@ -154,9 +200,6 @@ final class AutoBackup {
     }
 
     static List<File> list(Context c) {
-        List<File> out = in(internalDir(c));
-        if (StorageAccess.granted(c)) out.addAll(in(publicDir()));
-        Collections.sort(out, (a, b) -> b.getName().compareTo(a.getName()));
-        return out;
+        return in(internalDir(c));
     }
 }

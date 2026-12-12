@@ -12,7 +12,6 @@ import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
 public class UnofficialCopyActivity extends AppCompatActivity {
-    private static final String WHATSAPP_NUMBER = "963932934273";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -21,7 +20,7 @@ public class UnofficialCopyActivity extends AppCompatActivity {
 
         findViewById(R.id.unofficial_contact).setOnClickListener(v -> {
             try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + WHATSAPP_NUMBER)));
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + Contact.WHATSAPP_NUMBER)));
             } catch (ActivityNotFoundException e) {
                 Toast.makeText(this, R.string.ui_pp_contact_whatsapp, Toast.LENGTH_SHORT).show();
             }

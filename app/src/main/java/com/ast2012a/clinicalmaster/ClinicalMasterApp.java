@@ -60,14 +60,6 @@ public class ClinicalMasterApp extends Application {
         });
         guard(() -> ThemePalette.install(this));
         guard(() -> AutoBackup.runDaily(this));
-        new Thread(() -> {
-            try {
-                java.io.File[] old = new java.io.File(getCacheDir(), "backup_share").listFiles();
-                if (old != null) for (java.io.File f : old) f.delete();
-                java.io.File[] stage = new java.io.File(getCacheDir(), "restore_stage").listFiles();
-                if (stage != null) for (java.io.File f : stage) f.delete();
-            } catch (Throwable ignored) {
-            }
-        }, "cache-clean").start();
+        new Thread(() -> TempCleanup.run(this), "cache-clean").start();
     }
 }

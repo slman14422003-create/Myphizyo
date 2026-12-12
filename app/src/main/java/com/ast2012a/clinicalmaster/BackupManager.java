@@ -2,12 +2,18 @@ package com.ast2012a.clinicalmaster;
 
 import android.content.Context;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONTokener;
+
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.zip.ZipEntry;
@@ -29,17 +35,18 @@ final class BackupManager {
         return new String[]{PatientManager.FILE, TreatmentProgramManager.FILE, DataManager.CUSTOM_FILE};
     }
 
-    static void export(Context ctx, OutputStream raw) throws IOException {
+    private static void export(Context ctx, OutputStream raw) throws IOException {
         try (ZipOutputStream zip = new ZipOutputStream(raw)) {
             zip.putNextEntry(new ZipEntry(MARKER));
             zip.write(new byte[]{1});
             zip.closeEntry();
             for (String name : dataFiles()) {
-                File f = new File(ctx.getFilesDir(), name);
-                if (f.isFile()) addFile(zip, DATA + name, f);
+                byte[] bytes = LocalIo.read(ctx, name);
+                if (bytes != null) addBytes(zip, DATA + name, bytes);
             }
             for (LocalFile lf : LocalFileStore.list(ctx)) {
-                if (!LocalFileStore.isLink(LocalFileStore.file(ctx, lf.name))) addFile(zip, LIB + lf.name, LocalFileStore.file(ctx, lf.name));
+                File f = LocalFileStore.file(ctx, lf.name);
+                if (!LocalFileStore.isLink(f)) addFile(zip, LIB + lf.name, f);
             }
             zip.finish();
         }
@@ -47,24 +54,31 @@ final class BackupManager {
     }
 
     static void exportEncrypted(Context ctx, OutputStream raw, char[] password) throws IOException {
-        if (password == null || password.length == 0) {
-            export(ctx, raw);
-            return;
-        }
+        if (password == null || password.length == 0) throw new IOException("password");
         export(ctx, BackupCrypto.encrypt(raw, password));
     }
 
-    static boolean exportData(Context ctx, File target) throws IOException {
+    static boolean exportData(Context ctx, File target, char[] password) throws IOException {
+        if (password == null || password.length == 0) return false;
         File tmp = new File(target.getPath() + ".tmp");
         int count = 0;
-        try (ZipOutputStream zip = new ZipOutputStream(new java.io.FileOutputStream(tmp))) {
+        FileOutputStream fos = new FileOutputStream(tmp);
+        OutputStream enc;
+        try {
+            enc = BackupCrypto.encrypt(fos, password);
+        } catch (IOException e) {
+            fos.close();
+            tmp.delete();
+            throw e;
+        }
+        try (ZipOutputStream zip = new ZipOutputStream(enc)) {
             zip.putNextEntry(new ZipEntry(MARKER));
             zip.write(1);
             zip.closeEntry();
             for (String name : dataFiles()) {
-                File f = new File(ctx.getFilesDir(), name);
-                if (f.isFile()) {
-                    addFile(zip, DATA + name, f);
+                byte[] bytes = LocalIo.read(ctx, name);
+                if (bytes != null) {
+                    addBytes(zip, DATA + name, bytes);
                     count++;
                 }
             }
@@ -75,6 +89,12 @@ final class BackupManager {
         }
         tmp.delete();
         return false;
+    }
+
+    private static void addBytes(ZipOutputStream zip, String entry, byte[] bytes) throws IOException {
+        zip.putNextEntry(new ZipEntry(entry));
+        zip.write(bytes);
+        zip.closeEntry();
     }
 
     private static void addFile(ZipOutputStream zip, String entry, File f) throws IOException {
@@ -113,7 +133,7 @@ final class BackupManager {
     private static void restorePlain(Context ctx, InputStream raw) throws IOException {
         List<String> dataNames = new ArrayList<>();
         List<byte[]> dataBytes = new ArrayList<>();
-        File stage = new File(ctx.getCacheDir(), "restore_stage");
+        File stage = new File(ctx.getFilesDir(), "restore_stage");
         deleteTree(stage);
         stage.mkdirs();
         boolean marker = false;
@@ -138,10 +158,11 @@ final class BackupManager {
                     dataBytes.add(bytes);
                 } else if (n.startsWith(LIB)) {
                     String name = n.substring(LIB.length());
-                    if (name.isEmpty() || name.contains("/") || name.contains("\\") || name.contains("..")) continue;
+                    if (name.isEmpty() || name.contains("/") || name.contains("\\") || name.contains("..")
+                            || name.startsWith(".") || name.endsWith(".tmp")) continue;
                     File out = new File(stage, name);
                     long written = 0;
-                    try (java.io.FileOutputStream fos = new java.io.FileOutputStream(out)) {
+                    try (FileOutputStream fos = new FileOutputStream(out)) {
                         byte[] buf = new byte[64 * 1024];
                         int c;
                         while ((c = zip.read(buf)) > 0) {
@@ -153,26 +174,73 @@ final class BackupManager {
                     }
                 }
             }
+        } catch (IOException | RuntimeException ex) {
+            deleteTree(stage);
+            throw ex;
         }
         if (!marker) {
             deleteTree(stage);
             throw new IOException("invalid");
         }
-        for (int i = 0; i < dataNames.size(); i++) {
-            LocalIo.writeAtomic(ctx, dataNames.get(i), dataBytes.get(i));
-        }
-        File lib = LocalFileStore.dir(ctx);
-        File[] old = lib.listFiles();
-        if (old != null && stage.list().length > 0) for (File f : old) if (!LocalFileStore.isLink(f)) f.delete();
-        File[] staged = stage.listFiles();
-        if (staged != null) {
-            for (File f : staged) {
-                if (!f.renameTo(new File(lib, f.getName()))) {
-                    throw new IOException("move failed");
-                }
+        for (byte[] b : dataBytes) {
+            if (!isJsonArray(b)) {
+                deleteTree(stage);
+                throw new IOException("invalid");
             }
         }
+        String[] staged = stage.list();
+        boolean swapLibrary = staged != null && staged.length > 0;
+        List<byte[]> previous = new ArrayList<>();
+        for (String name : dataNames) {
+            byte[] old;
+            try {
+                old = LocalIo.read(ctx, name);
+            } catch (IOException ex) {
+                old = null;
+            }
+            previous.add(old);
+        }
+        File lib = LocalFileStore.dir(ctx);
+        File libOld = new File(ctx.getFilesDir(), "library_old");
+        deleteTree(libOld);
+        int written = 0;
+        boolean swapped = false;
+        try {
+            for (int i = 0; i < dataNames.size(); i++) {
+                LocalIo.writeAtomic(ctx, dataNames.get(i), dataBytes.get(i));
+                written++;
+            }
+            if (swapLibrary) {
+                if (lib.exists() && !lib.renameTo(libOld)) throw new IOException("move failed");
+                swapped = true;
+                if (!stage.renameTo(lib)) throw new IOException("move failed");
+            }
+        } catch (IOException | RuntimeException ex) {
+            if (swapped && libOld.exists()) {
+                deleteTree(lib);
+                libOld.renameTo(lib);
+            }
+            for (int i = 0; i < written; i++) {
+                try {
+                    byte[] old = previous.get(i);
+                    if (old == null) new File(ctx.getFilesDir(), dataNames.get(i)).delete();
+                    else LocalIo.writeAtomic(ctx, dataNames.get(i), old);
+                } catch (IOException ignored) {
+                }
+            }
+            deleteTree(stage);
+            throw ex;
+        }
+        deleteTree(libOld);
         deleteTree(stage);
+    }
+
+    private static boolean isJsonArray(byte[] bytes) {
+        try {
+            return new JSONTokener(new String(bytes, StandardCharsets.UTF_8)).nextValue() instanceof JSONArray;
+        } catch (JSONException e) {
+            return false;
+        }
     }
 
     private static boolean isAllowedData(String name) {
@@ -200,6 +268,10 @@ final class BackupManager {
 
     private static void deleteTree(File f) {
         if (f == null || !f.exists()) return;
+        if (LocalFileStore.isLink(f)) {
+            f.delete();
+            return;
+        }
         File[] kids = f.listFiles();
         if (kids != null) for (File k : kids) deleteTree(k);
         f.delete();

@@ -17,6 +17,8 @@ import androidx.appcompat.app.AppCompatActivity;
 public class UnlockActivity extends AppCompatActivity {
     private ActivityResultLauncher<Intent> launcher;
     private boolean asking = false;
+    private TextView btn;
+    private TextView msg;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,7 +47,18 @@ public class UnlockActivity extends AppCompatActivity {
         tlp.topMargin = Ui.dp(this, 18);
         root.addView(title, tlp);
 
-        TextView btn = new TextView(this);
+        msg = new TextView(this);
+        msg.setText(R.string.lock_no_device_secure);
+        msg.setTextSize(14);
+        msg.setTextColor(getColor(R.color.text_secondary));
+        msg.setGravity(Gravity.CENTER);
+        msg.setVisibility(android.view.View.GONE);
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        mlp.topMargin = Ui.dp(this, 12);
+        root.addView(msg, mlp);
+
+        btn = new TextView(this);
         btn.setText(R.string.lock_unlock);
         btn.setTextSize(15);
         btn.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
@@ -65,6 +78,7 @@ public class UnlockActivity extends AppCompatActivity {
             asking = false;
             if (r.getResultCode() == RESULT_OK) {
                 AppLock.markUnlocked();
+                AutoBackup.runDaily(getApplicationContext());
                 finish();
             }
         });
@@ -85,17 +99,17 @@ public class UnlockActivity extends AppCompatActivity {
 
     private void ask() {
         KeyguardManager km = (KeyguardManager) getSystemService(KEYGUARD_SERVICE);
-        if (km == null || !km.isDeviceSecure()) {
-            AppLock.markUnlocked();
-            finish();
-            return;
-        }
-        Intent i = km.createConfirmDeviceCredentialIntent(getString(R.string.lock_title), null);
+        Intent i = km == null || !km.isDeviceSecure() ? null
+                : km.createConfirmDeviceCredentialIntent(getString(R.string.lock_title), null);
         if (i == null) {
-            AppLock.markUnlocked();
-            finish();
+            msg.setVisibility(android.view.View.VISIBLE);
+            btn.setText(R.string.lock_open_settings);
+            btn.setOnClickListener(v -> startActivity(new Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS)));
             return;
         }
+        msg.setVisibility(android.view.View.GONE);
+        btn.setText(R.string.lock_unlock);
+        btn.setOnClickListener(v -> ask());
         asking = true;
         launcher.launch(i);
     }

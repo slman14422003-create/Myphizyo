@@ -22,17 +22,12 @@ public class PatientManager {
     public static List<Patient> loadPatients(Context ctx) {
         List<Patient> list = new ArrayList<>();
         try {
-            if (!ctx.getFileStreamPath(FILE).exists()) return list;
-            StringBuilder sb = new StringBuilder();
-            BufferedReader reader = new BufferedReader(new InputStreamReader(
-                    ctx.openFileInput(FILE), StandardCharsets.UTF_8));
-            String line;
-            while ((line = reader.readLine()) != null) sb.append(line);
-            reader.close();
-            JSONArray arr = new JSONArray(sb.toString());
+            byte[] data = LocalIo.read(ctx, FILE);
+            if (data == null) return list;
+            JSONArray arr = new JSONArray(new String(data, StandardCharsets.UTF_8));
             for (int i = 0; i < arr.length(); i++) list.add(Patient.fromJson(arr.getJSONObject(i)));
         } catch (Exception e) {
-            e.printStackTrace();
+            android.util.Log.e("DataIO", e.getClass().getSimpleName());
         }
         return list;
     }
@@ -47,7 +42,7 @@ public class PatientManager {
             for (Patient p : patients) arr.put(p.toJson());
             LocalIo.writeAtomic(ctx, FILE, arr.toString(2).getBytes(StandardCharsets.UTF_8));
         } catch (IOException | JSONException e) {
-            e.printStackTrace();
+            android.util.Log.e("DataIO", e.getClass().getSimpleName());
         }
     }
 

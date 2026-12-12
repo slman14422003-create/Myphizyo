@@ -229,6 +229,7 @@ final class ReminderEngine {
         if (nm == null) return;
         NotificationChannel ch = new NotificationChannel(id, lc.getString(nameRes), NotificationManager.IMPORTANCE_HIGH);
         ch.setDescription(lc.getString(descRes));
+        ch.setLockscreenVisibility(android.app.Notification.VISIBILITY_PRIVATE);
         nm.createNotificationChannel(ch);
     }
 
@@ -255,6 +256,15 @@ final class ReminderEngine {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    private static android.app.Notification publicVersion(Context ctx, String channel) {
+        Context lc = LocaleManager.wrap(ctx.getApplicationContext());
+        return new NotificationCompat.Builder(ctx, channel)
+                .setSmallIcon(R.drawable.ic_stat_pulse)
+                .setContentTitle(lc.getString(R.string.app_name))
+                .setContentText(lc.getString(R.string.notif_public_text))
+                .build();
+    }
+
     private static void notify(Context ctx, String channel, int id, String title, String text, String big,
                                PendingIntent content, long when) {
         NotificationCompat.Builder b = new NotificationCompat.Builder(ctx, channel)
@@ -266,6 +276,8 @@ final class ReminderEngine {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(content)
                 .setAutoCancel(true)
+                .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                .setPublicVersion(publicVersion(ctx, channel))
                 .setWhen(when);
         try {
             NotificationManagerCompat.from(ctx).notify(id, b.build());

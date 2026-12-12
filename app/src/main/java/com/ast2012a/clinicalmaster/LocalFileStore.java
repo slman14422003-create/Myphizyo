@@ -88,16 +88,8 @@ final class LocalFileStore {
     }
 
     static String importUri(Context ctx, Uri uri, String wantedName) throws IOException {
-        File source = sourceFile(uri);
-        String wanted = wantedName != null ? wantedName : (source != null ? source.getName() : displayName(ctx, uri));
+        String wanted = wantedName != null ? wantedName : displayName(ctx, uri);
         String name = uniqueName(ctx, wanted);
-        if (source != null && source.isFile()) {
-            try {
-                android.system.Os.symlink(source.getAbsolutePath(), file(ctx, name).getAbsolutePath());
-                return name;
-            } catch (android.system.ErrnoException ignored) {
-            }
-        }
         copyIn(ctx, uri, name);
         return name;
     }
@@ -122,23 +114,10 @@ final class LocalFileStore {
         }
     }
 
-    private static File sourceFile(Uri uri) {
-        try {
-            String id = DocumentsContract.getDocumentId(uri);
-            if (id.startsWith("raw:")) return new File(id.substring(4));
-            if ("com.android.externalstorage.documents".equals(uri.getAuthority())) {
-                int colon = id.indexOf(':');
-                if (colon <= 0) return null;
-                String volume = id.substring(0, colon);
-                String path = id.substring(colon + 1);
-                if (volume.equals("primary")) {
-                    return new File(android.os.Environment.getExternalStorageDirectory(), path);
-                }
-                return new File("/storage/" + volume, path);
-            }
-        } catch (Exception ignored) {
-        }
-        return null;
+    static void purgeLinks(Context ctx) {
+        File[] all = dir(ctx).listFiles();
+        if (all == null) return;
+        for (File f : all) if (isLink(f)) f.delete();
     }
 
     static boolean isLink(File f) {

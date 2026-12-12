@@ -409,6 +409,10 @@ final class PdfSelectionUi {
     }
 
     private void startTranslate() {
+        OnlineConsent.ensure(act, this::startTranslateNow);
+    }
+
+    private void startTranslateNow() {
         if (text == null || bubble == null) return;
         if (isSingleWord(text)) {
             startDictionary(false);
@@ -436,6 +440,10 @@ final class PdfSelectionUi {
     }
 
     private void startDictionary(boolean forceOnline) {
+        OnlineConsent.ensure(act, () -> startDictionaryNow(forceOnline));
+    }
+
+    private void startDictionaryNow(boolean forceOnline) {
         if (text == null || bubble == null) return;
         dictMode = true;
         final int my = ++token;

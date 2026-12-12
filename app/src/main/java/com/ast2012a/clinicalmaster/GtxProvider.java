@@ -120,7 +120,7 @@ final class GtxProvider implements TranslationProvider {
         HttpURLConnection conn = null;
         try {
             String enc = URLEncoder.encode(text, "UTF-8");
-            boolean post = enc.length() > GET_LIMIT;
+            boolean post = true;
             String base = ENDPOINT + "?client=gtx&sl=" + URLEncoder.encode(sl, "UTF-8") + "&tl=" + URLEncoder.encode(tl, "UTF-8")
                     + dt + "&ie=UTF-8&oe=UTF-8";
             URL url = new URL(post ? base : base + "&q=" + enc);

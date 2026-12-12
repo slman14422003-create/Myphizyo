@@ -41,7 +41,7 @@ public class DataManager {
                 userGuideCache.add(arr.getJSONObject(i));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            android.util.Log.e("DataIO", e.getClass().getSimpleName());
         }
         return userGuideCache;
     }
@@ -69,18 +69,13 @@ public class DataManager {
             return list;
         }
         try {
-            StringBuilder sb = new StringBuilder();
-            BufferedReader reader = new BufferedReader(new InputStreamReader(
-                    ctx.openFileInput(CUSTOM_FILE), StandardCharsets.UTF_8));
-            String line;
-            while ((line = reader.readLine()) != null) sb.append(line);
-            reader.close();
-            JSONArray arr = new JSONArray(sb.toString());
+            byte[] data = LocalIo.read(ctx, CUSTOM_FILE);
+            JSONArray arr = new JSONArray(data == null ? "[]" : new String(data, StandardCharsets.UTF_8));
             for (int i = 0; i < arr.length(); i++) {
                 list.add(CaseItem.fromJson(arr.getJSONObject(i)));
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            android.util.Log.e("DataIO", e.getClass().getSimpleName());
         }
         customCasesCache = list;
         return list;
@@ -93,7 +88,7 @@ public class DataManager {
             LocalIo.writeAtomic(ctx, CUSTOM_FILE, arr.toString(2).getBytes(StandardCharsets.UTF_8));
             customCasesCache = new ArrayList<>(cases);
         } catch (IOException | JSONException e) {
-            e.printStackTrace();
+            android.util.Log.e("DataIO", e.getClass().getSimpleName());
         }
     }
 

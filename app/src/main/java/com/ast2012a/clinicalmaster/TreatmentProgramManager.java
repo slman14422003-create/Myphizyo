@@ -19,17 +19,12 @@ public class TreatmentProgramManager {
     public static List<TreatmentProgram> loadPrograms(Context ctx) {
         List<TreatmentProgram> list = new ArrayList<>();
         try {
-            if (!ctx.getFileStreamPath(FILE).exists()) return list;
-            StringBuilder sb = new StringBuilder();
-            BufferedReader reader = new BufferedReader(new InputStreamReader(
-                    ctx.openFileInput(FILE), StandardCharsets.UTF_8));
-            String line;
-            while ((line = reader.readLine()) != null) sb.append(line);
-            reader.close();
-            JSONArray arr = new JSONArray(sb.toString());
+            byte[] data = LocalIo.read(ctx, FILE);
+            if (data == null) return list;
+            JSONArray arr = new JSONArray(new String(data, StandardCharsets.UTF_8));
             for (int i = 0; i < arr.length(); i++) list.add(TreatmentProgram.fromJson(arr.getJSONObject(i)));
         } catch (Exception e) {
-            e.printStackTrace();
+            android.util.Log.e("DataIO", e.getClass().getSimpleName());
         }
         return list;
     }
@@ -40,7 +35,7 @@ public class TreatmentProgramManager {
             for (TreatmentProgram t : programs) arr.put(t.toJson());
             LocalIo.writeAtomic(ctx, FILE, arr.toString(2).getBytes(StandardCharsets.UTF_8));
         } catch (IOException | JSONException e) {
-            e.printStackTrace();
+            android.util.Log.e("DataIO", e.getClass().getSimpleName());
         }
     }
 

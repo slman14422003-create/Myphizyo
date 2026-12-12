@@ -100,8 +100,18 @@ public class SettingsActivity extends AppCompatActivity {
         bindToggle(findViewById(R.id.btn_auto_backup), autoBackupSwitch);
         findViewById(R.id.btn_auto_backup).setOnClickListener(v -> {
             boolean on = !autoBackupSwitch.isChecked();
-            AutoBackup.setEnabled(this, on);
-            autoBackupSwitch.setChecked(on);
+            if (!on) {
+                AutoBackup.setEnabled(this, false);
+                AutoBackup.setPassword(this, null);
+                autoBackupSwitch.setChecked(false);
+                return;
+            }
+            promptPassword(R.string.bk_pw_title, R.string.bk_pw_export_msg, true, pw -> {
+                if (pw == null || !AutoBackup.setPassword(this, pw)) return;
+                AutoBackup.setEnabled(this, true);
+                autoBackupSwitch.setChecked(true);
+                AutoBackup.runDaily(this);
+            });
         });
         folderLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
             if (uri == null) return;

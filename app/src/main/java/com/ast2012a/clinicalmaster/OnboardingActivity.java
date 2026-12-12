@@ -61,7 +61,6 @@ public class OnboardingActivity extends AppCompatActivity {
     private OnBackPressedCallback stepBack;
     private int[] order = ORDER_FULL;
     private boolean agreed = false;
-    private boolean lastStorageGranted;
     private final androidx.activity.result.ActivityResultLauncher<String[]> restorePicker =
             registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.OpenDocument(), uri -> {
                 if (uri != null) RestoreKit.confirm(this, uri);
@@ -85,7 +84,6 @@ public class OnboardingActivity extends AppCompatActivity {
                     : RestoreKit.needed(this);
             order = withRestore ? ORDER_WITH_RESTORE : ORDER_FULL;
         }
-        lastStorageGranted = StorageAccess.granted(this);
         agreed = Ownership.isAccepted(this);
         if (savedInstanceState != null) {
             step = savedInstanceState.getInt(STATE_STEP, 0);
@@ -138,15 +136,6 @@ public class OnboardingActivity extends AppCompatActivity {
         out.putBoolean(STATE_RESTORE, order == ORDER_WITH_RESTORE);
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        boolean granted = StorageAccess.granted(this);
-        if (granted != lastStorageGranted) {
-            lastStorageGranted = granted;
-            if (step < order.length && order[step] == PAGE_RESTORE && content != null) showPage(step, 0);
-        }
-    }
 
     @Override
     public boolean dispatchTouchEvent(MotionEvent ev) {

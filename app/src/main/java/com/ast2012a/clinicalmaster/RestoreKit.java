@@ -40,10 +40,6 @@ final class RestoreKit {
 
     static List<View> rows(final Activity a, final ActivityResultLauncher<String[]> picker) {
         List<View> out = new ArrayList<>();
-        if (!StorageAccess.granted(a)) {
-            out.add(row(a, R.drawable.ic_key, a.getString(R.string.rs_allow), a.getString(R.string.rs_allow_sub),
-                    () -> StorageAccess.request(a)));
-        }
         List<File> files = AutoBackup.list(a);
         for (int i = 0; i < files.size() && i < MAX_BACKUPS; i++) {
             final File f = files.get(i);

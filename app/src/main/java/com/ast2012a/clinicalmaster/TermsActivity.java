@@ -11,7 +11,6 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.appbar.MaterialToolbar;
 
 public class TermsActivity extends AppCompatActivity {
-    private static final String WHATSAPP_NUMBER = "963932934273";
 
     @Override
     public void finish() {
@@ -32,7 +31,7 @@ public class TermsActivity extends AppCompatActivity {
 
     private void openWhatsApp() {
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + WHATSAPP_NUMBER)));
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + Contact.WHATSAPP_NUMBER)));
         } catch (ActivityNotFoundException e) {
             Toast.makeText(this, R.string.ui_pp_contact_whatsapp, Toast.LENGTH_SHORT).show();
         }

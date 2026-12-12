@@ -87,7 +87,7 @@ final class PdfMarks {
             }
             PdfDocs.writeAtomic(file, a.toString());
         } catch (IOException | JSONException e) {
-            android.util.Log.e("PdfMarks", "save", e);
+            android.util.Log.e("PdfMarks", "save");
         }
     }
 

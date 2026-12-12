@@ -51,7 +51,7 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
         try {
             StringWriter sw = new StringWriter();
             sw.append(summary(thread, ex));
-            ex.printStackTrace(new PrintWriter(sw));
+            appendSafe(sw, ex);
             SharedPreferences.Editor editor = appContext
                     .getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit();
             editor.putString(KEY_TRACE, sw.toString());
@@ -69,6 +69,18 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
         System.exit(10);
     }
 
+    private static void appendSafe(StringWriter sw, Throwable ex) {
+        Throwable t = ex;
+        int guard = 0;
+        while (t != null && guard < 10) {
+            sw.append(guard == 0 ? "" : "Caused by: ").append(t.getClass().getName()).append('\n');
+            for (StackTraceElement e : t.getStackTrace()) sw.append("\tat ").append(e.toString()).append('\n');
+            Throwable next = t.getCause();
+            t = next == t ? null : next;
+            guard++;
+        }
+    }
+
     private static String summary(Thread thread, Throwable ex) {
         StringBuilder b = new StringBuilder();
         try {
@@ -76,7 +88,6 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
             int guard = 0;
             while (root.getCause() != null && root.getCause() != root && guard++ < 20) root = root.getCause();
             b.append("ROOT CAUSE: ").append(root.getClass().getName());
-            if (root.getMessage() != null) b.append(": ").append(root.getMessage());
             b.append('\n');
             StackTraceElement[] st = root.getStackTrace();
             int shown = 0;

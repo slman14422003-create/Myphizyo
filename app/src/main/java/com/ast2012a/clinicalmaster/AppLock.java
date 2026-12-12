@@ -26,7 +26,7 @@ public final class AppLock {
     }
 
     public static boolean isSecureEnabled(Context c) {
-        return c.getSharedPreferences(Motion.PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SECURE, false);
+        return c.getSharedPreferences(Motion.PREFS, Context.MODE_PRIVATE).getBoolean(KEY_SECURE, true);
     }
 
     public static void setLockEnabled(Context c, boolean on) {
@@ -62,8 +62,12 @@ public final class AppLock {
         }
     }
 
+    static boolean isLocked(Context c) {
+        return !unlocked && isLockEnabled(c);
+    }
+
     private static boolean needsUnlock(Activity a) {
-        return !unlocked && !(a instanceof UnlockActivity) && isLockEnabled(a) && isDeviceSecure(a);
+        return !unlocked && !(a instanceof UnlockActivity) && isLockEnabled(a);
     }
 
     private static void concealUntilUnlocked(Activity a, boolean conceal) {

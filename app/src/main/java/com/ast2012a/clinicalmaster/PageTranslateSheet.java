@@ -211,6 +211,10 @@ final class PageTranslateSheet {
     }
 
     private void start() {
+        OnlineConsent.ensure(act, this::startNow);
+    }
+
+    private void startNow() {
         result = null;
         detected = null;
         msgRow.setVisibility(View.GONE);
