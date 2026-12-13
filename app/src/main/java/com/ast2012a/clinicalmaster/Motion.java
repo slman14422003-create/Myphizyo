@@ -76,7 +76,7 @@ public final class Motion {
             public void onActivityResumed(Activity a) {
                 takePending();
                 settle(a);
-                if (!isSystemScreen(a) && !isManualScreen(a)) PressFx.attach(a.getWindow());
+                if (!isSystemScreen(a)) PressFx.attach(a.getWindow(), !isManualScreen(a));
             }
 
             @Override

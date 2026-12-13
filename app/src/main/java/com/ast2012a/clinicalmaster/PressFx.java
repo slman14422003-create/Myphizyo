@@ -29,6 +29,10 @@ final class PressFx {
     private PressFx() {}
 
     static void attach(Window w) {
+        attach(w, true);
+    }
+
+    static void attach(Window w, boolean press) {
         if (w == null) return;
         Window.Callback base = w.getCallback();
         if (base == null) return;
@@ -36,7 +40,7 @@ final class PressFx {
         Window.Callback wrapped = (Window.Callback) Proxy.newProxyInstance(
                 PressFx.class.getClassLoader(),
                 new Class<?>[]{Window.Callback.class},
-                new Hook(base, w));
+                new Hook(base, w, press));
         w.setCallback(wrapped);
     }
 
@@ -65,7 +69,7 @@ final class PressFx {
                 .start();
     }
 
-    private static boolean blocked(View v) {
+    static boolean blocked(View v) {
         return v instanceof EditText
                 || v instanceof SeekBar
                 || v instanceof ScrollView
@@ -86,7 +90,7 @@ final class PressFx {
         return rootArea <= 0 || area <= rootArea * MAX_AREA;
     }
 
-    private static View deepest(View v, int x, int y, int[] loc) {
+    static View deepest(View v, int x, int y, int[] loc) {
         if (v.getVisibility() != View.VISIBLE) return null;
         v.getLocationOnScreen(loc);
         if (x < loc[0] || y < loc[1] || x >= loc[0] + v.getWidth() || y >= loc[1] + v.getHeight()) return null;
@@ -115,13 +119,18 @@ final class PressFx {
     private static final class Hook implements InvocationHandler {
         private final Window.Callback base;
         private final WeakReference<Window> window;
+        private final boolean press;
         private WeakReference<View> active;
+        private WeakReference<View> tap;
+        private long tapTime;
+        private int slop;
         private float downX;
         private float downY;
 
-        Hook(Window.Callback base, Window w) {
+        Hook(Window.Callback base, Window w, boolean press) {
             this.base = base;
             this.window = new WeakReference<>(w);
+            this.press = press;
         }
 
         @Override
@@ -145,33 +154,49 @@ final class PressFx {
             switch (ev.getActionMasked()) {
                 case MotionEvent.ACTION_DOWN: {
                     release();
+                    tap = null;
                     Window w = window.get();
                     View root = w == null ? null : w.peekDecorView();
                     if (root == null || !Motion.animationsEnabled(root.getContext())) return;
-                    View t = find(root, ev.getRawX(), ev.getRawY());
-                    if (t == null) return;
-                    active = new WeakReference<>(t);
                     downX = ev.getRawX();
                     downY = ev.getRawY();
+                    slop = ViewConfiguration.get(root.getContext()).getScaledTouchSlop();
+                    View f = TapFx.find(root, downX, downY);
+                    if (f != null) {
+                        tap = new WeakReference<>(f);
+                        tapTime = ev.getEventTime();
+                    }
+                    if (!press) return;
+                    View t = find(root, downX, downY);
+                    if (t == null) return;
+                    active = new WeakReference<>(t);
                     down(t);
                     break;
                 }
                 case MotionEvent.ACTION_MOVE: {
-                    if (active == null) return;
-                    View t = active.get();
-                    if (t == null) {
-                        active = null;
-                        return;
-                    }
-                    int slop = ViewConfiguration.get(t.getContext()).getScaledTouchSlop();
                     float dx = ev.getRawX() - downX;
                     float dy = ev.getRawY() - downY;
-                    if (dx * dx + dy * dy > (float) slop * slop) release();
+                    if (dx * dx + dy * dy > (float) slop * slop) {
+                        tap = null;
+                        release();
+                    }
+                    break;
+                }
+                case MotionEvent.ACTION_UP: {
+                    View f = tap == null ? null : tap.get();
+                    tap = null;
+                    boolean ok = f != null && ev.getEventTime() - tapTime < TapFx.MAX_TAP_MS;
+                    release();
+                    if (ok) {
+                        Window w = window.get();
+                        View root = w == null ? null : w.peekDecorView();
+                        if (root != null) TapFx.play(f, root, ev.getRawX(), ev.getRawY());
+                    }
                     break;
                 }
                 case MotionEvent.ACTION_POINTER_DOWN:
-                case MotionEvent.ACTION_UP:
                 case MotionEvent.ACTION_CANCEL:
+                    tap = null;
                     release();
                     break;
                 default:

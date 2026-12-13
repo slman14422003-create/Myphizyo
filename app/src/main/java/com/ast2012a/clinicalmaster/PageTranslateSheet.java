@@ -81,6 +81,7 @@ final class PageTranslateSheet {
 
     private void open() {
         dialog = new BottomSheetDialog(act);
+        PressFx.attach(dialog.getWindow());
         root = LayoutInflater.from(act).inflate(R.layout.sheet_pdf_translate, null, false);
         title = root.findViewById(R.id.ps_title);
         targetChip = root.findViewById(R.id.ps_target);
