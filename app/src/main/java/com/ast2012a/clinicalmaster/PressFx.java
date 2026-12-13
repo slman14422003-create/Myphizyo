@@ -104,8 +104,7 @@ final class PressFx {
         return v;
     }
 
-    private static View find(View root, float rx, float ry) {
-        View hit = deepest(root, Math.round(rx), Math.round(ry), new int[2]);
+    private static View from(View hit, View root) {
         View c = hit;
         while (c != null) {
             if (eligible(c, root)) return c;
@@ -161,13 +160,14 @@ final class PressFx {
                     downX = ev.getRawX();
                     downY = ev.getRawY();
                     slop = ViewConfiguration.get(root.getContext()).getScaledTouchSlop();
-                    View f = TapFx.find(root, downX, downY);
+                    View hit = deepest(root, Math.round(downX), Math.round(downY), new int[2]);
+                    View f = TapFx.from(hit, root);
                     if (f != null) {
                         tap = new WeakReference<>(f);
                         tapTime = ev.getEventTime();
                     }
                     if (!press) return;
-                    View t = find(root, downX, downY);
+                    View t = from(hit, root);
                     if (t == null) return;
                     active = new WeakReference<>(t);
                     down(t);
@@ -188,9 +188,7 @@ final class PressFx {
                     boolean ok = f != null && ev.getEventTime() - tapTime < TapFx.MAX_TAP_MS;
                     release();
                     if (ok) {
-                        Window w = window.get();
-                        View root = w == null ? null : w.peekDecorView();
-                        if (root != null) TapFx.play(f, root, ev.getRawX(), ev.getRawY());
+                        TapFx.play(f, ev.getRawX(), ev.getRawY());
                     }
                     break;
                 }

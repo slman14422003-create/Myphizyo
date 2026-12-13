@@ -58,6 +58,9 @@ jobs:
           MYPHIZYO_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           MYPHIZYO_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD != '' && secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD }}
 
+      - name: Check 16 KB native library alignment
+        run: python3 tools/check_elf_alignment.py app/build/outputs/apk/release/*.apk
+
       - uses: actions/upload-artifact@v7
         with:
           name: my-phizyo-apk-${{ github.run_number }}
