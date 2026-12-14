@@ -60,7 +60,7 @@
             android:textAllCaps="true"
             android:textColor="@color/text_secondary"
             android:textDirection="ltr"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
@@ -74,6 +74,6 @@
             android:text="@string/rights_splash"
             android:textColor="@color/text_tertiary"
             android:textDirection="locale"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 </FrameLayout>

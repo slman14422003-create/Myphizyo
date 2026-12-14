@@ -39,7 +39,7 @@
     <string name="pt_sort_name">نام</string>
     <string name="pt_sort_dues">بیشترین بدهی</string>
     <string name="pt_sort_next">نزدیک‌ترین نوبت</string>
-    <string name="pt_search_hint">جستجو با نام، تلفن یا تشخیص</string>
+    <string name="pt_search_hint">جستجوی بیمار</string>
     <string name="pt_no_results">بیماری مطابق جستجوی شما نیست.</string>
     <string name="pt_empty_title">هنوز بیماری نیست</string>
     <string name="pt_empty_body">برای هر بیمار یک پرونده بسازید تا جلساتش را ثبت کنید، بهبود درد را دنبال کنید و حساب مالی‌اش را مدیریت کنید.</string>

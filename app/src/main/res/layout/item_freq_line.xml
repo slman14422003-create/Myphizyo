@@ -20,7 +20,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textDirection="ltr"
-        android:textSize="16.5sp"
+        android:textSize="16sp"
         android:textStyle="bold" />
 
     <TextView
@@ -30,5 +30,5 @@
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
         android:layout_weight="1"
-        android:textSize="12.5sp" />
+        android:textSize="12sp" />
 </LinearLayout>

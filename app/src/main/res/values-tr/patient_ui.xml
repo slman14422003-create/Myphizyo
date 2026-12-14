@@ -41,7 +41,7 @@
     <string name="pt_sort_name">Ad</string>
     <string name="pt_sort_dues">En çok borç</string>
     <string name="pt_sort_next">En yakın randevu</string>
-    <string name="pt_search_hint">Ad, telefon veya tanı ara</string>
+    <string name="pt_search_hint">Hasta ara</string>
     <string name="pt_no_results">Eşleşen hasta yok.</string>
     <string name="pt_empty_title">Henüz hasta yok</string>
     <string name="pt_empty_body">Seans, ağrı ve ödemeleri izlemek için her hastaya dosya açın.</string>

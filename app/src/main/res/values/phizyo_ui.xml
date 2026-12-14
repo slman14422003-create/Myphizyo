@@ -4,7 +4,7 @@
     <style name="Phizyo.HeaderTitle" parent="">
         <item name="android:fontFamily">serif</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">18sp</item>
+        <item name="android:textSize">20sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">center</item>
@@ -14,7 +14,7 @@
 
     <style name="Phizyo.HeaderSubtitle" parent="">
         <item name="android:textColor">@color/text_tertiary</item>
-        <item name="android:textSize">11sp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">center</item>
         <item name="android:maxLines">1</item>
@@ -24,7 +24,7 @@
     <style name="Phizyo.HeroTitle" parent="">
         <item name="android:fontFamily">serif</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">23sp</item>
+        <item name="android:textSize">24sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:lineSpacingExtra">4dp</item>
         <item name="android:textDirection">locale</item>
@@ -34,7 +34,7 @@
     <style name="Phizyo.SectionTitle" parent="">
         <item name="android:fontFamily">serif</item>
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">16.5sp</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
@@ -42,7 +42,7 @@
 
     <style name="Phizyo.Body" parent="">
         <item name="android:textColor">@color/text_primary</item>
-        <item name="android:textSize">14.5sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:lineSpacingExtra">5dp</item>
         <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
@@ -50,13 +50,13 @@
 
     <style name="Phizyo.Body.Secondary">
         <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:lineSpacingExtra">3dp</item>
     </style>
 
     <style name="Phizyo.Caption" parent="">
         <item name="android:textColor">@color/text_tertiary</item>
-        <item name="android:textSize">11.5sp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:textDirection">locale</item>
         <item name="android:textAlignment">viewStart</item>
     </style>
@@ -82,7 +82,7 @@
         <item name="android:paddingTop">8dp</item>
         <item name="android:paddingBottom">8dp</item>
         <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textDirection">locale</item>
     </style>
 
@@ -97,7 +97,7 @@
         <item name="android:paddingStart">20dp</item>
         <item name="android:paddingEnd">20dp</item>
         <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">16sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:letterSpacing">0.01</item>
         <item name="android:textDirection">locale</item>
@@ -129,7 +129,7 @@
         <item name="android:paddingStart">12dp</item>
         <item name="android:paddingEnd">12dp</item>
         <item name="android:textColor">?attr/cmPrimaryDark</item>
-        <item name="android:textSize">13sp</item>
+        <item name="android:textSize">14sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textDirection">locale</item>
     </style>
@@ -141,7 +141,7 @@
         <item name="android:paddingEnd">10dp</item>
         <item name="android:paddingTop">3dp</item>
         <item name="android:paddingBottom">3dp</item>
-        <item name="android:textSize">11sp</item>
+        <item name="android:textSize">12sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textDirection">ltr</item>
     </style>

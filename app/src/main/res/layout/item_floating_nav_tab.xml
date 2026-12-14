@@ -40,7 +40,7 @@
             android:paddingStart="@dimen/nav_badge_padding"
             android:paddingEnd="@dimen/nav_badge_padding"
             android:textColor="@color/nav_badge_text"
-            android:textSize="10sp"
+            android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="gone" />
     </FrameLayout>

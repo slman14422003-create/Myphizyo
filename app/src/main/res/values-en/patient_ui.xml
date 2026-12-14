@@ -39,7 +39,7 @@
     <string name="pt_sort_name">Name</string>
     <string name="pt_sort_dues">Highest dues</string>
     <string name="pt_sort_next">Nearest appointment</string>
-    <string name="pt_search_hint">Search by name, phone or diagnosis</string>
+    <string name="pt_search_hint">Search patients</string>
     <string name="pt_no_results">No patients match your search.</string>
     <string name="pt_empty_title">No patients yet</string>
     <string name="pt_empty_body">Create a file for each patient to log their sessions, track pain improvement and manage their account.</string>

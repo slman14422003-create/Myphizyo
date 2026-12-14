@@ -26,7 +26,7 @@
         android:text="@string/ui_crash_title"
         android:textColor="@color/text_primary"
         android:textDirection="locale"
-        android:textSize="21sp"
+        android:textSize="20sp"
         android:textStyle="bold" />
 
     <TextView
@@ -55,7 +55,7 @@
             android:textColor="@color/text_secondary"
             android:textDirection="ltr"
             android:textIsSelectable="true"
-            android:textSize="11.5sp" />
+            android:textSize="12sp" />
     </ScrollView>
 
     <TextView

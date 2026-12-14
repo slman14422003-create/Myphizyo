@@ -33,5 +33,5 @@
         android:textAlignment="viewStart"
         android:textColor="@color/text_secondary"
         android:textDirection="locale"
-        android:textSize="13.5sp" />
+        android:textSize="14sp" />
 </LinearLayout>

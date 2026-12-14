@@ -44,7 +44,7 @@
     <string name="pt_sort_name">الاسم</string>
     <string name="pt_sort_dues">الأعلى مستحقات</string>
     <string name="pt_sort_next">الأقرب موعدًا</string>
-    <string name="pt_search_hint">ابحث بالاسم أو الهاتف أو التشخيص</string>
+    <string name="pt_search_hint">ابحث عن مريض</string>
     <string name="pt_no_results">لا يوجد مرضى مطابقون لبحثك.</string>
     <string name="pt_empty_title">لا يوجد مرضى بعد</string>
     <string name="pt_empty_body">أنشئ ملفًا لكل مريض لتسجّل جلساته، وتتابع تحسن الألم، وتضبط حسابه المالي.</string>

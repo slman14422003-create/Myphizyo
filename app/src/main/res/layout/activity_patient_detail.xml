@@ -171,15 +171,19 @@
 
     </LinearLayout>
 
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/tab_detail"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginStart="@dimen/space_16"
         android:layout_marginTop="@dimen/space_12"
         android:layout_marginEnd="@dimen/space_16"
         android:background="@drawable/bg_tab_track"
-        android:padding="4dp"
+        android:padding="4dp">
+
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tab_detail"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
         app:tabBackground="@android:color/transparent"
         app:tabGravity="fill"
         app:tabIndicator="@drawable/bg_tab_indicator"
@@ -194,6 +198,7 @@
         app:tabSelectedTextColor="?attr/cmOnPrimaryContainer"
         app:tabTextAppearance="@style/Phizyo.TabTextCompact"
         app:tabTextColor="@color/text_secondary" />
+    </FrameLayout>
 
     <ScrollView
         android:id="@+id/detail_scroll"
@@ -352,7 +357,7 @@
                         android:alpha="0.85"
                         android:text="@string/pt_next_card_title"
                         android:textColor="?attr/cmOnPrimaryContainer"
-                        android:textSize="13.5sp" />
+                        android:textSize="14sp" />
                 </LinearLayout>
 
                 <TextView
@@ -363,7 +368,7 @@
                     android:layout_marginTop="14dp"
                     android:lineSpacingMultiplier="1.1"
                     android:textColor="?attr/cmOnPrimaryContainer"
-                    android:textSize="19sp"
+                    android:textSize="20sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -374,7 +379,7 @@
                     android:layout_marginTop="6dp"
                     android:alpha="0.8"
                     android:textColor="?attr/cmOnPrimaryContainer"
-                    android:textSize="12.5sp" />
+                    android:textSize="12sp" />
 
                 <com.ast2012a.clinicalmaster.FlowLayout
                     android:layout_width="match_parent"
@@ -735,7 +740,7 @@
                         android:textAlignment="viewStart"
                         android:textColor="?attr/cmOnPrimaryContainer"
                         android:textDirection="locale"
-                        android:textSize="13sp"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -768,7 +773,7 @@
                         android:textAlignment="viewStart"
                         android:textColor="?attr/cmOnPrimaryContainer"
                         android:textDirection="locale"
-                        android:textSize="12.5sp" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <LinearLayout

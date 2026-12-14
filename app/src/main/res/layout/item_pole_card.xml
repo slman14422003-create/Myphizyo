@@ -17,7 +17,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp"
         android:textColor="?attr/cmPrimaryDark"
-        android:textSize="13.5sp"
+        android:textSize="14sp"
         android:visibility="gone" />
 
     <LinearLayout

@@ -5,5 +5,5 @@
     android:gravity="center"
     android:includeFontPadding="false"
     android:textDirection="ltr"
-    android:textSize="18sp"
+    android:textSize="20sp"
     android:textStyle="bold" />

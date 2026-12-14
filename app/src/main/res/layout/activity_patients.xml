@@ -45,29 +45,34 @@
             android:src="@drawable/ic_more_vert" />
     </com.google.android.material.appbar.MaterialToolbar>
 
-    <com.google.android.material.tabs.TabLayout
-        android:id="@+id/tab_hub"
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="48dp"
         android:layout_marginStart="16dp"
         android:layout_marginTop="4dp"
         android:layout_marginEnd="16dp"
         android:background="@drawable/bg_tab_track"
-        android:padding="4dp"
-        app:tabBackground="@android:color/transparent"
-        app:tabGravity="fill"
-        app:tabIconTint="@color/tab_hub_icon"
-        app:tabIndicator="@drawable/bg_tab_indicator"
-        app:tabIndicatorAnimationMode="elastic"
-        app:tabIndicatorColor="?attr/cmPrimaryContainer"
-        app:tabIndicatorFullWidth="true"
-        app:tabIndicatorGravity="stretch"
-        app:tabInlineLabel="true"
-        app:tabMode="fixed"
-        app:tabRippleColor="@android:color/transparent"
-        app:tabSelectedTextColor="?attr/cmOnPrimaryContainer"
-        app:tabTextAppearance="@style/Phizyo.TabText"
-        app:tabTextColor="@color/text_secondary" />
+        android:padding="4dp">
+
+        <com.google.android.material.tabs.TabLayout
+            android:id="@+id/tab_hub"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:tabBackground="@android:color/transparent"
+            app:tabGravity="fill"
+            app:tabIconTint="@color/tab_hub_icon"
+            app:tabIndicator="@drawable/bg_tab_indicator"
+            app:tabIndicatorAnimationMode="elastic"
+            app:tabIndicatorColor="?attr/cmPrimaryContainer"
+            app:tabIndicatorFullWidth="true"
+            app:tabIndicatorGravity="stretch"
+            app:tabInlineLabel="true"
+            app:tabMode="fixed"
+            app:tabRippleColor="@android:color/transparent"
+            app:tabSelectedTextColor="?attr/cmOnPrimaryContainer"
+            app:tabTextAppearance="@style/Phizyo.TabText"
+            app:tabTextColor="@color/text_secondary" />
+    </FrameLayout>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -115,7 +120,8 @@
                     android:drawableTint="@color/text_secondary"
                     android:minHeight="52dp"
                     android:paddingStart="12dp"
-                    android:paddingEnd="10dp" />
+                    android:paddingEnd="10dp" 
+                    android:background="@drawable/bg_composer"/>
             </LinearLayout>
 
             <TextView
@@ -172,10 +178,10 @@
             android:text="@string/pt_new_patient"
             android:textAllCaps="false"
             android:textColor="@color/white"
-            android:textSize="14.5sp"
+            android:textSize="14sp"
             android:textStyle="bold"
             app:backgroundTint="?attr/cmPrimary"
-            app:cornerRadius="28dp"
+            app:cornerRadius="24dp"
             app:elevation="3dp"
             app:icon="@drawable/ic_add"
             app:iconTint="@color/white" />

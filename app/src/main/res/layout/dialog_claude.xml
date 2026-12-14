@@ -16,7 +16,7 @@
         android:textAlignment="viewStart"
         android:textColor="@color/text_primary"
         android:textDirection="locale"
-        android:textSize="21sp"
+        android:textSize="20sp"
         android:textStyle="bold" />
 
     <ScrollView
@@ -40,7 +40,7 @@
                 android:textAlignment="viewStart"
                 android:textColor="@color/text_secondary"
                 android:textDirection="locale"
-                android:textSize="15.5sp"
+                android:textSize="16sp"
                 android:visibility="gone" />
 
             <FrameLayout
@@ -113,6 +113,6 @@
         android:focusable="true"
         android:gravity="center"
         android:textColor="@color/text_secondary"
-        android:textSize="15sp"
+        android:textSize="16sp"
         android:visibility="gone" />
 </LinearLayout>

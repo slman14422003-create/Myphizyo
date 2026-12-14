@@ -45,7 +45,7 @@
             android:textAlignment="viewStart"
             android:textColor="@color/text_primary"
             android:textDirection="locale"
-            android:textSize="13.5sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView

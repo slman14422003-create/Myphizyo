@@ -52,7 +52,7 @@
                     android:gravity="center"
                     android:text="@string/terms_hero_title"
                     android:textColor="@color/text_primary"
-                    android:textSize="25sp" />
+                    android:textSize="24sp" />
 
                 <TextView
                     android:layout_width="match_parent"
@@ -62,7 +62,7 @@
                     android:lineSpacingExtra="3dp"
                     android:text="@string/terms_hero_body"
                     android:textColor="@color/text_secondary"
-                    android:textSize="14.5sp" />
+                    android:textSize="14sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -355,7 +355,7 @@
                 android:gravity="center"
                 android:text="@string/rights_footer"
                 android:textColor="@color/text_tertiary"
-                android:textSize="12.5sp" />
+                android:textSize="12sp" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

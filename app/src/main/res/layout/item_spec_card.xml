@@ -16,7 +16,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="4dp"
         android:text="@string/ui_device_settings"
-        android:textSize="15sp" />
+        android:textSize="16sp" />
 
     <LinearLayout
         android:id="@+id/spec_rows"

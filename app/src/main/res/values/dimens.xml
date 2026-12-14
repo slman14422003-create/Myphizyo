@@ -8,7 +8,7 @@
 
     <dimen name="radius_small">8dp</dimen>
     <dimen name="radius_medium">16dp</dimen>
-    <dimen name="radius_large">26dp</dimen>
+    <dimen name="radius_large">24dp</dimen>
 
     <dimen name="text_caption">12sp</dimen>
     <dimen name="text_body">15sp</dimen>

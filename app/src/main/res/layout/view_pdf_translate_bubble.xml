@@ -28,7 +28,7 @@
             android:maxLines="1"
             android:textAlignment="viewStart"
             android:textColor="@color/text_secondary"
-            android:textSize="12.5sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <TextView
@@ -48,7 +48,7 @@
             android:paddingStart="14dp"
             android:paddingEnd="10dp"
             android:textColor="?attr/cmPrimaryDark"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 
@@ -82,7 +82,7 @@
                 android:textAlignment="viewStart"
                 android:textColor="@color/text_primary"
                 android:textIsSelectable="false"
-                android:textSize="15.5sp" />
+                android:textSize="16sp" />
         </ScrollView>
 
         <LinearLayout
@@ -120,7 +120,7 @@
         android:layout_marginTop="6dp"
         android:textAlignment="viewStart"
         android:textColor="@color/text_tertiary"
-        android:textSize="11.5sp"
+        android:textSize="12sp"
         android:visibility="gone" />
 
     <TextView
