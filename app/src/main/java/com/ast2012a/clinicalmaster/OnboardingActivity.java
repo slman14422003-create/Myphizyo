@@ -329,6 +329,18 @@ public class OnboardingActivity extends AppCompatActivity {
         }
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        for (ObjectAnimator a : idleAnims) a.resume();
+    }
+
+    @Override
+    protected void onStop() {
+        for (ObjectAnimator a : idleAnims) a.pause();
+        super.onStop();
+    }
+
     private void startIdle() {
         if (floatTarget == null || !Motion.animationsEnabled(this)) return;
         ObjectAnimator a = ObjectAnimator.ofFloat(floatTarget, View.TRANSLATION_Y,

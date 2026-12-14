@@ -132,7 +132,6 @@ final class TapFx {
     }
 
     private static void pop(final View v, float peak) {
-        v.animate().cancel();
         v.animate()
                 .scaleX(peak)
                 .scaleY(peak)

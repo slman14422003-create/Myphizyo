@@ -214,7 +214,8 @@ public class PatientDetailActivity extends AppCompatActivity {
                 v.setVisibility(View.VISIBLE);
                 if (animate) {
                     v.setAlpha(0f);
-                    v.animate().alpha(1f).setDuration(150).start();
+                    v.animate().alpha(1f).setDuration(MotionTokens.DUR_FAST)
+                            .setInterpolator(MotionTokens.ENTER).start();
                 } else {
                     v.setAlpha(1f);
                 }

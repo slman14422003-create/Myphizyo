@@ -46,7 +46,6 @@ final class PressFx {
 
     static void down(View v) {
         float target = Ui.pressScaleFor(v);
-        v.animate().cancel();
         v.animate()
                 .scaleX(target)
                 .scaleY(target)
@@ -58,7 +57,6 @@ final class PressFx {
     }
 
     static void up(View v) {
-        v.animate().cancel();
         v.animate()
                 .scaleX(1f)
                 .scaleY(1f)

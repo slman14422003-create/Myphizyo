@@ -528,7 +528,8 @@ public final class Motion {
                 for (int i = 0; i < box.getChildCount(); i++) {
                     View c = box.getChildAt(i);
                     if (c.getTag(R.id.tag_reveal) == null) continue;
-                    if (c.getTop() >= bottom && c.getVisibility() == View.VISIBLE) continue;
+                    if (c.getTop() >= bottom && c.getVisibility() == View.VISIBLE
+                            && sv.canScrollVertically(1)) continue;
                     c.setTag(R.id.tag_reveal, null);
                     c.animate().alpha(1f).translationY(0f)
                             .setStartDelay(0L)
@@ -588,29 +589,6 @@ public final class Motion {
         if (rv.getTag(R.id.tag_motion) != null) return;
         rv.setTag(R.id.tag_motion, Boolean.TRUE);
         rv.setItemViewCacheSize(12);
-        rv.addOnChildAttachStateChangeListener(new RecyclerView.OnChildAttachStateChangeListener() {
-            @Override
-            public void onChildViewAttachedToWindow(View v) {
-                if (rv.getScrollState() == RecyclerView.SCROLL_STATE_IDLE) return;
-                if (!animationsEnabled(rv.getContext())) return;
-                v.animate().cancel();
-                v.setAlpha(0f);
-                v.setTranslationY(Ui.dp(rv.getContext(), 16));
-                v.animate().alpha(1f).translationY(0f)
-                        .setStartDelay(0L)
-                        .setDuration(MotionTokens.DUR_NORMAL)
-                        .setInterpolator(MotionTokens.ENTER)
-                        .setListener(null)
-                        .start();
-            }
-
-            @Override
-            public void onChildViewDetachedFromWindow(View v) {
-                v.animate().cancel();
-                v.setAlpha(1f);
-                v.setTranslationY(0f);
-            }
-        });
         final RecyclerView.Adapter<?> adapter = rv.getAdapter();
         if (adapter == null) return;
         if (adapter.getItemCount() > 0) {
