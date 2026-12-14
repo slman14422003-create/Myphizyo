@@ -12,8 +12,6 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.app.DatePickerDialog;
-import android.app.TimePickerDialog;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.TextView;
@@ -45,31 +43,24 @@ public final class PatientDialogs {
     }
 
     public static void pickDateTime(final Activity activity, final long initial, final TimeResult result) {
-        Calendar c = Calendar.getInstance();
-        c.setTimeInMillis(initial);
-        new DatePickerDialog(activity, (picker, year, month, day) -> {
+        AppPickers.pickDate(activity, initial, dateMillis -> {
             final Calendar chosen = Calendar.getInstance();
             chosen.setTimeInMillis(initial);
-            chosen.set(year, month, day);
-            new TimePickerDialog(activity, (tp, hour, minute) -> {
-                chosen.set(Calendar.HOUR_OF_DAY, hour);
-                chosen.set(Calendar.MINUTE, minute);
+            Calendar day = Calendar.getInstance();
+            day.setTimeInMillis(dateMillis);
+            chosen.set(day.get(Calendar.YEAR), day.get(Calendar.MONTH), day.get(Calendar.DAY_OF_MONTH));
+            AppPickers.pickTime(activity, chosen.get(Calendar.HOUR_OF_DAY) * 60 + chosen.get(Calendar.MINUTE), false, minutes -> {
+                chosen.set(Calendar.HOUR_OF_DAY, minutes / 60);
+                chosen.set(Calendar.MINUTE, minutes % 60);
                 chosen.set(Calendar.SECOND, 0);
                 chosen.set(Calendar.MILLISECOND, 0);
                 result.onTime(chosen.getTimeInMillis());
-            }, chosen.get(Calendar.HOUR_OF_DAY), chosen.get(Calendar.MINUTE), false).show();
-        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
+            });
+        });
     }
 
     public static void pickDate(final Activity activity, final long initial, final TimeResult result) {
-        Calendar c = Calendar.getInstance();
-        c.setTimeInMillis(initial);
-        new DatePickerDialog(activity, (picker, year, month, day) -> {
-            Calendar chosen = Calendar.getInstance();
-            chosen.setTimeInMillis(initial);
-            chosen.set(year, month, day);
-            result.onTime(chosen.getTimeInMillis());
-        }, c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)).show();
+        AppPickers.pickDate(activity, initial, result);
     }
 
     public static void pickPatient(final Activity activity, String title, final PatientResult result) {

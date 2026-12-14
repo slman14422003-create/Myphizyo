@@ -38,7 +38,7 @@ public class PatientManager {
         try {
             JSONArray arr = new JSONArray();
             for (Patient p : patients) arr.put(p.toJson());
-            LocalIo.writeAtomic(ctx, FILE, arr.toString(2).getBytes(StandardCharsets.UTF_8));
+            LocalIo.writeAtomic(ctx, FILE, arr.toString().getBytes(StandardCharsets.UTF_8));
         } catch (IOException | JSONException e) {
             android.util.Log.e("DataIO", e.getClass().getSimpleName());
         }

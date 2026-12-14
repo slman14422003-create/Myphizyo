@@ -51,9 +51,10 @@ public class ClinicalMasterApp extends Application {
         guard(() -> SelectionBar.install(this));
         guard(() -> SafeLoop.install(this));
         guard(() -> ThemeManager.applySavedTheme(this));
-        guard(() -> {
+        // reading and decrypting the patient file for reminders must not delay the first frame
+        new Thread(() -> guard(() -> {
             if (IntegrityGuard.isTrusted(this)) SessionReminder.schedule(this);
-        });
+        }), "reminder-schedule").start();
         guard(() -> ThemePalette.install(this));
         guard(() -> AutoBackup.runDaily(this));
         new Thread(() -> TempCleanup.run(this), "cache-clean").start();

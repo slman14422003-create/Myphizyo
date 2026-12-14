@@ -11,6 +11,7 @@ final class Tr {
     }
 
     static {
+        put("اختر التاريخ", "Pick a date", "انتخاب تاریخ", "Tarih seç");
         put("تعذّر اختيار الملف", "Could not pick the file", "انتخاب فایل ناموفق بود", "Dosya seçilemedi");
         put("لا يوجد تطبيق على جهازك لاختيار الملفات.", "No app available to pick files.", "برنامه‌ای برای انتخاب فایل نیست.", "Dosya seçecek uygulama yok.");
         put("وضع الصفحة: ", "Page mode: ", "حالت صفحه: ", "Sayfa modu: ");

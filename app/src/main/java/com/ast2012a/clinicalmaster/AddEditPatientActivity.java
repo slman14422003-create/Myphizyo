@@ -9,8 +9,6 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.timepicker.MaterialTimePicker;
-import com.google.android.material.timepicker.TimeFormat;
 
 public class AddEditPatientActivity extends AppCompatActivity {
     private static final String MALE = "ذكر";
@@ -142,17 +140,10 @@ public class AddEditPatientActivity extends AppCompatActivity {
 
     private void pickSessionTime() {
         int initial = sessionTimeMin >= 0 ? sessionTimeMin : 17 * 60;
-        final MaterialTimePicker picker = new MaterialTimePicker.Builder()
-                .setTimeFormat(TimeFormat.CLOCK_12H)
-                .setHour(initial / 60)
-                .setMinute(initial % 60)
-                .setTitleText(Tr.s("وقت الجلسة"))
-                .build();
-        picker.addOnPositiveButtonClickListener(v -> {
-            sessionTimeMin = picker.getHour() * 60 + picker.getMinute();
+        AppPickers.pickTime(this, initial, false, minutes -> {
+            sessionTimeMin = minutes;
             updateTimeRow();
         });
-        picker.show(getSupportFragmentManager(), "session_time");
     }
 
     private void styleChip(TextView chip, boolean selected) {

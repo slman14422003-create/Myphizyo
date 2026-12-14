@@ -40,7 +40,7 @@ final class ThemeFade {
         overlay.setClickable(true);
         decor.addView(overlay, new ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-        overlay.animate().alpha(0f).setStartDelay(60L).setDuration(380L)
+        overlay.animate().alpha(0f).setStartDelay(60L).setDuration(560L)
                 .setInterpolator(MotionTokens.SMOOTH).withEndAction(() -> {
                     decor.removeView(overlay);
                     b.recycle();

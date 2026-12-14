@@ -24,7 +24,7 @@ import android.widget.ImageView;
 
 final class TapFx {
     static final long MAX_TAP_MS = 600L;
-    private static final long RIPPLE_MS = 380L;
+    private static final long RIPPLE_MS = 520L;
     private static final long MIN_GAP_MS = 80L;
     private static final float MAX_AREA = 0.35f;
     private static final int ICON_MAX_DP = 44;
@@ -136,14 +136,14 @@ final class TapFx {
                 .scaleX(peak)
                 .scaleY(peak)
                 .setStartDelay(0L)
-                .setDuration(110L)
+                .setDuration(150L)
                 .setInterpolator(MotionTokens.ENTER)
                 .setListener(null)
                 .withEndAction(() -> v.animate()
                         .scaleX(1f)
                         .scaleY(1f)
                         .setStartDelay(0L)
-                        .setDuration(260L)
+                        .setDuration(360L)
                         .setInterpolator(new OvershootInterpolator(1.0f))
                         .setListener(null)
                         .start())

@@ -2,8 +2,8 @@
 
 Tokens live in `MotionTokens.java`; screen, tab, dialog and sheet transitions live in `res/anim`.
 
-- Durations: fast 160, normal 280, slow 420 ms; screen enter 340 / exit 260; tab enter 260 / exit 200.
-- Offsets: screen slide 24, tab slide 16, list item 10 dp; menus scale from 0.92 / 0.84 (add-menu 0.6 / 0.5).
+- Durations: fast 220, normal 400, slow 620 ms; screen enter 500 / exit 380; tab enter 380 / exit 280.
+- Offsets: screen slide 32, tab slide 20, list item 14 dp; stagger 55 ms; curves are expo-out (0.16, 1, 0.3, 1); menus scale from 0.92 / 0.84 (add-menu 0.6 / 0.5).
 - Springs: navigation indicator damping 0.88; press release 0.78; no visible overshoot on cards or buttons.
 - Only transform and alpha are animated. `withLayer()` is used on large popup surfaces so the hardware
   layer exists only while the animation runs.
@@ -24,3 +24,9 @@ Tokens live in `MotionTokens.java`; screen, tab, dialog and sheet transitions li
 - `Warmup` (started from MainActivity once the first frame is out) loads the add screens' classes, the Material
   transition classes, the "+" menu icons and pre-inflates the add layouts on a low-priority thread, so the first
   visit is as smooth as the next ones. `baseline-prof.txt` + `profileinstaller` compile the app code ahead of time.
+
+## Colour
+- Default palette is Midnight Emerald: #071D16 / #0E3B2E / #174D38 / #2E7D5B / #5EBE97 / #D6F7E8, day and night.
+  Screens, cards, dialogs, pills and chips use vertical or diagonal gradients between these tones.
+- `LocalIo` keeps the decrypted patient/program files in memory (checked against length and modified time),
+  so screens no longer decrypt and re-parse the file on every visit; JSON is written compact.

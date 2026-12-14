@@ -35,7 +35,7 @@ public final class Ui {
 
     private static final Interpolator STANDARD = new PathInterpolator(0.4f, 0f, 0.2f, 1f);
 
-    private static final Interpolator ENTER = new PathInterpolator(0f, 0f, 0.2f, 1f);
+    private static final Interpolator ENTER = new PathInterpolator(0.16f, 1f, 0.3f, 1f);
 
     private static final Interpolator EXIT = new PathInterpolator(0.4f, 0f, 1f, 1f);
 
@@ -122,10 +122,10 @@ public final class Ui {
     }
 
     private static final int STAGGER_MAX_DELAYED = 8;
-    private static final long STAGGER_STEP_MS = 45L;
-    private static final long STAGGER_DURATION_MS = 320L;
-    private static final long COUNT_UP_MS = 500L;
-    private static final long SLIDE_HALF_MS = 110L;
+    private static final long STAGGER_STEP_MS = 60L;
+    private static final long STAGGER_DURATION_MS = 480L;
+    private static final long COUNT_UP_MS = 750L;
+    private static final long SLIDE_HALF_MS = 160L;
 
     /** True when the system animator scale is 0 or the in-app reduce-motion toggle is on. */
     public static boolean reduceMotion(Context c) {

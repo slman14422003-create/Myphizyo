@@ -1,7 +1,6 @@
 package com.ast2012a.clinicalmaster;
 
 import android.app.Activity;
-import android.app.TimePickerDialog;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.ViewGroup;
@@ -79,10 +78,10 @@ final class RecurringSessions {
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         tlp.topMargin = Ui.dp(activity, 14);
         root.addView(timeButton, tlp);
-        timeButton.setOnClickListener(v -> new TimePickerDialog(activity, (view, h, m) -> {
-            timeMin[0] = h * 60 + m;
+        timeButton.setOnClickListener(v -> AppPickers.pickTime(activity, timeMin[0], false, minutes -> {
+            timeMin[0] = minutes;
             refresh[0].run();
-        }, timeMin[0] / 60, timeMin[0] % 60, false).show());
+        }));
 
         // weeks stepper
         LinearLayout stepper = new LinearLayout(activity);

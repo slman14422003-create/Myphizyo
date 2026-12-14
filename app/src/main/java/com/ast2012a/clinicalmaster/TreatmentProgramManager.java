@@ -31,7 +31,7 @@ public class TreatmentProgramManager {
         try {
             JSONArray arr = new JSONArray();
             for (TreatmentProgram t : programs) arr.put(t.toJson());
-            LocalIo.writeAtomic(ctx, FILE, arr.toString(2).getBytes(StandardCharsets.UTF_8));
+            LocalIo.writeAtomic(ctx, FILE, arr.toString().getBytes(StandardCharsets.UTF_8));
         } catch (IOException | JSONException e) {
             android.util.Log.e("DataIO", e.getClass().getSimpleName());
         }

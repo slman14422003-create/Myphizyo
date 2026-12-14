@@ -9,7 +9,6 @@ import android.view.LayoutInflater;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.shape.ShapeAppearanceModel;
 import com.google.android.material.textfield.TextInputEditText;
-import com.google.android.material.timepicker.MaterialTimePicker;
 import com.google.android.material.transition.platform.Hold;
 import com.google.android.material.transition.platform.MaterialContainerTransform;
 import com.google.android.material.transition.platform.MaterialContainerTransformSharedElementCallback;
@@ -72,7 +71,7 @@ final class Warmup {
                 PatientDialogs.class, ContainerTransition.class, AddEditPatientActivity.class,
                 AddEditCaseActivity.class, AddEditTreatmentProgramActivity.class,
                 MaterialContainerTransform.class, MaterialContainerTransformSharedElementCallback.class,
-                Hold.class, ShapeAppearanceModel.class, MaterialTimePicker.class,
+                Hold.class, ShapeAppearanceModel.class, AppPickers.class,
                 TextInputEditText.class, MaterialToolbar.class
         };
         if (classes.length == 0) return;

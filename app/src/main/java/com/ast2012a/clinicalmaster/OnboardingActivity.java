@@ -40,9 +40,9 @@ public class OnboardingActivity extends AppCompatActivity {
     private static final int[] ORDER_FULL = {0, 1, 2, 3, PAGE_TERMS, 4};
     private static final int[] ORDER_WITH_RESTORE = {0, 1, PAGE_RESTORE, 2, 3, PAGE_TERMS, 4};
     private static final int[] ORDER_TERMS_ONLY = {PAGE_TERMS};
-    private static final long ANIM_MS = 280;
+    private static final long ANIM_MS = 440;
 
-    private static final Interpolator EASE = new PathInterpolator(0.2f, 0f, 0f, 1f);
+    private static final Interpolator EASE = new PathInterpolator(0.16f, 1f, 0.3f, 1f);
 
     public static boolean isDone(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_DONE, false);
@@ -311,7 +311,7 @@ public class OnboardingActivity extends AppCompatActivity {
                 c.setTranslationY(0f);
                 continue;
             }
-            c.animate().alpha(1f).translationY(0f).setStartDelay(baseDelay + n * 55L).setDuration(320)
+            c.animate().alpha(1f).translationY(0f).setStartDelay(baseDelay + n * 55L).setDuration(480)
                     .setInterpolator(EASE).start();
             n++;
         }

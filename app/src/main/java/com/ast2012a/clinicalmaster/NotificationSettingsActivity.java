@@ -1,7 +1,6 @@
 package com.ast2012a.clinicalmaster;
 
 import android.Manifest;
-import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -220,8 +219,7 @@ public class NotificationSettingsActivity extends AppCompatActivity {
     }
 
     private void pickTime(int minutes, IntConsumer onPicked) {
-        new TimePickerDialog(this, (view, h, m) -> onPicked.accept(h * 60 + m),
-                minutes / 60, minutes % 60, DateFormat.is24HourFormat(this)).show();
+        AppPickers.pickTime(this, minutes, DateFormat.is24HourFormat(this), onPicked::accept);
     }
 
     private LinearLayout group() {

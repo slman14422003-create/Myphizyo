@@ -85,7 +85,7 @@ public class DataManager {
         try {
             JSONArray arr = new JSONArray();
             for (CaseItem c : cases) arr.put(c.toJson());
-            LocalIo.writeAtomic(ctx, CUSTOM_FILE, arr.toString(2).getBytes(StandardCharsets.UTF_8));
+            LocalIo.writeAtomic(ctx, CUSTOM_FILE, arr.toString().getBytes(StandardCharsets.UTF_8));
             customCasesCache = new ArrayList<>(cases);
         } catch (IOException | JSONException e) {
             android.util.Log.e("DataIO", e.getClass().getSimpleName());

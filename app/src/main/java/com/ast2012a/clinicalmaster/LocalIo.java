@@ -13,6 +13,29 @@ import java.io.IOException;
 final class LocalIo {
     private LocalIo() {}
 
+    /** Decrypted copy of each protected file, valid while the file's length and modified time are unchanged. */
+    private static final class Cached {
+        final long stamp;
+        final long length;
+        final byte[] plain;
+
+        Cached(long stamp, long length, byte[] plain) {
+            this.stamp = stamp;
+            this.length = length;
+            this.plain = plain;
+        }
+    }
+
+    private static final java.util.HashMap<String, Cached> CACHE = new java.util.HashMap<>();
+
+    private static synchronized Cached cached(String key) {
+        return CACHE.get(key);
+    }
+
+    private static synchronized void remember(String key, File f, byte[] plain) {
+        CACHE.put(key, new Cached(f.lastModified(), f.length(), plain));
+    }
+
     static boolean isProtected(String name) {
         return PatientManager.FILE.equals(name)
                 || TreatmentProgramManager.FILE.equals(name)
@@ -37,15 +60,23 @@ final class LocalIo {
     }
 
     static void writeAtomic(Context ctx, String name, byte[] data) throws IOException {
-        byte[] out = isProtected(name) ? SecureStore.seal(data) : data;
-        writeAtomic(new File(ctx.getFilesDir(), name), out);
+        boolean prot = isProtected(name);
+        byte[] out = prot ? SecureStore.seal(data) : data;
+        File target = new File(ctx.getFilesDir(), name);
+        writeAtomic(target, out);
+        if (prot) remember(target.getPath(), target, data.clone());
     }
 
     static byte[] read(Context ctx, String name) throws IOException {
         File f = new File(ctx.getFilesDir(), name);
         if (!f.isFile()) return null;
+        boolean prot = isProtected(name);
+        if (prot) {
+            Cached c = cached(f.getPath());
+            if (c != null && c.stamp == f.lastModified() && c.length == f.length()) return c.plain.clone();
+        }
         byte[] raw = readAll(f);
-        if (!isProtected(name)) return raw;
+        if (!prot) return raw;
         if (!SecureStore.isSealed(raw)) {
             try {
                 writeAtomic(f, SecureStore.seal(raw));
@@ -54,7 +85,9 @@ final class LocalIo {
             return raw;
         }
         try {
-            return SecureStore.open(raw);
+            byte[] plain = SecureStore.open(raw);
+            remember(f.getPath(), f, plain.clone());
+            return plain;
         } catch (IOException e) {
             keepUnreadable(f, raw);
             throw e;
