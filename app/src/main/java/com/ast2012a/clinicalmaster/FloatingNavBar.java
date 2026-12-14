@@ -135,6 +135,7 @@ public class FloatingNavBar extends FrameLayout {
     private final View indicator;
     private final LinearLayout tabsRow;
     private final ImageView actionButton;
+    private final View actionRing;
     private boolean hasAction;
     private int actionSlot;
     private final List<Holder> holders = new ArrayList<>();
@@ -199,6 +200,7 @@ public class FloatingNavBar extends FrameLayout {
         indicator = findViewById(R.id.nav_indicator);
         tabsRow = findViewById(R.id.nav_tabs);
         actionButton = findViewById(R.id.nav_action);
+        actionRing = findViewById(R.id.nav_action_ring);
 
         sideMargin = getResources().getDimensionPixelSize(R.dimen.nav_margin_side);
         bottomMargin = getResources().getDimensionPixelSize(R.dimen.nav_margin_bottom);
@@ -221,8 +223,7 @@ public class FloatingNavBar extends FrameLayout {
             @Override
             public void getOutline(View view, Outline outline) {
                 float d = view.getResources().getDisplayMetrics().density;
-                int inset = Math.round(6 * d);
-                outline.setRoundRect(inset, inset, view.getWidth() - inset, view.getHeight() - inset, 20 * d);
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 20 * d);
             }
         });
         setBackgroundResource(R.drawable.bg_nav_scrim);
@@ -326,33 +327,44 @@ public class FloatingNavBar extends FrameLayout {
         actionButton.setColorFilter(actionIconColor(), PorterDuff.Mode.SRC_IN);
         actionButton.setContentDescription(description);
         actionButton.setVisibility(VISIBLE);
+        actionRing.setVisibility(VISIBLE);
         actionButton.setOnTouchListener((v, ev) -> {
             if (!Motion.animationsEnabled(getContext())) return false;
             int action = ev.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN) {
-                v.animate().cancel();
-                v.animate().scaleX(0.92f).scaleY(0.92f).setDuration(90L)
-                        .setInterpolator(MotionTokens.ENTER).start();
-            } else if (action == MotionEvent.ACTION_CANCEL) {
-                v.animate().scaleX(1f).scaleY(1f).setDuration(260L)
-                        .setInterpolator(MotionTokens.SPRING).start();
+                springScale(v, 0.92f, 0.8f, SpringForce.STIFFNESS_HIGH);
+            } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                springScale(v, 1f, 0.5f, SpringForce.STIFFNESS_MEDIUM);
             }
             return false;
         });
         actionButton.setOnClickListener(v -> {
             v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
-            if (Motion.animationsEnabled(getContext())) {
-                v.animate().cancel();
-                v.setRotation(0f);
-                v.animate().rotationBy(90f).scaleX(1f).scaleY(1f).setDuration(240L)
-                        .setInterpolator(MotionTokens.ENTER).start();
-            }
             onClick.onClick(v);
         });
         applyActionShadow();
         rebuildRow();
         geometryDirty = true;
         requestLayout();
+    }
+
+    public void pulseAction() {
+        if (!hasAction || !Motion.animationsEnabled(getContext())) return;
+        actionButton.setScaleX(0.84f);
+        actionButton.setScaleY(0.84f);
+        springScale(actionButton, 1f, 0.45f, SpringForce.STIFFNESS_MEDIUM);
+    }
+
+    private static void springScale(View v, float target, float damping, float stiffness) {
+        DynamicAnimation.ViewProperty[] props = {DynamicAnimation.SCALE_X, DynamicAnimation.SCALE_Y};
+        for (DynamicAnimation.ViewProperty prop : props) {
+            SpringAnimation animation = new SpringAnimation(v, prop);
+            SpringForce force = new SpringForce(target);
+            force.setDampingRatio(damping);
+            force.setStiffness(stiffness);
+            animation.setSpring(force);
+            animation.start();
+        }
     }
 
     private void applyActionShadow() {

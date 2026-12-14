@@ -313,6 +313,12 @@ final class DropMenu {
 
     static void showUp(final Activity activity, final View button, CharSequence title, Item[] items,
                        final OnPick onPick) {
+        showUp(activity, button, title, items, 0, onPick);
+    }
+
+    /** The first {@code gridCount} items are drawn as large two-column tiles, the rest as compact rows. */
+    static void showUp(final Activity activity, final View button, CharSequence title, Item[] items,
+                       int gridCount, final OnPick onPick) {
         final View capsule = (View) button.getParent();
         final int screenW = activity.getResources().getDisplayMetrics().widthPixels;
         final int width = Math.min(screenW - Ui.dp(activity, 32), Ui.dp(activity, 340));
@@ -320,8 +326,8 @@ final class DropMenu {
         final LinearLayout column = new LinearLayout(activity);
         column.setOrientation(LinearLayout.VERTICAL);
         column.setBackgroundResource(R.drawable.bg_nav_menu);
-        int pad = Ui.dp(activity, 10);
-        column.setPadding(pad, Ui.dp(activity, 14), pad, pad);
+        int pad = Ui.dp(activity, 12);
+        column.setPadding(pad, Ui.dp(activity, 16), pad, pad);
 
         TextView head = new TextView(activity);
         head.setText(title);
@@ -329,23 +335,64 @@ final class DropMenu {
         head.setTypeface(head.getTypeface(), android.graphics.Typeface.BOLD);
         head.setTextColor(activity.getColor(R.color.text_secondary));
         head.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        head.setPadding(Ui.dp(activity, 10), 0, Ui.dp(activity, 10), Ui.dp(activity, 8));
+        head.setPadding(Ui.dp(activity, 6), 0, Ui.dp(activity, 6), Ui.dp(activity, 12));
         column.addView(head, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
         final PopupWindow[] holder = new PopupWindow[1];
         final boolean[] closing = new boolean[1];
+        LinearLayout gridRow = null;
         for (int i = 0; i < items.length; i++) {
             final Item item = items[i];
-            View row = buildRow(activity, item, true);
-            row.setOnClickListener(v -> {
+            View.OnClickListener pick = v -> {
                 if (closing[0]) return;
                 closing[0] = true;
+                if (Motion.animationsEnabled(activity)) {
+                    button.animate().cancel();
+                    button.animate().rotation(0f).setDuration(MotionTokens.DUR_FAST + 30)
+                            .setInterpolator(MotionTokens.ENTER).start();
+                } else {
+                    button.setRotation(0f);
+                }
                 closeUp(activity, column, holder[0], () -> onPick.onPick(item.id));
-            });
+            };
+            if (i < gridCount) {
+                if (i % 2 == 0) {
+                    gridRow = new LinearLayout(activity);
+                    gridRow.setOrientation(LinearLayout.HORIZONTAL);
+                    LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    if (i >= 2) rowLp.topMargin = Ui.dp(activity, 8);
+                    column.addView(gridRow, rowLp);
+                }
+                View tile = buildTile(activity, item, i == 0);
+                tile.setOnClickListener(pick);
+                LinearLayout.LayoutParams tileLp = new LinearLayout.LayoutParams(
+                        0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+                if (i % 2 == 0) tileLp.setMarginEnd(Ui.dp(activity, 4));
+                else tileLp.setMarginStart(Ui.dp(activity, 4));
+                gridRow.addView(tile, tileLp);
+                if (i == gridCount - 1 && i % 2 == 0) {
+                    View spacer = new View(activity);
+                    LinearLayout.LayoutParams spacerLp = new LinearLayout.LayoutParams(0, 1, 1f);
+                    spacerLp.setMarginStart(Ui.dp(activity, 4));
+                    gridRow.addView(spacer, spacerLp);
+                }
+                if (i == gridCount - 1 && i < items.length - 1) {
+                    View line = new View(activity);
+                    line.setBackgroundColor(Ui.attr(activity, R.attr.cmStrokeSoft));
+                    LinearLayout.LayoutParams lineLp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(activity, 1));
+                    lineLp.setMargins(Ui.dp(activity, 6), Ui.dp(activity, 12), Ui.dp(activity, 6), Ui.dp(activity, 6));
+                    column.addView(line, lineLp);
+                }
+                continue;
+            }
+            View row = buildRow(activity, item, false);
+            row.setOnClickListener(pick);
             LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (i > 0) lp.topMargin = Ui.dp(activity, 2);
+            if (i > gridCount) lp.topMargin = Ui.dp(activity, 2);
             column.addView(row, lp);
         }
 
@@ -353,8 +400,9 @@ final class DropMenu {
         capsule.getLocationOnScreen(cap);
         int[] btn = new int[2];
         button.getLocationOnScreen(btn);
-        int gap = Ui.dp(activity, 10);
-        int maxH = Math.max(Ui.dp(activity, 200), cap[1] - Ui.dp(activity, 72) - gap);
+        int gap = Ui.dp(activity, 14);
+        int bottomEdge = btn[1] - Ui.dp(activity, 6);
+        int maxH = Math.max(Ui.dp(activity, 200), bottomEdge - Ui.dp(activity, 72) - gap);
 
         ScrollView scroll = new ScrollView(activity);
         scroll.setVerticalScrollBarEnabled(false);
@@ -373,6 +421,7 @@ final class DropMenu {
         popup.setElevation(Ui.dp(activity, 16));
         popup.setOutsideTouchable(true);
         popup.setOnDismissListener(() -> {
+            if (button.getRotation() == 0f) return;
             button.animate().cancel();
             if (Motion.animationsEnabled(activity)) {
                 button.animate().rotation(0f).setDuration(MotionTokens.DUR_NORMAL)
@@ -383,7 +432,7 @@ final class DropMenu {
         });
 
         int x = (screenW - width) / 2;
-        int y = cap[1] - height - gap;
+        int y = bottomEdge - height - gap;
         final float pivotX = btn[0] + button.getWidth() / 2f - x;
         scroll.setPivotX(pivotX);
         scroll.setPivotY(height);
@@ -398,18 +447,18 @@ final class DropMenu {
                 .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).start();
 
         scroll.setAlpha(0f);
-        scroll.setScaleX(0.3f);
-        scroll.setScaleY(0.2f);
-        scroll.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_SLOW - 80)
+        scroll.setScaleX(0.4f);
+        scroll.setScaleY(0.3f);
+        scroll.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_SLOW - 60)
                 .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).start();
-        float dy = Ui.dp(activity, 14);
+        float dy = Ui.dp(activity, 16);
         int n = column.getChildCount();
         for (int i = 0; i < n; i++) {
             View c = column.getChildAt(i);
             c.setAlpha(0f);
             c.setTranslationY(dy);
-            c.animate().alpha(1f).translationY(0f).setStartDelay(70L + (n - 1 - i) * 28L)
-                    .setDuration(MotionTokens.DUR_NORMAL).setInterpolator(MotionTokens.ENTER).start();
+            c.animate().alpha(1f).translationY(0f).setStartDelay(60L + (n - 1 - i) * 32L)
+                    .setDuration(MotionTokens.DUR_NORMAL + 30).setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).start();
         }
     }
 
@@ -429,6 +478,60 @@ final class DropMenu {
                     popup.dismiss();
                     after.run();
                 }).start();
+    }
+
+    private static View buildTile(Activity activity, Item item, boolean featured) {
+        final int accent = Ui.attr(activity, R.attr.cmPrimary);
+        final float radius = Ui.dp(activity, 20);
+        LinearLayout tile = new LinearLayout(activity);
+        tile.setOrientation(LinearLayout.VERTICAL);
+        tile.setGravity(Gravity.START | Gravity.TOP);
+        tile.setMinimumHeight(Ui.dp(activity, 98));
+        tile.setPadding(Ui.dp(activity, 14), Ui.dp(activity, 14), Ui.dp(activity, 14), Ui.dp(activity, 12));
+        tile.setClickable(true);
+        tile.setFocusable(true);
+        tile.setContentDescription(item.label);
+
+        android.graphics.drawable.GradientDrawable fill = new android.graphics.drawable.GradientDrawable();
+        fill.setCornerRadius(radius);
+        fill.setColor(featured ? ColorUtils.setAlphaComponent(accent, 40) : Ui.attr(activity, R.attr.cmHighlight));
+        fill.setStroke(Ui.dp(activity, 1), featured ? ColorUtils.setAlphaComponent(accent, 120)
+                : Ui.attr(activity, R.attr.cmStrokeSoft));
+        android.graphics.drawable.GradientDrawable mask = new android.graphics.drawable.GradientDrawable();
+        mask.setCornerRadius(radius);
+        mask.setColor(Color.WHITE);
+        tile.setBackground(new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(ColorUtils.setAlphaComponent(accent, 56)), fill, mask));
+
+        ImageView icon = new ImageView(activity);
+        icon.setImageResource(item.icon);
+        icon.setPadding(Ui.dp(activity, 9), Ui.dp(activity, 9), Ui.dp(activity, 9), Ui.dp(activity, 9));
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        if (featured) {
+            android.graphics.drawable.GradientDrawable chip = new android.graphics.drawable.GradientDrawable();
+            chip.setCornerRadius(Ui.dp(activity, 14));
+            chip.setColor(accent);
+            icon.setBackground(chip);
+            icon.setColorFilter(Ui.attr(activity, android.R.attr.colorBackground) | 0xFF000000);
+        } else {
+            icon.setBackgroundResource(R.drawable.bg_drop_icon_tile);
+            icon.setColorFilter(Ui.attr(activity, R.attr.cmOnPrimaryContainer));
+        }
+        tile.addView(icon, new LinearLayout.LayoutParams(Ui.dp(activity, 40), Ui.dp(activity, 40)));
+
+        TextView label = new TextView(activity);
+        label.setText(item.label);
+        label.setTextSize(14f);
+        label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
+        label.setTextColor(activity.getColor(R.color.text_primary));
+        label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        label.setMaxLines(2);
+        label.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        LinearLayout.LayoutParams labelLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        labelLp.topMargin = Ui.dp(activity, 10);
+        tile.addView(label, labelLp);
+        return tile;
     }
 
     private static View buildRow(Activity activity, Item item, boolean tile) {

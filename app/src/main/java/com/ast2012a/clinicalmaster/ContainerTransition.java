@@ -13,6 +13,8 @@ import androidx.activity.ComponentActivity;
 import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.Nullable;
 
+import com.google.android.material.shape.CornerFamily;
+import com.google.android.material.shape.ShapeAppearanceModel;
 import com.google.android.material.transition.platform.Hold;
 import com.google.android.material.transition.platform.MaterialContainerTransform;
 import com.google.android.material.transition.platform.MaterialContainerTransformSharedElementCallback;
@@ -26,6 +28,8 @@ final class ContainerTransition {
     private static final int ACTIVE = 1;
     private static final int RETURNING = 2;
     private static final Map<Activity, Integer> STATE = new WeakHashMap<>();
+    private static final float FAB_RADIUS_DP = 20f;
+    private static String lastLaunchName;
 
     private ContainerTransition() {
     }
@@ -52,7 +56,34 @@ final class ContainerTransition {
         Window w = a.getWindow();
         w.requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS);
         w.setExitTransition(hold());
-        w.setReenterTransition(hold());
+        Hold reenter = hold();
+        reenter.addListener(new android.transition.Transition.TransitionListener() {
+            @Override
+            public void onTransitionStart(android.transition.Transition transition) {
+            }
+
+            @Override
+            public void onTransitionEnd(android.transition.Transition transition) {
+                String name = lastLaunchName;
+                lastLaunchName = null;
+                if (!BottomNavigator.NAV_ADD_TRANSITION.equals(name)) return;
+                View bar = a.findViewById(R.id.floating_nav);
+                if (bar instanceof FloatingNavBar) ((FloatingNavBar) bar).pulseAction();
+            }
+
+            @Override
+            public void onTransitionCancel(android.transition.Transition transition) {
+            }
+
+            @Override
+            public void onTransitionPause(android.transition.Transition transition) {
+            }
+
+            @Override
+            public void onTransitionResume(android.transition.Transition transition) {
+            }
+        });
+        w.setReenterTransition(reenter);
         a.setExitSharedElementCallback(new MaterialContainerTransformSharedElementCallback());
     }
 
@@ -72,8 +103,12 @@ final class ContainerTransition {
         content.setTransitionName(name);
         int color = a.getColor(R.color.bg_deep_1);
         Window w = a.getWindow();
-        w.setSharedElementEnterTransition(transform(color));
-        w.setSharedElementReturnTransition(transform(color));
+        boolean fab = BottomNavigator.NAV_ADD_TRANSITION.equals(name);
+        float fabRadius = FAB_RADIUS_DP * a.getResources().getDisplayMetrics().density;
+        w.setSharedElementEnterTransition(transform(color, fab ? fabRadius : -1f, fab ? 0f : -1f,
+                MotionTokens.EMPHASIZED_DECELERATE, MotionTokens.DUR_TRANSITION));
+        w.setSharedElementReturnTransition(transform(color, fab ? 0f : -1f, fab ? fabRadius : -1f,
+                MotionTokens.SMOOTH, MotionTokens.DUR_TRANSITION_EXIT + 30));
         STATE.put(a, ACTIVE);
         a.getOnBackPressedDispatcher().addCallback(a, new OnBackPressedCallback(true) {
             @Override
@@ -83,14 +118,23 @@ final class ContainerTransition {
         });
     }
 
-    private static MaterialContainerTransform transform(int color) {
+    private static MaterialContainerTransform transform(int color, float startRadius, float endRadius,
+                                                        android.animation.TimeInterpolator interpolator, int duration) {
         MaterialContainerTransform t = new MaterialContainerTransform();
+        if (startRadius >= 0f) {
+            t.setStartShapeAppearanceModel(ShapeAppearanceModel.builder()
+                    .setAllCorners(CornerFamily.ROUNDED, startRadius).build());
+        }
+        if (endRadius >= 0f) {
+            t.setEndShapeAppearanceModel(ShapeAppearanceModel.builder()
+                    .setAllCorners(CornerFamily.ROUNDED, endRadius).build());
+        }
         t.addTarget(android.R.id.content);
         t.setAllContainerColors(color);
-        t.setDuration(MotionTokens.DUR_TRANSITION);
+        t.setDuration(duration);
         t.setFadeMode(MaterialContainerTransform.FADE_MODE_THROUGH);
         t.setScrimColor(Color.TRANSPARENT);
-        t.setInterpolator(MotionTokens.EMPHASIZED_DECELERATE);
+        t.setInterpolator(interpolator);
         return t;
     }
 
@@ -136,6 +180,7 @@ final class ContainerTransition {
             return;
         }
         intent.putExtra(EXTRA_NAME, name);
+        lastLaunchName = name;
         src.startActivity(intent, b);
         Motion.noAnimation(src);
     }

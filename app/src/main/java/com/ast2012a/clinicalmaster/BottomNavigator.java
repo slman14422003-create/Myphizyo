@@ -144,7 +144,7 @@ final class BottomNavigator {
         DropMenu.Item[] items = new DropMenu.Item[options.length];
         for (int i = 0; i < options.length; i++) items[i] = new DropMenu.Item(i, icons[i], options[i]);
         final View button = activity.findViewById(R.id.nav_action);
-        DropMenu.showUp(activity, button, Tr.s("ماذا تريد أن تضيف؟"), items, which -> {
+        DropMenu.showUp(activity, button, Tr.s("ماذا تريد أن تضيف؟"), items, 4, which -> {
             switch (which) {
                 case 0:
                     ContainerTransition.launch(activity, new Intent(activity, AddEditPatientActivity.class),
