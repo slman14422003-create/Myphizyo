@@ -104,6 +104,7 @@ final class BottomNavigator {
         }
         reserveSpace(bar, fab, padded);
         refreshBadge(activity, bar);
+        NavLive.install(activity, bar, selectedTab);
         return bar;
     }
 
@@ -177,6 +178,7 @@ final class BottomNavigator {
 
     static void refreshBadge(Activity activity, @Nullable final FloatingNavBar bar) {
         if (bar == null) return;
+        NavLive.refresh(activity, bar);
         final Context app = activity.getApplicationContext();
         BADGE_EXECUTOR.execute(() -> {
             int remaining;

@@ -14,6 +14,7 @@ import android.util.AttributeSet;
 import android.util.TypedValue;
 import android.view.HapticFeedbackConstants;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -45,6 +46,14 @@ public class FloatingNavBar extends FrameLayout {
 
         default void onTabReselected(int index) {
         }
+    }
+
+    public interface OnPeekListener {
+        void onPeekStart(int index);
+
+        void onPeekChange(int index);
+
+        void onPeekEnd(boolean commit);
     }
 
     public static final class Tab {
@@ -145,6 +154,10 @@ public class FloatingNavBar extends FrameLayout {
     private int selectedIndex;
     private int[] badgeCounts = new int[0];
     private OnTabSelectedListener listener;
+    private OnPeekListener peekListener;
+    private boolean peekActive;
+    private boolean peekCancelSent;
+    private int peekIndex;
 
     private int capsuleWidth;
     private int tabWidth;
@@ -241,6 +254,7 @@ public class FloatingNavBar extends FrameLayout {
             h.label.setText(tab.label);
             h.root.setTag(R.id.tag_motion, Boolean.TRUE);
             h.root.setOnClickListener(v -> onTabClicked(index));
+            h.root.setOnLongClickListener(v -> beginPeek(index));
             ViewCompat.setAccessibilityDelegate(h.root, new AccessibilityDelegateCompat() {
                 @Override
                 public void onInitializeAccessibilityNodeInfo(@NonNull View host, @NonNull AccessibilityNodeInfoCompat info) {
@@ -312,6 +326,71 @@ public class FloatingNavBar extends FrameLayout {
 
     public void setSelectedTab(int index, boolean animated) {
         select(index, animated, false);
+    }
+
+    public void setOnPeekListener(@Nullable OnPeekListener l) {
+        peekListener = l;
+    }
+
+    private boolean beginPeek(int index) {
+        if (peekListener == null || peekActive) return false;
+        peekActive = true;
+        peekCancelSent = false;
+        peekIndex = index;
+        performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+        peekListener.onPeekStart(index);
+        return true;
+    }
+
+    private int indexAt(float rawX) {
+        if (tabWidth <= 0) return -1;
+        int[] loc = new int[2];
+        capsule.getLocationOnScreen(loc);
+        int total = holders.size() + (hasAction ? 1 : 0);
+        int slot = (int) ((rawX - loc[0] - tabsPadding) / tabWidth);
+        slot = Math.max(0, Math.min(total - 1, slot));
+        for (int i = 0; i < holders.size(); i++) if (slotOf(i) == slot) return i;
+        return -1;
+    }
+
+    private void finishPeek(boolean commit) {
+        if (!peekActive) return;
+        peekActive = false;
+        int index = peekIndex;
+        if (peekListener != null) peekListener.onPeekEnd(commit);
+        if (commit && index != selectedIndex) select(index, !instantSelect, true);
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (!peekActive) return super.dispatchTouchEvent(ev);
+        if (!peekCancelSent) {
+            peekCancelSent = true;
+            MotionEvent cancel = MotionEvent.obtain(ev);
+            cancel.setAction(MotionEvent.ACTION_CANCEL);
+            super.dispatchTouchEvent(cancel);
+            cancel.recycle();
+        }
+        switch (ev.getActionMasked()) {
+            case MotionEvent.ACTION_MOVE: {
+                int index = indexAt(ev.getRawX());
+                if (index >= 0 && index != peekIndex) {
+                    peekIndex = index;
+                    performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                    if (peekListener != null) peekListener.onPeekChange(index);
+                }
+                break;
+            }
+            case MotionEvent.ACTION_UP:
+                finishPeek(true);
+                break;
+            case MotionEvent.ACTION_CANCEL:
+                finishPeek(false);
+                break;
+            default:
+                break;
+        }
+        return true;
     }
 
     public int getSelectedTab() {
