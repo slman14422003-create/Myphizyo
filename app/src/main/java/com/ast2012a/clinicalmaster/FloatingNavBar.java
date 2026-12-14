@@ -3,9 +3,14 @@ package com.ast2012a.clinicalmaster;
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.InsetDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
 import android.os.Parcel;
 import android.os.Parcelable;
@@ -17,6 +22,7 @@ import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -92,7 +98,8 @@ public class FloatingNavBar extends FrameLayout {
     private static final float DAMPING_RATIO = 0.75f;
     private static final float STIFFNESS_TRAILING = SpringForce.STIFFNESS_MEDIUM;
     private static final float STIFFNESS_LEADING = SpringForce.STIFFNESS_MEDIUM * 1.7f;
-    private static final int INDICATOR_ALPHA = 64;
+    private static final int PRESS_ALPHA = 36;
+    private static final float PRESS_ICON_SCALE = 0.9f;
     private static final float SELECTED_ICON_SCALE = 1.12f;
     private static final int BADGE_CAP = 9;
 
@@ -209,6 +216,15 @@ public class FloatingNavBar extends FrameLayout {
         capsule.setSaveFromParentEnabled(false);
         capsule.setContentDescription(getContext().getString(R.string.nav_bar_description));
         indicator.setVisibility(INVISIBLE);
+        indicator.setBackground(new NavIndicatorDrawable(getResources().getDisplayMetrics().density));
+        actionButton.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                float d = view.getResources().getDisplayMetrics().density;
+                int inset = Math.round(6 * d);
+                outline.setRoundRect(inset, inset, view.getWidth() - inset, view.getHeight() - inset, 20 * d);
+            }
+        });
         setBackgroundResource(R.drawable.bg_nav_scrim);
         applyShadowColors();
         refreshColors();
@@ -253,6 +269,16 @@ public class FloatingNavBar extends FrameLayout {
             h.icon.setImageResource(tab.iconRes);
             h.label.setText(tab.label);
             h.root.setTag(R.id.tag_motion, Boolean.TRUE);
+            h.root.setBackground(pressBackground());
+            h.root.setOnTouchListener((v, ev) -> {
+                int action = ev.getActionMasked();
+                if (action == MotionEvent.ACTION_DOWN) {
+                    pressIcon(h, true);
+                } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                    pressIcon(h, false);
+                }
+                return false;
+            });
             h.root.setOnClickListener(v -> onTabClicked(index));
             h.root.setOnLongClickListener(v -> beginPeek(index));
             ViewCompat.setAccessibilityDelegate(h.root, new AccessibilityDelegateCompat() {
@@ -297,15 +323,28 @@ public class FloatingNavBar extends FrameLayout {
                           @NonNull final OnClickListener onClick) {
         hasAction = true;
         actionButton.setImageResource(iconRes);
-        actionButton.setColorFilter(Ui.attr(getContext(), R.attr.cmOnPrimaryContainer), PorterDuff.Mode.SRC_IN);
+        actionButton.setColorFilter(actionIconColor(), PorterDuff.Mode.SRC_IN);
         actionButton.setContentDescription(description);
         actionButton.setVisibility(VISIBLE);
+        actionButton.setOnTouchListener((v, ev) -> {
+            if (!Motion.animationsEnabled(getContext())) return false;
+            int action = ev.getActionMasked();
+            if (action == MotionEvent.ACTION_DOWN) {
+                v.animate().cancel();
+                v.animate().scaleX(0.92f).scaleY(0.92f).setDuration(90L)
+                        .setInterpolator(MotionTokens.ENTER).start();
+            } else if (action == MotionEvent.ACTION_CANCEL) {
+                v.animate().scaleX(1f).scaleY(1f).setDuration(260L)
+                        .setInterpolator(MotionTokens.SPRING).start();
+            }
+            return false;
+        });
         actionButton.setOnClickListener(v -> {
             v.performHapticFeedback(android.view.HapticFeedbackConstants.VIRTUAL_KEY);
             if (Motion.animationsEnabled(getContext())) {
                 v.animate().cancel();
                 v.setRotation(0f);
-                v.animate().rotationBy(90f).setDuration(240L)
+                v.animate().rotationBy(90f).scaleX(1f).scaleY(1f).setDuration(240L)
                         .setInterpolator(MotionTokens.ENTER).start();
             }
             onClick.onClick(v);
@@ -576,7 +615,7 @@ public class FloatingNavBar extends FrameLayout {
             h.root.setSelected(selected);
             ViewCompat.setStateDescription(h.root, selected ? selectedText : null);
             updateDescription(i);
-            setLabelShown(h, selected, animated);
+            setLabelShown(h, true, false);
             setIconScale(h, selected, animated);
         }
     }
@@ -773,19 +812,51 @@ public class FloatingNavBar extends FrameLayout {
         accentColor = Ui.attr(getContext(), R.attr.cmPrimary);
         inactiveColor = getContext().getColor(R.color.nav_inactive);
         Drawable background = indicator.getBackground();
-        if (background != null) {
-            Drawable mutated = background.mutate();
-            if (mutated instanceof GradientDrawable) {
-                ((GradientDrawable) mutated).setColor(ColorUtils.setAlphaComponent(accentColor, INDICATOR_ALPHA));
-            }
+        if (background instanceof NavIndicatorDrawable) {
+            ((NavIndicatorDrawable) background).setAccent(accentColor);
         }
-        for (Holder h : holders) h.lastColor = Integer.MIN_VALUE;
+        for (Holder h : holders) {
+            h.lastColor = Integer.MIN_VALUE;
+            h.root.setBackground(pressBackground());
+        }
         refreshScrim();
         if (hasAction) {
-            actionButton.setColorFilter(Ui.attr(getContext(), R.attr.cmOnPrimaryContainer), PorterDuff.Mode.SRC_IN);
+            actionButton.setColorFilter(actionIconColor(), PorterDuff.Mode.SRC_IN);
             applyActionShadow();
         }
         if (geometryReady) applyEdges();
+    }
+
+    private int actionIconColor() {
+        return Ui.attr(getContext(), android.R.attr.colorBackground) | 0xFF000000;
+    }
+
+    private Drawable pressBackground() {
+        float d = getResources().getDisplayMetrics().density;
+        GradientDrawable ghost = new GradientDrawable();
+        ghost.setShape(GradientDrawable.RECTANGLE);
+        ghost.setCornerRadius(22f * d);
+        ghost.setColor(ColorUtils.setAlphaComponent(accentColor, PRESS_ALPHA));
+        int horizontal = Math.round(5 * d);
+        int vertical = Math.round(3 * d);
+        StateListDrawable states = new StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_pressed},
+                new InsetDrawable(ghost, horizontal, vertical, horizontal, vertical));
+        states.addState(new int[0], new ColorDrawable(Color.TRANSPARENT));
+        states.setEnterFadeDuration(90);
+        states.setExitFadeDuration(220);
+        return states;
+    }
+
+    private void pressIcon(Holder h, boolean down) {
+        if (!Motion.animationsEnabled(getContext())) return;
+        float base = holders.indexOf(h) == selectedIndex ? SELECTED_ICON_SCALE : 1f;
+        float target = down ? base * PRESS_ICON_SCALE : base;
+        h.icon.animate().cancel();
+        h.icon.animate().scaleX(target).scaleY(target)
+                .setDuration(down ? 90L : 260L)
+                .setInterpolator(down ? MotionTokens.ENTER : MotionTokens.SPRING)
+                .start();
     }
 
     private void applyShadowColors() {

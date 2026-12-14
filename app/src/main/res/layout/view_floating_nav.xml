@@ -16,8 +16,7 @@
             android:id="@+id/nav_indicator"
             android:layout_width="0dp"
             android:layout_height="@dimen/nav_indicator_height"
-            android:layout_gravity="left|center_vertical"
-            android:background="@drawable/bg_nav_pill"
+            android:layout_gravity="left|top"
             android:importantForAccessibility="no"
             tools:ignore="RtlHardcoded" />
 
@@ -40,7 +39,7 @@
             android:clickable="true"
             android:elevation="@dimen/nav_action_elevation"
             android:focusable="true"
-            android:padding="12dp"
+            android:padding="22dp"
             android:scaleType="fitCenter"
             android:translationY="@dimen/nav_action_lift"
             android:visibility="gone" />
