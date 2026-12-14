@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="nav_inactive">#4A6366</color>
-    <color name="nav_shadow">#10272A</color>
+    <color name="nav_inactive">#3C6352</color>
+    <color name="nav_shadow">#071D16</color>
     <color name="nav_badge_text">#FFFFFF</color>
     <color name="nav_bar_top">#FFFFFFFF</color>
-    <color name="nav_bar_bottom">#FFF1F6F6</color>
+    <color name="nav_bar_bottom">#FFEAF7F1</color>
 </resources>

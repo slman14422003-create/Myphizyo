@@ -144,7 +144,7 @@
     <string name="secure_setting_title">Block screenshots</string>
     <string name="secure_setting_sub">Prevents screen capture and hides the app in recent apps</string>
     <string name="ui_color_theme">App colors</string>
-    <string name="pal_teal">Clinical Teal</string>
+    <string name="pal_teal">Midnight Emerald</string>
     <string name="pal_ocean">Ocean</string>
     <string name="pal_emerald">Emerald</string>
     <string name="pal_violet">Violet</string>

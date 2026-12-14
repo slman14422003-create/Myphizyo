@@ -9,19 +9,19 @@
         <item name="cmPrimaryContainer">@color/m3_primary_container</item>
         <item name="cmOnPrimaryContainer">@color/m3_on_primary_container</item>
         <item name="cmHighlight">@color/glass_highlight</item>
-        <item name="cmHeroStart">#0F4A45</item>
-        <item name="cmHeroEnd">#0B3532</item>
-        <item name="cmOnHero">#CDEEE9</item>
-        <item name="cmOnHeroMuted">#CCCDEEE9</item>
-        <item name="cmHeroButtonBg">#CDEEE9</item>
-        <item name="cmOnHeroButton">#0B3532</item>
-        <item name="cmSurface1">#0F1A1D</item>
-        <item name="cmSurface2">#122023</item>
-        <item name="cmSurface3">#1B2D31</item>
-        <item name="cmStroke">#254046</item>
-        <item name="cmStrokeSoft">#1B3035</item>
-        <item name="cmNavTop">#1B2D31</item>
-        <item name="cmNavBottom">#0F1A1D</item>
+        <item name="cmHeroStart">#2E7D5B</item>
+        <item name="cmHeroEnd">#174D38</item>
+        <item name="cmOnHero">#F2FFF9</item>
+        <item name="cmOnHeroMuted">#CCD6F7E8</item>
+        <item name="cmHeroButtonBg">#D6F7E8</item>
+        <item name="cmOnHeroButton">#0E3B2E</item>
+        <item name="cmSurface1">#0A2A20</item>
+        <item name="cmSurface2">#0E3B2E</item>
+        <item name="cmSurface3">#174D38</item>
+        <item name="cmStroke">#174D38</item>
+        <item name="cmStrokeSoft">#123F30</item>
+        <item name="cmNavTop">#174D38</item>
+        <item name="cmNavBottom">#0E3B2E</item>
     </style>
     <style name="Pal.Ocean" parent="">
         <item name="cmAccent">#6A9FDC</item>
