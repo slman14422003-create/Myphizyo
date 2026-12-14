@@ -328,7 +328,7 @@ final class AppPickers {
         TextView t = new TextView(c);
         t.setTextSize(sp);
         t.setTextColor(color);
-        t.setFakeBoldText(bold);
+        t.getPaint().setFakeBoldText(bold);
         return t;
     }
 
@@ -381,7 +381,7 @@ final class AppPickers {
         if (selected) {
             t.setBackground(circle(primary));
             t.setTextColor(c.getColor(R.color.white));
-            t.setFakeBoldText(true);
+            t.getPaint().setFakeBoldText(true);
         } else {
             t.setTextColor(textColor);
             if (ring) {
