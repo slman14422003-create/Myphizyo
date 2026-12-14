@@ -10,3 +10,12 @@ Tokens live in `MotionTokens.java`; screen, tab, dialog and sheet transitions li
 - Reduce motion (app setting) switches screens and sheets to a 100 ms fade and disables staggers;
   system animation scale 0 disables everything.
 - Bottom sheets use `Motion.sheet(dialog)`; to add a new sheet call it before `show()`.
+
+## Splash
+- `SplashActivity` has three timelines: full intro (first launch, 2.5 s), quick (returning users, 1.25 s,
+  text appears together) and still (reduce motion or system animations off, 0.7 s, no loops).
+- The background starts on `bg_deep_1`, the colour the Android 12 system splash shows, then drifts to the theme tint
+  in 600 ms; the exit settles it back to `bg_deep_1` while the content rises 12 dp and fades (260 ms).
+- `SplashMarkView` draws the "range of motion" mark: pulse line bending into a quarter arc, dashed guide arc,
+  glowing joint dot with one ring pulse, then a slow breathing idle (scale 2.5 % and halo only).
+- The badge is lighter in light mode (black 62 to 78 %) and unchanged in night mode.
