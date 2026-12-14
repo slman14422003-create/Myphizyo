@@ -250,4 +250,16 @@ public final class Ui {
         }
         cm.setPrimaryClip(clip);
     }
+
+    /** Keeps a bottom action bar clear of the gesture / navigation bar by adding the inset to its bottom padding. */
+    static void padForNavBar(final View bar) {
+        if (bar == null) return;
+        final int basePad = bar.getPaddingBottom();
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(bar, (v, insets) -> {
+            int bottom = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars()).bottom;
+            v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), basePad + bottom);
+            return insets;
+        });
+        androidx.core.view.ViewCompat.requestApplyInsets(bar);
+    }
 }

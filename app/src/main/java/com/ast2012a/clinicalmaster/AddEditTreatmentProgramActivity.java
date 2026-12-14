@@ -26,6 +26,7 @@ public class AddEditTreatmentProgramActivity extends AppCompatActivity {
         ContainerTransition.prepareDestination(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_edit_treatment_program);
+        Ui.padForNavBar(findViewById(R.id.form_bottom_bar));
         ContainerTransition.bindDestination(this);
 
         toolbar = findViewById(R.id.toolbar);

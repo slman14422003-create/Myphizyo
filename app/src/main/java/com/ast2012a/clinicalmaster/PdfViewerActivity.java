@@ -1595,7 +1595,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         scrimBottom = findViewById(R.id.pdf_scrim_bottom);
         insetsController = WindowCompat.getInsetsController(getWindow(), root);
         insetsController.setSystemBarsBehavior(WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
-        boolean light = ColorUtils.calculateLuminance(getColor(R.color.bg_deep_1)) > 0.5;
+        boolean light = ColorUtils.calculateLuminance(Ui.attr(this, R.attr.cmBgDeep)) > 0.5;
         insetsController.setAppearanceLightStatusBars(light);
         insetsController.setAppearanceLightNavigationBars(light);
         ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {

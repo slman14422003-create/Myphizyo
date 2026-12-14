@@ -27,7 +27,7 @@ public class UnlockActivity extends AppCompatActivity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
-        root.setBackgroundColor(getColor(R.color.bg_deep_1));
+        root.setBackgroundColor(Ui.attr(this, R.attr.cmBgDeep));
         int p = Ui.dp(this, 28);
         root.setPadding(p, p, p, p);
 

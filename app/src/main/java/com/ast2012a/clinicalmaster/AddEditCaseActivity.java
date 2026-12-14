@@ -29,6 +29,7 @@ public class AddEditCaseActivity extends AppCompatActivity {
         ContainerTransition.prepareDestination(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_edit);
+        Ui.padForNavBar(findViewById(R.id.form_bottom_bar));
         ContainerTransition.bindDestination(this);
 
         toolbar = findViewById(R.id.toolbar);

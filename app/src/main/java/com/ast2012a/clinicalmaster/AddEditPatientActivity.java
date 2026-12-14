@@ -45,6 +45,7 @@ public class AddEditPatientActivity extends AppCompatActivity {
         ContainerTransition.prepareDestination(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_add_edit_patient);
+        Ui.padForNavBar(findViewById(R.id.form_bottom_bar));
         ContainerTransition.bindDestination(this);
 
         editingId = getIntent().getStringExtra("edit_patient_id");

@@ -101,7 +101,7 @@ final class ContainerTransition {
         View content = a.findViewById(android.R.id.content);
         if (content == null) return;
         content.setTransitionName(name);
-        int color = a.getColor(R.color.bg_deep_1);
+        int color = Ui.attr(a, R.attr.cmBgDeep);
         Window w = a.getWindow();
         boolean fab = BottomNavigator.NAV_ADD_TRANSITION.equals(name);
         float fabRadius = FAB_RADIUS_DP * a.getResources().getDisplayMetrics().density;

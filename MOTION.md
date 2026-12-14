@@ -30,3 +30,7 @@ Tokens live in `MotionTokens.java`; screen, tab, dialog and sheet transitions li
   Screens, cards, dialogs, pills and chips use vertical or diagonal gradients between these tones.
 - `LocalIo` keeps the decrypted patient/program files in memory (checked against length and modified time),
   so screens no longer decrypt and re-parse the file on every visit; JSON is written compact.
+
+- Every palette (Midnight Emerald, Ocean, Forest, Violet, Rose, Graphite, Device) defines its own gradient ramp, day and night:
+  `cmBgDeep/cmBgTop/cmBgBottom` for screens and system bars, `cmSurface1-3`, `cmStroke*`, `cmNav*`, `cmHero*` for cards, bars and pills.
+  No screen should use a fixed colour for these; use the `?attr/cm...` values.
