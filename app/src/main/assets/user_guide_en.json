@@ -118,6 +118,7 @@
         "steps": [
           "The two tabs: Patients and Schedule; switch with one tap.",
           "Sort: by newest, name, highest balance or nearest appointment.",
+          "Patient card: session count with call and WhatsApp buttons.",
           "Patient row: tap it to open the full file.",
           "\"+\" in the bottom bar: adds a new patient."
         ]

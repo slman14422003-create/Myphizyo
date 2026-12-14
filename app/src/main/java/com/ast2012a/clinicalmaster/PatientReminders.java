@@ -88,7 +88,7 @@ final class PatientReminders {
         return clean.length() < 7 ? null : clean.toString();
     }
 
-    private static void openWhatsApp(Activity activity, Patient p, String text) {
+    static void openWhatsApp(Activity activity, Patient p, String text) {
         String digits = intlDigits(p.phone);
         if (digits == null) {
             Toast.makeText(activity, R.string.pt_whatsapp_intl, Toast.LENGTH_LONG).show();

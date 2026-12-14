@@ -8,7 +8,7 @@
                 android:endColor="?attr/colorPrimary"
                 android:startColor="?attr/cmPrimaryLight"
                 android:type="linear" />
-            <corners android:radius="20dp" />
+            <corners android:radius="16dp" />
         </shape>
     </item>
 </ripple>

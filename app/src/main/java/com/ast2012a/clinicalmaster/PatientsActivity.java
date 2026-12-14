@@ -282,8 +282,6 @@ public class PatientsActivity extends AppCompatActivity {
         String text = "";
         if (currentTab == TAB_SCHEDULE) {
             text = schedulePanel.countLabel();
-        } else if (!all.isEmpty()) {
-            text = getString(R.string.pt_count, all.size());
         }
         if (text.isEmpty()) {
             headerSubtitle.setVisibility(View.GONE);
@@ -343,8 +341,20 @@ public class PatientsActivity extends AppCompatActivity {
             double b = p.balance();
             if (b > 0.004) dues += b;
         }
-        statsLine.setText(BidiText.fix(getString(R.string.pt_summary_line,
-                all.size(), monthSessions, Fmt.money(dues, currency))));
+        String base = all.size() + " " + getString(R.string.pt_stat_patients) + " · "
+                + monthSessions + " " + getString(R.string.pt_stat_month_sessions);
+        String owed = dues > 0.004
+                ? " · " + Fmt.money(dues, currency) + " " + getString(R.string.pt_stat_dues) : "";
+        android.text.SpannableString line =
+                new android.text.SpannableString(BidiText.fix(base + owed).toString());
+        int at = owed.isEmpty() ? -1 : line.toString().indexOf('·', line.toString().indexOf('·') + 1);
+        if (at >= 0) {
+            line.setSpan(new android.text.style.ForegroundColorSpan(getColor(R.color.accent_red)),
+                    at + 1, line.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        }
+        statsLine.setTextSize(14);
+        statsLine.setTextColor(getColor(R.color.text_secondary));
+        statsLine.setText(line);
     }
 
     private void renderList() {
@@ -512,6 +522,20 @@ public class PatientsActivity extends AppCompatActivity {
             due.setVisibility(View.VISIBLE);
         } else {
             due.setVisibility(View.GONE);
+        }
+
+        if (!p.sessions.isEmpty()) {
+            String count = p.sessions.size() + " " + getString(R.string.pt_stat_sessions);
+            if (!sub.isEmpty()) count = count + " · " + sub;
+            subtitle.setText(BidiText.fix(count));
+            subtitle.setVisibility(View.VISIBLE);
+        }
+
+        View chat = row.findViewById(R.id.patient_whatsapp);
+        if (!p.phone.trim().isEmpty()) {
+            chat.setVisibility(View.VISIBLE);
+            chat.setOnClickListener(v -> PatientReminders.openWhatsApp(this, p, ""));
+            Ui.applyPressFeedback(chat);
         }
 
         View call = row.findViewById(R.id.patient_call);
