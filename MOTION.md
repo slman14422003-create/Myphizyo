@@ -16,6 +16,11 @@ Tokens live in `MotionTokens.java`; screen, tab, dialog and sheet transitions li
   text appears together) and still (reduce motion or system animations off, 0.7 s, no loops).
 - The background starts on `bg_deep_1`, the colour the Android 12 system splash shows, then drifts to the theme tint
   in 600 ms; the exit settles it back to `bg_deep_1` while the content rises 12 dp and fades (260 ms).
-- `SplashMarkView` draws the "range of motion" mark: pulse line bending into a quarter arc, dashed guide arc,
-  glowing joint dot with one ring pulse, then a slow breathing idle (scale 2.5 % and halo only).
+- `SplashMarkView` draws the "range of motion" mark: a person in a round badge, the arm sweeps up through the
+  shoulder joint inside a dashed range arc and a soft sector, the hand glows with one ring pulse, then a gentle idle
+  (arm drifts 16 degrees, halo breathes).
 - The badge is lighter in light mode (black 62 to 78 %) and unchanged in night mode.
+
+- `Warmup` (started from MainActivity once the first frame is out) loads the add screens' classes, the Material
+  transition classes, the "+" menu icons and pre-inflates the add layouts on a low-priority thread, so the first
+  visit is as smooth as the next ones. `baseline-prof.txt` + `profileinstaller` compile the app code ahead of time.

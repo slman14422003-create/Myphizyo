@@ -203,6 +203,7 @@ public class MainActivity extends AppCompatActivity {
 
         doSearch("");
         handleReminderIntent(getIntent());
+        Warmup.start(this);
     }
 
     @Override

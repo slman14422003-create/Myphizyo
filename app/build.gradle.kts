@@ -117,6 +117,9 @@ dependencies {
     implementation("androidx.activity:activity:1.13.0")
     implementation("androidx.dynamicanimation:dynamicanimation:1.0.0")
 
+    // installs the baseline profile on first launch (also for sideloaded APKs)
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+
     // local PDF text extraction (search and read aloud)
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
 
