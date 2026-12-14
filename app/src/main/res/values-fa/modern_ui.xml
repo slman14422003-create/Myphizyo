@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="pt_finance_progress">درصد پرداخت</string>
-    <string name="pt_receipt_desc">رسید پرداخت</string>
-    <string name="pt_delete_payment_desc">حذف پرداخت</string>
-    <string name="pt_add_payment_label">پرداخت جدید</string>
-    <string name="menu_more_desc">بیشتر</string>
-</resources>
