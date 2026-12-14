@@ -1,0 +1,83 @@
+package com.ast2012a.clinicalmaster;
+
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.appbar.MaterialToolbar;
+
+import java.util.List;
+
+public class FavoritesActivity extends AppCompatActivity {
+    private RecyclerView list;
+    private View emptyBox;
+    private TextView headerSubtitle;
+    private CaseAdapter adapter;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_favorites);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
+
+        list = findViewById(R.id.favorites_list);
+        emptyBox = findViewById(R.id.empty_hint_container);
+        headerSubtitle = findViewById(R.id.header_subtitle);
+
+        ((android.widget.ImageView) emptyBox.findViewById(R.id.empty_icon)).setImageResource(R.drawable.ic_star_stroke);
+        ((TextView) emptyBox.findViewById(R.id.empty_title)).setText(Tr.s("لا توجد حالات مفضّلة بعد"));
+        ((TextView) emptyBox.findViewById(R.id.empty_body)).setText(
+                Tr.s("اضغط على النجمة بجانب أي حالة لإضافتها هنا."));
+        emptyBox.findViewById(R.id.empty_action).setVisibility(View.GONE);
+
+        adapter = new CaseAdapter(this::openDetail);
+        adapter.setOnFavoriteToggleListener((item, nowFavorite) -> {
+            if (!nowFavorite) reload();
+        });
+        list.setLayoutManager(new LinearLayoutManager(this));
+        list.setItemViewCacheSize(8);
+        list.setAdapter(adapter);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        reload();
+    }
+
+    private void reload() {
+        List<CaseItem> favorites = FavoritesManager.getFavoriteCases(this);
+        boolean empty = favorites.isEmpty();
+        list.setVisibility(empty ? View.GONE : View.VISIBLE);
+        emptyBox.setVisibility(empty ? View.VISIBLE : View.GONE);
+        if (empty) {
+            headerSubtitle.setVisibility(View.GONE);
+        } else {
+            headerSubtitle.setText(favorites.size() == 1 ? Tr.s("حالة واحدة") : favorites.size() + Tr.s(" حالة"));
+            headerSubtitle.setVisibility(View.VISIBLE);
+        }
+        adapter.setItems(favorites);
+    }
+
+    private void openDetail(CaseItem item) {
+        Intent i = new Intent(this, CaseDetailActivity.class);
+        i.putExtra("case_id", item.id);
+        i.putExtra("is_custom", item.custom);
+        i.putExtra("case_title", item.title);
+        startActivity(i);
+        Motion.forward(this);
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        Motion.back(this);
+    }
+}
