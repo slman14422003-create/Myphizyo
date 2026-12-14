@@ -90,12 +90,13 @@ final class SortPopup {
             column.addView(row, rowLp);
         }
 
-        column.setAlpha(0f);
-        column.setScaleX(0.92f);
-        column.setScaleY(0.92f);
         column.setPivotY(0f);
         popup.showAsDropDown(anchor, 0, Ui.dp(activity, 6));
+        if (!Motion.animationsEnabled(activity)) return;
+        column.setAlpha(0f);
+        column.setScaleX(0.94f);
+        column.setScaleY(0.9f);
         column.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL)
-                .setInterpolator(MotionTokens.ENTER).start();
+                .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).withLayer().start();
     }
 }

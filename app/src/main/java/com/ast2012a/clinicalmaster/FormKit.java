@@ -166,10 +166,10 @@ final class FormKit {
 
     private void bounce(View v) {
         v.animate().cancel();
-        v.setScaleX(0.86f);
-        v.setScaleY(0.86f);
-        v.animate().scaleX(1f).scaleY(1f).setDuration(260)
-                .setInterpolator(new OvershootInterpolator(3f)).start();
+        v.setScaleX(0.92f);
+        v.setScaleY(0.92f);
+        v.animate().scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL)
+                .setInterpolator(new OvershootInterpolator(1.2f)).start();
     }
 
     final class Choice {

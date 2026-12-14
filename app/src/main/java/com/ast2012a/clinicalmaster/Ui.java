@@ -75,8 +75,8 @@ public final class Ui {
             tick(view);
             return;
         }
-        view.setScaleX(0.6f);
-        view.setScaleY(0.6f);
+        view.setScaleX(0.8f);
+        view.setScaleY(0.8f);
         view.animate()
                 .scaleX(1f)
                 .scaleY(1f)

@@ -149,10 +149,10 @@ public final class Motion {
             if (c.getVisibility() != View.VISIBLE) continue;
             c.setAlpha(0f);
             c.setTranslationY(dy);
-            c.setScaleX(0.98f);
-            c.setScaleY(0.98f);
+            c.setScaleX(0.985f);
+            c.setScaleY(0.985f);
             c.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-                    .setStartDelay(60L + n * 45L)
+                    .setStartDelay(50L + n * MotionTokens.STAGGER_STEP)
                     .setDuration(MotionTokens.DUR_SLOW)
                     .setInterpolator(MotionTokens.SMOOTH)
                     .withLayer()
@@ -265,6 +265,18 @@ public final class Motion {
         }
     }
 
+    /**
+     * Calm slide for bottom sheets (fade only when "reduce motion" is on). Window animations are
+     * composed by the system compositor, so this costs nothing on the UI thread.
+     */
+    public static void sheet(android.app.Dialog d) {
+        if (d == null || d.getWindow() == null) return;
+        int mode = transitionMode(d.getContext());
+        d.getWindow().setWindowAnimations(mode == MODE_FULL
+                ? R.style.Animation_ClinicalMaster_Sheet
+                : R.style.Animation_ClinicalMaster_SheetReduced);
+    }
+
     public static void fade(Activity a) {
         if (animationsEnabled(a)) a.overridePendingTransition(R.anim.splash_fade_in, R.anim.splash_fade_out);
         else a.overridePendingTransition(0, 0);
@@ -328,13 +340,16 @@ public final class Motion {
         if (!animationsEnabled(fab.getContext())) {
             fab.setScaleX(1f);
             fab.setScaleY(1f);
+            fab.setAlpha(1f);
             return;
         }
-        fab.setScaleX(0f);
-        fab.setScaleY(0f);
-        fab.animate().scaleX(1f).scaleY(1f)
+        fab.setScaleX(0.6f);
+        fab.setScaleY(0.6f);
+        fab.setAlpha(0f);
+        fab.animate().scaleX(1f).scaleY(1f).alpha(1f)
                 .setDuration(MotionTokens.DUR_NORMAL)
-                .setInterpolator(MotionTokens.ENTER)
+                .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE)
+                .withLayer()
                 .start();
     }
 
@@ -507,7 +522,7 @@ public final class Motion {
         if (sv.getTag(R.id.tag_reveal) != null) return;
         sv.setTag(R.id.tag_reveal, Boolean.TRUE);
         final ViewGroup box = (ViewGroup) sv.getChildAt(0);
-        final float dy = Ui.dp(sv.getContext(), 28);
+        final float dy = Ui.dp(sv.getContext(), 20);
         final int margin = Ui.dp(sv.getContext(), 24);
         int fold = sv.getHeight();
         boolean any = false;

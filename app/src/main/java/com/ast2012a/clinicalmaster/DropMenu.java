@@ -114,16 +114,17 @@ final class DropMenu {
         popup.showAsDropDown(anchor, 0, Ui.dp(activity, 8), Gravity.START);
         if (!Motion.animationsEnabled(activity)) return popup;
         column.setAlpha(0f);
-        column.setScaleX(0.86f);
-        column.setScaleY(0.72f);
+        column.setScaleX(0.92f);
+        column.setScaleY(0.84f);
         column.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL)
-                .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).start();
-        float dy = Ui.dp(activity, 8);
+                .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).withLayer().start();
+        float dy = Ui.dp(activity, 6);
         for (int i = 0; i < column.getChildCount(); i++) {
             View c = column.getChildAt(i);
             c.setAlpha(0f);
             c.setTranslationY(-dy);
-            c.animate().alpha(1f).translationY(0f).setStartDelay(40L + i * 35L)
+            c.animate().alpha(1f).translationY(0f)
+                    .setStartDelay(30L + Math.min(i, 8) * 30L)
                     .setDuration(MotionTokens.DUR_NORMAL).setInterpolator(MotionTokens.ENTER).start();
         }
         return popup;
@@ -228,15 +229,15 @@ final class DropMenu {
             scroll.setPivotX(Math.max(0, Math.min(width, loc[0] + anchor.getWidth() / 2f - posX)));
             scroll.setPivotY(0f);
             scroll.setAlpha(0f);
-            scroll.setScaleX(0.82f);
-            scroll.setScaleY(0.7f);
+            scroll.setScaleX(0.92f);
+            scroll.setScaleY(0.84f);
             scroll.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL + 40)
-                    .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).start();
+                    .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).withLayer().start();
             rowsIn(0f);
         }
 
         void rowsIn(float dx) {
-            float dy = Ui.dp(activity, 8);
+            float dy = Ui.dp(activity, 6);
             for (int i = 0; i < column.getChildCount(); i++) {
                 View c = column.getChildAt(i);
                 c.setAlpha(0f);
@@ -447,17 +448,17 @@ final class DropMenu {
                 .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).start();
 
         scroll.setAlpha(0f);
-        scroll.setScaleX(0.4f);
-        scroll.setScaleY(0.3f);
+        scroll.setScaleX(0.6f);
+        scroll.setScaleY(0.5f);
         scroll.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_SLOW - 60)
-                .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).start();
-        float dy = Ui.dp(activity, 16);
+                .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).withLayer().start();
+        float dy = Ui.dp(activity, 12);
         int n = column.getChildCount();
         for (int i = 0; i < n; i++) {
             View c = column.getChildAt(i);
             c.setAlpha(0f);
             c.setTranslationY(dy);
-            c.animate().alpha(1f).translationY(0f).setStartDelay(60L + (n - 1 - i) * 32L)
+            c.animate().alpha(1f).translationY(0f).setStartDelay(50L + Math.min(n - 1 - i, 8) * 30L)
                     .setDuration(MotionTokens.DUR_NORMAL + 30).setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).start();
         }
     }

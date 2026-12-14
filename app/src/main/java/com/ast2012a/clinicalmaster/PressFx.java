@@ -22,8 +22,8 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 
 final class PressFx {
-    private static final long DOWN_MS = 120L;
-    private static final long UP_MS = 260L;
+    private static final long DOWN_MS = MotionTokens.PRESS_DOWN_MS;
+    private static final long UP_MS = MotionTokens.PRESS_UP_MS;
     private static final float MAX_AREA = 0.5f;
 
     private PressFx() {}

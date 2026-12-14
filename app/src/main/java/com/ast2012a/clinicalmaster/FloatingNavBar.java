@@ -95,7 +95,7 @@ public class FloatingNavBar extends FrameLayout {
         int lastColor = Integer.MIN_VALUE;
     }
 
-    private static final float DAMPING_RATIO = 0.75f;
+    private static final float DAMPING_RATIO = MotionTokens.DAMPING_CALM;
     private static final float STIFFNESS_TRAILING = SpringForce.STIFFNESS_MEDIUM;
     private static final float STIFFNESS_LEADING = SpringForce.STIFFNESS_MEDIUM * 1.7f;
     private static final int PRESS_ALPHA = 36;
@@ -332,9 +332,9 @@ public class FloatingNavBar extends FrameLayout {
             if (!Motion.animationsEnabled(getContext())) return false;
             int action = ev.getActionMasked();
             if (action == MotionEvent.ACTION_DOWN) {
-                springScale(v, 0.92f, 0.8f, SpringForce.STIFFNESS_HIGH);
+                springScale(v, 0.94f, MotionTokens.DAMPING_ACTION_PRESS, SpringForce.STIFFNESS_HIGH);
             } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
-                springScale(v, 1f, 0.5f, SpringForce.STIFFNESS_MEDIUM);
+                springScale(v, 1f, MotionTokens.DAMPING_PRESS_RELEASE, SpringForce.STIFFNESS_MEDIUM);
             }
             return false;
         });
@@ -350,9 +350,9 @@ public class FloatingNavBar extends FrameLayout {
 
     public void pulseAction() {
         if (!hasAction || !Motion.animationsEnabled(getContext())) return;
-        actionButton.setScaleX(0.84f);
-        actionButton.setScaleY(0.84f);
-        springScale(actionButton, 1f, 0.45f, SpringForce.STIFFNESS_MEDIUM);
+        actionButton.setScaleX(0.9f);
+        actionButton.setScaleY(0.9f);
+        springScale(actionButton, 1f, MotionTokens.DAMPING_PRESS_RELEASE, SpringForce.STIFFNESS_MEDIUM);
     }
 
     private static void springScale(View v, float target, float damping, float stiffness) {
@@ -866,7 +866,7 @@ public class FloatingNavBar extends FrameLayout {
         float target = down ? base * PRESS_ICON_SCALE : base;
         h.icon.animate().cancel();
         h.icon.animate().scaleX(target).scaleY(target)
-                .setDuration(down ? 90L : 260L)
+                .setDuration(down ? 110L : MotionTokens.PRESS_UP_MS)
                 .setInterpolator(down ? MotionTokens.ENTER : MotionTokens.SPRING)
                 .start();
     }

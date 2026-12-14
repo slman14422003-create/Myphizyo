@@ -107,11 +107,11 @@ final class TapFx {
         ViewGroup g = (ViewGroup) target;
         CompoundButton cb = firstOf(g, CompoundButton.class, 0, 0f);
         if (cb != null) {
-            pop(cb, 1.2f);
+            pop(cb, 1.12f);
             return;
         }
         ImageView icon = firstOf(g, ImageView.class, 0, ICON_MAX_DP * density);
-        if (icon != null) pop(icon, 0.82f);
+        if (icon != null) pop(icon, 0.9f);
     }
 
     private static <T extends View> T firstOf(ViewGroup g, Class<T> type, int depth, float maxSize) {
@@ -136,15 +136,15 @@ final class TapFx {
                 .scaleX(peak)
                 .scaleY(peak)
                 .setStartDelay(0L)
-                .setDuration(90L)
+                .setDuration(110L)
                 .setInterpolator(MotionTokens.ENTER)
                 .setListener(null)
                 .withEndAction(() -> v.animate()
                         .scaleX(1f)
                         .scaleY(1f)
                         .setStartDelay(0L)
-                        .setDuration(300L)
-                        .setInterpolator(new OvershootInterpolator(2.2f))
+                        .setDuration(260L)
+                        .setInterpolator(new OvershootInterpolator(1.0f))
                         .setListener(null)
                         .start())
                 .start();

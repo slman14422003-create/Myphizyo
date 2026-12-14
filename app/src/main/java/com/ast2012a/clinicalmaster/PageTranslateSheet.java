@@ -147,6 +147,7 @@ final class PageTranslateSheet {
                 b.setSkipCollapsed(true);
             }
         });
+        Motion.sheet(dialog);
         dialog.show();
         start();
     }

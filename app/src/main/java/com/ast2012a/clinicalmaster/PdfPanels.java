@@ -83,7 +83,7 @@ final class PdfPanels {
             View sheet = d.findViewById(com.google.android.material.R.id.design_bottom_sheet);
             if (sheet != null) sheet.setBackgroundColor(Color.TRANSPARENT);
         });
-        if (d.getWindow() != null && !Motion.animationsEnabled(a)) d.getWindow().setWindowAnimations(0);
+        Motion.sheet(d);
         PressFx.attach(d.getWindow());
         d.getBehavior().setSkipCollapsed(true);
         d.getBehavior().setState(com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED);
