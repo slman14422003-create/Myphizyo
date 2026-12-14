@@ -380,7 +380,7 @@ final class AppPickers {
         t.setFocusable(true);
         if (selected) {
             t.setBackground(circle(primary));
-            t.setTextColor(c.getColor(R.color.white));
+            t.setTextColor(Ui.attr(c, R.attr.cmOnPrimary));
             t.getPaint().setFakeBoldText(true);
         } else {
             t.setTextColor(textColor);

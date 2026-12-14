@@ -626,7 +626,7 @@ public class MainActivity extends AppCompatActivity {
         avatar.setBackgroundResource(R.drawable.bg_avatar_circle);
         avatar.setGravity(android.view.Gravity.CENTER);
         avatar.setIncludeFontPadding(false);
-        avatar.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD);
+        avatar.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
         avatar.setTextColor(Ui.attr(this, R.attr.cmPrimaryDark));
         avatar.setTextSize(15f);
         row.addView(avatar, new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)));

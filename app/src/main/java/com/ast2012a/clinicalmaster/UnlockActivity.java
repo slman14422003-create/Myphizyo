@@ -39,7 +39,7 @@ public class UnlockActivity extends AppCompatActivity {
         TextView title = new TextView(this);
         title.setText(R.string.lock_title);
         title.setTextSize(22);
-        title.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD);
+        title.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
         title.setTextColor(getColor(R.color.text_primary));
         title.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
@@ -62,7 +62,7 @@ public class UnlockActivity extends AppCompatActivity {
         btn.setText(R.string.lock_unlock);
         btn.setTextSize(15);
         btn.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        btn.setTextColor(getColor(R.color.white));
+        btn.setTextColor(Ui.attr(this, R.attr.cmOnPrimary));
         btn.setGravity(Gravity.CENTER);
         btn.setBackgroundResource(R.drawable.bg_button_primary);
         btn.setMinHeight(Ui.dp(this, 54));

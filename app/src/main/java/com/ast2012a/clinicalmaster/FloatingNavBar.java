@@ -621,8 +621,8 @@ public class FloatingNavBar extends FrameLayout {
             return;
         }
         h.icon.animate().scaleX(scale).scaleY(scale)
-                .setDuration(MotionTokens.DUR_NORMAL)
-                .setInterpolator(MotionTokens.ENTER)
+                .setDuration(MotionTokens.DUR_NORMAL + 80)
+                .setInterpolator(selected ? MotionTokens.SPRING : MotionTokens.ENTER)
                 .start();
     }
 

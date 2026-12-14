@@ -8,7 +8,7 @@
     </item>
     <item android:bottom="1dp">
         <shape android:shape="rectangle">
-            <gradient android:angle="270" android:startColor="?attr/cmSurface2" android:endColor="?attr/cmSurface1" android:type="linear" />
+            <solid android:color="?attr/cmSurface2" />
             <corners android:radius="16dp" />
             <stroke android:width="1dp" android:color="?attr/cmStroke" />
         </shape>

@@ -192,10 +192,10 @@ final class BottomNavigator {
 
     private static List<FloatingNavBar.Tab> defaultTabs(Context context) {
         List<FloatingNavBar.Tab> tabs = new ArrayList<>();
-        tabs.add(new FloatingNavBar.Tab(R.drawable.ic_nav_home, context.getString(R.string.nav_tab_home)));
-        tabs.add(new FloatingNavBar.Tab(R.drawable.ic_nav_patients, context.getString(R.string.nav_tab_patients)));
-        tabs.add(new FloatingNavBar.Tab(R.drawable.ic_nav_protocols, context.getString(R.string.nav_tab_protocols)));
-        tabs.add(new FloatingNavBar.Tab(R.drawable.ic_nav_programs, context.getString(R.string.nav_tab_programs)));
+        tabs.add(new FloatingNavBar.Tab(R.drawable.ic_nav_home_tab, context.getString(R.string.nav_tab_home)));
+        tabs.add(new FloatingNavBar.Tab(R.drawable.ic_nav_patients_tab, context.getString(R.string.nav_tab_patients)));
+        tabs.add(new FloatingNavBar.Tab(R.drawable.ic_nav_protocols_tab, context.getString(R.string.nav_tab_protocols)));
+        tabs.add(new FloatingNavBar.Tab(R.drawable.ic_nav_programs_tab, context.getString(R.string.nav_tab_programs)));
         return tabs;
     }
 

@@ -1,5 +1,6 @@
 package com.ast2012a.clinicalmaster;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -19,6 +20,8 @@ public class PainTrendView extends View {
 
     private float[] before = new float[0];
     private float[] after = new float[0];
+    private float reveal = 1f;
+    private ValueAnimator revealAnim;
 
     public PainTrendView(Context context) {
         super(context);
@@ -69,7 +72,27 @@ public class PainTrendView extends View {
     public void setData(float[] beforeValues, float[] afterValues) {
         this.before = beforeValues == null ? new float[0] : beforeValues.clone();
         this.after = afterValues == null ? new float[0] : afterValues.clone();
+        if (revealAnim != null) revealAnim.cancel();
+        if (Motion.animationsEnabled(getContext()) && before.length > 1) {
+            reveal = 0f;
+            revealAnim = ValueAnimator.ofFloat(0f, 1f);
+            revealAnim.setDuration(MotionTokens.DUR_SLOW + 200);
+            revealAnim.setInterpolator(MotionTokens.SMOOTH);
+            revealAnim.addUpdateListener(a -> {
+                reveal = (Float) a.getAnimatedValue();
+                invalidate();
+            });
+            revealAnim.start();
+        } else {
+            reveal = 1f;
+        }
         invalidate();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        if (revealAnim != null) revealAnim.cancel();
+        super.onDetachedFromWindow();
     }
 
     @Override
@@ -100,10 +123,15 @@ public class PainTrendView extends View {
         float usable = (plotRight - plotLeft) - 2f * inset;
         float step = n > 1 ? usable / (n - 1) : 0f;
 
+        canvas.save();
+        float span = (plotRight - plotLeft) * reveal;
+        if (rtl) canvas.clipRect(plotRight - span, 0f, getWidth(), getHeight());
+        else canvas.clipRect(0f, 0f, plotLeft + span, getHeight());
         drawSeries(canvas, before, n, plotLeft, plotRight, plotTop, plotBottom, inset, step, rtl,
                 beforeLine, beforeDot, density);
         drawSeries(canvas, after, n, plotLeft, plotRight, plotTop, plotBottom, inset, step, rtl,
                 afterLine, afterDot, density);
+        canvas.restore();
     }
 
     private void drawSeries(Canvas canvas, float[] values, int n, float plotLeft, float plotRight,

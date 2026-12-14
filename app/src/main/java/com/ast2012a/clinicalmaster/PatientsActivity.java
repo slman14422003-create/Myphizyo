@@ -512,7 +512,7 @@ public class PatientsActivity extends AppCompatActivity {
         TextView avatar = row.findViewById(R.id.patient_avatar);
         if (isToday) {
             avatar.setBackgroundResource(R.drawable.bg_avatar_gradient);
-            avatar.setTextColor(getColor(R.color.white));
+            avatar.setTextColor(Ui.attr(this, R.attr.cmOnPrimary));
         }
 
         TextView due = row.findViewById(R.id.patient_due_badge);

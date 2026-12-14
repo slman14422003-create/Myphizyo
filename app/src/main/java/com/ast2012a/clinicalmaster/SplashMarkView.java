@@ -129,12 +129,12 @@ public class SplashMarkView extends View {
 
     private void applyColors() {
         boolean dark = night();
-        badgeTop = ColorUtils.blendARGB(accent, Color.BLACK, dark ? 0.80f : 0.62f);
-        badgeBottom = ColorUtils.blendARGB(accent, Color.BLACK, dark ? 0.92f : 0.78f);
+        badgeTop = ColorUtils.blendARGB(accent, Color.BLACK, dark ? 0.86f : 0.62f);
+        badgeBottom = ColorUtils.blendARGB(accent, Color.BLACK, dark ? 0.96f : 0.78f);
         lineStart = ColorUtils.blendARGB(accent, Color.WHITE, 0.38f);
         dotColor = ColorUtils.blendARGB(accent, Color.WHITE, 0.86f);
-        rim.setColor(ColorUtils.setAlphaComponent(ColorUtils.blendARGB(accent, Color.WHITE, 0.2f), 0x66));
-        limbGlow.setColor(ColorUtils.setAlphaComponent(accent, 0x33));
+        rim.setColor(ColorUtils.setAlphaComponent(ColorUtils.blendARGB(accent, Color.WHITE, 0.2f), dark ? 0x99 : 0x66));
+        limbGlow.setColor(ColorUtils.setAlphaComponent(accent, dark ? 0x4D : 0x33));
         head.setColor(lineStart);
         sector.setColor(ColorUtils.setAlphaComponent(ColorUtils.blendARGB(accent, Color.WHITE, 0.25f), 0x30));
         guide.setColor(ColorUtils.blendARGB(accent, Color.WHITE, 0.55f));
@@ -147,7 +147,7 @@ public class SplashMarkView extends View {
     private void rebuildShaders() {
         badge.setShader(new LinearGradient(6, 6, 102, 102, badgeTop, badgeBottom, Shader.TileMode.CLAMP));
         limb.setShader(new LinearGradient(0, 20, 0, 96, lineStart, accent, Shader.TileMode.CLAMP));
-        halo.setShader(new RadialGradient(54, 54, 52, ColorUtils.setAlphaComponent(accent, 0x55),
+        halo.setShader(new RadialGradient(54, 54, 52, ColorUtils.setAlphaComponent(accent, night() ? 0x70 : 0x55),
                 ColorUtils.setAlphaComponent(accent, 0), Shader.TileMode.CLAMP));
         dotGlow.setShader(new RadialGradient(0, 0, 14, ColorUtils.setAlphaComponent(dotColor, 0x90),
                 ColorUtils.setAlphaComponent(dotColor, 0), Shader.TileMode.CLAMP));

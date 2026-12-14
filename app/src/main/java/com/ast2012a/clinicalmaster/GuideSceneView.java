@@ -655,7 +655,7 @@ public class GuideSceneView extends View {
                     fill.setColor(ink(0.1f * a));
                     c.drawRoundRect(tmp, h / 2f, h / 2f, fill);
                 } else if (e.n == 3) {
-                    int[] cols = {0xFF0F766E, 0xFF2C6EBA, 0xFF34B277, 0xFF6339AC, 0xFFB53061, 0xFF6A717C};
+                    int[] cols = {0xFF0A7F72, 0xFF1F62B0, 0xFF1E7A3F, 0xFF5B3FB8, 0xFFB3255D, 0xFF46535D};
                     float d = 2.3f * u;
                     for (int i = 0; i < cols.length; i++) {
                         float cx = rtl ? ex + d + i * (d * 2f + 0.6f * u) : ex - d - i * (d * 2f + 0.6f * u);

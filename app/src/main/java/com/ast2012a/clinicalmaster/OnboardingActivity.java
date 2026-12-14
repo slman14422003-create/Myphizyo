@@ -427,7 +427,7 @@ public class OnboardingActivity extends AppCompatActivity {
         t.setGravity(Gravity.CENTER);
         t.setLineSpacing(Ui.dp(this, 3), 1f);
         t.setTag("ob_item");
-        if (serif) t.setTypeface(android.graphics.Typeface.SERIF, bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+        if (serif) t.setTypeface(android.graphics.Typeface.DEFAULT, bold ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
         else if (bold) t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         return t;
     }

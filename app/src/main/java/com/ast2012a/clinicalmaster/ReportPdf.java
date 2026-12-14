@@ -38,7 +38,7 @@ public final class ReportPdf {
     private static final int MUTED = Color.parseColor("#6F6C66");
     private static final int LINE = Color.parseColor("#D9D5CE");
     private static final int SOFT = Color.parseColor("#F4F1EC");
-    private static final int BRAND = Color.parseColor("#43413C");
+    private static final int BRAND = Color.parseColor("#064B43");
     private static final int RED = Color.parseColor("#BC4C34");
     private static final int GREEN = Color.parseColor("#5F8768");
 
