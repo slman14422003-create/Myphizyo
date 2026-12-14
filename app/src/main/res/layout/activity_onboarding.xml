@@ -3,7 +3,7 @@
     android:id="@+id/ob_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_deep_1"
+    android:background="?attr/cmBgDeep"
     android:orientation="vertical"
     android:paddingTop="@dimen/space_16"
     android:paddingBottom="@dimen/space_16">

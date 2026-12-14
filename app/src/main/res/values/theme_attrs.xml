@@ -21,4 +21,7 @@
     <attr name="cmStrokeSoft" format="color|reference" />
     <attr name="cmNavTop" format="color|reference" />
     <attr name="cmNavBottom" format="color|reference" />
+    <attr name="cmBgDeep" format="color|reference" />
+    <attr name="cmBgTop" format="color|reference" />
+    <attr name="cmBgBottom" format="color|reference" />
 </resources>

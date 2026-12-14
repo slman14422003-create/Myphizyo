@@ -18,9 +18,9 @@
 
     <color name="surface_dark">#FFFFFF</color>
 
-    <color name="text_primary">#071D16</color>
-    <color name="text_secondary">#3C6352</color>
-    <color name="text_tertiary">#7FA392</color>
+    <color name="text_primary">#101A17</color>
+    <color name="text_secondary">#425650</color>
+    <color name="text_tertiary">#81918C</color>
 
     <color name="accent_red">#DC2626</color>
     <color name="accent_green">#16A34A</color>
@@ -40,7 +40,7 @@
     <color name="m3_tertiary_container">#FDE8C8</color>
     <color name="m3_on_tertiary_container">#4A2A04</color>
     <color name="m3_surface_variant">#E4F4EC</color>
-    <color name="m3_on_surface_variant">#3C6352</color>
+    <color name="m3_on_surface_variant">#425650</color>
     <color name="m3_outline">#7FA392</color>
     <color name="m3_outline_variant">#CBE8DA</color>
     <color name="m3_error">#DC2626</color>
@@ -60,6 +60,4 @@
     <color name="state_warn">#D97706</color>
 
     <color name="surface_3">#DDF0E6</color>
-    <color name="bg_grad_top">#F6FCF9</color>
-    <color name="bg_grad_bottom">#E4F5EC</color>
 </resources>
