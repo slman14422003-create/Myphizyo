@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_terms_conditions">Şartlar ve koşullar</string>
+    <string name="terms_hero_title">Kullanım şartları ve mülkiyet koruması</string>
+    <string name="terms_hero_body">My Phizyo\'yu kullanarak aşağıdaki şartları kabul etmiş olursunuz.</string>
+
+    <string name="terms_s1_title">Meşru kullanım</string>
+    <string name="terms_s1_body">•  Uygulama, fizyoterapistler ve öğrenciler tarafından yasal kişisel ve mesleki kullanım içindir.&#10;•  Uygulamayı yalnızca geliştiricinin dağıttığı resmi sürümden edinmelisiniz.</string>
+    <string name="terms_s2_title">İzin verilmeyenler</string>
+    <string name="terms_s2_body">•  Geliştiricinin yazılı izni olmadan uygulamayı kopyalamak, dağıtmak, satmak veya kiralamak.&#10;•  Tersine mühendislik yapmak, uygulamayı çözmek veya değiştirmek, kodunu ya da içeriğini çıkarmak.&#10;•  Uygulamayı yeniden imzalamak, yeniden paketlemek veya değiştirilmiş bir kopyasını yayımlamak.&#10;•  Mülkiyet bildirimini kaldırmak veya değiştirmek.</string>
+    <string name="terms_s3_title">Yalnızca referans için</string>
+    <string name="terms_s3_body">Uygulamadaki içerik (vakalar, protokoller, programlar) yalnızca referans ve destek amaçlıdır; klinik değerlendirmenin yerini tutmaz. Nihai tedavi kararı her zaman hastadan sorumlu fizyoterapiste aittir.</string>
+    <string name="terms_s4_title">Verilerinizin sahibi sizsiniz</string>
+    <string name="terms_s4_body">Oluşturduğunuz hasta verilerinin ve yedeklerin tek sahibi sizsiniz ve bunlar yalnızca cihazınızda saklanır. Bunları korumaktan ve ülkenizdeki hasta gizliliği yasalarına uymaktan siz sorumlusunuz.</string>
+    <string name="terms_s5_title">Şartlarda değişiklik</string>
+    <string name="terms_s5_body">Bu şartlar zaman içinde değişebilir. Değiştiklerinde, uygulamayı kullanmaya devam etmeden önce onayınızı yeniden isteyeceğiz.</string>
+    <string name="terms_s6_title">İletişim</string>
+    <string name="terms_s6_body">Sorularınız veya izin talebiniz için geliştiriciyle şu yoldan iletişime geçin:</string>
+
+    <string name="ob_terms_title">Şartlar ve koşullar</string>
+    <string name="ob_terms_summary">Yalnızca meşru kullanım: kopyalama, satma, tersine mühendislik ve yeniden imzalama yok. İçerik referans amaçlıdır, tedavi kararı terapiste aittir. Hasta verileri ve yedekler size aittir.</string>
+    <string name="ob_terms_read">Şartların tamamını oku</string>
+    <string name="ob_terms_agree">Şartlar ve koşulları okudum ve kabul ediyorum</string>
+    <string name="ob_terms_must_agree">Devam etmek için şartları kabul edin.</string>
+
+    <string name="rights_footer">© Tüm hakları saklıdır - PT Slman</string>
+    <string name="rights_splash">© Tüm hakları saklıdır</string>
+
+    <string name="unofficial_title">Resmi olmayan kopya</string>
+    <string name="unofficial_body">Uygulamanın bu kopyası geliştirici tarafından imzalanmış resmi sürüm değil veya güvenilmeyen bir ortamda çalışıyor; bu nedenle hasta verilerini korumak için durduruldu. Resmi sürümü geliştiriciden edinin.</string>
+    <string name="unofficial_contact">Geliştiriciyle iletişime geç</string>
+    <string name="unofficial_exit">Çıkış</string>
+    <string name="integrity_soft_warning">Uygulama alışılmadık bir kaynaktan yüklendi. Resmi sürüm olduğundan emin olun.</string>
+    <string name="integrity_hook_warning">Bu cihazda değiştirme veya izleme (hook) araçları tespit edildi. Bu yalnızca bir uyarıdır; hiçbir şey engellenmedi.</string>
+    <string name="integrity_root_warning">Bu cihaz root\'lu görünüyor. Bu yalnızca bir uyarıdır; hiçbir şey engellenmedi.</string>
+</resources>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/splash_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg_deep_1">
+
+    <LinearLayout
+        android:id="@+id/splash_center"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <com.ast2012a.clinicalmaster.SplashMarkView
+            android:id="@+id/splash_mark"
+            android:layout_width="150dp"
+            android:layout_height="150dp"
+            android:contentDescription="@string/app_name" />
+
+        <TextView
+            android:id="@+id/splash_title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:alpha="0"
+            android:fontFamily="serif"
+            android:includeFontPadding="false"
+            android:text="@string/app_name"
+            android:textColor="@color/text_primary"
+            android:textDirection="ltr"
+            android:textSize="32sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/splash_footer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="52dp"
+        android:gravity="center_horizontal"
+        android:orientation="vertical">
+
+        <View
+            android:id="@+id/splash_rule"
+            android:layout_width="28dp"
+            android:layout_height="2dp"
+            android:alpha="0" />
+
+        <TextView
+            android:id="@+id/splash_author"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:alpha="0"
+            android:fontFamily="serif"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.22"
+            android:text="@string/rights_splash_name"
+            android:textAllCaps="true"
+            android:textColor="@color/text_secondary"
+            android:textDirection="ltr"
+            android:textSize="14sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/splash_rights"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:alpha="0"
+            android:includeFontPadding="false"
+            android:letterSpacing="0.04"
+            android:text="@string/rights_splash"
+            android:textColor="@color/text_tertiary"
+            android:textDirection="locale"
+            android:textSize="12sp" />
+    </LinearLayout>
+</FrameLayout>

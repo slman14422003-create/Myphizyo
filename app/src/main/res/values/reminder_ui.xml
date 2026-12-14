@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rm_ch_today_name">جلسات اليوم</string>
+    <string name="rm_ch_today_desc">تنبيه بالمرضى الذين لديهم جلسات اليوم</string>
+    <string name="rm_ch_before_name">قبل كل جلسة</string>
+    <string name="rm_ch_before_desc">تنبيه قبل موعد كل جلسة بوقت تحدده</string>
+    <string name="rm_ch_payments_name">المدفوعات المتأخرة</string>
+    <string name="rm_ch_payments_desc">تنبيه بالمرضى الذين عليهم مبالغ غير مسددة</string>
+    <string name="rm_ch_inactive_name">مرضى بلا جلسات</string>
+    <string name="rm_ch_inactive_desc">تنبيه بالمرضى الذين لم تُسجَّل لهم جلسة منذ أسبوعين</string>
+
+    <string name="rm_today_title_one">جلسة اليوم</string>
+    <string name="rm_today_text_one">المريض %1$s لديه جلسة اليوم.</string>
+    <string name="rm_today_text_one_at">المريض %1$s لديه جلسة اليوم الساعة %2$s.</string>
+    <string name="rm_today_title_many">جلسات اليوم (%1$d)</string>
+    <string name="rm_today_text_many">المرضى %1$s لديهم جلسات اليوم.</string>
+    <string name="rm_before_title">جلسة بعد %1$d دقيقة</string>
+    <string name="rm_before_text">%1$s · الساعة %2$s</string>
+    <string name="rm_pay_title">مدفوعات مستحقة (%1$d)</string>
+    <string name="rm_pay_text">مبالغ غير مسددة على: %1$s</string>
+    <string name="rm_inactive_title">مرضى بلا جلسة منذ أسبوعين (%1$d)</string>
+    <string name="rm_inactive_text">لا جلسات حديثة لـ: %1$s</string>
+    <string name="rm_list_sep">، </string>
+    <string name="rm_and_more">و%1$d آخرين</string>
+    <string name="rm_am">ص</string>
+    <string name="rm_pm">م</string>
+
+    <string name="rm_title">إعدادات التذكير</string>
+    <string name="rm_master_title">تفعيل التنبيهات</string>
+    <string name="rm_master_on">مفعّلة</string>
+    <string name="rm_master_off">غير مفعّلة</string>
+    <string name="rm_perm_denied">لم يتم منح إذن الإشعارات.</string>
+    <string name="rm_exact_title">المنبّهات الدقيقة</string>
+    <string name="rm_exact_ok">مسموحة: تصل التنبيهات في وقتها بالضبط.</string>
+    <string name="rm_exact_no">غير مسموحة: قد تتأخر التنبيهات بضع دقائق. اضغط للسماح من إعدادات النظام.</string>
+    <string name="rm_sec_when">متى تصل التنبيهات</string>
+    <string name="rm_count_title">عدد التنبيهات في اليوم</string>
+    <string name="rm_count_1">مرة واحدة</string>
+    <string name="rm_count_2">مرتان</string>
+    <string name="rm_count_3">ثلاث مرات</string>
+    <string name="rm_time_single">وقت التنبيه</string>
+    <string name="rm_time_n">وقت التنبيه %1$d</string>
+    <string name="rm_before_row">قبل كل جلسة</string>
+    <string name="rm_before_sub_off">لا تنبيه قبل الجلسات</string>
+    <string name="rm_before_sub_on">تنبيه قبل كل جلسة بـ %1$d دقيقة</string>
+    <string name="rm_min_chip">%1$d د</string>
+    <string name="rm_days_title">أيام التنبيه</string>
+    <string name="rm_days_none">اختر يومًا واحدًا على الأقل لتصل التنبيهات.</string>
+    <string name="rm_quiet_title">ساعات الهدوء</string>
+    <string name="rm_quiet_sub_off">لا توجد ساعات هدوء</string>
+    <string name="rm_quiet_sub_on">لا تصل تنبيهات من %1$s إلى %2$s</string>
+    <string name="rm_quiet_from">من</string>
+    <string name="rm_quiet_to">إلى</string>
+    <string name="rm_sec_types">أنواع التذكير</string>
+    <string name="rm_type_today">جلسات اليوم</string>
+    <string name="rm_type_today_sub">المرضى الذين لديهم جلسات اليوم (ويشمل التنبيه قبل الجلسة)</string>
+    <string name="rm_type_overdue">المدفوعات المتأخرة</string>
+    <string name="rm_type_overdue_sub">مرضى عليهم مبالغ غير مسددة، مع أول تنبيه في اليوم</string>
+    <string name="rm_type_inactive">مرضى بلا جلسة</string>
+    <string name="rm_type_inactive_sub">لا جلسة لهم منذ أسبوعين، مع أول تنبيه في اليوم</string>
+    <string name="rm_types_none">فعّل نوع تذكير واحدًا على الأقل لتصل التنبيهات.</string>
+    <string name="rm_summary_off">غير مفعّلة</string>
+    <string name="rm_summary_on">مفعّلة · %1$s</string>
+    <string name="rm_summary_before">، وقبل الجلسة بـ %1$d د</string>
+
+    <string name="rm_d1">أحد</string>
+    <string name="rm_d2">اثنين</string>
+    <string name="rm_d3">ثلاثاء</string>
+    <string name="rm_d4">أربعاء</string>
+    <string name="rm_d5">خميس</string>
+    <string name="rm_d6">جمعة</string>
+    <string name="rm_d7">سبت</string>
+</resources>

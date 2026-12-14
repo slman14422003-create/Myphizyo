@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/bg_glass_card"
+        android:padding="6dp">
+
+        <View
+            android:id="@+id/day_selector"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_gravity="left"
+            android:background="@drawable/bg_day_cell_selected"
+            android:importantForAccessibility="no"
+            android:visibility="invisible"
+            tools:ignore="RtlHardcoded" />
+
+        <LinearLayout
+            android:id="@+id/day_strip"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal" />
+    </FrameLayout>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="20dp"
+        android:layout_marginTop="14dp"
+        android:layout_marginEnd="20dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/day_title"
+            style="@style/Phizyo.SectionTitle"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/day_count"
+            style="@style/Phizyo.Badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_capsule_soft"
+            android:textColor="?attr/cmPrimaryDark"
+            android:textDirection="locale" />
+
+        <TextView
+            android:id="@+id/btn_agenda_add"
+            style="@style/Phizyo.Chip"
+            android:layout_marginStart="8dp"
+            android:background="@drawable/bg_glass_chip_selected"
+            android:contentDescription="@string/sched_add_session_desc"
+            android:drawableStart="@drawable/ic_plus"
+            android:drawablePadding="6dp"
+            android:drawableTint="@color/white"
+            android:minHeight="40dp"
+            android:text="@string/sched_add_header"
+            android:textColor="@color/white"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:scrollbars="none">
+
+        <LinearLayout
+            android:id="@+id/agenda_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="0dp" />
+    </ScrollView>
+</LinearLayout>

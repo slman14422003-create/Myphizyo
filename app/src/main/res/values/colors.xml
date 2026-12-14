@@ -1,0 +1,63 @@
+<resources>
+    <color name="bg_deep_1">#F6F8F8</color>
+    <color name="bg_dark">#F6F8F8</color>
+
+    <color name="brand_accent">#0F766E</color>
+
+    <color name="primary_cyan">#0F766E</color>
+    <color name="primary_cyan_dark">#0B5C56</color>
+    <color name="primary_cyan_light">#5EEAD4</color>
+    <color name="accent_violet">#64797B</color>
+    <color name="accent_violet_dark">#3F5254</color>
+
+    <color name="glass_fill_strong">#FFFFFF</color>
+    <color name="glass_fill_soft">#F1F6F6</color>
+    <color name="glass_border">#DCE7E6</color>
+    <color name="glass_border_soft">#E8F0EF</color>
+    <color name="glass_highlight">#1F0F766E</color>
+
+    <color name="surface_dark">#FFFFFF</color>
+
+    <color name="text_primary">#10272A</color>
+    <color name="text_secondary">#4A6366</color>
+    <color name="text_tertiary">#8AA0A2</color>
+
+    <color name="accent_red">#DC2626</color>
+    <color name="accent_green">#16A34A</color>
+    <color name="accent_gold">#D97706</color>
+
+    <color name="warning_fill">#FEF3E2</color>
+    <color name="warning_border">#F5C98A</color>
+
+    <color name="white">#FFFFFF</color>
+
+    <color name="m3_primary_container">#CDEEE9</color>
+    <color name="m3_on_primary_container">#05302C</color>
+    <color name="m3_secondary_container">#E2ECEB</color>
+    <color name="m3_on_secondary_container">#1B2E30</color>
+    <color name="m3_tertiary">#D97706</color>
+    <color name="m3_on_tertiary">#FFFFFF</color>
+    <color name="m3_tertiary_container">#FDE8C8</color>
+    <color name="m3_on_tertiary_container">#4A2A04</color>
+    <color name="m3_surface_variant">#EAF1F0</color>
+    <color name="m3_on_surface_variant">#4A6366</color>
+    <color name="m3_outline">#8AA0A2</color>
+    <color name="m3_outline_variant">#DCE7E6</color>
+    <color name="m3_error">#DC2626</color>
+    <color name="m3_on_error">#FFFFFF</color>
+    <color name="m3_error_container">#FDD9D7</color>
+    <color name="m3_on_error_container">#5B0E0E</color>
+    <color name="m3_surface_container">#EEF3F3</color>
+    <color name="m3_surface_container_high">#E6ECEC</color>
+
+    <color name="card_shadow">#1410272A</color>
+    <color name="primary_soft">#E6F4F1</color>
+    <color name="ripple_on_accent">#33FFFFFF</color>
+    <color name="selection_bar_bg">#F2142A2D</color>
+    <color name="selection_bar_text">#FFFFFF</color>
+    <color name="selection_bar_divider">#66FFFFFF</color>
+    <color name="state_done">#16A34A</color>
+    <color name="state_warn">#D97706</color>
+
+    <color name="surface_3">#E6ECEC</color>
+</resources>
