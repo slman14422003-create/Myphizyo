@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <integer name="transition_slide_px">30</integer>
-    <integer name="transition_slide_px_neg">-30</integer>
-    <integer name="transition_slide_tab_px">24</integer>
-    <integer name="transition_slide_tab_px_neg">-24</integer>
+    <integer name="transition_slide_px">24</integer>
+    <integer name="transition_slide_px_neg">-24</integer>
+    <integer name="transition_slide_tab_px">16</integer>
+    <integer name="transition_slide_tab_px_neg">-16</integer>
 </resources>

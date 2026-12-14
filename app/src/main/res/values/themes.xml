@@ -89,6 +89,16 @@
         <item name="android:activityCloseExitAnimation">@anim/sa_back_exit</item>
     </style>
 
+    <style name="Animation.ClinicalMaster.Sheet" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/sheet_enter</item>
+        <item name="android:windowExitAnimation">@anim/sheet_exit</item>
+    </style>
+
+    <style name="Animation.ClinicalMaster.SheetReduced" parent="@android:style/Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/reduce_fade_in</item>
+        <item name="android:windowExitAnimation">@anim/reduce_fade_out</item>
+    </style>
+
     <style name="Animation.ClinicalMaster.Dialog" parent="@android:style/Animation.Dialog">
         <item name="android:windowEnterAnimation">@anim/dialog_enter</item>
         <item name="android:windowExitAnimation">@anim/dialog_exit</item>
