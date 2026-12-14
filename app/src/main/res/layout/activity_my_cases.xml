@@ -92,13 +92,13 @@
             android:contentDescription="@string/ui_add_new_case"
             android:text="@string/ui_new_case"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="?attr/cmOnPrimary"
             android:textSize="14sp"
             android:textStyle="bold"
             app:backgroundTint="?attr/cmPrimary"
             app:cornerRadius="24dp"
             app:elevation="2dp"
             app:icon="@drawable/ic_add"
-            app:iconTint="@color/white" />
+            app:iconTint="?attr/cmOnPrimary" />
     </FrameLayout>
 </LinearLayout>

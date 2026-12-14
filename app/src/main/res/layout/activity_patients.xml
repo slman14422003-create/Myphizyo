@@ -177,13 +177,13 @@
             android:contentDescription="@string/pt_add_patient_desc"
             android:text="@string/pt_new_patient"
             android:textAllCaps="false"
-            android:textColor="@color/white"
+            android:textColor="?attr/cmOnPrimary"
             android:textSize="14sp"
             android:textStyle="bold"
             app:backgroundTint="?attr/cmPrimary"
             app:cornerRadius="24dp"
             app:elevation="3dp"
             app:icon="@drawable/ic_add"
-            app:iconTint="@color/white" />
+            app:iconTint="?attr/cmOnPrimary" />
     </FrameLayout>
 </LinearLayout>

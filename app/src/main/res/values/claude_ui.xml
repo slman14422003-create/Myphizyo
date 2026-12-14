@@ -2,7 +2,7 @@
 <resources>
 
     <style name="TextAppearance.Phizyo.ToolbarTitle" parent="TextAppearance.Material3.TitleMedium">
-        <item name="android:fontFamily">serif</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:textSize">20sp</item>
         <item name="android:textStyle">bold</item>
         <item name="android:textColor">@color/text_primary</item>

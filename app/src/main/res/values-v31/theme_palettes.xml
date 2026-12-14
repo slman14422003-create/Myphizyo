@@ -2,6 +2,7 @@
 <resources>
     <style name="Pal.Device" parent="Pal.Teal">
         <item name="cmAccent">@android:color/system_accent1_600</item>
+        <item name="cmOnPrimary">@color/white</item>
         <item name="cmPrimary">@android:color/system_accent1_600</item>
         <item name="cmPrimaryDark">@android:color/system_accent1_700</item>
         <item name="cmPrimaryLight">@android:color/system_accent1_400</item>
@@ -22,8 +23,8 @@
         <item name="cmStrokeSoft">@android:color/system_accent1_50</item>
         <item name="cmNavTop">@android:color/system_accent1_0</item>
         <item name="cmNavBottom">@android:color/system_accent1_10</item>
-        <item name="cmBgDeep">@android:color/system_neutral1_50</item>
-        <item name="cmBgTop">@android:color/system_neutral1_10</item>
-        <item name="cmBgBottom">@android:color/system_neutral1_100</item>
+        <item name="cmBgDeep">@android:color/system_neutral1_0</item>
+        <item name="cmBgTop">@android:color/system_neutral1_0</item>
+        <item name="cmBgBottom">@android:color/system_neutral1_0</item>
     </style>
 </resources>

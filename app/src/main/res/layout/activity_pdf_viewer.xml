@@ -304,7 +304,7 @@
                         android:layout_height="wrap_content"
                         android:drawableStart="@drawable/ic_folder"
                         android:drawablePadding="10dp"
-                        android:drawableTint="@color/white"
+                        android:drawableTint="?attr/cmOnPrimary"
                         android:text="@string/pdft_open_file" />
 
                     <TextView

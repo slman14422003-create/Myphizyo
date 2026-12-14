@@ -39,7 +39,7 @@
             android:minWidth="@dimen/nav_badge_size"
             android:paddingStart="@dimen/nav_badge_padding"
             android:paddingEnd="@dimen/nav_badge_padding"
-            android:textColor="@color/nav_badge_text"
+            android:textColor="?attr/cmOnPrimary"
             android:textSize="12sp"
             android:textStyle="bold"
             android:visibility="gone" />
