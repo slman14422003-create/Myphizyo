@@ -204,7 +204,7 @@ public class LocalFilesActivity extends AppCompatActivity {
             i.setAction(Intent.ACTION_VIEW);
             i.setData(uriFor(f.name));
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-            startActivity(i);
+            startActivity(PdfViewerActivity.internalOpen(i));
             Motion.forward(this);
             return;
         }

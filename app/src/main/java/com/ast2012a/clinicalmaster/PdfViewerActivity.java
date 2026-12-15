@@ -399,10 +399,22 @@ public class PdfViewerActivity extends AppCompatActivity {
         handleIntent(getIntent());
     }
 
+    private static final String EXTRA_OPEN_TOKEN = "open_token";
+    private static final String OPEN_TOKEN = java.util.UUID.randomUUID().toString();
+
+    static Intent internalOpen(Intent intent) {
+        return intent.putExtra(EXTRA_OPEN_TOKEN, OPEN_TOKEN);
+    }
+
     private void handleIntent(Intent intent) {
         Uri data = intent.getData();
         if (Intent.ACTION_VIEW.equals(intent.getAction()) && data != null) {
             if (!"content".equals(data.getScheme())) {
+                showChooser();
+                return;
+            }
+            if ((getPackageName() + ".fileprovider").equals(data.getAuthority())
+                    && !OPEN_TOKEN.equals(intent.getStringExtra(EXTRA_OPEN_TOKEN))) {
                 showChooser();
                 return;
             }

@@ -62,6 +62,18 @@ public final class AppLock {
         }
     }
 
+    private static void noPersonalizedLearning(android.view.View v) {
+        if (v instanceof android.widget.EditText) {
+            android.widget.EditText e = (android.widget.EditText) v;
+            int o = e.getImeOptions();
+            int flag = android.view.inputmethod.EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING;
+            if ((o & flag) == 0) e.setImeOptions(o | flag);
+        } else if (v instanceof android.view.ViewGroup) {
+            android.view.ViewGroup g = (android.view.ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) noPersonalizedLearning(g.getChildAt(i));
+        }
+    }
+
     static boolean isLocked(Context c) {
         return !unlocked && isLockEnabled(c);
     }
@@ -109,6 +121,11 @@ public final class AppLock {
             @Override
             public void onActivityResumed(Activity a) {
                 if (unlocked && !(a instanceof UnlockActivity)) concealUntilUnlocked(a, false);
+                try {
+                    android.view.View d = a.getWindow().getDecorView();
+                    d.post(() -> noPersonalizedLearning(d));
+                } catch (Throwable ignored) {
+                }
             }
             @Override public void onActivityPaused(Activity a) { }
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
