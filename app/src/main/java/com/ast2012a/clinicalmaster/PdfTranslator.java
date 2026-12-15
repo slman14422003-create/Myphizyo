@@ -283,7 +283,10 @@ final class PdfTranslator {
                     break;
                 }
             }
-            if (cut < 0) cut = CHUNK;
+            if (cut < 0) {
+                cut = CHUNK;
+                if (Character.isHighSurrogate(rest.charAt(cut - 1))) cut--;
+            }
             out.add(rest.substring(0, cut).trim());
             rest = rest.substring(cut).trim();
         }
@@ -303,7 +306,10 @@ final class PdfTranslator {
                 int room = MAX_TOTAL_CHARS - total;
                 if (room > 200) {
                     int end = t.lastIndexOf(' ', room);
-                    if (end < room * 3 / 4) end = room;
+                    if (end < room * 3 / 4) {
+                        end = room;
+                        if (Character.isHighSurrogate(t.charAt(end - 1))) end--;
+                    }
                     input.add(t.substring(0, end).trim());
                 }
                 break;

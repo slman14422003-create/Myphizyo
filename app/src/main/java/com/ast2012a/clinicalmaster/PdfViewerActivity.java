@@ -1096,7 +1096,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         cropBusy = false;
         dismissSelection();
         resetSearchState();
-        docKey = String.valueOf(titleView.getText()) + "|" + file.length();
+        docKey = migrateDocKey(String.valueOf(titleView.getText()) + "|" + file.length());
         loadBookmarks();
         loadGeometryPrefs();
         pagedMode = prefs.getBoolean("paged", false);
@@ -2008,6 +2008,41 @@ public class PdfViewerActivity extends AppCompatActivity {
                 if (v.getAlpha() <= 0.01f) v.setVisibility(View.GONE);
             }).start();
         }
+    }
+
+    private String migrateDocKey(String legacy) {
+        String fresh;
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest(legacy.getBytes(java.nio.charset.StandardCharsets.UTF_8))) sb.append(String.format(Locale.ROOT, "%02x", b & 0xff));
+            fresh = sb.substring(0, 32);
+        } catch (java.security.NoSuchAlgorithmException e) {
+            return legacy;
+        }
+        if (prefs == null || prefs.contains("pg_" + fresh) || prefs.contains("bm_" + fresh) || prefs.contains("rot_" + fresh)) return fresh;
+        SharedPreferences.Editor e = prefs.edit();
+        boolean moved = false;
+        String[] ints = {"rot_", "pg_"};
+        for (String k : ints) {
+            if (prefs.contains(k + legacy)) {
+                e.putInt(k + fresh, prefs.getInt(k + legacy, 0)).remove(k + legacy);
+                moved = true;
+            }
+        }
+        String[] strs = {"crop_", "bm_"};
+        for (String k : strs) {
+            if (prefs.contains(k + legacy)) {
+                e.putString(k + fresh, prefs.getString(k + legacy, null)).remove(k + legacy);
+                moved = true;
+            }
+        }
+        if (prefs.contains("cropon_" + legacy)) {
+            e.putBoolean("cropon_" + fresh, prefs.getBoolean("cropon_" + legacy, false)).remove("cropon_" + legacy);
+            moved = true;
+        }
+        if (moved) e.apply();
+        return fresh;
     }
 
     private void saveReadingPosition() {

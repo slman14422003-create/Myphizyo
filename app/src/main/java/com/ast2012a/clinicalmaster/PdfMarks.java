@@ -56,13 +56,17 @@ final class PdfMarks {
         PdfMarks m = new PdfMarks(new File(new File(c.getFilesDir(), "pdf_marks"), hash + ".json"));
         if (!m.file.isFile()) return m;
         try {
-            JSONArray a = new JSONArray(PdfDocs.read(m.file));
+            byte[] raw = PdfDocs.readBytes(m.file);
+            String json = SecureStore.isSealed(raw) ? new String(SecureStore.open(raw), java.nio.charset.StandardCharsets.UTF_8) : new String(raw, java.nio.charset.StandardCharsets.UTF_8);
+            JSONArray a = new JSONArray(json);
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.getJSONObject(i);
                 Mark k = new Mark(o.getInt("p"), o.getInt("t"), o.getInt("c"));
                 JSONArray p = o.getJSONArray("v");
                 for (int j = 0; j < p.length(); j++) k.pts.add((float) p.getDouble(j));
                 k.note = o.optString("n");
+                int need = k.type == NOTE ? 2 : k.type == PEN ? 2 : 4;
+                if (k.type < HIGHLIGHT || k.type > NOTE || k.pts.size() < need) continue;
                 m.all.add(k);
             }
         } catch (IOException | JSONException e) {
@@ -85,7 +89,7 @@ final class PdfMarks {
                 o.put("n", k.note);
                 a.put(o);
             }
-            PdfDocs.writeAtomic(file, a.toString());
+            PdfDocs.writeAtomic(file, SecureStore.seal(a.toString().getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         } catch (IOException | JSONException e) {
             android.util.Log.e("PdfMarks", "save");
         }

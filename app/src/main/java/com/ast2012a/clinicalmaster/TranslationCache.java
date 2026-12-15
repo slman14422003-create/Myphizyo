@@ -6,7 +6,6 @@ import android.util.LruCache;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -30,7 +29,7 @@ final class TranslationCache {
 
     private static String sha1(String s) {
         try {
-            MessageDigest md = MessageDigest.getInstance("SHA-1");
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] d = md.digest(s.getBytes(StandardCharsets.UTF_8));
             StringBuilder sb = new StringBuilder(d.length * 2);
             for (byte b : d) sb.append(String.format("%02x", b));
@@ -57,9 +56,14 @@ final class TranslationCache {
             int n;
             while ((n = in.read(buf)) != -1) {
                 bo.write(buf, 0, n);
-                if (bo.size() > MAX_ENTRY) return null;
+                if (bo.size() > MAX_ENTRY * 2) return null;
             }
-            String all = bo.toString("UTF-8");
+            byte[] raw = bo.toByteArray();
+            if (!SecureStore.isSealed(raw)) {
+                f.delete();
+                return null;
+            }
+            String all = new String(SecureStore.open(raw), StandardCharsets.UTF_8);
             int nl = all.indexOf('\n');
             if (nl < 0) return null;
             String[] v = {all.substring(nl + 1), all.substring(0, nl)};
@@ -67,6 +71,7 @@ final class TranslationCache {
             f.setLastModified(System.currentTimeMillis());
             return v;
         } catch (IOException e) {
+            f.delete();
             return null;
         }
     }
@@ -76,8 +81,8 @@ final class TranslationCache {
         String src = source == null ? "" : source.replace('\n', ' ');
         MEMORY.put(key, new String[]{text, src});
         File f = new File(dir(c), key);
-        try (FileOutputStream out = new FileOutputStream(f)) {
-            out.write((src + "\n" + text).getBytes(StandardCharsets.UTF_8));
+        try {
+            LocalIo.writeAtomic(f, SecureStore.seal((src + "\n" + text).getBytes(StandardCharsets.UTF_8)));
         } catch (IOException e) {
             f.delete();
             return;
@@ -94,7 +99,10 @@ final class TranslationCache {
         File[] files = dir(c).listFiles();
         if (files == null) return;
         long total = 0;
-        for (File f : files) total += f.length();
+        for (File f : files) {
+            if (f.getName().endsWith(".tmp")) f.delete();
+            else total += f.length();
+        }
         if (total <= MAX_BYTES) return;
         Arrays.sort(files, Comparator.comparingLong(File::lastModified));
         for (File f : files) {

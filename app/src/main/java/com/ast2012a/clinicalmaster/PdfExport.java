@@ -60,6 +60,9 @@ final class PdfExport {
                 copy.setRotation(page.getRotation());
             }
             dst.save(out);
+        } catch (IOException | RuntimeException e) {
+            out.delete();
+            throw e;
         }
         return out;
     }
@@ -75,6 +78,9 @@ final class PdfExport {
                 if (!here.isEmpty()) overlay(doc, doc.getPage(i), here);
             }
             doc.save(out);
+        } catch (IOException | RuntimeException e) {
+            out.delete();
+            throw e;
         }
         return out;
     }

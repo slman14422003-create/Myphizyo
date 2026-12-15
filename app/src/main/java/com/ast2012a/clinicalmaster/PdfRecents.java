@@ -26,7 +26,7 @@ final class PdfRecents {
         String key, title, path, uri;
 
         boolean owned(Context c) {
-            return path != null && path.startsWith(new File(c.getFilesDir(), "pdf_recent").getAbsolutePath());
+            return path != null && path.startsWith(new File(c.getFilesDir(), "pdf_recent").getAbsolutePath() + File.separator);
         }
     }
 
@@ -77,8 +77,16 @@ final class PdfRecents {
                 if (!dir.isDirectory() && !dir.mkdirs()) return;
                 File copy = new File(dir, key + ".pdf");
                 if (!copy.isFile()) {
-                    try (InputStream in = new FileInputStream(file); OutputStream out = new FileOutputStream(copy)) {
+                    File part = new File(dir, key + ".part");
+                    try (InputStream in = new FileInputStream(file); OutputStream out = new FileOutputStream(part)) {
                         PdfDocs.copy(in, out);
+                    } catch (IOException e) {
+                        part.delete();
+                        throw e;
+                    }
+                    if (!part.renameTo(copy)) {
+                        part.delete();
+                        throw new IOException("rename");
                     }
                 }
                 it.path = copy.getAbsolutePath();

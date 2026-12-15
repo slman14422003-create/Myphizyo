@@ -82,6 +82,10 @@ final class PdfDocs {
         return h;
     }
 
+    static void writeAtomic(File target, byte[] data) throws IOException {
+        LocalIo.writeAtomic(target, data);
+    }
+
     static void writeAtomic(File target, String text) throws IOException {
         File parent = target.getParentFile();
         if (parent != null && !parent.isDirectory() && !parent.mkdirs()) throw new IOException("mkdirs");
@@ -91,6 +95,17 @@ final class PdfDocs {
             out.getFD().sync();
         }
         if (!tmp.renameTo(target)) throw new IOException("rename");
+    }
+
+    static byte[] readBytes(File f) throws IOException {
+        if (f.length() > 16L * 1024 * 1024) throw new IOException("size");
+        try (InputStream in = new FileInputStream(f)) {
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[16 * 1024];
+            int n;
+            while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
+            return out.toByteArray();
+        }
     }
 
     static String read(File f) throws IOException {
