@@ -47,6 +47,36 @@
         android:padding="16dp">
 
         <TextView
+            android:id="@+id/btn_search_all"
+            style="@style/Phizyo.HomeTile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_card_elevated"
+            android:drawableStart="@drawable/ic_search"
+            android:stateListAnimator="@null"
+            android:text="@string/usearch_title" />
+        <TextView
+            android:id="@+id/btn_continue"
+            style="@style/Phizyo.HomeTile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_card_elevated"
+            android:drawableStart="@drawable/ic_bookmark"
+            android:stateListAnimator="@null"
+            android:text="@string/read_title" />
+        <TextView
+            android:id="@+id/btn_sheets"
+            style="@style/Phizyo.HomeTile"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_card_elevated"
+            android:drawableStart="@drawable/ic_clipboard"
+            android:stateListAnimator="@null"
+            android:text="@string/sheet_title" />
+        <TextView
             android:id="@+id/btn_notes"
             style="@style/Phizyo.HomeTile"
             android:layout_width="match_parent"
