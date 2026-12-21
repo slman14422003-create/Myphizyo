@@ -976,8 +976,7 @@ public class MainActivity extends BaseActivity {
 
     private TextView noteHits;
 
-    /** Library notes that match the global search, shown as one tappable line. */
-    private void showNoteHits(String query) {
+    private void showNoteHits(final String query) {
         if (noteHits == null) {
             noteHits = new TextView(this);
             noteHits.setTextColor(getColor(R.color.text_secondary));
@@ -988,11 +987,17 @@ public class MainActivity extends BaseActivity {
             android.view.ViewGroup parent = (android.view.ViewGroup) resultNote.getParent();
             parent.addView(noteHits, parent.indexOfChild(resultNote) + 1);
         }
-        int count = NotesActivity.count(this, query);
-        noteHits.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
-        noteHits.setText(getString(R.string.notes_hits, count));
+        noteHits.setVisibility(View.VISIBLE);
+        noteHits.setText(R.string.usearch_inside);
         noteHits.setOnClickListener(v -> startActivity(
-                new Intent(this, NotesActivity.class).putExtra(NotesActivity.EXTRA_QUERY, query)));
+                new Intent(this, UnifiedSearchActivity.class).putExtra(UnifiedSearchActivity.EXTRA_QUERY, query)));
+        executor.execute(() -> {
+            final int count = UnifiedSearch.quickCount(this, query);
+            runOnUiThread(() -> {
+                if (noteHits == null || !query.equals(lastQuery) || count <= 0) return;
+                noteHits.setText(getString(R.string.usearch_hits, count));
+            });
+        });
     }
 
     private void applySearchResult(String query, DataManager.SearchResult result) {

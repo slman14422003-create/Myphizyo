@@ -1,6 +1,7 @@
 package com.ast2012a.clinicalmaster;
 
 import android.content.Context;
+import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
@@ -18,6 +19,7 @@ final class BookRows extends BaseAdapter {
         int depth;
         Runnable open;
         Runnable more;
+        boolean header;
     }
 
     private static final class Holder {
@@ -49,7 +51,34 @@ final class BookRows extends BaseAdapter {
     }
 
     @Override
+    public int getViewTypeCount() {
+        return 2;
+    }
+
+    @Override
+    public int getItemViewType(int position) {
+        return rows.get(position).header ? 1 : 0;
+    }
+
+    @Override
+    public boolean isEnabled(int position) {
+        return !rows.get(position).header;
+    }
+
+    @Override
     public View getView(int position, View convert, ViewGroup parent) {
+        if (rows.get(position).header) {
+            TextView t = convert instanceof TextView ? (TextView) convert : null;
+            if (t == null) {
+                t = new TextView(context);
+                t.setTextSize(14);
+                t.setTypeface(null, Typeface.BOLD);
+                t.setTextColor(context.getColor(R.color.text_secondary));
+                t.setPaddingRelative(Ui.dp(context, 4), Ui.dp(context, 10), Ui.dp(context, 4), Ui.dp(context, 2));
+            }
+            t.setText(rows.get(position).title);
+            return t;
+        }
         LinearLayout row = (LinearLayout) convert;
         Holder h;
         if (row == null) {
@@ -82,6 +111,7 @@ final class BookRows extends BaseAdapter {
         Row item = rows.get(position);
         h.title.setText(item.title);
         h.sub.setText(item.sub);
+        h.sub.setVisibility(item.sub == null || item.sub.isEmpty() ? View.GONE : View.VISIBLE);
         int edge = Ui.dp(context, 14);
         row.setPaddingRelative(edge + Ui.dp(context, 14) * Math.min(4, item.depth), Ui.dp(context, 10),
                 Ui.dp(context, 4), Ui.dp(context, 10));

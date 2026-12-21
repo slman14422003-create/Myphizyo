@@ -305,6 +305,7 @@ public class PatientDetailActivity extends BaseActivity {
         boolean has = !patient.notes.trim().isEmpty();
         findViewById(R.id.notes_card).setVisibility(has ? View.VISIBLE : View.GONE);
         if (has) ((TextView) findViewById(R.id.detail_notes)).setText(BidiText.fix(patient.notes.trim()));
+        NoteLinks.fill(this, (android.widget.LinearLayout) findViewById(R.id.links_box), NoteLinks.PATIENT, patient.id, patient.name);
     }
 
     private void bindNextCard() {

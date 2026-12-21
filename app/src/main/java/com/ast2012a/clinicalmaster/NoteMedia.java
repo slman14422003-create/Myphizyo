@@ -65,6 +65,7 @@ final class NoteMedia {
                 out.addAll(images(n));
             }
         }
+        if (!CLIPS.equals(dir)) out.addAll(PatientSheets.images(c));
         return out;
     }
 

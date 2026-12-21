@@ -391,6 +391,7 @@ public class PdfViewerActivity extends BaseActivity {
 
         pickLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocument(), uri -> {
             if (uri != null) {
+                readKey = null;
                 importAndLoad(uri, true);
             }
         });
@@ -408,10 +409,17 @@ public class PdfViewerActivity extends BaseActivity {
         return intent.putExtra(EXTRA_OPEN_TOKEN, OPEN_TOKEN);
     }
 
+    private String readKey;
+    private String readTitle;
+
     private void handleIntent(Intent intent) {
+        readKey = null;
+        readTitle = null;
         String clip = intent.getStringExtra("clip_src");
         if (clip != null && OPEN_TOKEN.equals(intent.getStringExtra(EXTRA_OPEN_TOKEN))) {
             clipPage = intent.getIntExtra("clip_page", -1);
+            readKey = "b:" + new File(clip).getName();
+            readTitle = intent.getStringExtra("clip_title");
             loadFile(new File(new File(getFilesDir(), "clip_books"), new File(clip).getName()),
                     intent.getStringExtra("clip_title"), null);
             return;
@@ -426,6 +434,12 @@ public class PdfViewerActivity extends BaseActivity {
                     && !OPEN_TOKEN.equals(intent.getStringExtra(EXTRA_OPEN_TOKEN))) {
                 showChooser();
                 return;
+            }
+            if (OPEN_TOKEN.equals(intent.getStringExtra(EXTRA_OPEN_TOKEN))) {
+                clipPage = intent.getIntExtra("clip_page", -1);
+                if ((getPackageName() + ".fileprovider").equals(data.getAuthority()) && data.getLastPathSegment() != null) {
+                    readKey = "f:" + data.getLastPathSegment();
+                }
             }
             importAndLoad(data, false);
             return;
@@ -495,6 +509,12 @@ public class PdfViewerActivity extends BaseActivity {
     protected void onPause() {
         super.onPause();
         saveReadingPosition();
+        logReading();
+    }
+
+    private void logReading() {
+        if (readKey == null || docKey.isEmpty() || pageCount == 0 || view == null) return;
+        ReadingLog.touch(this, readKey, readTitle != null ? readTitle : displayTitle(), currentPageIndex(), pageCount);
     }
 
     private long uncertainReadAt;

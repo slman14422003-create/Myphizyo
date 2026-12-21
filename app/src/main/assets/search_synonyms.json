@@ -1,0 +1,458 @@
+[
+[
+"ديسك",
+"disc",
+"انزلاق غضروفي",
+"herniated disc",
+"slipped disc",
+"disc herniation",
+"فتق غضروفي"
+],
+[
+"عرق النسا",
+"sciatica",
+"نسا",
+"التهاب العصب الوركي"
+],
+[
+"خشونة المفصل",
+"osteoarthritis",
+"oa",
+"تآكل المفصل",
+"degenerative joint disease"
+],
+[
+"الرباط الصليبي",
+"acl",
+"anterior cruciate ligament",
+"الرباط الصليبي الأمامي"
+],
+[
+"الغضروف الهلالي",
+"meniscus",
+"meniscal tear"
+],
+[
+"الكفة المدورة",
+"rotator cuff",
+"الكفة المدوّرة"
+],
+[
+"الكتف المتجمد",
+"frozen shoulder",
+"adhesive capsulitis",
+"التهاب المحفظة اللاصق"
+],
+[
+"النفق الرسغي",
+"carpal tunnel",
+"carpal tunnel syndrome",
+"متلازمة النفق الرسغي"
+],
+[
+"مرفق التنس",
+"tennis elbow",
+"lateral epicondylitis",
+"التهاب اللقيمة الوحشية"
+],
+[
+"مرفق لاعب الغولف",
+"golfer's elbow",
+"medial epicondylitis",
+"التهاب اللقيمة الأنسية"
+],
+[
+"التهاب اللفافة الأخمصية",
+"plantar fasciitis",
+"ألم الكعب",
+"heel pain",
+"heel spur",
+"مهماز العظم"
+],
+[
+"القدم المسطحة",
+"flat foot",
+"flatfoot",
+"pes planus",
+"تسطح القدم"
+],
+[
+"الجنف",
+"scoliosis",
+"انحناء العمود الفقري الجانبي"
+],
+[
+"الحداب",
+"kyphosis",
+"تحدب الظهر"
+],
+[
+"التقعر القطني",
+"lordosis",
+"فرط التقعر"
+],
+[
+"هشاشة العظام",
+"osteoporosis"
+],
+[
+"التهاب المفاصل الروماتويدي",
+"rheumatoid arthritis",
+"ra",
+"روماتويد",
+"الروماتيزم"
+],
+[
+"التهاب الفقار اللاصق",
+"ankylosing spondylitis",
+"as",
+"التهاب الفقار التصلبي"
+],
+[
+"الفيبروميالجيا",
+"fibromyalgia",
+"الألم العضلي الليفي",
+"ألم عضلي ليفي"
+],
+[
+"السكتة الدماغية",
+"stroke",
+"cva",
+"جلطة دماغية",
+"جلطه",
+"سكتة دماغية"
+],
+[
+"الشلل النصفي",
+"hemiplegia",
+"hemiparesis",
+"فالج نصفي"
+],
+[
+"الشلل الدماغي",
+"cerebral palsy",
+"cp"
+],
+[
+"شلل بيل",
+"bell's palsy",
+"bells palsy",
+"شلل العصب الوجهي"
+],
+[
+"الشلل الرباعي",
+"quadriplegia",
+"tetraplegia"
+],
+[
+"الشلل السفلي",
+"paraplegia",
+"شلل الأطراف السفلية"
+],
+[
+"التصلب المتعدد",
+"multiple sclerosis",
+"ms"
+],
+[
+"باركنسون",
+"parkinson",
+"parkinson's disease",
+"مرض باركنسون",
+"الشلل الرعاشي"
+],
+[
+"شد عضلي",
+"muscle strain",
+"pulled muscle"
+],
+[
+"التواء الكاحل",
+"ankle sprain",
+"sprain",
+"التواء المفصل"
+],
+[
+"ألم أسفل الظهر",
+"low back pain",
+"lbp",
+"lumbago",
+"لومباغو",
+"ألم الظهر السفلي",
+"وجع أسفل الظهر"
+],
+[
+"ألم الرقبة",
+"neck pain",
+"cervicalgia",
+"وجع الرقبة"
+],
+[
+"الانزلاق الفقاري",
+"spondylolisthesis"
+],
+[
+"تضيق القناة الشوكية",
+"spinal stenosis"
+],
+[
+"ألم الركبة",
+"knee pain",
+"وجع الركبة"
+],
+[
+"استبدال مفصل الركبة",
+"total knee replacement",
+"tkr",
+"tka",
+"knee arthroplasty"
+],
+[
+"استبدال مفصل الورك",
+"total hip replacement",
+"thr",
+"tha",
+"hip arthroplasty"
+],
+[
+"التحفيز العصبي الكهربائي عبر الجلد",
+"tens",
+"transcutaneous electrical nerve stimulation"
+],
+[
+"الموجات فوق الصوتية",
+"ultrasound",
+"علاج بالموجات فوق الصوتية",
+"الألتراساوند"
+],
+[
+"التيار التداخلي",
+"interferential",
+"ifc",
+"interferential current"
+],
+[
+"الليزر",
+"laser",
+"low level laser",
+"lllt",
+"ليزر علاجي"
+],
+[
+"حمام الشمع",
+"paraffin",
+"paraffin wax",
+"البارافين"
+],
+[
+"العلاج الحراري",
+"hot pack",
+"heat therapy",
+"thermotherapy",
+"كمادات ساخنة"
+],
+[
+"العلاج بالتبريد",
+"cold pack",
+"cryotherapy",
+"ice",
+"كمادات باردة",
+"تبريد"
+],
+[
+"تمارين الإطالة",
+"stretching",
+"إطالة",
+"تمديد العضلات"
+],
+[
+"تمارين التقوية",
+"strengthening",
+"تقوية العضلات",
+"تقوية"
+],
+[
+"تمارين التوازن",
+"balance training",
+"balance",
+"التوازن"
+],
+[
+"تدريب المشي",
+"gait training",
+"gait",
+"نمط المشي"
+],
+[
+"مدى الحركة",
+"range of motion",
+"rom",
+"نطاق الحركة"
+],
+[
+"اختبار العضلات اليدوي",
+"manual muscle testing",
+"mmt",
+"قوة العضلات"
+],
+[
+"مقياس الألم البصري",
+"vas",
+"visual analogue scale",
+"مقياس الألم"
+],
+[
+"خلع المفصل",
+"dislocation",
+"subluxation",
+"خلع"
+],
+[
+"تمزق الرباط",
+"ligament tear",
+"ligament rupture",
+"تمزق الأربطة"
+],
+[
+"التهاب الوتر",
+"tendinitis",
+"tendonitis",
+"tendinopathy",
+"اعتلال الوتر"
+],
+[
+"التهاب الجراب",
+"bursitis",
+"التهاب الكيس الزلالي"
+],
+[
+"الاعتلال العصبي",
+"neuropathy",
+"peripheral neuropathy",
+"اعتلال الأعصاب المحيطية",
+"التهاب الأعصاب",
+"neuritis"
+],
+[
+"الألم العصبي",
+"neuralgia",
+"neuropathic pain"
+],
+[
+"الوذمة اللمفية",
+"lymphedema",
+"lymphoedema",
+"وذمة لمفية"
+],
+[
+"التأهيل القلبي",
+"cardiac rehabilitation",
+"cardiac rehab",
+"إعادة تأهيل القلب"
+],
+[
+"التأهيل الرئوي",
+"pulmonary rehabilitation",
+"pulmonary rehab",
+"إعادة تأهيل الرئة"
+],
+[
+"تمارين التنفس",
+"breathing exercises",
+"chest physiotherapy",
+"العلاج الطبيعي الصدري"
+],
+[
+"العلاج الطبيعي للأطفال",
+"pediatric physiotherapy",
+"paediatric physical therapy",
+"pediatric physical therapy"
+],
+[
+"التدليك",
+"massage",
+"مساج"
+],
+[
+"الجر",
+"traction",
+"spinal traction",
+"جر العمود الفقري",
+"الشد الفقري"
+],
+[
+"الشريط اللاصق الرياضي",
+"kinesio tape",
+"kinesiology tape",
+"taping",
+"كينزيو تيب"
+],
+[
+"الإبر الجافة",
+"dry needling",
+"الوخز بالإبر الجافة"
+],
+[
+"تصحيح القوام",
+"posture",
+"postural correction",
+"وضعية الجسم",
+"القوام"
+],
+[
+"تمارين ماكنزي",
+"mckenzie",
+"mckenzie exercises",
+"طريقة ماكنزي"
+],
+[
+"تمارين ويليامز",
+"williams flexion exercises",
+"williams exercises",
+"تمارين وليامز"
+],
+[
+"تمارين كيجل",
+"kegel",
+"kegel exercises"
+],
+[
+"الإصبع الزنادي",
+"trigger finger",
+"اصبع الزناد"
+],
+[
+"التهاب غمد الوتر",
+"tenosynovitis",
+"de quervain",
+"دي كيرفان"
+],
+[
+"الصداع التوتري",
+"tension headache",
+"tension-type headache"
+],
+[
+"الدوخة الوضعية",
+"bppv",
+"benign paroxysmal positional vertigo",
+"الدوار الوضعي"
+],
+[
+"الكسر",
+"fracture",
+"كسر العظم"
+],
+[
+"الرضوض",
+"contusion",
+"bruise",
+"كدمة"
+],
+[
+"الاسترخاء العضلي",
+"muscle relaxation",
+"relaxation",
+"استرخاء"
+]
+]

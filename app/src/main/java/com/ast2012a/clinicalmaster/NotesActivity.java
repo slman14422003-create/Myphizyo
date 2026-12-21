@@ -40,6 +40,9 @@ import java.util.UUID;
 
 public class NotesActivity extends BaseActivity {
     static final String EXTRA_QUERY = "query";
+    static final String EXTRA_LINK_KIND = "link_kind";
+    static final String EXTRA_LINK_ID = "link_id";
+    static final String EXTRA_LINK_NAME = "link_name";
     static final String FILE = "library_notes.json";
     private static final int[] COLORS = {0xFF2EDDB8, 0xFFFF9F0A, 0xFFFF453A, 0xFF0A84FF};
     private static String pendingExport = "";
@@ -55,6 +58,8 @@ public class NotesActivity extends BaseActivity {
     private List<String> draftImages;
     private List<String> draftAdded;
     private long draftReminder;
+    private List<JSONObject> draftLinks;
+    private JSONObject presetLink;
     private LinearLayout strip;
 
     static synchronized JSONArray load(Context c) {
@@ -139,6 +144,13 @@ public class NotesActivity extends BaseActivity {
     }
 
     private void openFrom(Intent intent) {
+        String linkKind = intent.getStringExtra(EXTRA_LINK_KIND);
+        if (linkKind != null && editor == null) {
+            presetLink = NoteLinks.link(linkKind, intent.getStringExtra(EXTRA_LINK_ID), intent.getStringExtra(EXTRA_LINK_NAME));
+            intent.removeExtra(EXTRA_LINK_KIND);
+            edit(null);
+            return;
+        }
         String id = intent.getStringExtra(NoteReminders.EXTRA_ID);
         if (id == null || editor != null) return;
         int at = indexOf(id);
@@ -245,6 +257,11 @@ public class NotesActivity extends BaseActivity {
         draftImages = images;
         draftAdded = added;
         draftReminder = old.optLong("r");
+        draftLinks = NoteLinks.links(old);
+        if (fresh && presetLink != null) {
+            draftLinks.add(presetLink);
+            presetLink = null;
+        }
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -288,6 +305,20 @@ public class NotesActivity extends BaseActivity {
             show.run();
         });
 
+        TextView linksView = action(box, R.string.note_links_set);
+        Runnable showLinks = () -> {
+            if (draftLinks == null) return;
+            if (draftLinks.isEmpty()) {
+                linksView.setText(R.string.note_links_set);
+                return;
+            }
+            StringBuilder sb = new StringBuilder(getString(R.string.note_links_n, draftLinks.size()));
+            for (JSONObject l : draftLinks) sb.append("\n").append(NoteLinks.display(this, l));
+            linksView.setText(sb.toString());
+        };
+        showLinks.run();
+        linksView.setOnClickListener(v -> NoteLinks.manage(this, draftLinks, showLinks));
+
         android.widget.ScrollView scroll = new android.widget.ScrollView(this);
         scroll.addView(box);
         boolean[] saved = {false};
@@ -314,6 +345,7 @@ public class NotesActivity extends BaseActivity {
             editor = null;
             draftImages = null;
             draftAdded = null;
+            draftLinks = null;
             strip = null;
         });
         editor.show();
@@ -442,6 +474,8 @@ public class NotesActivity extends BaseActivity {
             else n.put("imgs", new JSONArray(draftImages));
             if (draftReminder > 0) n.put("r", draftReminder);
             else n.remove("r");
+            if (draftLinks == null || draftLinks.isEmpty()) n.remove("ln");
+            else n.put("ln", NoteLinks.toArray(draftLinks));
             int at = indexOf(id);
             if (at < 0) notes.put(n);
             else notes.put(at, n);

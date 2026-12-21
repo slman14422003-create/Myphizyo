@@ -179,6 +179,18 @@ public class DataManager {
                 "electrical current", "نوع التيار", "انواع التيار", "الموجة الكهربائية"});
     }
 
+    static List<String[]> synonymGroups() {
+        List<String[]> out = new ArrayList<>();
+        for (Map.Entry<String, String[]> e : SYNONYMS.entrySet()) {
+            String[] values = e.getValue();
+            String[] group = new String[values.length + 1];
+            group[0] = e.getKey();
+            System.arraycopy(values, 0, group, 1, values.length);
+            out.add(group);
+        }
+        return out;
+    }
+
     public static String normalize(String text) {
         if (text == null) return "";
         text = text.toLowerCase();

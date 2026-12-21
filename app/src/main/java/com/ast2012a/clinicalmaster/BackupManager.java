@@ -35,7 +35,7 @@ final class BackupManager {
 
     private static String[] dataFiles() {
         return new String[]{PatientManager.FILE, TreatmentProgramManager.FILE, DataManager.CUSTOM_FILE, NotesActivity.FILE,
-                BookStore.FILE, BookStore.SHELVES};
+                BookStore.FILE, BookStore.SHELVES, SearchSynonyms.FILE, SearchUsage.FILE, PatientSheets.FILE, ReadingLog.FILE};
     }
 
     private static void export(Context ctx, OutputStream raw) throws IOException {
@@ -140,6 +140,8 @@ final class BackupManager {
             source = BackupCrypto.decrypt(bis, password);
         }
         restorePlain(ctx, source);
+        SearchUsage.reload();
+        SearchSynonyms.invalidate();
     }
 
     private static void restorePlain(Context ctx, InputStream raw) throws IOException {

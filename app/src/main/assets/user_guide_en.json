@@ -414,8 +414,34 @@
     ],
     "tip": true
   },
-  {"icon": "info", "title": "Library", "body": "Open Library from Quick access on the home screen. It holds Favorites and the PDF reader."},
-  {"icon": "info", "title": "Notes and files", "body": "In Library: Notes have tags, colors and PDF export, and Files now lives here instead of the My Phizyo menu. Main search shows matching notes. Notes and clippings are included in backup. In the PDF reader use More, then Save clipping."},
-  {"icon": "clipboard", "title": "Notes: images and reminders", "body": "In Library, Notes: open a note and tap \"Attach images\"; tap an image to view or remove it. \"Add review reminder\" sends a notification at the chosen time. \"Export PDF\" saves the note, then exports its text and images. Backups include note images and clipping books."},
-  {"icon": "book", "title": "Shelves and index", "body": "In Library, Bookshelves: add a book and sort it into shelves you name. While reading, open the menu and pick \"Add to index\" to save a title for the current page. \"Unified index\" gathers your titles and bookmarks from all shelved books, optionally with PDF outlines. Tap any title to open its page."}
+  {
+    "icon": "info",
+    "title": "Library",
+    "body": "Open Library from Quick access on the home screen. It holds Favorites and the PDF reader."
+  },
+  {
+    "icon": "info",
+    "title": "Notes and files",
+    "body": "In Library: Notes have tags, colors and PDF export, and Files now lives here instead of the My Phizyo menu. Main search shows matching notes. Notes and clippings are included in backup. In the PDF reader use More, then Save clipping."
+  },
+  {
+    "icon": "clipboard",
+    "title": "Notes: images and reminders",
+    "body": "In Library, Notes: open a note and tap \"Attach images\"; tap an image to view or remove it. \"Add review reminder\" sends a notification at the chosen time. \"Export PDF\" saves the note, then exports its text and images. Backups include note images and clipping books."
+  },
+  {
+    "icon": "book",
+    "title": "Shelves and index",
+    "body": "In Library, Bookshelves: add a book and sort it into shelves you name. While reading, open the menu and pick \"Add to index\" to save a title for the current page. \"Unified index\" gathers your titles and bookmarks from all shelved books, optionally with PDF outlines. Tap any title to open its page."
+  },
+  {
+    "icon": "book",
+    "title": "Unified search",
+    "body": "From Library open Search everything, or tap the \"Also search inside books...\" line in the main search. It searches books, files and their page text, index titles, notes, clippings, patients, protocols and programs, with results grouped by type. It ignores diacritics and the differences between alef forms, teh marbuta/heh and yeh/alef maqsura, and tolerates spelling mistakes. Exact matches come first, then close ones, with the most used first. Tap a result to open its exact place, including the page itself for books and files. The synonym dictionary lets you add your own, for example: disc = herniated disc = slipped disc. Text of books and files is indexed in the background the first time you open the screen; scanned files are not searched because there is no OCR. Synonyms and usage counters are included in backup."
+  },
+  {
+    "icon": "clipboard",
+    "title": "Therapist tools: links, patient sheets, continue reading",
+    "body": "In the note editor (clippings too) tap \"Link to a patient, protocol or program\" to link it. Linked items show in a card on the patient, protocol and program screens, with a button to start a new linked note right there. Patient sheets, in Library: choose a patient (optional), write the instructions, add exercise pictures from your device with a caption for each, reorder them, then Share PDF to send the sheet. A patient's sheets also appear on their screen. Continue reading lists the last books and files you read with the page, and opens them there. Links, patient sheets and the reading log are included in backup."
+  }
 ]

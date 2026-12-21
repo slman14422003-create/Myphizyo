@@ -105,6 +105,7 @@ public class TreatmentProgramDetailActivity extends BaseActivity {
         addSection(R.string.lbl_home, program.homeProgram, false);
         addSection(R.string.lbl_precautions, program.precautions, true);
         addSection(R.string.lbl_notes, program.notes, false);
+        NoteLinks.addCard(this, container, NoteLinks.PROGRAM, program.id, program.title);
 
         View actions = inflater.inflate(R.layout.item_program_actions, container, false);
         actions.findViewById(R.id.btn_assign_patient).setOnClickListener(v -> assignToPatient());

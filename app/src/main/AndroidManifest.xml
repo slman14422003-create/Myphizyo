@@ -52,6 +52,10 @@
         <activity android:name=".LibraryActivity" android:exported="false" />
         <activity android:name=".ShelvesActivity" android:exported="false" />
         <activity android:name=".BookIndexActivity" android:exported="false" />
+        <activity android:name=".UnifiedSearchActivity" android:exported="false" android:windowSoftInputMode="adjustPan" />
+        <activity android:name=".PatientSheetActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden" />
+        <activity android:name=".PatientSheetsActivity" android:exported="false" />
+        <activity android:name=".ContinueReadingActivity" android:exported="false" />
         <activity android:name=".FavoritesActivity" android:exported="false" />
         <activity android:name=".UserGuideActivity" android:exported="false" />
         <activity android:name=".PatientsActivity" android:exported="false" android:windowSoftInputMode="adjustPan" />

@@ -114,6 +114,7 @@ public class CaseDetailActivity extends BaseActivity {
         addSection(R.string.lbl_precautions, currentCase.precautions, true, false);
         addSection(R.string.lbl_tip, currentCase.tip, false, true);
 
+        NoteLinks.addCard(this, container, NoteLinks.PROTOCOL, currentCase.id, currentCase.title);
         addSafety();
         addActions();
     }

@@ -13,6 +13,9 @@ public class LibraryActivity extends BaseActivity {
         setContentView(R.layout.activity_library);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
+        open(R.id.btn_search_all, UnifiedSearchActivity.class);
+        open(R.id.btn_continue, ContinueReadingActivity.class);
+        open(R.id.btn_sheets, PatientSheetsActivity.class);
         open(R.id.btn_notes, NotesActivity.class);
         open(R.id.btn_shelves, ShelvesActivity.class);
         open(R.id.btn_index, BookIndexActivity.class);
