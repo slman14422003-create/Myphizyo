@@ -77,9 +77,7 @@ public final class Motion {
             public void onActivityResumed(Activity a) {
                 takePending();
                 RESUMED.put(a, Boolean.TRUE);
-                boolean returning = android.os.SystemClock.elapsedRealtime() - lastExitAt < 900L;
                 settle(a);
-                if (returning) reveal(a);
                 if (!isSystemScreen(a)) PressFx.attach(a.getWindow(), !isManualScreen(a));
             }
 
@@ -148,17 +146,6 @@ public final class Motion {
         content.postDelayed(clear, 1400L);
     }
 
-    /** The screen underneath eases back to full size when the one above leaves. */
-    private static void reveal(Activity a) {
-        if (isSystemScreen(a) || a.isFinishing() || transitionMode(a) != MODE_FULL) return;
-        final View content = a.findViewById(android.R.id.content);
-        if (content == null || isEntering(content)) return;
-        content.setScaleX(0.965f);
-        content.setScaleY(0.965f);
-        content.setAlpha(0.55f);
-        Spring.on(content).scaleX(1f).scaleY(1f).alpha(1f).spring(0.42f, 0.9f).start();
-    }
-
     /**
      * Plays the leaving spring for {@code a} and runs {@code real} (the real finish) when it settles.
      * Returns false when the screen should simply close now.
@@ -182,8 +169,8 @@ public final class Motion {
             a.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
         } catch (RuntimeException ignored) {
         }
-        Spring.on(content).alpha(0f).translationX(sideFor(a, true) * Ui.dp(a, 56))
-                .scaleX(0.97f).scaleY(0.97f).spring(0.30f, 1f).withEndAction(go).start();
+        Spring.on(content).translationX(sideFor(a, true) * content.getWidth())
+                .spring(0.30f, 1f).withEndAction(go).start();
         content.postDelayed(go, 650L);
         return true;
     }
