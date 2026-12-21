@@ -150,6 +150,14 @@
     <string name="pal_violet">Violet</string>
     <string name="pal_rose">Rose</string>
     <string name="pal_graphite">Graphite</string>
+    <string name="pal_paper">Warm paper</string>
+    <string name="pal_mist">Calm mist</string>
+    <string name="pal_sage">Soft sage</string>
+    <string name="pal_sand">Sand</string>
+    <string name="pal_lavender">Soft lavender</string>
+    <string name="pal_blush">Dusty blush</string>
+    <string name="pal_stone">Stone gray</string>
+    <string name="pal_peach">Creamy peach</string>
     <string name="pal_device">Device colors</string>
     <string name="ui_color_theme_pick">Choose app colors</string>
     <string name="ui_start_here">Start here</string>

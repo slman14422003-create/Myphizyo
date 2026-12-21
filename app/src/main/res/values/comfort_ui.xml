@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cf_title">ابحث عن لون يريحك</string>
+    <string name="cf_sub">تتبدّل الألوان تلقائياً بهدوء. عندما يريحك لون اضغط «يريحني» ليُعتمد في التطبيق كله، وإن لم يناسبك اضغط «لا يريحني» لننتقل للون التالي.</string>
+    <string name="cf_yes">يريحني</string>
+    <string name="cf_no">لا يريحني</string>
+    <string name="cf_pause">إيقاف التبديل التلقائي</string>
+    <string name="cf_resume">متابعة التبديل التلقائي</string>
+    <string name="cf_applied">تم اعتماد اللون في التطبيق كله</string>
+    <string name="cf_none_left">جرّبت كل الألوان الهادئة. سنعيدها من جديد، ويمكنك أيضاً الاختيار من قائمة ألوان التطبيق.</string>
+    <string name="cf_demo_title">جلسة اليوم</string>
+    <string name="cf_demo_body">هكذا ستبدو البطاقات والنصوص والأزرار بهذا اللون.</string>
+    <string name="cf_demo_chip">تمرين</string>
+    <string name="cf_demo_button">ابدأ</string>
+    <string name="cf_row_title">ألوان مريحة للحواس</string>
+    <string name="cf_row_sub">جرّب ألواناً هادئة تتبدّل تلقائياً واختر ما يريحك</string>
+</resources>

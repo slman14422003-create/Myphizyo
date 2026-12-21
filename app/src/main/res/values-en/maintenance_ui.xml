@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mt_title">Maintenance &amp; log</string>
+    <string name="mt_privacy">This log stays on your device and is never sent anywhere. It holds screen names and technical error details only, never patient data. Share it when you need help finding the cause of a problem.</string>
+    <string name="mt_health">App health</string>
+    <string name="mt_app">Version</string>
+    <string name="mt_device">Device</string>
+    <string name="mt_memory">Memory</string>
+    <string name="mt_storage">Free space</string>
+    <string name="mt_last_crash">Last crash</string>
+    <string name="mt_none">None</string>
+    <string name="mt_selfcheck">Self-check</string>
+    <string name="mt_chk_storage">Enough storage space</string>
+    <string name="mt_chk_write">App data folder is writable</string>
+    <string name="mt_chk_notif">Notifications are on</string>
+    <string name="mt_chk_notif_hint">Turn them on in device settings to receive session reminders</string>
+    <string name="mt_chk_alarm">Exact alarms allowed</string>
+    <string name="mt_chk_alarm_hint">Reminders may be late; allow “Alarms &amp; reminders” in device settings</string>
+    <string name="mt_chk_errors">No errors recorded</string>
+    <string name="mt_chk_errors_n">%d errors in the log, see the list below</string>
+    <string name="mt_copy">Copy log</string>
+    <string name="mt_share">Share log</string>
+    <string name="mt_clean_cache">Clean temporary files</string>
+    <string name="mt_clear">Clear log</string>
+    <string name="mt_clear_confirm">All error records will be deleted from this device.</string>
+    <string name="mt_f_all">All</string>
+    <string name="mt_f_errors">Errors</string>
+    <string name="mt_f_warn">Warnings</string>
+    <string name="mt_f_info">Info</string>
+    <string name="mt_empty">No records</string>
+    <string name="mt_copied">Log copied</string>
+    <string name="mt_failed">The action failed</string>
+    <string name="mt_cleaned">Freed %s</string>
+    <string name="mt_row_title">Maintenance &amp; log</string>
+    <string name="mt_row_sub">Check the app, view the error log and find the cause of a problem</string>
+</resources>

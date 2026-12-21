@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mt_title">نگهداری و گزارش</string>
+    <string name="mt_privacy">این گزارش فقط روی دستگاه شما می‌ماند و به جایی ارسال نمی‌شود. فقط نام صفحه‌ها و جزئیات فنی خطاها را دارد و شامل اطلاعات بیماران نیست. هنگام نیاز برای یافتن علت مشکل آن را بفرستید.</string>
+    <string name="mt_health">وضعیت برنامه</string>
+    <string name="mt_app">نسخه</string>
+    <string name="mt_device">دستگاه</string>
+    <string name="mt_memory">حافظه</string>
+    <string name="mt_storage">فضای خالی</string>
+    <string name="mt_last_crash">آخرین خرابی</string>
+    <string name="mt_none">ندارد</string>
+    <string name="mt_selfcheck">بررسی خودکار</string>
+    <string name="mt_chk_storage">فضای ذخیره‌سازی کافی است</string>
+    <string name="mt_chk_write">پوشه داده‌های برنامه قابل نوشتن است</string>
+    <string name="mt_chk_notif">اعلان‌ها فعال است</string>
+    <string name="mt_chk_notif_hint">برای دریافت یادآور جلسه‌ها آن را در تنظیمات دستگاه فعال کنید</string>
+    <string name="mt_chk_alarm">آلارم دقیق مجاز است</string>
+    <string name="mt_chk_alarm_hint">ممکن است یادآورها دیر برسند؛ «آلارم‌ها و یادآورها» را در تنظیمات دستگاه مجاز کنید</string>
+    <string name="mt_chk_errors">خطایی ثبت نشده</string>
+    <string name="mt_chk_errors_n">%d خطا در گزارش است، فهرست پایین را ببینید</string>
+    <string name="mt_copy">کپی گزارش</string>
+    <string name="mt_share">اشتراک گزارش</string>
+    <string name="mt_clean_cache">پاک‌سازی فایل‌های موقت</string>
+    <string name="mt_clear">پاک کردن گزارش</string>
+    <string name="mt_clear_confirm">همه رکوردهای خطا از این دستگاه حذف می‌شود.</string>
+    <string name="mt_f_all">همه</string>
+    <string name="mt_f_errors">خطاها</string>
+    <string name="mt_f_warn">هشدارها</string>
+    <string name="mt_f_info">اطلاعات</string>
+    <string name="mt_empty">رکوردی نیست</string>
+    <string name="mt_copied">گزارش کپی شد</string>
+    <string name="mt_failed">عملیات ناموفق بود</string>
+    <string name="mt_cleaned">%s آزاد شد</string>
+    <string name="mt_row_title">نگهداری و گزارش</string>
+    <string name="mt_row_sub">بررسی برنامه، گزارش خطاها و یافتن علت مشکل</string>
+</resources>

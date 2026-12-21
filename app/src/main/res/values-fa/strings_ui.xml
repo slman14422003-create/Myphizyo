@@ -150,6 +150,14 @@
     <string name="pal_violet">بنفش</string>
     <string name="pal_rose">گلی</string>
     <string name="pal_graphite">گرافیتی</string>
+    <string name="pal_paper">کاغذی گرم</string>
+    <string name="pal_mist">مه آرام</string>
+    <string name="pal_sage">مریم‌گلی ملایم</string>
+    <string name="pal_sand">شنی</string>
+    <string name="pal_lavender">اسطوخودوس ملایم</string>
+    <string name="pal_blush">صورتی غبارآلود</string>
+    <string name="pal_stone">سنگی خاکستری</string>
+    <string name="pal_peach">هلویی کرمی</string>
     <string name="pal_device">رنگ‌های دستگاه</string>
     <string name="ui_color_theme_pick">انتخاب رنگ</string>
     <string name="ui_start_here">از اینجا شروع کنید</string>

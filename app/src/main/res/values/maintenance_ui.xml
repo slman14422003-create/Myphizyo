@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mt_title">الصيانة والسجل</string>
+    <string name="mt_privacy">هذا السجل محفوظ على جهازك فقط ولا يُرسل لأي جهة. لا يحتوي بيانات المرضى، بل أسماء الشاشات وتفاصيل الأخطاء التقنية فقط. أرسله عند الحاجة لمعرفة سبب أي مشكلة.</string>
+    <string name="mt_health">حالة التطبيق</string>
+    <string name="mt_app">الإصدار</string>
+    <string name="mt_device">الجهاز</string>
+    <string name="mt_memory">الذاكرة</string>
+    <string name="mt_storage">المساحة الفارغة</string>
+    <string name="mt_last_crash">آخر انهيار</string>
+    <string name="mt_none">لا يوجد</string>
+    <string name="mt_selfcheck">فحص ذاتي</string>
+    <string name="mt_chk_storage">مساحة التخزين كافية</string>
+    <string name="mt_chk_write">مجلد بيانات التطبيق قابل للكتابة</string>
+    <string name="mt_chk_notif">الإشعارات مفعّلة</string>
+    <string name="mt_chk_notif_hint">فعّلها من إعدادات الجهاز كي تصلك تذكيرات الجلسات</string>
+    <string name="mt_chk_alarm">السماح بالتنبيهات الدقيقة</string>
+    <string name="mt_chk_alarm_hint">قد تتأخر التذكيرات؛ فعّل «المنبهات والتذكيرات» من إعدادات الجهاز</string>
+    <string name="mt_chk_errors">لا أخطاء مسجلة</string>
+    <string name="mt_chk_errors_n">%d خطأ في السجل، راجع القائمة بالأسفل</string>
+    <string name="mt_copy">نسخ السجل</string>
+    <string name="mt_share">مشاركة السجل</string>
+    <string name="mt_clean_cache">تنظيف الملفات المؤقتة</string>
+    <string name="mt_clear">مسح السجل</string>
+    <string name="mt_clear_confirm">سيُحذف كل سجل الأخطاء من هذا الجهاز.</string>
+    <string name="mt_f_all">الكل</string>
+    <string name="mt_f_errors">أخطاء</string>
+    <string name="mt_f_warn">تحذيرات</string>
+    <string name="mt_f_info">معلومات</string>
+    <string name="mt_empty">لا توجد سجلات</string>
+    <string name="mt_copied">تم نسخ السجل</string>
+    <string name="mt_failed">تعذّرت العملية</string>
+    <string name="mt_cleaned">تم تحرير %s</string>
+    <string name="mt_row_title">الصيانة والسجل</string>
+    <string name="mt_row_sub">فحص التطبيق وسجل الأخطاء ومعرفة سبب أي مشكلة</string>
+</resources>

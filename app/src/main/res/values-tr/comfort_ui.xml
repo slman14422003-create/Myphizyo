@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cf_title">Size rahat gelen rengi bulun</string>
+    <string name="cf_sub">Renkler kendiliğinden yavaşça değişir. Biri rahat gelirse “Rahat” düğmesine dokunun, tüm uygulamada kullanılsın. Gelmezse “Rahat değil” ile sonrakine geçelim.</string>
+    <string name="cf_yes">Rahat</string>
+    <string name="cf_no">Rahat değil</string>
+    <string name="cf_pause">Otomatik değişimi durdur</string>
+    <string name="cf_resume">Otomatik değişime devam et</string>
+    <string name="cf_applied">Renk tüm uygulamaya uygulandı</string>
+    <string name="cf_none_left">Tüm sakin renkleri denediniz. Baştan başlıyoruz; uygulama renkleri listesinden de seçebilirsiniz.</string>
+    <string name="cf_demo_title">Bugünkü seans</string>
+    <string name="cf_demo_body">Kartlar, metinler ve düğmeler bu renkte böyle görünür.</string>
+    <string name="cf_demo_chip">Egzersiz</string>
+    <string name="cf_demo_button">Başla</string>
+    <string name="cf_row_title">Duyusal rahat renkler</string>
+    <string name="cf_row_sub">Kendiliğinden değişen sakin renkleri deneyin, size uyanı seçin</string>
+</resources>

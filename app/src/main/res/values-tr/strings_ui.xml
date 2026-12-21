@@ -150,6 +150,14 @@
     <string name="pal_violet">Mor</string>
     <string name="pal_rose">Gül</string>
     <string name="pal_graphite">Grafit</string>
+    <string name="pal_paper">Sıcak kâğıt</string>
+    <string name="pal_mist">Sakin sis</string>
+    <string name="pal_sage">Yumuşak adaçayı</string>
+    <string name="pal_sand">Kum</string>
+    <string name="pal_lavender">Yumuşak lavanta</string>
+    <string name="pal_blush">Toz pembe</string>
+    <string name="pal_stone">Taş grisi</string>
+    <string name="pal_peach">Kremsi şeftali</string>
     <string name="pal_device">Cihaz renkleri</string>
     <string name="ui_color_theme_pick">Renk seçin</string>
     <string name="ui_start_here">Buradan başlayın</string>

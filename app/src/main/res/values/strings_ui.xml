@@ -150,6 +150,14 @@
     <string name="pal_violet">بنفسجي</string>
     <string name="pal_rose">وردي</string>
     <string name="pal_graphite">رمادي</string>
+    <string name="pal_paper">ورقي دافئ</string>
+    <string name="pal_mist">ضباب هادئ</string>
+    <string name="pal_sage">ميرمية ناعمة</string>
+    <string name="pal_sand">رملي</string>
+    <string name="pal_lavender">لافندر هادئ</string>
+    <string name="pal_blush">وردي غباري</string>
+    <string name="pal_stone">حجري رمادي</string>
+    <string name="pal_peach">خوخي كريمي</string>
     <string name="pal_device">ألوان الجهاز</string>
     <string name="ui_color_theme_pick">اختر لون التطبيق</string>
     <string name="ui_start_here">ابدأ من هنا</string>
