@@ -27,7 +27,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 import java.util.List;
 
-public class OnboardingActivity extends AppCompatActivity {
+public class OnboardingActivity extends BaseActivity {
     private static final String PREFS = "onboarding_prefs";
     private static final String KEY_DONE = "done";
     private static final String STATE_STEP = "step";
@@ -239,8 +239,8 @@ public class OnboardingActivity extends AppCompatActivity {
 
         runWhenLaidOut(page, () -> {
             if (isFinishing() || isDestroyed() || currentPage != page) return;
-            page.animate().alpha(1f).translationX(0f).setDuration(ANIM_MS).setInterpolator(EASE).start();
-            old.animate().alpha(0f).translationX(-shift * 0.5f).setDuration(ANIM_MS).setInterpolator(EASE)
+            Spring.on(page).alpha(1f).translationX(0f).setDuration(ANIM_MS).setInterpolator(EASE).start();
+            Spring.on(old).alpha(0f).translationX(-shift * 0.5f).setDuration(ANIM_MS).setInterpolator(EASE)
                     .withEndAction(() -> {
                         if (currentPage == page) finishTransition(false);
                     }).start();
@@ -255,13 +255,13 @@ public class OnboardingActivity extends AppCompatActivity {
         leavingPage = null;
         animating = false;
         if (old != null) {
-            old.animate().cancel();
+            Spring.on(old).cancel();
             old.setLayerType(View.LAYER_TYPE_NONE, null);
             content.removeView(old);
         }
         View page = currentPage;
         if (page != null) {
-            if (forced) page.animate().cancel();
+            if (forced) Spring.on(page).cancel();
             page.setLayerType(View.LAYER_TYPE_NONE, null);
             if (forced) {
                 page.setAlpha(1f);
@@ -311,7 +311,7 @@ public class OnboardingActivity extends AppCompatActivity {
                 c.setTranslationY(0f);
                 continue;
             }
-            c.animate().alpha(1f).translationY(0f).setStartDelay(baseDelay + n * 55L).setDuration(480)
+            Spring.on(c).alpha(1f).translationY(0f).setStartDelay(baseDelay + n * 55L).setDuration(480)
                     .setInterpolator(EASE).start();
             n++;
         }
@@ -323,7 +323,7 @@ public class OnboardingActivity extends AppCompatActivity {
         for (int i = 0; i < g.getChildCount(); i++) {
             View c = g.getChildAt(i);
             if (!"ob_item".equals(c.getTag())) continue;
-            c.animate().cancel();
+            Spring.on(c).cancel();
             c.setAlpha(1f);
             c.setTranslationY(0f);
         }
@@ -383,14 +383,10 @@ public class OnboardingActivity extends AppCompatActivity {
             d.setLayoutParams(lp);
             return;
         }
-        ValueAnimator va = ValueAnimator.ofInt(lp.width, to);
-        va.setDuration(240);
-        va.setInterpolator(EASE);
-        va.addUpdateListener(an -> {
-            lp.width = (Integer) an.getAnimatedValue();
+        Spring.value(lp.width, to, 0.34f, 0.8f, x -> {
+            lp.width = Math.max(0, Math.round(x));
             d.setLayoutParams(lp);
-        });
-        va.start();
+        }, null);
     }
 
     private void buildDots() {

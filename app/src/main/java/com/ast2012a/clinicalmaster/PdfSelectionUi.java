@@ -125,9 +125,9 @@ final class PdfSelectionUi {
         bubble = null;
         bubbleShown = false;
         if (b != null) {
-            b.animate().cancel();
+            Spring.on(b).cancel();
             if (animate && Motion.animationsEnabled(act) && b.getParent() != null) {
-                b.animate().alpha(0f).scaleX(0.94f).scaleY(0.94f).setDuration(110)
+                Spring.on(b).alpha(0f).scaleX(0.94f).scaleY(0.94f).setDuration(110)
                         .setInterpolator(new DecelerateInterpolator())
                         .withEndAction(() -> removeView(b)).start();
             } else {
@@ -158,7 +158,7 @@ final class PdfSelectionUi {
         View b = bubble;
         bubble = null;
         if (b != null) {
-            b.animate().cancel();
+            Spring.on(b).cancel();
             removeView(b);
         }
         hideBar(true);
@@ -175,12 +175,12 @@ final class PdfSelectionUi {
         dismissLangPopup();
         text = null;
         if (bubble != null) {
-            bubble.animate().cancel();
+            Spring.on(bubble).cancel();
             removeView(bubble);
             bubble = null;
         }
         if (bar != null) {
-            bar.animate().cancel();
+            Spring.on(bar).cancel();
             removeView(bar);
             bar = null;
         }
@@ -209,11 +209,11 @@ final class PdfSelectionUi {
     private void hideBar(boolean remove) {
         if (bar == null) return;
         final View b = bar;
-        b.animate().cancel();
+        Spring.on(b).cancel();
         if (remove) {
             bar = null;
             if (Motion.animationsEnabled(act) && b.getVisibility() == View.VISIBLE) {
-                b.animate().alpha(0f).setDuration(90).withEndAction(() -> removeView(b)).start();
+                Spring.on(b).alpha(0f).setDuration(90).withEndAction(() -> removeView(b)).start();
             } else {
                 removeView(b);
             }
@@ -264,7 +264,7 @@ final class PdfSelectionUi {
             bar.setX(x);
             bar.setY(y);
             if (offscreen) {
-                bar.animate().cancel();
+                Spring.on(bar).cancel();
                 bar.setVisibility(View.INVISIBLE);
                 bar.setAlpha(0f);
             } else if (bar.getVisibility() != View.VISIBLE) {
@@ -272,7 +272,7 @@ final class PdfSelectionUi {
                 if (Motion.animationsEnabled(act)) {
                     bar.setScaleX(0.92f);
                     bar.setScaleY(0.92f);
-                    bar.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(130)
+                    Spring.on(bar).alpha(1f).scaleX(1f).scaleY(1f).setDuration(130)
                             .setInterpolator(new DecelerateInterpolator()).start();
                 } else {
                     bar.setAlpha(1f);
@@ -368,7 +368,7 @@ final class PdfSelectionUi {
         if (Motion.animationsEnabled(act)) {
             shown.setScaleX(0.92f);
             shown.setScaleY(0.92f);
-            shown.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(160)
+            Spring.on(shown).alpha(1f).scaleX(1f).scaleY(1f).setDuration(160)
                     .setInterpolator(new DecelerateInterpolator()).start();
         } else {
             shown.setAlpha(1f);

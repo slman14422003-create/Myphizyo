@@ -13,7 +13,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 import java.util.ArrayList;
 import java.util.List;
 
-public class AddEditCaseActivity extends AppCompatActivity {
+public class AddEditCaseActivity extends BaseActivity {
     private EditText fKeywords, fTitle, fExplanation, fSymptoms, fAssessment, fGoals, fDosage,
             fSessionsPlan, fHome, fPrecautions, fProgression, fTip;
     private FormKit.Choice cCategory, cRegion, cStage, cSeverity, cModalities, cDuration;

@@ -116,14 +116,14 @@ final class DropMenu {
         column.setAlpha(0f);
         column.setScaleX(0.92f);
         column.setScaleY(0.84f);
-        column.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL)
+        Spring.on(column).alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL)
                 .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).withLayer().start();
         float dy = Ui.dp(activity, 6);
         for (int i = 0; i < column.getChildCount(); i++) {
             View c = column.getChildAt(i);
             c.setAlpha(0f);
             c.setTranslationY(-dy);
-            c.animate().alpha(1f).translationY(0f)
+            Spring.on(c).alpha(1f).translationY(0f)
                     .setStartDelay(30L + Math.min(i, 8) * 30L)
                     .setDuration(MotionTokens.DUR_NORMAL).setInterpolator(MotionTokens.ENTER).start();
         }
@@ -231,7 +231,7 @@ final class DropMenu {
             scroll.setAlpha(0f);
             scroll.setScaleX(0.92f);
             scroll.setScaleY(0.84f);
-            scroll.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL + 40)
+            Spring.on(scroll).alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL + 40)
                     .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).withLayer().start();
             rowsIn(0f);
         }
@@ -243,7 +243,7 @@ final class DropMenu {
                 c.setAlpha(0f);
                 c.setTranslationY(-dy);
                 c.setTranslationX(dx);
-                c.animate().alpha(1f).translationY(0f).translationX(0f)
+                Spring.on(c).alpha(1f).translationY(0f).translationX(0f)
                         .setStartDelay(30L + Math.min(i, 8) * 28L)
                         .setDuration(MotionTokens.DUR_NORMAL)
                         .setInterpolator(MotionTokens.ENTER)
@@ -263,8 +263,8 @@ final class DropMenu {
             }
             busy = true;
             final float shift = Ui.dp(activity, 22) * (toMore == rtl ? 1f : -1f);
-            column.animate().cancel();
-            column.animate().alpha(0f).translationX(-shift)
+            Spring.on(column).cancel();
+            Spring.on(column).alpha(0f).translationX(-shift)
                     .setStartDelay(0L)
                     .setDuration(MotionTokens.DUR_FAST)
                     .setInterpolator(MotionTokens.EXIT)
@@ -276,7 +276,7 @@ final class DropMenu {
                         popup.update(posX, posY, width, measuredHeight());
                         column.setTranslationX(shift);
                         column.setAlpha(0f);
-                        column.animate().alpha(1f).translationX(0f)
+                        Spring.on(column).alpha(1f).translationX(0f)
                                 .setStartDelay(0L)
                                 .setDuration(MotionTokens.DUR_NORMAL)
                                 .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE)
@@ -293,7 +293,7 @@ final class DropMenu {
                 return;
             }
             busy = true;
-            scroll.animate().alpha(0f).scaleX(0.92f).scaleY(0.88f)
+            Spring.on(scroll).alpha(0f).scaleX(0.92f).scaleY(0.88f)
                     .setStartDelay(0L)
                     .setDuration(MotionTokens.DUR_FAST)
                     .setInterpolator(MotionTokens.EXIT)
@@ -349,8 +349,8 @@ final class DropMenu {
                 if (closing[0]) return;
                 closing[0] = true;
                 if (Motion.animationsEnabled(activity)) {
-                    button.animate().cancel();
-                    button.animate().rotation(0f).setDuration(MotionTokens.DUR_FAST + 30)
+                    Spring.on(button).cancel();
+                    Spring.on(button).rotation(0f).setDuration(MotionTokens.DUR_FAST + 30)
                             .setInterpolator(MotionTokens.ENTER).start();
                 } else {
                     button.setRotation(0f);
@@ -423,9 +423,9 @@ final class DropMenu {
         popup.setOutsideTouchable(true);
         popup.setOnDismissListener(() -> {
             if (button.getRotation() == 0f) return;
-            button.animate().cancel();
+            Spring.on(button).cancel();
             if (Motion.animationsEnabled(activity)) {
-                button.animate().rotation(0f).setDuration(MotionTokens.DUR_NORMAL)
+                Spring.on(button).rotation(0f).setDuration(MotionTokens.DUR_NORMAL)
                         .setInterpolator(MotionTokens.ENTER).start();
             } else {
                 button.setRotation(0f);
@@ -443,14 +443,14 @@ final class DropMenu {
             button.setRotation(45f);
             return;
         }
-        button.animate().cancel();
-        button.animate().rotation(45f).setDuration(MotionTokens.DUR_NORMAL)
+        Spring.on(button).cancel();
+        Spring.on(button).rotation(45f).setDuration(MotionTokens.DUR_NORMAL)
                 .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).start();
 
         scroll.setAlpha(0f);
         scroll.setScaleX(0.6f);
         scroll.setScaleY(0.5f);
-        scroll.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_SLOW - 60)
+        Spring.on(scroll).alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_SLOW - 60)
                 .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).withLayer().start();
         float dy = Ui.dp(activity, 12);
         int n = column.getChildCount();
@@ -458,7 +458,7 @@ final class DropMenu {
             View c = column.getChildAt(i);
             c.setAlpha(0f);
             c.setTranslationY(dy);
-            c.animate().alpha(1f).translationY(0f).setStartDelay(50L + Math.min(n - 1 - i, 8) * 30L)
+            Spring.on(c).alpha(1f).translationY(0f).setStartDelay(50L + Math.min(n - 1 - i, 8) * 30L)
                     .setDuration(MotionTokens.DUR_NORMAL + 30).setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).start();
         }
     }
@@ -474,7 +474,7 @@ final class DropMenu {
             return;
         }
         View target = (View) column.getParent();
-        target.animate().alpha(0f).scaleX(0.6f).scaleY(0.4f).setDuration(MotionTokens.DUR_FAST + 30)
+        Spring.on(target).alpha(0f).scaleX(0.6f).scaleY(0.4f).setDuration(MotionTokens.DUR_FAST + 30)
                 .setInterpolator(MotionTokens.EXIT).withEndAction(() -> {
                     popup.dismiss();
                     after.run();

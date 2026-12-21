@@ -23,7 +23,9 @@ import android.view.MotionEvent;
 import android.view.ScaleGestureDetector;
 import android.view.View;
 import android.view.ViewConfiguration;
-import android.view.animation.DecelerateInterpolator;
+import androidx.dynamicanimation.animation.FloatValueHolder;
+import androidx.dynamicanimation.animation.SpringAnimation;
+import androidx.dynamicanimation.animation.SpringForce;
 import android.widget.OverScroller;
 
 import java.lang.ref.WeakReference;
@@ -123,8 +125,9 @@ public class PdfPagesView extends View {
 
     private static final int MAX_BASE_W = 2000;
     private static final int MAX_TILE_DIM = 4096;
-    private static final long MAX_TILE_PIXELS = 6_000_000L;
-    private static final long WORK_DELAY = 110;
+    private static final long MAX_TILE_PIXELS = 3_000_000L;
+    private static final long WORK_DELAY = 24;
+    private static final float FAST_PX_PER_MS = 1.3f;
     private static final float MAX_ZOOM_CAP = 6f;
     private static final float MAX_PAGE_PX = 60000f;
     private static final int DRAG_NONE = 0;
@@ -132,19 +135,131 @@ public class PdfPagesView extends View {
     private static final int DRAG_EXTEND = 2;
     private static final int MAX_CACHED_WORD_PAGES = 8;
 
+    private static final class RenderQueue {
+        private static final class Job {
+            final int index;
+            final boolean tile;
+            final boolean low;
+            final Runnable run;
+            final Runnable drop;
+
+            Job(int index, boolean tile, boolean low, Runnable run, Runnable drop) {
+                this.index = index;
+                this.tile = tile;
+                this.low = low;
+                this.run = run;
+                this.drop = drop;
+            }
+        }
+
+        private static final int KEEP = 6;
+        private final ArrayList<Job> jobs = new ArrayList<>();
+        private Thread worker;
+        private boolean closed;
+        volatile int focus;
+        volatile int dir = 1;
+
+        void submit(int index, boolean tile, boolean low, Runnable run, Runnable drop) {
+            synchronized (jobs) {
+                if (closed) {
+                    if (drop != null) drop.run();
+                    return;
+                }
+                jobs.add(new Job(index, tile, low, run, drop));
+                if (worker == null) {
+                    Thread t = new Thread(this::loop, "pdf-pages");
+                    worker = t;
+                    t.start();
+                }
+                jobs.notifyAll();
+            }
+        }
+
+        void clear() {
+            ArrayList<Job> gone;
+            synchronized (jobs) {
+                gone = new ArrayList<>(jobs);
+                jobs.clear();
+            }
+            for (Job j : gone) if (j.drop != null) j.drop.run();
+        }
+
+        void close() {
+            ArrayList<Job> gone;
+            Thread t;
+            synchronized (jobs) {
+                closed = true;
+                gone = new ArrayList<>(jobs);
+                jobs.clear();
+                t = worker;
+                jobs.notifyAll();
+            }
+            for (Job j : gone) if (j.drop != null) j.drop.run();
+            if (t != null) t.interrupt();
+        }
+
+        private int score(Job j) {
+            int d = j.index - focus;
+            int s = Math.abs(d) * 4;
+            if (d != 0 && (d > 0) != (dir > 0)) s += 3;
+            if (j.tile) s += 2;
+            else if (!j.low) s += 1;
+            return s;
+        }
+
+        private void loop() {
+            try {
+                Process.setThreadPriority(Process.THREAD_PRIORITY_DEFAULT);
+            } catch (Throwable ignored) {
+            }
+            while (true) {
+                Job pick = null;
+                ArrayList<Job> stale = null;
+                synchronized (jobs) {
+                    while (!closed && jobs.isEmpty()) {
+                        try {
+                            jobs.wait();
+                        } catch (InterruptedException e) {
+                            return;
+                        }
+                    }
+                    if (closed) return;
+                    int best = Integer.MAX_VALUE;
+                    int f = focus;
+                    for (int i = jobs.size() - 1; i >= 0; i--) {
+                        Job j = jobs.get(i);
+                        if (Math.abs(j.index - f) > KEEP) {
+                            jobs.remove(i);
+                            if (stale == null) stale = new ArrayList<>();
+                            stale.add(j);
+                            continue;
+                        }
+                        int sc = score(j);
+                        if (sc <= best) {
+                            best = sc;
+                            pick = j;
+                        }
+                    }
+                    if (pick != null) jobs.remove(pick);
+                }
+                if (stale != null) for (Job j : stale) if (j.drop != null) j.drop.run();
+                if (pick == null) continue;
+                try {
+                    pick.run.run();
+                } catch (Throwable ignored) {
+                    if (pick.drop != null) pick.drop.run();
+                }
+            }
+        }
+    }
+
     private static final class Tile {
         Bitmap bmp;
         int pageW, l, t;
     }
 
     private final Handler ui = new Handler(Looper.getMainLooper());
-    private final ExecutorService io = Executors.newSingleThreadExecutor(r -> new Thread(() -> {
-        try {
-            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
-        } catch (Throwable ignored) {
-        }
-        r.run();
-    }, "pdf-pages"));
+    private final RenderQueue io = new RenderQueue();
     private final ExecutorService textIo = Executors.newSingleThreadExecutor(r -> new Thread(() -> {
         try {
             Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
@@ -176,7 +291,7 @@ public class PdfPagesView extends View {
     private int toolPage = -1;
     private float overDrag = 0f;
     private float slide = 0f;
-    private ValueAnimator slideAnim;
+    private SpringAnimation slideAnim;
     private float totalBase = 0f;
     private float defaultRatio = 1.414f;
     private int baseW = 1;
@@ -244,14 +359,24 @@ public class PdfPagesView extends View {
     private final ScaleGestureDetector scaleDetector;
     private final GestureDetector gestureDetector;
     private final OverScroller scroller;
-    private ValueAnimator zoomAnim;
+    private SpringAnimation zoomAnim;
+    private boolean workPosted = false;
+    private long lastMoveAt = 0L;
+    private float speed = 0f;
+    private String[] keyHi = new String[0];
+    private String[] keyLo = new String[0];
+    private int[] keyHiW = new int[0];
+    private int[] keyLoW = new int[0];
     private boolean pinching = false;
     private boolean dragging = false;
     private boolean thumbVisible = false;
     private float lastFx, lastFy;
     private long lastScaleEnd = 0;
 
-    private final Runnable workRunner = this::doWork;
+    private final Runnable workRunner = () -> {
+        workPosted = false;
+        doWork();
+    };
     private final Runnable longPressRunner = this::onLongPress;
     private final Runnable prefetchRunner = this::prefetchPressedPage;
     private final Runnable hideThumb = () -> {
@@ -300,6 +425,7 @@ public class PdfPagesView extends View {
         markPaint.setTextSize(22 * density);
         markPaint.setTextAlign(Paint.Align.RIGHT);
         scroller = new OverScroller(c);
+        scroller.setFriction(0.012f);
         setWillNotDraw(false);
         setOverScrollMode(OVER_SCROLL_NEVER);
 
@@ -410,6 +536,11 @@ public class PdfPagesView extends View {
         count = Math.max(0, pages);
         defaultRatio = firstPageRatio > 0 ? firstPageRatio : 1.414f;
         ratios = new float[count];
+        keyHi = new String[count];
+        keyLo = new String[count];
+        keyHiW = new int[count];
+        keyLoW = new int[count];
+        io.clear();
         tops = new float[0];
         unit = 0;
         overDrag = 0f;
@@ -524,19 +655,19 @@ public class PdfPagesView extends View {
         if (zoomAnim != null) zoomAnim.cancel();
         if (Math.abs(to - zoom) < 0.005f) return;
         scroller.forceFinished(true);
-        final ValueAnimator va = ValueAnimator.ofFloat(zoom, to);
-        va.setDuration(240);
-        va.setInterpolator(new DecelerateInterpolator());
-        va.addUpdateListener(a -> setZoomAround((float) a.getAnimatedValue(), fx, fy, fx, fy));
-        va.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator an) {
-                if (zoomAnim == an) zoomAnim = null;
-                scheduleWork();
-            }
+        final SpringAnimation sa = new SpringAnimation(new FloatValueHolder(zoom));
+        sa.setSpring(new SpringForce(to)
+                .setStiffness(420f)
+                .setDampingRatio(0.92f));
+        sa.setMinimumVisibleChange(0.002f);
+        sa.addUpdateListener((anim, value, velocity) -> setZoomAround(value, fx, fy, fx, fy));
+        sa.addEndListener((anim, canceled, value, velocity) -> {
+            if (zoomAnim == anim) zoomAnim = null;
+            if (!canceled) setZoomAround(to, fx, fy, fx, fy);
+            scheduleWork();
         });
-        zoomAnim = va;
-        va.start();
+        zoomAnim = sa;
+        sa.start();
     }
 
     public void setSearchHighlights(SparseArray<List<RectF>> others, SparseArray<List<RectF>> current) {
@@ -628,6 +759,20 @@ public class PdfPagesView extends View {
         c.drawRoundRect(hlTmp, 4f, 4f, p);
     }
 
+    public void trimMemory(boolean hard) {
+        if (hard) {
+            cache.evictAll();
+            tiles.clear();
+            tilePending.clear();
+            gen++;
+        } else {
+            cache.trimToSize(cache.maxSize() / 2);
+        }
+        wordCache.clear();
+        invalidate();
+        scheduleWork();
+    }
+
     public void destroy() {
         destroyed = true;
         if (zoomAnim != null) zoomAnim.cancel();
@@ -635,7 +780,7 @@ public class PdfPagesView extends View {
         ui.removeCallbacksAndMessages(null);
         cache.evictAll();
         thumbs.evictAll();
-        io.shutdownNow();
+        io.close();
         textIo.shutdownNow();
     }
 
@@ -815,12 +960,27 @@ public class PdfPagesView extends View {
         scheduleWork();
     }
 
+    private void trackSpeed(float dy) {
+        long now = SystemClock.uptimeMillis();
+        long dt = Math.max(1L, Math.min(100L, now - lastMoveAt));
+        float inst = Math.abs(dy) / dt;
+        speed = speed * 0.55f + inst * 0.45f;
+        lastMoveAt = now;
+        if (dy > 0.5f) io.dir = 1;
+        else if (dy < -0.5f) io.dir = -1;
+    }
+
+    private boolean isFast() {
+        return SystemClock.uptimeMillis() - lastMoveAt < 140L && speed > FAST_PX_PER_MS;
+    }
+
     private void scrollByPx(float dx, float dy) {
         float oy = scrollY;
         scrollX += dx;
         scrollY += dy;
         clampScroll();
         float applied = scrollY - oy;
+        trackSpeed(applied);
         if (listener != null && applied != 0f) listener.onScrolled(applied);
         if (applied != 0f || dx != 0f) notifySelectionMoved();
         notifyPage();
@@ -837,6 +997,8 @@ public class PdfPagesView extends View {
             scrollY = scroller.getCurrY();
             clampScroll();
             float applied = scrollY - oy;
+            trackSpeed(applied);
+            scheduleWork();
             if (listener != null && applied != 0f) listener.onScrolled(applied);
             notifySelectionMoved();
             notifyPage();
@@ -850,6 +1012,7 @@ public class PdfPagesView extends View {
         if (count == 0 || tops.length != count) return;
         int p = pageAtY(scrollY + padTop + 8 * density);
         if (paged) p = unitStart[unit];
+        io.focus = p;
         if (p != curPage) {
             curPage = p;
             if (listener != null) listener.onPage(p);
@@ -882,14 +1045,20 @@ public class PdfPagesView extends View {
         if (slideAnim != null) slideAnim.cancel();
         if (!Motion.animationsEnabled(getContext())) return;
         float from = getWidth() * (rtlPages ? -direction : direction);
-        slideAnim = ValueAnimator.ofFloat(from, 0f);
-        slideAnim.setDuration(220);
-        slideAnim.setInterpolator(new DecelerateInterpolator());
-        slideAnim.addUpdateListener(v -> {
-            slide = (float) v.getAnimatedValue();
+        final SpringAnimation sa = new SpringAnimation(new FloatValueHolder(from));
+        sa.setSpring(new SpringForce(0f).setStiffness(380f).setDampingRatio(0.88f));
+        sa.setMinimumVisibleChange(0.5f);
+        sa.addUpdateListener((anim, value, velocity) -> {
+            slide = value;
             invalidate();
         });
-        slideAnim.start();
+        sa.addEndListener((anim, canceled, value, velocity) -> {
+            if (slideAnim == anim) slideAnim = null;
+            slide = 0f;
+            invalidate();
+        });
+        slideAnim = sa;
+        sa.start();
     }
 
     private boolean handleTool(MotionEvent ev) {
@@ -1306,6 +1475,18 @@ public class PdfPagesView extends View {
         ui.postDelayed(hideThumb, 1100);
     }
 
+    private String keyOf(int page, boolean low) {
+        int w = baseWidth(page, low);
+        String[] arr = low ? keyLo : keyHi;
+        int[] ws = low ? keyLoW : keyHiW;
+        if (page < 0 || page >= arr.length) return page + "@" + w;
+        if (arr[page] == null || ws[page] != w) {
+            arr[page] = page + "@" + w;
+            ws[page] = w;
+        }
+        return arr[page];
+    }
+
     private int baseWidth(int page, boolean low) {
         int w = Math.max(1, Math.min(Math.round(widths[page]), MAX_BASE_W));
         return low ? Math.max(1, w / 2) : w;
@@ -1322,16 +1503,16 @@ public class PdfPagesView extends View {
             float top = pageTopPx(i);
             float pageWpx = widths[i] * zoom;
             dst.set(left, top, left + pageWpx, top + heights[i] * zoom);
-            Bitmap b = cache.get(i + "@" + baseWidth(i, false));
+            Bitmap b = cache.get(keyOf(i, false));
             boolean sharp = b != null;
             if (b == null) {
-                b = cache.get(i + "@" + baseWidth(i, true));
+                b = cache.get(keyOf(i, true));
                 if (b == null) {
                     WeakReference<Bitmap> w = lastBmp.get(i);
                     b = w == null ? null : w.get();
                 }
                 if (b == null || b.isRecycled()) b = thumbs.get(i);
-                requestBase(i, false);
+                requestBase(i, b == null || isFast());
             }
             boolean haveBmp = b != null && !b.isRecycled();
             c.drawRect(dst, haveBmp ? pagePaint : placeholderPaint);
@@ -1355,8 +1536,8 @@ public class PdfPagesView extends View {
     }
 
     private void scheduleWork() {
-        if (destroyed) return;
-        ui.removeCallbacks(workRunner);
+        if (destroyed || workPosted) return;
+        workPosted = true;
         ui.postDelayed(workRunner, WORK_DELAY);
     }
 
@@ -1368,48 +1549,61 @@ public class PdfPagesView extends View {
         if (destroyed || count == 0 || tops.length != count || getWidth() == 0 || source == null) return;
         int first = pageAtY(scrollY);
         int last = Math.min(count - 1, lastPageAtY(scrollY + getHeight()));
-        for (int i = first; i <= last; i++) requestBase(i, false);
+        boolean fast = isFast();
+        for (int i = first; i <= last; i++) requestBase(i, fast);
         int step = spread ? 2 : 1;
+        boolean forward = io.dir >= 0;
         for (int d = 1; d <= step; d++) {
-            requestBase(last + d, false);
-            requestBase(first - d, false);
+            if (forward) {
+                requestBase(last + d, fast);
+                if (d == 1) requestBase(first - d, true);
+            } else {
+                requestBase(first - d, fast);
+                if (d == 1) requestBase(last + d, true);
+            }
         }
-        for (int d = step + 1; d <= step + 2; d++) {
-            requestBase(last + d, true);
-            requestBase(first - d, true);
+        for (int d = step + 1; d <= step + 3; d++) {
+            requestBase(forward ? last + d : first - d, true);
         }
         if (busy()) {
-            ui.postDelayed(workRunner, WORK_DELAY);
+            workPosted = true;
+            ui.postDelayed(workRunner, WORK_DELAY * 2);
             return;
         }
+        if (fast) {
+            workPosted = true;
+            ui.postDelayed(workRunner, WORK_DELAY * 3);
+            return;
+        }
+        for (int i = first; i <= last; i++) requestBase(i, false);
         requestTiles(first, last);
     }
 
     private void requestBase(final int index, boolean low) {
         if (destroyed || source == null || index < 0 || index >= count || tops.length != count || baseW <= 1) return;
         final int bw = baseWidth(index, low);
-        final String key = index + "@" + bw;
+        final String key = keyOf(index, low);
         if (failed.contains(key) || cache.get(key) != null || !pending.add(key)) return;
-        if (low && cache.get(index + "@" + baseWidth(index, false)) != null) {
+        if (low && cache.get(keyOf(index, false)) != null) {
             pending.remove(key);
             return;
         }
+        final boolean lowRes = low;
         final int g0 = docGen;
-        io.execute(() -> {
+        io.submit(index, false, low, () -> {
             Bitmap b = null;
             float[] ratio = new float[1];
-            boolean skipped = Math.abs(index - curPage) > 7;
-            if (!destroyed && !skipped) {
+            if (!destroyed && g0 == docGen) {
                 try {
                     b = source.renderPage(index, bw, ratio);
+                    if (b != null) b.prepareToDraw();
                 } catch (Throwable ignored) {
                     b = null;
                 }
             }
             final Bitmap fb = b;
-            final Bitmap th = (b != null && !low) ? makeThumb(b) : null;
+            final Bitmap th = (b != null && !lowRes) ? makeThumb(b) : null;
             final float fr = ratio[0];
-            final boolean sk = skipped;
             ui.post(() -> {
                 if (destroyed || g0 != docGen) return;
                 pending.remove(key);
@@ -1421,12 +1615,14 @@ public class PdfPagesView extends View {
                         ratios[index] = fr;
                         relayoutKeepingAnchor();
                     }
-                } else if (!sk) {
+                } else {
                     failed.add(key);
                 }
                 invalidate();
             });
-        });
+        }, () -> ui.post(() -> {
+            if (g0 == docGen) pending.remove(key);
+        }));
     }
 
     private void requestTiles(int first, int last) {
@@ -1490,11 +1686,12 @@ public class PdfPagesView extends View {
             final int fi = i, fl = l, ft = t, fr = r, fb = b;
             final int g = gen;
             tilePending.add(fi);
-            io.execute(() -> {
+            io.submit(fi, true, false, () -> {
                 Bitmap bm = null;
                 if (!destroyed && g == gen) {
                     try {
                         bm = source.renderTile(fi, pw, fl, ft, fr, fb);
+                        if (bm != null) bm.prepareToDraw();
                     } catch (Throwable ignored) {
                         bm = null;
                     }
@@ -1512,7 +1709,7 @@ public class PdfPagesView extends View {
                     invalidate();
                     scheduleWork();
                 });
-            });
+            }, () -> ui.post(() -> tilePending.remove(fi)));
         }
     }
 }

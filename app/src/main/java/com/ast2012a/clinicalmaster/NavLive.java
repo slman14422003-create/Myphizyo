@@ -294,11 +294,11 @@ final class NavLive implements FloatingNavBar.OnPeekListener {
             stripContent.setAlpha(1f);
             return;
         }
-        stripContent.animate().cancel();
-        stripContent.animate().alpha(0f).setDuration(MotionTokens.DUR_FAST)
+        Spring.on(stripContent).cancel();
+        Spring.on(stripContent).alpha(0f).setDuration(MotionTokens.DUR_FAST)
                 .withEndAction(() -> {
                     fill.run();
-                    stripContent.animate().alpha(1f).setDuration(MotionTokens.DUR_NORMAL)
+                    Spring.on(stripContent).alpha(1f).setDuration(MotionTokens.DUR_NORMAL)
                             .setInterpolator(MotionTokens.ENTER).start();
                 }).start();
     }
@@ -408,8 +408,8 @@ final class NavLive implements FloatingNavBar.OnPeekListener {
         strip.setVisibility(View.GONE);
         place();
         renderPeek(index);
-        peekLayer.animate().cancel();
-        peekCard.animate().cancel();
+        Spring.on(peekLayer).cancel();
+        Spring.on(peekCard).cancel();
         peekLayer.setVisibility(View.VISIBLE);
         if (!Motion.animationsEnabled(activity)) {
             peekLayer.setAlpha(1f);
@@ -419,8 +419,8 @@ final class NavLive implements FloatingNavBar.OnPeekListener {
         peekCard.setTranslationY(Ui.dp(activity, 16));
         peekCard.setScaleX(0.96f);
         peekCard.setScaleY(0.96f);
-        peekLayer.animate().alpha(1f).setDuration(MotionTokens.DUR_NORMAL).setInterpolator(MotionTokens.ENTER).start();
-        peekCard.animate().translationY(0f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL)
+        Spring.on(peekLayer).alpha(1f).setDuration(MotionTokens.DUR_NORMAL).setInterpolator(MotionTokens.ENTER).start();
+        Spring.on(peekCard).translationY(0f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL)
                 .setInterpolator(MotionTokens.ENTER).start();
     }
 
@@ -430,19 +430,19 @@ final class NavLive implements FloatingNavBar.OnPeekListener {
         renderPeek(index);
         if (Motion.animationsEnabled(activity)) {
             peekCard.setAlpha(0.5f);
-            peekCard.animate().alpha(1f).setDuration(MotionTokens.DUR_FAST).start();
+            Spring.on(peekCard).alpha(1f).setDuration(MotionTokens.DUR_FAST).start();
         }
     }
 
     @Override
     public void onPeekEnd(boolean commit) {
         peeking = false;
-        peekLayer.animate().cancel();
-        peekCard.animate().cancel();
+        Spring.on(peekLayer).cancel();
+        Spring.on(peekCard).cancel();
         if (!Motion.animationsEnabled(activity)) {
             peekLayer.setVisibility(View.GONE);
         } else {
-            peekLayer.animate().alpha(0f).setDuration(MotionTokens.DUR_FAST)
+            Spring.on(peekLayer).alpha(0f).setDuration(MotionTokens.DUR_FAST)
                     .withEndAction(() -> peekLayer.setVisibility(View.GONE)).start();
         }
         bindStrip(false);

@@ -42,6 +42,7 @@ public class ClinicalMasterApp extends Application {
             @Override public void onActivitySaveInstanceState(android.app.Activity a, android.os.Bundle b) { }
             @Override public void onActivityDestroyed(android.app.Activity a) { }
         });
+        DiagLog.init(this);
         // each hook is isolated: a failure in one must not abort the whole launch
         CrashHandler.install(this);
         guard(() -> Motion.install(this));

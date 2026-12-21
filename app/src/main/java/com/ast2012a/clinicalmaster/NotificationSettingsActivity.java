@@ -24,7 +24,7 @@ import androidx.core.app.ActivityCompat;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.materialswitch.MaterialSwitch;
 
-public class NotificationSettingsActivity extends AppCompatActivity {
+public class NotificationSettingsActivity extends BaseActivity {
     private LinearLayout container;
     private ReminderPlanner.Config cfg;
     private ActivityResultLauncher<String> permissionLauncher;

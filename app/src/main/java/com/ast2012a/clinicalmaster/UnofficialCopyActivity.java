@@ -11,7 +11,7 @@ import android.widget.Toast;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 
-public class UnofficialCopyActivity extends AppCompatActivity {
+public class UnofficialCopyActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {

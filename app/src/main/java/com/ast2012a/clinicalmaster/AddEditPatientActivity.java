@@ -10,7 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.textfield.TextInputEditText;
 
-public class AddEditPatientActivity extends AppCompatActivity {
+public class AddEditPatientActivity extends BaseActivity {
     private static final String MALE = "ذكر";
     private static final String FEMALE = "أنثى";
 

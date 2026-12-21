@@ -12,7 +12,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.List;
 
-public class AddEditTreatmentProgramActivity extends AppCompatActivity {
+public class AddEditTreatmentProgramActivity extends BaseActivity {
     private EditText fTitle, fDiagnosis, fGoals, fPhases, fExercises, fEquipment, fSessionsPlan,
             fProgression, fFollowUp, fHome, fPrecautions, fNotes;
     private FormKit.Choice cAudience, cRegion, cStage, cModalities, cDuration, cOutcomes;

@@ -69,6 +69,7 @@ final class SafeLoop {
     }
 
     private static void remember(Context app, Throwable t) {
+        DiagLog.w("swallowed", "harmless UI exception ignored", t);
         try {
             app.getSharedPreferences(CrashHandler.PREFS, Context.MODE_PRIVATE).edit()
                     .putString("last_swallowed", t.getClass().getName() + ": " + t.getMessage())

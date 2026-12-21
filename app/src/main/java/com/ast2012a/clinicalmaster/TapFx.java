@@ -132,20 +132,14 @@ final class TapFx {
     }
 
     private static void pop(final View v, float peak) {
-        v.animate()
+        Spring.on(v)
                 .scaleX(peak)
                 .scaleY(peak)
-                .setStartDelay(0L)
-                .setDuration(150L)
-                .setInterpolator(MotionTokens.ENTER)
-                .setListener(null)
-                .withEndAction(() -> v.animate()
+                .spring(0.18f, 0.9f)
+                .withEndAction(() -> Spring.on(v)
                         .scaleX(1f)
                         .scaleY(1f)
-                        .setStartDelay(0L)
-                        .setDuration(360L)
-                        .setInterpolator(new OvershootInterpolator(1.0f))
-                        .setListener(null)
+                        .spring(0.46f, 0.5f)
                         .start())
                 .start();
     }
@@ -173,19 +167,10 @@ final class TapFx {
         }
 
         void start(final Runnable end) {
-            ValueAnimator a = ValueAnimator.ofFloat(0f, 1f);
-            a.setDuration(RIPPLE_MS);
-            a.addUpdateListener(x -> {
-                f = (float) x.getAnimatedValue();
+            Spring.value(0f, 1f, 0.5f, 1f, x -> {
+                f = x;
                 invalidateSelf();
-            });
-            a.addListener(new AnimatorListenerAdapter() {
-                @Override
-                public void onAnimationEnd(Animator animation) {
-                    end.run();
-                }
-            });
-            a.start();
+            }, end);
         }
 
         @Override

@@ -74,18 +74,17 @@ public final class Ui {
 
     public static void popAnimation(final View view) {
         if (view == null) return;
-        view.animate().cancel();
+        Spring.on(view).cancel();
         if (!Motion.animationsEnabled(view.getContext())) {
             tick(view);
             return;
         }
         view.setScaleX(0.8f);
         view.setScaleY(0.8f);
-        view.animate()
+        Spring.on(view)
                 .scaleX(1f)
                 .scaleY(1f)
-                .setDuration(MotionTokens.DUR_NORMAL)
-                .setInterpolator(MotionTokens.CONFIRM)
+                .spring(0.42f, 0.5f)
                 .start();
         tick(view);
     }
@@ -110,11 +109,11 @@ public final class Ui {
 
     public static void fadeInPlain(final View view, long durationMs) {
         if (view == null) return;
-        view.animate().cancel();
+        Spring.on(view).cancel();
         view.setAlpha(0f);
         view.setTranslationY(0f);
         view.setVisibility(View.VISIBLE);
-        view.animate()
+        Spring.on(view)
                 .alpha(1f)
                 .setDuration(durationMs)
                 .setInterpolator(STANDARD)
@@ -145,16 +144,16 @@ public final class Ui {
         for (int i = 0; i < g.getChildCount() && n < STAGGER_MAX_DELAYED; i++) {
             final View child = g.getChildAt(i);
             if (child.getVisibility() != View.VISIBLE) continue;
-            child.animate().cancel();
+            Spring.on(child).cancel();
             child.setAlpha(0f);
             child.setTranslationY(dy);
-            child.animate()
+            Spring.on(child)
                     .alpha(1f)
                     .translationY(0f)
                     .setStartDelay(n * STAGGER_STEP_MS)
                     .setDuration(STAGGER_DURATION_MS)
                     .setInterpolator(ENTER)
-                    .withEndAction(() -> child.animate().setStartDelay(0))
+                    .withEndAction(() -> Spring.on(child).setStartDelay(0))
                     .start();
             n++;
         }
@@ -163,7 +162,7 @@ public final class Ui {
     public static void countUp(final TextView t, int to) {
         if (t == null) return;
         Object running = t.getTag(R.id.tag_count_anim);
-        if (running instanceof ValueAnimator) ((ValueAnimator) running).cancel();
+        if (running instanceof androidx.dynamicanimation.animation.SpringAnimation) ((androidx.dynamicanimation.animation.SpringAnimation) running).cancel();
         t.setTag(R.id.tag_count_anim, null);
         Object last = t.getTag(R.id.tag_count_to);
         boolean same = last instanceof Integer && ((Integer) last) == to;
@@ -173,18 +172,9 @@ public final class Ui {
             t.setText(finalText);
             return;
         }
-        ValueAnimator va = ValueAnimator.ofInt(0, to);
-        va.setDuration(COUNT_UP_MS);
-        va.setInterpolator(ENTER);
-        va.addUpdateListener(a -> t.setText(String.valueOf((int) a.getAnimatedValue())));
-        va.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                t.setText(finalText);
-            }
-        });
-        t.setTag(R.id.tag_count_anim, va);
-        va.start();
+        androidx.dynamicanimation.animation.SpringAnimation sa = Spring.value(0f, to, 0.75f, 1f,
+                x -> t.setText(String.valueOf(Math.round(x))), () -> t.setText(finalText));
+        t.setTag(R.id.tag_count_anim, sa);
     }
 
     /**
@@ -199,7 +189,7 @@ public final class Ui {
         final Context ctx = v.getContext();
         boolean busy = v.getTag(R.id.tag_slide_busy) != null;
         if (busy || direction == 0 || reduceMotion(ctx) || !v.isAttachedToWindow() || v.getWidth() == 0) {
-            v.animate().cancel();
+            Spring.on(v).cancel();
             v.setTranslationX(0f);
             v.setAlpha(1f);
             swap.run();
@@ -210,32 +200,20 @@ public final class Ui {
         final float side = (rtl ? -1f : 1f) * (direction > 0 ? 1f : -1f);
         final float dist = dp(ctx, 56);
 
-        ObjectAnimator out = ObjectAnimator.ofPropertyValuesHolder(v,
-                PropertyValuesHolder.ofFloat(View.TRANSLATION_X, 0f, -side * dist),
-                PropertyValuesHolder.ofFloat(View.ALPHA, 1f, 0f));
-        out.setDuration(SLIDE_HALF_MS);
-        out.setInterpolator(EXIT);
-        out.addListener(new AnimatorListenerAdapter() {
-            @Override
-            public void onAnimationEnd(Animator animation) {
-                swap.run();
-                ObjectAnimator in = ObjectAnimator.ofPropertyValuesHolder(v,
-                        PropertyValuesHolder.ofFloat(View.TRANSLATION_X, side * dist, 0f),
-                        PropertyValuesHolder.ofFloat(View.ALPHA, 0f, 1f));
-                in.setDuration(SLIDE_HALF_MS);
-                in.setInterpolator(ENTER);
-                in.addListener(new AnimatorListenerAdapter() {
-                    @Override
-                    public void onAnimationEnd(Animator a) {
-                        v.setTranslationX(0f);
-                        v.setAlpha(1f);
-                        v.setTag(R.id.tag_slide_busy, null);
-                    }
-                });
-                in.start();
-            }
+        Spring.value(0f, 1f, 0.22f, 1f, p -> {
+            v.setTranslationX(-side * dist * p);
+            v.setAlpha(1f - p);
+        }, () -> {
+            swap.run();
+            Spring.value(0f, 1f, 0.34f, 0.9f, q -> {
+                v.setTranslationX(side * dist * (1f - q));
+                v.setAlpha(Math.max(0f, Math.min(1f, q)));
+            }, () -> {
+                v.setTranslationX(0f);
+                v.setAlpha(1f);
+                v.setTag(R.id.tag_slide_busy, null);
+            });
         });
-        out.start();
     }
 
     /** Copies text and marks the clip as sensitive so the system hides it from clipboard previews (Android 13+). */

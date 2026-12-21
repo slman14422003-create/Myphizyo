@@ -32,6 +32,11 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
                 && ex instanceof java.util.concurrent.TimeoutException) {
             return;
         }
+        if (isRecoverableBackground(thread, ex)) {
+            DiagLog.e("background", "worker thread failed; app kept running", ex);
+            return;
+        }
+        DiagLog.fatal(thread, ex);
         boolean loop = false;
         try {
             SharedPreferences cp = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -66,6 +71,34 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
         }
         Process.killProcess(Process.myPid());
         System.exit(10);
+    }
+
+    /**
+     * A failure on one of our own worker threads (render, OCR, text, I/O pools) must not take the whole
+     * app down. The error is logged and the thread ends; executors replace it on the next task.
+     */
+    private static boolean isRecoverableBackground(Thread thread, Throwable ex) {
+        if (thread == null || thread == android.os.Looper.getMainLooper().getThread()) return false;
+        String n = thread.getName() == null ? "" : thread.getName();
+        boolean ours = n.startsWith("pdf-") || n.startsWith("ocr") || n.startsWith("pool-")
+                || n.startsWith("Thread-") || n.startsWith("diag-") || n.startsWith("reminder") || n.startsWith("cache-");
+        if (!ours) return false;
+        if (ex instanceof VirtualMachineError && !(ex instanceof OutOfMemoryError)) return false;
+        try {
+            SharedPreferences cp = appContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+            long now = System.currentTimeMillis();
+            long first = cp.getLong("bg_start", 0L);
+            int count = cp.getInt("bg_count", 0);
+            if (now - first > 30_000L) {
+                first = now;
+                count = 0;
+            }
+            count++;
+            cp.edit().putLong("bg_start", first).putInt("bg_count", count).apply();
+            return count <= 8;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     private static void appendSafe(StringWriter sw, Throwable ex) {

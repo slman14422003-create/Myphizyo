@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-public class PatientDetailActivity extends AppCompatActivity {
+public class PatientDetailActivity extends BaseActivity {
     private static final int SESSIONS_PREVIEW = 5;
 
     private String patientId;
@@ -214,13 +214,13 @@ public class PatientDetailActivity extends AppCompatActivity {
                 v.setVisibility(View.VISIBLE);
                 if (animate) {
                     v.setAlpha(0f);
-                    v.animate().alpha(1f).setDuration(MotionTokens.DUR_FAST)
+                    Spring.on(v).alpha(1f).setDuration(MotionTokens.DUR_FAST)
                             .setInterpolator(MotionTokens.ENTER).start();
                 } else {
                     v.setAlpha(1f);
                 }
             } else {
-                v.animate().cancel();
+                Spring.on(v).cancel();
                 v.setAlpha(1f);
                 v.setVisibility(View.GONE);
             }

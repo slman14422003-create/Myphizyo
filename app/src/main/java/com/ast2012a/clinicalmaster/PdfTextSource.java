@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.RectF;
 
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader;
+import com.tom_roush.pdfbox.io.MemoryUsageSetting;
 import com.tom_roush.pdfbox.pdmodel.PDDocument;
 import com.tom_roush.pdfbox.text.PDFTextStripper;
 import com.tom_roush.pdfbox.text.TextPosition;
@@ -63,7 +64,8 @@ final class PdfTextSource {
         static Source open(Context ctx, File file) throws IOException {
             PDFBoxResourceLoader.init(ctx.getApplicationContext());
             String hash = PdfDocs.hash(file);
-            return new Source(PDDocument.load(file, PdfDocs.password(file)), ctx.getApplicationContext(), hash);
+            PDDocument d = PDDocument.load(file, PdfDocs.password(file), MemoryUsageSetting.setupMixed(24L * 1024 * 1024));
+            return new Source(d, ctx.getApplicationContext(), hash);
         }
 
         int pageCount() {

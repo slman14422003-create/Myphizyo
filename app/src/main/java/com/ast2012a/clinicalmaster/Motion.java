@@ -54,17 +54,18 @@ public final class Motion {
 
     private Motion() {}
 
+    private static final Map<Activity, Boolean> RESUMED = new WeakHashMap<>();
+    private static volatile long lastLaunchAt;
+    private static volatile long lastExitAt;
+
     public static void install(Application app) {
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity a, Bundle b) {
                 int kind = takePending();
                 if (!isSystemScreen(a)) excludeBars(a.getWindow());
-                if (kind >= 0 && Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                    if (!isSystemScreen(a)) apply(a, true, pair(a, kind));
-                } else if (transitionMode(a) != MODE_FULL) {
-                    apply(a, true, pair(a, K_FORWARD));
-                }
+                if (isSystemScreen(a) || b != null) return;
+                if (kind >= 0) enter(a, kind);
             }
 
             @Override
@@ -75,13 +76,17 @@ public final class Motion {
             @Override
             public void onActivityResumed(Activity a) {
                 takePending();
+                RESUMED.put(a, Boolean.TRUE);
+                boolean returning = android.os.SystemClock.elapsedRealtime() - lastExitAt < 900L;
                 settle(a);
+                if (returning) reveal(a);
                 if (!isSystemScreen(a)) PressFx.attach(a.getWindow(), !isManualScreen(a));
             }
 
             @Override
             public void onActivityPaused(Activity a) {
-                if (a.isFinishing() && transitionMode(a) != MODE_FULL) apply(a, false, pair(a, K_BACK));
+                RESUMED.remove(a);
+                if (a.isFinishing()) lastExitAt = android.os.SystemClock.elapsedRealtime();
             }
 
             @Override
@@ -93,8 +98,94 @@ public final class Motion {
             @Override
             public void onActivityDestroyed(Activity a) {
                 PREPARED.remove(a);
+                RESUMED.remove(a);
             }
         });
+    }
+
+    private static boolean isEntering(View content) {
+        return content != null && content.getTag(R.id.tag_enter_active) != null;
+    }
+
+    private static float sideFor(Activity a, boolean towardEnd) {
+        float s = towardEnd ? 1f : -1f;
+        return isRtl(a) ? -s : s;
+    }
+
+    /** The new screen glides in on a spring: position, opacity and a hint of scale settle together. */
+    private static void enter(final Activity a, int kind) {
+        if (kind == K_NONE || transitionMode(a) != MODE_FULL) return;
+        final View content = a.findViewById(android.R.id.content);
+        if (content == null) return;
+        final boolean tab = kind == K_TAB_FWD || kind == K_TAB_BACK;
+        final boolean backward = kind == K_BACK || kind == K_TAB_BACK;
+        final float dx = Ui.dp(a, tab ? 28 : 64);
+        content.setTag(R.id.tag_enter_active, Boolean.TRUE);
+        content.setAlpha(0f);
+        content.setTranslationX(sideFor(a, !backward) * dx);
+        if (!tab) {
+            content.setScaleX(0.97f);
+            content.setScaleY(0.97f);
+        }
+        final Runnable clear = () -> {
+            content.setTag(R.id.tag_enter_active, null);
+            content.setAlpha(1f);
+            content.setTranslationX(0f);
+            content.setScaleX(1f);
+            content.setScaleY(1f);
+        };
+        content.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                ViewTreeObserver o = content.getViewTreeObserver();
+                if (o.isAlive()) o.removeOnPreDrawListener(this);
+                Spring.on(content).alpha(1f).translationX(0f).scaleX(1f).scaleY(1f)
+                        .spring(tab ? 0.34f : 0.46f, 0.92f)
+                        .withEndAction(clear).start();
+                return true;
+            }
+        });
+        content.postDelayed(clear, 1400L);
+    }
+
+    /** The screen underneath eases back to full size when the one above leaves. */
+    private static void reveal(Activity a) {
+        if (isSystemScreen(a) || a.isFinishing() || transitionMode(a) != MODE_FULL) return;
+        final View content = a.findViewById(android.R.id.content);
+        if (content == null || isEntering(content)) return;
+        content.setScaleX(0.965f);
+        content.setScaleY(0.965f);
+        content.setAlpha(0.55f);
+        Spring.on(content).scaleX(1f).scaleY(1f).alpha(1f).spring(0.42f, 0.9f).start();
+    }
+
+    /**
+     * Plays the leaving spring for {@code a} and runs {@code real} (the real finish) when it settles.
+     * Returns false when the screen should simply close now.
+     */
+    static boolean playExit(final Activity a, final Runnable real) {
+        if (isSystemScreen(a) || transitionMode(a) != MODE_FULL) return false;
+        if (!RESUMED.containsKey(a) || a.isChangingConfigurations() || ContainerTransition.isActive(a)) return false;
+        if (android.os.SystemClock.elapsedRealtime() - lastLaunchAt < 700L) return false;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && finishedBySystemBack(a)) return false;
+        final View content = a.findViewById(android.R.id.content);
+        if (content == null || content.getWidth() == 0 || isEntering(content)) return false;
+        final java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
+        final Runnable go = () -> {
+            if (!once.compareAndSet(false, true)) return;
+            a.overridePendingTransition(0, 0);
+            real.run();
+        };
+        content.setTag(R.id.tag_enter_active, Boolean.TRUE);
+        lastExitAt = android.os.SystemClock.elapsedRealtime();
+        try {
+            a.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
+        } catch (RuntimeException ignored) {
+        }
+        Spring.on(content).alpha(0f).translationX(sideFor(a, true) * Ui.dp(a, 56))
+                .scaleX(0.97f).scaleY(0.97f).spring(0.30f, 1f).withEndAction(go).start();
+        content.postDelayed(go, 650L);
+        return true;
     }
 
     private static boolean isSystemScreen(Activity a) {
@@ -151,7 +242,7 @@ public final class Motion {
             c.setTranslationY(dy);
             c.setScaleX(0.985f);
             c.setScaleY(0.985f);
-            c.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+            Spring.on(c).alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
                     .setStartDelay(50L + n * MotionTokens.STAGGER_STEP)
                     .setDuration(MotionTokens.DUR_SLOW)
                     .setInterpolator(MotionTokens.SMOOTH)
@@ -166,27 +257,7 @@ public final class Motion {
     }
 
     private static int[] pair(Context c, int kind) {
-        int mode = transitionMode(c);
-        if (mode == MODE_NONE || kind == K_NONE) return new int[]{0, 0};
-        if (mode == MODE_FADE) return new int[]{R.anim.reduce_fade_in, R.anim.reduce_fade_out};
-        boolean rtl = isRtl(c);
-        if (kind == K_TAB_FWD || kind == K_TAB_BACK) {
-            return new int[]{R.anim.tab_fade_in, R.anim.tab_fade_hold};
-        }
-        switch (kind) {
-            case K_BACK:
-                return rtl ? new int[]{R.anim.sa_back_enter_rtl, R.anim.sa_back_exit_rtl}
-                        : new int[]{R.anim.sa_back_enter, R.anim.sa_back_exit};
-            case K_TAB_FWD:
-                return rtl ? new int[]{R.anim.tab_fwd_enter_rtl, R.anim.tab_fwd_exit_rtl}
-                        : new int[]{R.anim.tab_fwd_enter, R.anim.tab_fwd_exit};
-            case K_TAB_BACK:
-                return rtl ? new int[]{R.anim.tab_back_enter_rtl, R.anim.tab_back_exit_rtl}
-                        : new int[]{R.anim.tab_back_enter, R.anim.tab_back_exit};
-            default:
-                return rtl ? new int[]{R.anim.sa_fwd_enter_rtl, R.anim.sa_fwd_exit_rtl}
-                        : new int[]{R.anim.sa_fwd_enter, R.anim.sa_fwd_exit};
-        }
+        return new int[]{0, 0};
     }
 
     private static void apply(Activity a, boolean open, int[] p) {
@@ -215,8 +286,9 @@ public final class Motion {
      * records the kind and the new activity picks it up in onActivityCreated.
      */
     private static void launch(Activity a, int kind) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) setPending(kind);
-        else apply(a, true, pair(a, kind));
+        lastLaunchAt = android.os.SystemClock.elapsedRealtime();
+        setPending(kind);
+        apply(a, true, new int[]{0, 0});
     }
 
     public static void forward(Activity a) {
@@ -233,25 +305,24 @@ public final class Motion {
      * draws its own preview/commit animation; in-app back buttons get the shared axis.
      */
     public static void back(Activity a) {
-        if (ContainerTransition.isActive(a)) {
-            apply(a, false, new int[]{0, 0});
-            return;
-        }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
-                && transitionMode(a) == MODE_FULL && finishedBySystemBack(a)) {
-            return;
-        }
-        apply(a, false, pair(a, K_BACK));
+        if (a.isFinishing() && !RESUMED.containsKey(a)) apply(a, false, new int[]{0, 0});
     }
 
     private static boolean finishedBySystemBack(Activity a) {
         StackTraceElement[] st = new Throwable().getStackTrace();
         String self = a.getClass().getName();
-        for (int i = 0; i < st.length - 1; i++) {
-            if (st[i].getClassName().equals(self) && "finish".equals(st[i].getMethodName())) {
-                String caller = st[i + 1].getClassName();
-                return caller.startsWith("android.") || caller.startsWith("androidx.");
+        String base = BaseActivity.class.getName();
+        String me = Motion.class.getName();
+        boolean seenFinish = false;
+        for (StackTraceElement e : st) {
+            String cn = e.getClassName();
+            if (cn.equals(me)) continue;
+            boolean ours = (cn.equals(self) || cn.equals(base)) && "finish".equals(e.getMethodName());
+            if (ours) {
+                seenFinish = true;
+                continue;
             }
+            if (seenFinish) return cn.startsWith("android.") || cn.startsWith("androidx.");
         }
         return false;
     }
@@ -260,9 +331,6 @@ public final class Motion {
     public static void tab(Activity a, int fromIndex, int toIndex) {
         int kind = toIndex > fromIndex ? K_TAB_FWD : K_TAB_BACK;
         launch(a, kind);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && a.isFinishing()) {
-            apply(a, false, pair(a, kind));
-        }
     }
 
     /**
@@ -270,16 +338,38 @@ public final class Motion {
      * composed by the system compositor, so this costs nothing on the UI thread.
      */
     public static void sheet(android.app.Dialog d) {
+        presentDialog(d, true);
+    }
+
+    /** Dialogs and sheets rise on a spring when shown (no system window animation). */
+    public static void presentDialog(android.app.Dialog d, final boolean sheet) {
         if (d == null || d.getWindow() == null) return;
-        int mode = transitionMode(d.getContext());
-        d.getWindow().setWindowAnimations(mode == MODE_FULL
-                ? R.style.Animation_ClinicalMaster_Sheet
-                : R.style.Animation_ClinicalMaster_SheetReduced);
+        d.getWindow().setWindowAnimations(R.style.Anim_None);
+        if (transitionMode(d.getContext()) != MODE_FULL) return;
+        final View decor = d.getWindow().getDecorView();
+        decor.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                if (r - l <= 0 || b - t <= 0) return;
+                v.removeOnLayoutChangeListener(this);
+                if (sheet) {
+                    v.setTranslationY((b - t) * 0.3f);
+                    v.setAlpha(0f);
+                } else {
+                    v.setPivotX((r - l) / 2f);
+                    v.setPivotY((b - t) / 2f);
+                    v.setScaleX(0.9f);
+                    v.setScaleY(0.9f);
+                    v.setAlpha(0f);
+                }
+                Spring.on(v).alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+                        .spring(sheet ? 0.44f : 0.36f, sheet ? 0.92f : 0.78f).start();
+            }
+        });
     }
 
     public static void fade(Activity a) {
-        if (animationsEnabled(a)) a.overridePendingTransition(R.anim.splash_fade_in, R.anim.splash_fade_out);
-        else a.overridePendingTransition(0, 0);
+        a.overridePendingTransition(0, 0);
     }
 
     private static void excludeBars(Window w) {
@@ -305,7 +395,7 @@ public final class Motion {
     private static void settle(Activity a) {
         if (a.isFinishing() || isSystemScreen(a)) return;
         View c = a.findViewById(android.R.id.content);
-        if (c == null) return;
+        if (c == null || isEntering(c)) return;
         if (c.getAlpha() != 1f) c.setAlpha(1f);
         if (c.getTranslationX() != 0f) c.setTranslationX(0f);
         if (c.getLayerType() != View.LAYER_TYPE_NONE && c.getAnimation() == null) {
@@ -314,24 +404,6 @@ public final class Motion {
     }
 
     public static void smoothLayout(ViewGroup g) {
-        if (g == null || !animationsEnabled(g.getContext())) return;
-        LayoutTransition lt = new LayoutTransition();
-        lt.setDuration(LayoutTransition.APPEARING, MotionTokens.DUR_NORMAL);
-        lt.setDuration(LayoutTransition.DISAPPEARING, MotionTokens.DUR_FAST);
-        lt.setDuration(LayoutTransition.CHANGE_APPEARING, MotionTokens.DUR_NORMAL);
-        lt.setDuration(LayoutTransition.CHANGE_DISAPPEARING, MotionTokens.DUR_NORMAL);
-        lt.setDuration(LayoutTransition.CHANGING, MotionTokens.DUR_NORMAL);
-        lt.setStartDelay(LayoutTransition.APPEARING, MotionTokens.DUR_FAST);
-        lt.setStartDelay(LayoutTransition.CHANGE_APPEARING, 0L);
-        lt.setStartDelay(LayoutTransition.CHANGE_DISAPPEARING, 0L);
-        lt.setStartDelay(LayoutTransition.CHANGING, 0L);
-        lt.setInterpolator(LayoutTransition.APPEARING, MotionTokens.ENTER);
-        lt.setInterpolator(LayoutTransition.DISAPPEARING, MotionTokens.EXIT);
-        lt.setInterpolator(LayoutTransition.CHANGE_APPEARING, MotionTokens.SMOOTH);
-        lt.setInterpolator(LayoutTransition.CHANGE_DISAPPEARING, MotionTokens.SMOOTH);
-        lt.setInterpolator(LayoutTransition.CHANGING, MotionTokens.SMOOTH);
-        lt.enableTransitionType(LayoutTransition.CHANGING);
-        g.setLayoutTransition(lt);
     }
 
     public static void fabIn(View fab) {
@@ -346,7 +418,7 @@ public final class Motion {
         fab.setScaleX(0.6f);
         fab.setScaleY(0.6f);
         fab.setAlpha(0f);
-        fab.animate().scaleX(1f).scaleY(1f).alpha(1f)
+        Spring.on(fab).scaleX(1f).scaleY(1f).alpha(1f)
                 .setDuration(MotionTokens.DUR_NORMAL)
                 .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE)
                 .withLayer()
@@ -504,7 +576,7 @@ public final class Motion {
             if (c.getVisibility() != View.VISIBLE || c.getWidth() == 0 || c.getAlpha() < 1f) continue;
             c.setAlpha(0f);
             c.setTranslationY(dy);
-            c.animate()
+            Spring.on(c)
                     .alpha(1f)
                     .translationY(0f)
                     .setStartDelay(n * MotionTokens.STAGGER_STEP)
@@ -546,7 +618,7 @@ public final class Motion {
                     if (c.getTop() >= bottom && c.getVisibility() == View.VISIBLE
                             && sv.canScrollVertically(1)) continue;
                     c.setTag(R.id.tag_reveal, null);
-                    c.animate().alpha(1f).translationY(0f)
+                    Spring.on(c).alpha(1f).translationY(0f)
                             .setStartDelay(0L)
                             .setDuration(MotionTokens.DUR_SLOW)
                             .setInterpolator(MotionTokens.SMOOTH)
@@ -637,32 +709,27 @@ public final class Motion {
     }
 
     private static void firstLoad(final ViewGroup rv) {
-        LayoutAnimationController c = AnimationUtils.loadLayoutAnimation(rv.getContext(), R.anim.layout_fall_stagger);
-        LayoutAnimationController capped = new LayoutAnimationController(c.getAnimation(), c.getDelay()) {
+        if (!animationsEnabled(rv.getContext())) return;
+        final float dy = MotionTokens.enterOffsetPx(rv.getContext()) * 1.4f;
+        rv.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override
-            protected long getDelayForView(View view) {
-                ViewGroup.LayoutParams lp = view.getLayoutParams();
-                int index = lp != null && lp.layoutAnimationParameters != null
-                        ? lp.layoutAnimationParameters.index : 0;
-                return Math.min(index, MotionTokens.MAX_STAGGERED - 1) * MotionTokens.STAGGER_STEP;
+            public boolean onPreDraw() {
+                ViewTreeObserver o = rv.getViewTreeObserver();
+                if (o.isAlive()) o.removeOnPreDrawListener(this);
+                int n = 0;
+                for (int i = 0; i < rv.getChildCount() && n < MotionTokens.MAX_STAGGERED; i++) {
+                    View c = rv.getChildAt(i);
+                    if (c.getVisibility() != View.VISIBLE) continue;
+                    c.setAlpha(0f);
+                    c.setTranslationY(dy);
+                    Spring.on(c).alpha(1f).translationY(0f)
+                            .setStartDelay(n * MotionTokens.STAGGER_STEP)
+                            .spring(0.46f, 0.86f).start();
+                    n++;
+                }
+                return true;
             }
-        };
-        capped.setOrder(LayoutAnimationController.ORDER_NORMAL);
-        rv.setLayoutAnimationListener(new Animation.AnimationListener() {
-            @Override
-            public void onAnimationStart(Animation animation) {}
-
-            @Override
-            public void onAnimationEnd(Animation animation) {
-                rv.setLayoutAnimation(null);
-                rv.setLayoutAnimationListener(null);
-            }
-
-            @Override
-            public void onAnimationRepeat(Animation animation) {}
         });
-        rv.setLayoutAnimation(capped);
-        rv.scheduleLayoutAnimation();
     }
 
     private static void popToolbar(ViewGroup tb) {
@@ -670,7 +737,7 @@ public final class Motion {
         collectIcons(tb, icons);
         for (View ic : icons) {
             ic.setAlpha(0f);
-            ic.animate().alpha(1f).setDuration(MotionTokens.DUR_FAST)
+            Spring.on(ic).alpha(1f).setDuration(MotionTokens.DUR_FAST)
                     .setInterpolator(MotionTokens.ENTER).start();
         }
     }

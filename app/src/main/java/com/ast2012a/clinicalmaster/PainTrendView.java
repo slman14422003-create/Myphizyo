@@ -21,7 +21,7 @@ public class PainTrendView extends View {
     private float[] before = new float[0];
     private float[] after = new float[0];
     private float reveal = 1f;
-    private ValueAnimator revealAnim;
+    private androidx.dynamicanimation.animation.SpringAnimation revealAnim;
 
     public PainTrendView(Context context) {
         super(context);
@@ -75,14 +75,10 @@ public class PainTrendView extends View {
         if (revealAnim != null) revealAnim.cancel();
         if (Motion.animationsEnabled(getContext()) && before.length > 1) {
             reveal = 0f;
-            revealAnim = ValueAnimator.ofFloat(0f, 1f);
-            revealAnim.setDuration(MotionTokens.DUR_SLOW + 200);
-            revealAnim.setInterpolator(MotionTokens.SMOOTH);
-            revealAnim.addUpdateListener(a -> {
-                reveal = (Float) a.getAnimatedValue();
+            revealAnim = Spring.value(0f, 1f, 0.7f, 1f, x -> {
+                reveal = Math.max(0f, Math.min(1f, x));
                 invalidate();
-            });
-            revealAnim.start();
+            }, null);
         } else {
             reveal = 1f;
         }

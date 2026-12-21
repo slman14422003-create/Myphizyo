@@ -60,6 +60,8 @@
         <activity android:name=".NotificationSettingsActivity" android:exported="false" />
         <activity android:name=".LocalFilesActivity" android:exported="false" />
         <activity android:name=".CrashActivity" android:exported="false" />
+        <activity android:name=".MaintenanceActivity" android:exported="false" />
+        <activity android:name=".ComfortThemeActivity" android:exported="false" />
 
         <activity
             android:name=".PdfViewerActivity"

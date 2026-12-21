@@ -165,10 +165,10 @@ final class FormKit {
     }
 
     private void bounce(View v) {
-        v.animate().cancel();
+        Spring.on(v).cancel();
         v.setScaleX(0.92f);
         v.setScaleY(0.92f);
-        v.animate().scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL)
+        Spring.on(v).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL)
                 .setInterpolator(new OvershootInterpolator(1.2f)).start();
     }
 

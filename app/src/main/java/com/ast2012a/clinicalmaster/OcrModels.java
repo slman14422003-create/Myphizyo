@@ -175,6 +175,8 @@ final class OcrModels {
         if (last != null && !cancel) throw last;
     }
 
+    private static final long MAX_MODEL_BYTES = 96L * 1024 * 1024;
+
     private static void fetch(String url, File part, long base) throws IOException {
         long have = part.isFile() ? part.length() : 0;
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
@@ -192,6 +194,7 @@ final class OcrModels {
             if (!append) have = 0;
             long last = 0;
             long length = con.getContentLengthLong();
+            if (length > MAX_MODEL_BYTES || have > MAX_MODEL_BYTES) throw new IOException("model too large");
             long start = have;
             try (InputStream in = con.getInputStream(); OutputStream out = new FileOutputStream(part, append)) {
                 byte[] buf = new byte[32 * 1024];
@@ -199,6 +202,7 @@ final class OcrModels {
                 while (!cancel && (n = in.read(buf)) != -1) {
                     out.write(buf, 0, n);
                     have += n;
+                    if (have > MAX_MODEL_BYTES) throw new IOException("model too large");
                     long now = android.os.SystemClock.uptimeMillis();
                     if (now - last > 200) {
                         last = now;

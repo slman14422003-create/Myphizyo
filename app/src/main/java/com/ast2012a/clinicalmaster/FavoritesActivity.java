@@ -13,7 +13,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.List;
 
-public class FavoritesActivity extends AppCompatActivity {
+public class FavoritesActivity extends BaseActivity {
     private RecyclerView list;
     private View emptyBox;
     private TextView headerSubtitle;

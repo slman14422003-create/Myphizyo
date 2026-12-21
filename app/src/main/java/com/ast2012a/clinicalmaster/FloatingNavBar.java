@@ -85,7 +85,7 @@ public class FloatingNavBar extends FrameLayout {
         TextView label;
         FrameLayout labelBox;
         TextView badge;
-        ValueAnimator labelAnim;
+        androidx.dynamicanimation.animation.SpringAnimation labelAnim;
         float labelFraction;
         boolean labelShown;
         boolean labelInit;
@@ -529,7 +529,7 @@ public class FloatingNavBar extends FrameLayout {
         float followerDistance = hide ? getOccupiedHeight() : 0f;
         float targetAlpha = hide ? 0f : 1f;
         animate().cancel();
-        for (View f : followers) f.animate().cancel();
+        for (View f : followers) Spring.on(f).cancel();
         if (!animated || !isLaidOut() || !Motion.animationsEnabled(getContext())) {
             setTranslationY(distance);
             setAlpha(targetAlpha);
@@ -540,7 +540,7 @@ public class FloatingNavBar extends FrameLayout {
         android.view.animation.Interpolator interpolator = hide ? MotionTokens.EXIT : MotionTokens.ENTER;
         animate().translationY(distance).alpha(targetAlpha).setDuration(duration).setInterpolator(interpolator).start();
         for (View f : followers) {
-            f.animate().translationY(followerDistance).setDuration(duration).setInterpolator(interpolator).start();
+            Spring.on(f).translationY(followerDistance).setDuration(duration).setInterpolator(interpolator).start();
         }
     }
 
@@ -614,13 +614,13 @@ public class FloatingNavBar extends FrameLayout {
 
     private void setIconScale(Holder h, boolean selected, boolean animated) {
         float scale = selected ? SELECTED_ICON_SCALE : 1f;
-        h.icon.animate().cancel();
+        Spring.on(h.icon).cancel();
         if (!animated || !Motion.animationsEnabled(getContext())) {
             h.icon.setScaleX(scale);
             h.icon.setScaleY(scale);
             return;
         }
-        h.icon.animate().scaleX(scale).scaleY(scale)
+        Spring.on(h.icon).scaleX(scale).scaleY(scale)
                 .setDuration(MotionTokens.DUR_NORMAL + 80)
                 .setInterpolator(selected ? MotionTokens.SPRING : MotionTokens.ENTER)
                 .start();
@@ -636,12 +636,8 @@ public class FloatingNavBar extends FrameLayout {
             applyLabelFraction(h, target);
             return;
         }
-        ValueAnimator animator = ValueAnimator.ofFloat(h.labelFraction, target);
-        animator.setDuration(MotionTokens.DUR_NORMAL);
-        animator.setInterpolator(MotionTokens.ENTER);
-        animator.addUpdateListener(a -> applyLabelFraction(h, (Float) a.getAnimatedValue()));
-        h.labelAnim = animator;
-        animator.start();
+        h.labelAnim = Spring.value(h.labelFraction, target, 0.34f, 0.9f,
+                x -> applyLabelFraction(h, Math.max(0f, Math.min(1f, x))), null);
     }
 
     private void applyLabelFraction(Holder h, float fraction) {
@@ -844,8 +840,8 @@ public class FloatingNavBar extends FrameLayout {
         if (!Motion.animationsEnabled(getContext())) return;
         float base = holders.indexOf(h) == selectedIndex ? SELECTED_ICON_SCALE : 1f;
         float target = down ? base * PRESS_ICON_SCALE : base;
-        h.icon.animate().cancel();
-        h.icon.animate().scaleX(target).scaleY(target)
+        Spring.on(h.icon).cancel();
+        Spring.on(h.icon).scaleX(target).scaleY(target)
                 .setDuration(down ? 110L : MotionTokens.PRESS_UP_MS)
                 .setInterpolator(down ? MotionTokens.ENTER : MotionTokens.SPRING)
                 .start();
@@ -873,7 +869,7 @@ public class FloatingNavBar extends FrameLayout {
         animate().cancel();
         for (Holder h : holders) {
             if (h.labelAnim != null) h.labelAnim.cancel();
-            h.icon.animate().cancel();
+            Spring.on(h.icon).cancel();
         }
         super.onDetachedFromWindow();
     }

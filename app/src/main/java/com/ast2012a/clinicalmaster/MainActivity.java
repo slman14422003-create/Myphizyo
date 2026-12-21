@@ -30,7 +30,7 @@ import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends BaseActivity {
     private TextInputEditText searchField;
     private View emptyHintContainer;
     private View resultsContainer;
@@ -661,7 +661,7 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         searchField.clearFocus();
         if (searchField.getText() == null || searchField.getText().toString().trim().isEmpty()) {
-            emptyHintContainer.animate().cancel();
+            Spring.on(emptyHintContainer).cancel();
             emptyHintContainer.setAlpha(1f);
             emptyHintContainer.setTranslationY(0f);
             emptyHintContainer.setVisibility(View.VISIBLE);
@@ -725,7 +725,7 @@ public class MainActivity extends AppCompatActivity {
         for (int i = 0; i < box.getChildCount(); i++) {
             View c = box.getChildAt(i);
             if (c.getAlpha() < 1f || c.getTranslationY() != 0f) {
-                c.animate().cancel();
+                Spring.on(c).cancel();
                 c.setAlpha(1f);
                 c.setTranslationY(0f);
             }
@@ -771,10 +771,10 @@ public class MainActivity extends AppCompatActivity {
         if (searchActive) return;
         searchActive = true;
         if (searchBack != null) searchBack.setEnabled(true);
-        headerSearch.animate().cancel();
+        Spring.on(headerSearch).cancel();
         headerSearch.setAlpha(0f);
         headerSearch.setVisibility(View.VISIBLE);
-        headerSearch.animate().alpha(1f).setDuration(MotionTokens.DUR_FAST).withEndAction(() -> {
+        Spring.on(headerSearch).alpha(1f).setDuration(MotionTokens.DUR_FAST).withEndAction(() -> {
             headerNormal.setVisibility(View.INVISIBLE);
         }).start();
         searchField.requestFocus();
@@ -791,8 +791,8 @@ public class MainActivity extends AppCompatActivity {
         searchField.setText("");
         searchField.clearFocus();
         headerNormal.setVisibility(View.VISIBLE);
-        headerSearch.animate().cancel();
-        headerSearch.animate().alpha(0f).setDuration(MotionTokens.DUR_FAST).withEndAction(() -> {
+        Spring.on(headerSearch).cancel();
+        Spring.on(headerSearch).alpha(0f).setDuration(MotionTokens.DUR_FAST).withEndAction(() -> {
             headerSearch.setVisibility(View.GONE);
             headerSearch.setAlpha(1f);
         }).start();
@@ -904,8 +904,8 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showHeaderMenu(View anchor, final View chevron) {
-        chevron.animate().cancel();
-        chevron.animate().rotation(180f).setDuration(MotionTokens.DUR_NORMAL)
+        Spring.on(chevron).cancel();
+        Spring.on(chevron).rotation(180f).setDuration(MotionTokens.DUR_NORMAL)
                 .setInterpolator(MotionTokens.ENTER).start();
         final java.util.concurrent.atomic.AtomicReference<android.widget.PopupWindow> ref =
                 new java.util.concurrent.atomic.AtomicReference<>();
@@ -925,8 +925,8 @@ public class MainActivity extends AppCompatActivity {
             else if (id == 3) navigateTo(UserGuideActivity.class);
             else startQuickBackup();
         }, () -> {
-            chevron.animate().cancel();
-            chevron.animate().rotation(0f).setDuration(MotionTokens.DUR_NORMAL)
+            Spring.on(chevron).cancel();
+            Spring.on(chevron).rotation(0f).setDuration(MotionTokens.DUR_NORMAL)
                     .setInterpolator(MotionTokens.ENTER).start();
         }));
     }
@@ -935,19 +935,19 @@ public class MainActivity extends AppCompatActivity {
         if (v.getVisibility() != View.VISIBLE) {
             Ui.fadeInPlain(v, 220);
         } else if (v.getAlpha() == 0f) {
-            v.animate().cancel();
+            Spring.on(v).cancel();
             v.setAlpha(1f);
         }
         v.postDelayed(() -> {
             if (v.getVisibility() == View.VISIBLE && v.getAlpha() < 1f) {
-                v.animate().cancel();
+                Spring.on(v).cancel();
                 v.setAlpha(1f);
             }
         }, 420);
     }
 
     private void hideNow(View v) {
-        v.animate().cancel();
+        Spring.on(v).cancel();
         v.setAlpha(1f);
         v.setVisibility(View.GONE);
     }

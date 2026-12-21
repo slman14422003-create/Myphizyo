@@ -13,7 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
-public class TreatmentProgramDetailActivity extends AppCompatActivity {
+public class TreatmentProgramDetailActivity extends BaseActivity {
     private String programId;
     private TreatmentProgram program;
     private LinearLayout container;

@@ -37,7 +37,7 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class LocalFilesActivity extends AppCompatActivity {
+public class LocalFilesActivity extends BaseActivity {
     private static final int SORT_DATE = 0;
     private static final int SORT_NAME = 1;
     private static final int SORT_SIZE = 2;

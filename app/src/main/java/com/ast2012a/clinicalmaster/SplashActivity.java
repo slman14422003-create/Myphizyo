@@ -23,7 +23,7 @@ import androidx.core.view.WindowInsetsControllerCompat;
  * system splash shows and drifts into the theme tint, so there is no colour jump at the handoff.
  * Everything animated here is transform, alpha or a single background colour.
  */
-public class SplashActivity extends AppCompatActivity {
+public class SplashActivity extends BaseActivity {
     private static final long FULL_REVEAL_MS = 1700;
     private static final long FULL_NAVIGATE_MS = 2500;
     private static final long QUICK_REVEAL_MS = 900;
@@ -38,7 +38,7 @@ public class SplashActivity extends AppCompatActivity {
     private View root;
     private View center;
     private View footer;
-    private ValueAnimator bgAnim;
+    private androidx.dynamicanimation.animation.SpringAnimation bgAnim;
     private int startBg;
     private int currentBg;
     private boolean leaving;
@@ -104,26 +104,26 @@ public class SplashActivity extends AppCompatActivity {
                 float[] alpha = {1f, 1f, 0.9f};
                 for (int i = 0; i < group.length; i++) {
                     group[i].setTranslationY(dy * 0.5f);
-                    group[i].animate().alpha(alpha[i]).translationY(0f).setStartDelay(560)
+                    Spring.on(group[i]).alpha(alpha[i]).translationY(0f).setStartDelay(560)
                             .setDuration(380).setInterpolator(new DecelerateInterpolator(1.8f)).start();
                 }
-                rule.animate().alpha(1f).scaleX(1f).setStartDelay(560).setDuration(380)
+                Spring.on(rule).alpha(1f).scaleX(1f).setStartDelay(560).setDuration(380)
                         .setInterpolator(new DecelerateInterpolator()).start();
                 navigateAt = QUICK_NAVIGATE_MS;
             } else {
                 mark.play(FULL_REVEAL_MS);
                 title.setTranslationY(dy);
                 title.setScaleX(0.94f);
-                title.animate().alpha(1f).translationY(0f).scaleX(1f).setStartDelay(1000)
+                Spring.on(title).alpha(1f).translationY(0f).scaleX(1f).setStartDelay(1000)
                         .setDuration(650).setInterpolator(new DecelerateInterpolator(1.8f)).start();
                 rule.setScaleX(0f);
-                rule.animate().alpha(1f).scaleX(1f).setStartDelay(1300).setDuration(500)
+                Spring.on(rule).alpha(1f).scaleX(1f).setStartDelay(1300).setDuration(500)
                         .setInterpolator(new DecelerateInterpolator()).start();
                 author.setTranslationY(dy * 0.5f);
-                author.animate().alpha(1f).translationY(0f).setStartDelay(1450).setDuration(550)
+                Spring.on(author).alpha(1f).translationY(0f).setStartDelay(1450).setDuration(550)
                         .setInterpolator(new DecelerateInterpolator()).start();
                 rights.setTranslationY(dy * 0.4f);
-                rights.animate().alpha(0.9f).translationY(0f).setStartDelay(1600).setDuration(550)
+                Spring.on(rights).alpha(0.9f).translationY(0f).setStartDelay(1600).setDuration(550)
                         .setInterpolator(new DecelerateInterpolator()).start();
                 navigateAt = FULL_NAVIGATE_MS;
             }
@@ -147,11 +147,7 @@ public class SplashActivity extends AppCompatActivity {
     }
 
     private void shiftBackground(int to) {
-        bgAnim = ValueAnimator.ofObject(new ArgbEvaluator(), currentBg, to);
-        bgAnim.setDuration(BG_SHIFT_MS);
-        bgAnim.setInterpolator(MotionTokens.CALM);
-        bgAnim.addUpdateListener(a -> applyBackground((Integer) a.getAnimatedValue(), false));
-        bgAnim.start();
+        bgAnim = Spring.colors(currentBg, to, 0.9f, 1f, c -> applyBackground(c, false), null);
     }
 
     private void goToMain() {
@@ -163,16 +159,12 @@ public class SplashActivity extends AppCompatActivity {
             return;
         }
         // calm exit: the splash colour settles into the app background while the content rises and fades
-        bgAnim = ValueAnimator.ofObject(new ArgbEvaluator(), currentBg, startBg);
-        bgAnim.setDuration(EXIT_MS);
-        bgAnim.setInterpolator(MotionTokens.CALM);
-        bgAnim.addUpdateListener(a -> applyBackground((Integer) a.getAnimatedValue(), false));
-        bgAnim.start();
+        bgAnim = Spring.colors(currentBg, startBg, 0.7f, 1f, c -> applyBackground(c, false), null);
 
         float rise = -getResources().getDisplayMetrics().density * 12f;
-        footer.animate().alpha(0f).translationY(rise).setDuration(EXIT_MS)
+        Spring.on(footer).alpha(0f).translationY(rise).setDuration(EXIT_MS)
                 .setInterpolator(MotionTokens.SMOOTH).withLayer().start();
-        center.animate().alpha(0f).translationY(rise).setDuration(EXIT_MS)
+        Spring.on(center).alpha(0f).translationY(rise).setDuration(EXIT_MS)
                 .setInterpolator(MotionTokens.SMOOTH).withLayer()
                 .withEndAction(this::openNext).start();
     }
@@ -198,8 +190,8 @@ public class SplashActivity extends AppCompatActivity {
         super.onDestroy();
         if (navigateRunnable != null) handler.removeCallbacks(navigateRunnable);
         if (bgAnim != null) bgAnim.cancel();
-        if (center != null) center.animate().cancel();
-        if (footer != null) footer.animate().cancel();
+        if (center != null) Spring.on(center).cancel();
+        if (footer != null) Spring.on(footer).cancel();
         if (mark != null) mark.stop();
     }
 }

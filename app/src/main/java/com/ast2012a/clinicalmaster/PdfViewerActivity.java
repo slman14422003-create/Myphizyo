@@ -80,7 +80,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class PdfViewerActivity extends AppCompatActivity {
+public class PdfViewerActivity extends BaseActivity {
 
     private static final float ZOOM_STEP = 0.5f;
     private static final long INDICATOR_HIDE_DELAY_MS = 1400;
@@ -213,7 +213,7 @@ public class PdfViewerActivity extends AppCompatActivity {
             pageIndicator.setVisibility(View.GONE);
             return;
         }
-        pageIndicator.animate().alpha(0f).setDuration(250)
+        Spring.on(pageIndicator).alpha(0f).setDuration(250)
                 .withEndAction(() -> pageIndicator.setVisibility(View.GONE)).start();
     };
 
@@ -226,16 +226,18 @@ public class PdfViewerActivity extends AppCompatActivity {
                 try {
                     p = renderer.openPage(index);
                     PdfGeometry g = geometry;
-                    float ratio = g.viewRatio((float) p.getHeight() / Math.max(1, p.getWidth()));
+                    float ratio = PdfDocs.safeRatio(g.viewRatio((float) p.getHeight() / Math.max(1, p.getWidth())));
                     ratioOut[0] = ratio;
-                    int w = Math.max(1, width);
-                    int h = Math.max(1, Math.round(w * ratio));
+                    int[] fit = PdfDocs.fit(width, ratio);
+                    int w = fit[0];
+                    int h = fit[1];
                     Bitmap b = PdfDocs.obtain(w, h);
                     b.eraseColor(Color.WHITE);
                     p.render(b, null, g.matrix(p.getWidth(), p.getHeight(), w), PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
                     return b;
                 } catch (OutOfMemoryError e) {
                     PdfDocs.clearPool();
+                    DiagLog.e("pdf", "out of memory rendering page " + index + " at width " + width, e);
                     warnMemory(R.string.pdfv_err_memory_render);
                     return null;
                 } catch (Throwable t) {
@@ -276,7 +278,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         @Override
         public void paint(Canvas c, int page, RectF pr) {
             List<RectF> u = uncertainBoxes.get(page);
-            if (u != null && !u.isEmpty() && OcrSettings.showUncertain(PdfViewerActivity.this)) {
+            if (u != null && !u.isEmpty() && uncertainOn()) {
                 for (RectF r : u) {
                     RectF v = geometry.toView(r);
                     float y = pr.top + v.bottom * pr.height();
@@ -488,6 +490,38 @@ public class PdfViewerActivity extends AppCompatActivity {
         saveReadingPosition();
     }
 
+    private long uncertainReadAt;
+    private boolean uncertainValue = true;
+
+    private boolean uncertainOn() {
+        long now = SystemClock.uptimeMillis();
+        if (now - uncertainReadAt > 1500L) {
+            uncertainReadAt = now;
+            uncertainValue = OcrSettings.showUncertain(this);
+        }
+        return uncertainValue;
+    }
+
+    private void holdOcr() {
+        OcrQueue q = ocrQueue;
+        if (q != null) q.hold(900L);
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (view == null) return;
+        if (level >= TRIM_MEMORY_RUNNING_CRITICAL) {
+            PdfDocs.clearPool();
+            view.trimMemory(level >= TRIM_MEMORY_COMPLETE);
+        } else if (level >= TRIM_MEMORY_BACKGROUND) {
+            PdfDocs.clearPool();
+            view.trimMemory(true);
+        } else if (level >= TRIM_MEMORY_RUNNING_LOW) {
+            view.trimMemory(false);
+        }
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -508,6 +542,7 @@ public class PdfViewerActivity extends AppCompatActivity {
         closeSelectionSourceAsync();
         releaseRenderer();
         PdfDocs.clearPool();
+        PdfDocs.forgetAllPasswords();
     }
 
     private void toast(int res) {
@@ -739,7 +774,10 @@ public class PdfViewerActivity extends AppCompatActivity {
                 File dir = new File(getCacheDir(), CACHE_DIR);
                 dir.mkdirs();
                 File[] old = dir.listFiles((d, n) -> n.startsWith("imported_"));
-                if (old != null) for (File f : old) deleteQuietly(f);
+                if (old != null) for (File f : old) {
+                    if (currentFile != null && f.equals(currentFile)) continue;
+                    deleteQuietly(f);
+                }
                 if (declared > 0 && dir.getUsableSpace() < declared + SPACE_MARGIN) {
                     runOnUiThread(() -> showError(getString(R.string.pdfv_open_failed_title), getString(R.string.pdfv_err_no_space)));
                     return;
@@ -797,6 +835,7 @@ public class PdfViewerActivity extends AppCompatActivity {
     }
 
     private void loadFile(File file, String title, String password) {
+        DiagLog.crumb("pdf open " + (file.length() >> 10) + "KB");
         showLoading(getString(R.string.pdfv_opening));
         titleView.setText(title);
         subtitleView.setVisibility(View.GONE);
@@ -844,9 +883,11 @@ public class PdfViewerActivity extends AppCompatActivity {
             } catch (OutOfMemoryError e) {
                 closeQuietly(r, pfd);
                 PdfDocs.clearPool();
+                DiagLog.e("pdf", "out of memory opening a " + (file.length() >> 20) + "MB file", e);
                 runOnUiThread(() -> showError(getString(R.string.pdfv_open_failed_title), getString(R.string.pdfv_err_memory_load)));
             } catch (Throwable t) {
                 closeQuietly(r, pfd);
+                DiagLog.e("pdf", "could not open pdf (" + (file.length() >> 10) + "KB)", t);
                 final boolean noPages = t instanceof IOException && "pages".equals(t.getMessage());
                 runOnUiThread(() -> showError(getString(R.string.pdfv_display_failed_title),
                         getString(noPages ? R.string.pdfv_no_pages : R.string.pdfv_corrupt)));
@@ -1064,15 +1105,17 @@ public class PdfViewerActivity extends AppCompatActivity {
             PdfRenderer.Page p = null;
             try {
                 p = renderer.openPage(index);
-                float ratio = g.viewRatio((float) p.getHeight() / Math.max(1, p.getWidth()));
-                int w = Math.max(1, width);
-                int h = Math.max(1, Math.round(w * ratio));
+                float ratio = PdfDocs.safeRatio(g.viewRatio((float) p.getHeight() / Math.max(1, p.getWidth())));
+                int[] fit = PdfDocs.fit(width, ratio);
+                int w = fit[0];
+                int h = fit[1];
                 Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
                 b.eraseColor(Color.WHITE);
                 p.render(b, null, g.matrix(p.getWidth(), p.getHeight(), w), PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
                 return b;
             } catch (OutOfMemoryError e) {
-                throw e;
+                PdfDocs.clearPool();
+                return null;
             } catch (Throwable t) {
                 return null;
             } finally {
@@ -1086,6 +1129,7 @@ public class PdfViewerActivity extends AppCompatActivity {
             closeQuietly(r, pfd);
             return;
         }
+        DiagLog.crumb("pdf loaded, " + r.getPageCount() + " pages");
         releaseRenderer();
         synchronized (renderLock) {
             renderer = r;
@@ -1137,7 +1181,10 @@ public class PdfViewerActivity extends AppCompatActivity {
 
     private void ensureView() {
         if (view != null) return;
-        long budget = Math.max(16L * 1024 * 1024, Math.min(64L * 1024 * 1024, Runtime.getRuntime().maxMemory() / 6));
+        android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);
+        boolean lowRam = am != null && am.isLowRamDevice();
+        long divisor = lowRam ? 8L : 5L;
+        long budget = Math.max(24L * 1024 * 1024, Math.min(96L * 1024 * 1024, Runtime.getRuntime().maxMemory() / divisor));
         view = new PdfPagesView(this, (int) budget);
         view.setTopInset(topInset());
         view.setHooks(pageHooks);
@@ -1150,6 +1197,7 @@ public class PdfViewerActivity extends AppCompatActivity {
 
             @Override
             public void onScrolled(float dy) {
+                holdOcr();
             }
 
             @Override
@@ -1165,6 +1213,7 @@ public class PdfViewerActivity extends AppCompatActivity {
 
             @Override
             public void onTouch() {
+                holdOcr();
             }
         });
         view.setTextProvider(selectionTextProvider);
@@ -1253,19 +1302,19 @@ public class PdfViewerActivity extends AppCompatActivity {
         uiHandler.removeCallbacks(savePositionRunnable);
         uiHandler.postDelayed(savePositionRunnable, 900);
         if (navBar != null && navBar.getVisibility() == View.VISIBLE) {
-            pageIndicator.animate().cancel();
+            Spring.on(pageIndicator).cancel();
             pageIndicator.setVisibility(View.GONE);
             uiHandler.removeCallbacks(hideIndicatorRunnable);
             return;
         }
         pageIndicator.setText(BidiText.fix(label));
-        pageIndicator.animate().cancel();
+        Spring.on(pageIndicator).cancel();
         if (Motion.animationsEnabled(this)) {
             if (pageIndicator.getVisibility() != View.VISIBLE) {
                 pageIndicator.setAlpha(0f);
                 pageIndicator.setVisibility(View.VISIBLE);
             }
-            pageIndicator.animate().alpha(1f).setDuration(120).start();
+            Spring.on(pageIndicator).alpha(1f).setDuration(120).start();
         } else {
             pageIndicator.setAlpha(1f);
             pageIndicator.setVisibility(View.VISIBLE);
@@ -1392,14 +1441,21 @@ public class PdfViewerActivity extends AppCompatActivity {
             toast(R.string.pdfv_link_bad);
             return;
         }
-        final Uri target = parsed;
+        final Uri target = mail ? Uri.fromParts("mailto", String.valueOf(parsed.getSchemeSpecificPart()).split("\\?")[0], null) : parsed;
         final boolean mailTo = mail;
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.addView(PdfPanels.text(this, getString(R.string.pdfv_link_confirm), 14f, false),
                 new LinearLayout.LayoutParams(-1, -2));
-        TextView address = PdfPanels.text(this, url, 15f, true);
+        String hostLine = web ? parsed.getHost() : null;
+        if (hostLine != null) {
+            TextView hostView = PdfPanels.text(this, hostLine, 17f, true);
+            hostView.setTextDirection(View.TEXT_DIRECTION_LTR);
+            hostView.setPadding(0, Ui.dp(this, 10), 0, 0);
+            box.addView(hostView, new LinearLayout.LayoutParams(-1, -2));
+        }
+        TextView address = PdfPanels.text(this, url, 13f, false);
         address.setTextDirection(View.TEXT_DIRECTION_LTR);
         address.setTextIsSelectable(true);
         address.setPadding(0, Ui.dp(this, 10), 0, 0);
@@ -1843,6 +1899,7 @@ public class PdfViewerActivity extends AppCompatActivity {
     }
 
     private void showError(String title, String body) {
+        DiagLog.w("pdf", "error shown: " + title);
         if (isFinishing() || isDestroyed()) return;
         hideChooserQuiet();
         loadingBox.setVisibility(View.GONE);
@@ -1983,7 +2040,7 @@ public class PdfViewerActivity extends AppCompatActivity {
     }
 
     private void fadeSlide(final View v, boolean show, float dy) {
-        v.animate().cancel();
+        Spring.on(v).cancel();
         boolean anim = Motion.animationsEnabled(this);
         if (show) {
             if (v.getVisibility() != View.VISIBLE) {
@@ -1992,7 +2049,7 @@ public class PdfViewerActivity extends AppCompatActivity {
                 v.setVisibility(View.VISIBLE);
             }
             if (anim) {
-                v.animate().alpha(1f).translationY(0f).setDuration(200)
+                Spring.on(v).alpha(1f).translationY(0f).setDuration(200)
                         .setInterpolator(new DecelerateInterpolator()).start();
             } else {
                 v.setAlpha(1f);
@@ -2004,7 +2061,7 @@ public class PdfViewerActivity extends AppCompatActivity {
                 v.setVisibility(View.GONE);
                 return;
             }
-            v.animate().alpha(0f).translationY(dy).setDuration(170).withEndAction(() -> {
+            Spring.on(v).alpha(0f).translationY(dy).setDuration(170).withEndAction(() -> {
                 if (v.getAlpha() <= 0.01f) v.setVisibility(View.GONE);
             }).start();
         }

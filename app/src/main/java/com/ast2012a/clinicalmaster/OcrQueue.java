@@ -4,6 +4,8 @@ import android.content.Context;
 import android.graphics.RectF;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Process;
+import android.os.SystemClock;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -52,6 +54,7 @@ final class OcrQueue {
     private final BitSet skipped = new BitSet();
     private final BitSet failed = new BitSet();
     private Thread worker;
+    private volatile long holdUntil;
     private OcrEngine.Runner runner;
     private int focus;
     private boolean full;
@@ -66,6 +69,26 @@ final class OcrQueue {
         this.file = file;
         this.hash = hash;
         this.listener = l;
+    }
+
+    void hold(long ms) {
+        long until = SystemClock.uptimeMillis() + ms;
+        if (until > holdUntil) holdUntil = until;
+    }
+
+    private void waitForQuiet() {
+        long w;
+        while ((w = holdUntil - SystemClock.uptimeMillis()) > 0) {
+            synchronized (lock) {
+                if (closed || stopped) return;
+            }
+            try {
+                Thread.sleep(Math.min(w, 200L));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
     }
 
     boolean isBusy() {
@@ -160,6 +183,10 @@ final class OcrQueue {
 
     private void loop() {
         try {
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND);
+        } catch (Throwable ignored) {
+        }
+        try {
             while (true) {
                 Manual m = null;
                 int page = -1;
@@ -198,6 +225,7 @@ final class OcrQueue {
                     continue;
                 }
                 try {
+                    if (m == null) waitForQuiet();
                     if (m != null) runManual(m);
                     else runPage(page);
                 } catch (CancellationException e) {

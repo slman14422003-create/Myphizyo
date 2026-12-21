@@ -96,7 +96,7 @@ final class SortPopup {
         column.setAlpha(0f);
         column.setScaleX(0.94f);
         column.setScaleY(0.9f);
-        column.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL)
+        Spring.on(column).alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL)
                 .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).withLayer().start();
     }
 }

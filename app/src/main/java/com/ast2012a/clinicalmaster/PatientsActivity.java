@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-public class PatientsActivity extends AppCompatActivity {
+public class PatientsActivity extends BaseActivity {
     private static final int SORT_RECENT = 0;
     private static final int SORT_NAME = 1;
     private static final int SORT_DUES = 2;
@@ -177,8 +177,8 @@ public class PatientsActivity extends AppCompatActivity {
     private void applyTabVisibility(boolean animate) {
         final View show = currentTab == TAB_SCHEDULE ? panelSchedule : panelPatients;
         final View hide = currentTab == TAB_SCHEDULE ? panelPatients : panelSchedule;
-        hide.animate().cancel();
-        show.animate().cancel();
+        Spring.on(hide).cancel();
+        Spring.on(show).cancel();
         if (!animate) {
             show.setAlpha(1f);
             show.setVisibility(View.VISIBLE);
@@ -188,8 +188,8 @@ public class PatientsActivity extends AppCompatActivity {
         }
         show.setAlpha(0f);
         show.setVisibility(View.VISIBLE);
-        show.animate().alpha(1f).setDuration(TAB_FADE_MS).start();
-        hide.animate().alpha(0f).setDuration(TAB_FADE_MS).withEndAction(() -> {
+        Spring.on(show).alpha(1f).setDuration(TAB_FADE_MS).start();
+        Spring.on(hide).alpha(0f).setDuration(TAB_FADE_MS).withEndAction(() -> {
             hide.setVisibility(View.GONE);
             hide.setAlpha(1f);
         }).start();

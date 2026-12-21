@@ -19,7 +19,7 @@ import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.List;
 
-public class CaseDetailActivity extends AppCompatActivity {
+public class CaseDetailActivity extends BaseActivity {
     private CaseItem currentCase;
     private LinearLayout container;
     private MaterialToolbar toolbar;

@@ -95,6 +95,7 @@ public class ClaudeDialog {
 
     public Dialog show() {
         Dialog dialog = create();
+        Motion.presentDialog(dialog, false);
         dialog.show();
         return dialog;
     }

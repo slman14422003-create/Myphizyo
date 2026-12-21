@@ -46,24 +46,18 @@ final class PressFx {
 
     static void down(View v) {
         float target = Ui.pressScaleFor(v);
-        v.animate()
+        Spring.on(v)
                 .scaleX(target)
                 .scaleY(target)
-                .setStartDelay(0L)
-                .setDuration(DOWN_MS)
-                .setInterpolator(MotionTokens.ENTER)
-                .setListener(null)
+                .spring(0.20f, 0.95f)
                 .start();
     }
 
     static void up(View v) {
-        v.animate()
+        Spring.on(v)
                 .scaleX(1f)
                 .scaleY(1f)
-                .setStartDelay(0L)
-                .setDuration(UP_MS)
-                .setInterpolator(MotionTokens.SPRING)
-                .setListener(null)
+                .spring(0.42f, 0.56f)
                 .start();
     }
 

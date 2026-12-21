@@ -23,7 +23,7 @@ import java.io.IOException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsActivity extends BaseActivity {
     private static final String PREFS = "settings_prefs";
 
     private TextView themeValue;
@@ -67,6 +67,14 @@ public class SettingsActivity extends AppCompatActivity {
         themeValue = findViewById(R.id.theme_value);
         paletteValue = findViewById(R.id.palette_value);
         findViewById(R.id.btn_palette).setOnClickListener(v -> showPaletteDialog());
+        findViewById(R.id.btn_comfort).setOnClickListener(v -> {
+            startActivity(new android.content.Intent(this, ComfortThemeActivity.class));
+            Motion.forward(this);
+        });
+        findViewById(R.id.btn_maintenance).setOnClickListener(v -> {
+            startActivity(new android.content.Intent(this, MaintenanceActivity.class));
+            Motion.forward(this);
+        });
         languageValue = findViewById(R.id.language_value);
         notifStatus = findViewById(R.id.notif_status);
         notifSwitch = findViewById(R.id.switch_notif);

@@ -124,6 +124,34 @@ final class PdfDocs {
         while ((n = in.read(buf)) != -1) out.write(buf, 0, n);
     }
 
+    private static final long MAX_BMP_PIXELS = 9_000_000L;
+    private static final int MAX_BMP_DIM = 8192;
+
+    static float safeRatio(float r) {
+        if (Float.isNaN(r) || Float.isInfinite(r) || r <= 0f) return 1.414f;
+        return Math.max(0.02f, Math.min(50f, r));
+    }
+
+    static int[] fit(int width, float ratio) {
+        float rr = safeRatio(ratio);
+        int w = Math.max(1, width);
+        long h = Math.max(1L, Math.round((double) w * rr));
+        if (h > MAX_BMP_DIM || (long) w * h > MAX_BMP_PIXELS) {
+            double k = Math.min((double) MAX_BMP_DIM / h, Math.sqrt((double) MAX_BMP_PIXELS / ((double) w * h)));
+            w = Math.max(1, (int) Math.floor(w * k));
+            h = Math.max(1L, Math.round((double) w * rr));
+        }
+        return new int[]{w, (int) Math.min(h, MAX_BMP_DIM)};
+    }
+
+    static void forget(File f) {
+        if (f != null) PASSWORDS.remove(f.getAbsolutePath());
+    }
+
+    static void forgetAllPasswords() {
+        PASSWORDS.clear();
+    }
+
     static Bitmap obtain(int w, int h) {
         synchronized (POOL) {
             for (int i = 0; i < POOL.size(); i++) {

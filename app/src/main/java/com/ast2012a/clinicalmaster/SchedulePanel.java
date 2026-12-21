@@ -598,7 +598,7 @@ public class SchedulePanel {
                     if (!dragging) return false;
                     dragging = false;
                     boolean fire = e.getActionMasked() == MotionEvent.ACTION_UP && pulled >= threshold;
-                    card.animate().translationX(0f).setDuration(260)
+                    Spring.on(card).translationX(0f).setDuration(260)
                             .setInterpolator(MotionTokens.ENTER)
                             .withEndAction(() -> reveal.setVisibility(View.INVISIBLE))
                             .start();

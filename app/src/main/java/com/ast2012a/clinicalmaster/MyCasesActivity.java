@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-public class MyCasesActivity extends AppCompatActivity implements CaseRowAdapter.Callback {
+public class MyCasesActivity extends BaseActivity implements CaseRowAdapter.Callback {
     private RecyclerView list;
     private View content;
     private View emptyBox;
