@@ -414,5 +414,8 @@
     ],
     "tip": true
   },
-  {"icon": "info", "title": "Library", "body": "Open Library from Quick access on the home screen. It holds Favorites and the PDF reader."}
+  {"icon": "info", "title": "Library", "body": "Open Library from Quick access on the home screen. It holds Favorites and the PDF reader."},
+  {"icon": "info", "title": "Notes and files", "body": "In Library: Notes have tags, colors and PDF export, and Files now lives here instead of the My Phizyo menu. Main search shows matching notes. Notes and clippings are included in backup. In the PDF reader use More, then Save clipping."},
+  {"icon": "clipboard", "title": "Notes: images and reminders", "body": "In Library, Notes: open a note and tap \"Attach images\"; tap an image to view or remove it. \"Add review reminder\" sends a notification at the chosen time. \"Export PDF\" saves the note, then exports its text and images. Backups include note images and clipping books."},
+  {"icon": "book", "title": "Shelves and index", "body": "In Library, Bookshelves: add a book and sort it into shelves you name. While reading, open the menu and pick \"Add to index\" to save a title for the current page. \"Unified index\" gathers your titles and bookmarks from all shelved books, optionally with PDF outlines. Tap any title to open its page."}
 ]

@@ -45,7 +45,13 @@
         <activity android:name=".CaseDetailActivity" android:exported="false" />
         <activity android:name=".AddEditCaseActivity" android:exported="false" />
         <activity android:name=".MyCasesActivity" android:exported="false" android:windowSoftInputMode="adjustPan" />
+        <activity
+            android:name=".NotesActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"
+            android:exported="false" />
         <activity android:name=".LibraryActivity" android:exported="false" />
+        <activity android:name=".ShelvesActivity" android:exported="false" />
+        <activity android:name=".BookIndexActivity" android:exported="false" />
         <activity android:name=".FavoritesActivity" android:exported="false" />
         <activity android:name=".UserGuideActivity" android:exported="false" />
         <activity android:name=".PatientsActivity" android:exported="false" android:windowSoftInputMode="adjustPan" />

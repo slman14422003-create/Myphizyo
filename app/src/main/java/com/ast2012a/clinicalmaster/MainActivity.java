@@ -909,7 +909,6 @@ public class MainActivity extends BaseActivity {
                 new java.util.concurrent.atomic.AtomicReference<>();
         DropMenu.Item[] items = new DropMenu.Item[]{
                 new DropMenu.Item(0, R.drawable.ic_settings, getString(R.string.ui_settings)),
-                new DropMenu.Item(1, R.drawable.ic_folder, getString(R.string.lf_title)),
                 new DropMenu.Item(3, R.drawable.ic_manual, getString(R.string.ui_user_guide)),
                 DropMenu.Item.divider(),
                 DropMenu.Item.custom(buildThemeBlock(ref)),
@@ -919,7 +918,6 @@ public class MainActivity extends BaseActivity {
         };
         ref.set(DropMenu.showDown(this, anchor, items, id -> {
             if (id == 0) navigateTo(SettingsActivity.class);
-            else if (id == 1) navigateTo(LocalFilesActivity.class);
             else if (id == 3) navigateTo(UserGuideActivity.class);
             else startQuickBackup();
         }, () -> {
@@ -976,7 +974,29 @@ public class MainActivity extends BaseActivity {
         });
     }
 
+    private TextView noteHits;
+
+    /** Library notes that match the global search, shown as one tappable line. */
+    private void showNoteHits(String query) {
+        if (noteHits == null) {
+            noteHits = new TextView(this);
+            noteHits.setTextColor(getColor(R.color.text_secondary));
+            noteHits.setTextSize(15);
+            noteHits.setBackgroundResource(R.drawable.bg_card_elevated);
+            int p = Math.round(14 * getResources().getDisplayMetrics().density);
+            noteHits.setPadding(p, p, p, p);
+            android.view.ViewGroup parent = (android.view.ViewGroup) resultNote.getParent();
+            parent.addView(noteHits, parent.indexOfChild(resultNote) + 1);
+        }
+        int count = NotesActivity.count(this, query);
+        noteHits.setVisibility(count > 0 ? View.VISIBLE : View.GONE);
+        noteHits.setText(getString(R.string.notes_hits, count));
+        noteHits.setOnClickListener(v -> startActivity(
+                new Intent(this, NotesActivity.class).putExtra(NotesActivity.EXTRA_QUERY, query)));
+    }
+
     private void applySearchResult(String query, DataManager.SearchResult result) {
+        showNoteHits(query);
         if (result.items.isEmpty()) {
             showNote(R.drawable.ic_alert, R.color.accent_red,
                     Tr.s("لم يتم العثور على نتيجة مطابقة. جرّب صياغة أخرى."));

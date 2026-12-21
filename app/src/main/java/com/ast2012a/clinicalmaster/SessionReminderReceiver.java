@@ -14,6 +14,14 @@ public class SessionReminderReceiver extends BroadcastReceiver {
         if (!IntegrityGuard.isTrusted(context)) return;
         long now = System.currentTimeMillis();
         try {
+            if (NoteReminders.ACTION_FIRE.equals(action)) {
+                NoteReminders.fire(context, intent.getStringExtra(NoteReminders.EXTRA_ID));
+            } else if (!SessionReminder.ACTION_FIRE.equals(action)) {
+                NoteReminders.rescheduleAll(context);
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
             if (SessionReminder.ACTION_FIRE.equals(action)) {
                 ReminderEngine.processDue(context, now, ReminderEngine.CATCH_UP_MS);
             } else if (Intent.ACTION_BOOT_COMPLETED.equals(action)) {

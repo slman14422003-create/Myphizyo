@@ -412,5 +412,7 @@
       "Her türlü soru veya geri bildirim için uygulama geliştiricisine WhatsApp’tan ulaşın: 0932934273 (Gizlilik politikasında numaraya doğrudan dokunabilirsiniz)."
     ],
     "tip": true
-  }
+  },
+  {"icon": "clipboard", "title": "Notlar: resimler ve hatırlatıcılar", "body": "Kütüphane, Notlar: bir not açıp \"Resim ekle\"ye dokunun. \"Tekrar hatırlatıcısı ekle\" seçilen zamanda bildirim gönderir. \"PDF olarak dışa aktar\" notu kaydedip metnini ve resimlerini aktarır. Yedek, not resimlerini ve kesit kitaplarını içerir."},
+  {"icon": "book", "title": "Raflar ve dizin", "body": "Kütüphane, \"Kitap rafları\": kitap ekleyip adlandırdığınız raflara yerleştirin. Okurken menüden \"Dizine ekle\" ile geçerli sayfaya başlık verin. \"Birleşik dizin\" tüm kitaplardaki başlık ve yer imlerini toplar."}
 ]

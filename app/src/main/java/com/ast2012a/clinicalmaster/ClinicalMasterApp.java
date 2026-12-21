@@ -56,6 +56,9 @@ public class ClinicalMasterApp extends Application {
         new Thread(() -> guard(() -> {
             if (IntegrityGuard.isTrusted(this)) SessionReminder.schedule(this);
         }), "reminder-schedule").start();
+        new Thread(() -> guard(() -> {
+            if (IntegrityGuard.isTrusted(this)) NoteReminders.rescheduleAll(this);
+        }), "note-reminders").start();
         guard(() -> ThemePalette.install(this));
         guard(() -> AutoBackup.runDaily(this));
         new Thread(() -> TempCleanup.run(this), "cache-clean").start();

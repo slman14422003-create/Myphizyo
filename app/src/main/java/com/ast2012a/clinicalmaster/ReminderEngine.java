@@ -22,6 +22,7 @@ final class ReminderEngine {
     static final String CH_BEFORE = "session_before";
     static final String CH_PAYMENTS = "payment_reminders";
     static final String CH_INACTIVE = "inactive_patients";
+    static final String CH_NOTES = "note_reminders";
 
     private static final int REQUEST_CODE = 7301;
     private static final int ID_TODAY = 2001;
@@ -239,6 +240,23 @@ final class ReminderEngine {
         ensureChannel(lc, CH_BEFORE, R.string.rm_ch_before_name, R.string.rm_ch_before_desc);
         ensureChannel(lc, CH_PAYMENTS, R.string.rm_ch_payments_name, R.string.rm_ch_payments_desc);
         ensureChannel(lc, CH_INACTIVE, R.string.rm_ch_inactive_name, R.string.rm_ch_inactive_desc);
+        ensureChannel(lc, CH_NOTES, R.string.note_ch_name, R.string.note_ch_desc);
+    }
+
+    static void postNote(Context ctxIn, String id, String title) {
+        Context ctx = ctxIn.getApplicationContext();
+        Context lc = LocaleManager.wrap(ctx);
+        ensureChannel(lc, CH_NOTES, R.string.note_ch_name, R.string.note_ch_desc);
+        int number = 0x40000000 | (id.hashCode() & 0x3FFFFFFF);
+        Intent open = new Intent(ctx, NotesActivity.class)
+                .setData(android.net.Uri.fromParts("note", id, null))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP
+                        | Intent.FLAG_ACTIVITY_SINGLE_TOP)
+                .putExtra(NoteReminders.EXTRA_ID, id);
+        PendingIntent content = PendingIntent.getActivity(ctx, number, open,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        notify(ctx, CH_NOTES, number, lc.getString(R.string.note_notif_title), title, title,
+                content, System.currentTimeMillis());
     }
 
     private static PendingIntent openToday(Context ctx, int requestCode) {

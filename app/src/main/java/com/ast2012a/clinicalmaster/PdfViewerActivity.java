@@ -326,7 +326,7 @@ public class PdfViewerActivity extends BaseActivity {
             regionMode = false;
             regionPage = -1;
             if (view != null) view.invalidate();
-            if (commit && big && page >= 0) runRegionOcr(page, r);
+            if (commit && big && page >= 0) { if (clipMode) saveClip(page, r); else runRegionOcr(page, r); }
         }
     };
 
@@ -409,6 +409,13 @@ public class PdfViewerActivity extends BaseActivity {
     }
 
     private void handleIntent(Intent intent) {
+        String clip = intent.getStringExtra("clip_src");
+        if (clip != null && OPEN_TOKEN.equals(intent.getStringExtra(EXTRA_OPEN_TOKEN))) {
+            clipPage = intent.getIntExtra("clip_page", -1);
+            loadFile(new File(new File(getFilesDir(), "clip_books"), new File(clip).getName()),
+                    intent.getStringExtra("clip_title"), null);
+            return;
+        }
         Uri data = intent.getData();
         if (Intent.ACTION_VIEW.equals(intent.getAction()) && data != null) {
             if (!"content".equals(data.getScheme())) {
@@ -640,6 +647,9 @@ public class PdfViewerActivity extends BaseActivity {
     private static final int MENU_OCR_ALL = 30;
     private static final int MENU_OCR_PAGE = 31;
     private static final int MENU_OCR_REGION = 32;
+    private static final int MENU_CLIP = 90;
+    private static final int MENU_INDEX = 91;
+    private static final int MENU_SHELF = 92;
     private static final int MENU_OCR_STOP = 33;
     private static final int MENU_TR_PAGE = 34;
 
@@ -652,6 +662,7 @@ public class PdfViewerActivity extends BaseActivity {
                 new DropMenu.Item(MENU_BOOKMARK, R.drawable.ic_bookmark,
                         getString(marked ? R.string.pdfv_bm_remove : R.string.ui_add_page_bookmark)),
                 new DropMenu.Item(MENU_GOTO, R.drawable.ic_arrow_up, getString(R.string.ui_go_to_page)),
+                new DropMenu.Item(MENU_INDEX, R.drawable.ic_list, getString(R.string.index_add)),
                 DropMenu.Item.divider(),
                 new DropMenu.Item(MENU_PAGE_MODE, R.drawable.ic_moon,
                         getString(R.string.pdfv_page_mode_toast, modeName(pageMode))),
@@ -682,6 +693,8 @@ public class PdfViewerActivity extends BaseActivity {
         more.add(new DropMenu.Item(MENU_OCR_PAGE, R.drawable.ic_refresh, getString(R.string.menu_ocr_page)));
         more.add(new DropMenu.Item(MENU_OCR_REGION, R.drawable.ic_crop, getString(R.string.menu_ocr_region)));
         more.add(DropMenu.Item.divider());
+        more.add(new DropMenu.Item(MENU_SHELF, R.drawable.ic_book, getString(R.string.shelf_add_current)));
+        more.add(new DropMenu.Item(MENU_CLIP, R.drawable.ic_crop, getString(R.string.clip_menu)));
         more.add(new DropMenu.Item(MENU_PRINT, R.drawable.ic_printer, getString(R.string.pdfv_print_range)));
         more.add(new DropMenu.Item(MENU_SHARE, R.drawable.ic_share, getString(R.string.pdfv_share_range)));
         more.add(new DropMenu.Item(MENU_SAVE, R.drawable.ic_download, getString(R.string.ui_save_copy_to_device)));
@@ -717,6 +730,9 @@ public class PdfViewerActivity extends BaseActivity {
             case MENU_OCR_ALL: startFullOcr(); break;
             case MENU_OCR_PAGE: showOcrRerun(); break;
             case MENU_OCR_REGION: beginRegionOcr(); break;
+            case MENU_CLIP: beginClip(); break;
+            case MENU_INDEX: addToIndex(); break;
+            case MENU_SHELF: addToShelf(); break;
             case MENU_OCR_STOP: stopOcr(); break;
             case MENU_TR_PAGE: translateCurrentPage(); break;
             default: break;
@@ -1166,16 +1182,19 @@ public class PdfViewerActivity extends BaseActivity {
         emptyBox.setVisibility(View.GONE);
         host.setVisibility(View.VISIBLE);
 
-        final int resume = prefs.getInt("pg_" + docKey, 0);
+        final boolean jumped = clipPage >= 0;
+        final int resume = jumped ? clipPage : prefs.getInt("pg_" + docKey, 0);
+        clipPage = -1;
         if (resume > 0 && resume < pageCount) {
             view.scrollToPage(resume);
-            Toast.makeText(this, getString(R.string.pdfv_resumed, resume + 1), Toast.LENGTH_SHORT).show();
+            if (!jumped) Toast.makeText(this, getString(R.string.pdfv_resumed, resume + 1), Toast.LENGTH_SHORT).show();
         }
         updateIndicator();
         chromeVisible = true;
         applyChrome();
         startStructure(file);
         saveRecent(file, displayTitle(), sourceUri);
+        restoreMarks(file);
         startOcr(file);
     }
 
@@ -2143,6 +2162,7 @@ public class PdfViewerActivity extends BaseActivity {
             Toast.makeText(this, getString(R.string.pdfv_bm_added, page + 1), Toast.LENGTH_SHORT).show();
         }
         saveBookmarks();
+        syncMarks();
         if (view != null) view.setBookmarks(bookmarks, Ui.attr(this, R.attr.cmPrimary));
     }
 
@@ -2578,9 +2598,162 @@ public class PdfViewerActivity extends BaseActivity {
     private void beginRegionOcr() {
         if (ocrQueue == null || view == null) return;
         dismissSelection();
+        clipMode = false;
         regionMode = true;
         regionPage = -1;
         Toast.makeText(this, R.string.ocr_region_hint, Toast.LENGTH_SHORT).show();
+    }
+
+    private boolean clipMode;
+    private void syncMarks() {
+        final File source = currentFile;
+        if (source == null) return;
+        final List<Integer> marks = new ArrayList<>(bookmarks);
+        workExecutor.execute(() -> {
+            try {
+                BookStore.setMarks(getApplicationContext(), PdfDocs.hash(source) + ".pdf", marks);
+            } catch (IOException ignored) {
+            }
+        });
+    }
+
+    private void restoreMarks(final File source) {
+        final int gen = docGeneration;
+        workExecutor.execute(() -> {
+            try {
+                if (destroyed || gen != docGeneration) return;
+                org.json.JSONObject book = BookStore.find(getApplicationContext(), PdfDocs.hash(source) + ".pdf");
+                org.json.JSONArray saved = book == null ? null : book.optJSONArray("m");
+                if (saved == null || saved.length() == 0) return;
+                ui(() -> {
+                    if (gen != docGeneration || !bookmarks.isEmpty()) return;
+                    for (int i = 0; i < saved.length(); i++) bookmarks.add(saved.optInt(i));
+                    saveBookmarks();
+                    if (view != null) view.setBookmarks(bookmarks, Ui.attr(this, R.attr.cmPrimary));
+                });
+            } catch (IOException ignored) {
+            }
+        });
+    }
+
+    private String sectionAt(int page) {
+        String title = "";
+        int best = -1;
+        if (structure != null) {
+            for (PdfStructure.Entry e : structure.outline) {
+                if (e.page >= 0 && e.page <= page && e.page >= best) {
+                    best = e.page;
+                    title = e.title == null ? "" : e.title.trim();
+                }
+            }
+        }
+        return title;
+    }
+
+    private void keepBook(java.util.function.Consumer<String> then) {
+        final File source = currentFile;
+        final String title = displayTitle();
+        final List<PdfStructure.Entry> outline = structure == null ? null : new ArrayList<>(structure.outline);
+        final List<Integer> marks = new ArrayList<>(bookmarks);
+        loadExecutor.execute(() -> {
+            String src = BookStore.add(getApplicationContext(), source, title, outline, marks);
+            ui(() -> {
+                if (src == null) toast(R.string.notes_failed);
+                else then.accept(src);
+            });
+        });
+    }
+
+    private void addToShelf() {
+        if (view == null || currentFile == null || pageCount == 0) {
+            toast(R.string.pdfv_open_first);
+            return;
+        }
+        keepBook(src -> ShelfUi.choose(this, src, () -> { }));
+    }
+
+    private void addToIndex() {
+        if (view == null || currentFile == null || pageCount == 0) {
+            toast(R.string.pdfv_open_first);
+            return;
+        }
+        final int page = currentPageIndex();
+        final int gen = docGeneration;
+        final android.widget.EditText name = new android.widget.EditText(this);
+        name.setHint(R.string.notes_name);
+        name.setSingleLine(true);
+        name.setText(sectionAt(page));
+        name.selectAll();
+        FrameLayout box = new FrameLayout(this);
+        int pad = Ui.dp(this, 20);
+        box.setPadding(pad, 0, pad, 0);
+        box.addView(name);
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+                .setTitle(getString(R.string.index_add_page, page + 1))
+                .setView(box)
+                .setPositiveButton(R.string.notes_save, (d, w) -> {
+                    String title = name.getText().toString().trim();
+                    if (title.isEmpty() || gen != docGeneration) return;
+                    keepBook(src -> {
+                        if (BookStore.addEntry(getApplicationContext(), src, title, page)) {
+                            Toast.makeText(this, getString(R.string.index_added, title, page + 1),
+                                    Toast.LENGTH_SHORT).show();
+                        } else {
+                            toast(R.string.notes_failed);
+                        }
+                    });
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private int clipPage = -1;
+
+    private void beginClip() {
+        if (view == null || currentFile == null || pageCount == 0) return;
+        dismissSelection();
+        clipMode = true;
+        regionMode = true;
+        regionPage = -1;
+        Toast.makeText(this, R.string.clip_hint, Toast.LENGTH_SHORT).show();
+    }
+
+    /** Saves the selected area as a note that remembers its book and page. */
+    private void saveClip(int page, RectF region) {
+        File source = currentFile;
+        String title = String.valueOf(titleView.getText());
+        loadExecutor.execute(() -> {
+            boolean ok = false;
+            try {
+                String name = BookStore.copy(getApplicationContext(), source);
+                try (ParcelFileDescriptor fd = ParcelFileDescriptor.open(source, ParcelFileDescriptor.MODE_READ_ONLY);
+                     android.graphics.pdf.PdfRenderer renderer = PdfDocs.newRenderer(fd, PdfDocs.password(source));
+                     android.graphics.pdf.PdfRenderer.Page p = renderer.openPage(page)) {
+                    int w = 1200;
+                    int h = Math.max(1, w * p.getHeight() / p.getWidth());
+                    Bitmap full = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                    full.eraseColor(android.graphics.Color.WHITE);
+                    p.render(full, null, null, android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                    Bitmap cut = Bitmap.createBitmap(full, (int) (region.left * w), (int) (region.top * h),
+                            Math.max(1, (int) (region.width() * w)), Math.max(1, (int) (region.height() * h)));
+                    java.io.ByteArrayOutputStream jpg = new java.io.ByteArrayOutputStream();
+                    cut.compress(Bitmap.CompressFormat.JPEG, 80, jpg);
+                    org.json.JSONArray all = NotesActivity.load(this);
+                    all.put(new org.json.JSONObject()
+                            .put("t", title + " · " + (page + 1))
+                            .put("g", getString(R.string.clip_tag))
+                            .put("img", android.util.Base64.encodeToString(jpg.toByteArray(), android.util.Base64.NO_WRAP))
+                            .put("src", name)
+                            .put("bt", title)
+                            .put("p", page));
+                    ok = NotesActivity.store(this, all);
+                }
+            } catch (Exception | OutOfMemoryError e) {
+                DiagLog.crumb("clip failed " + e.getClass().getSimpleName());
+            }
+            final boolean saved = ok;
+            runOnUiThread(() -> Toast.makeText(this, saved ? R.string.clip_saved : R.string.notes_failed, Toast.LENGTH_SHORT).show());
+        });
     }
 
     private void runRegionOcr(int page, RectF region) {

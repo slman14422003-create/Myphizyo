@@ -184,7 +184,8 @@ public class DataManager {
         text = text.toLowerCase();
         text = text.replaceAll("[أإآ]", "ا");
         text = text.replace('ة', 'ه');
-        text = text.replace('ى', 'ي');
+        text = text.replace('ى', 'ي').replace('ؤ', 'و').replace('ئ', 'ي');
+        text = text.replaceAll("[\\u064B-\\u0652\\u0640]", "");
         return text;
     }
 
@@ -224,7 +225,7 @@ public class DataManager {
         return dp[al][bl];
     }
 
-    private static boolean fuzzyIncludes(String[] haystackWords, String term) {
+    static boolean fuzzyIncludes(String[] haystackWords, String term) {
         if (term.length() <= 3) return false;
         int maxDist = term.length() > 6 ? 2 : 1;
         for (String w : haystackWords) {

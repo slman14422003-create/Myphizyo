@@ -23,6 +23,8 @@ import java.util.zip.ZipOutputStream;
 final class BackupManager {
     private static final String DATA = "data/";
     private static final String LIB = "library/";
+    private static final String CLIPS = "clips/";
+    private static final String MEDIA = "media/";
     private static final String MARKER = "myphizyo.marker";
     private static final long MAX_DATA_BYTES = 32L * 1024 * 1024;
     private static final long MAX_LIB_FILE_BYTES = 512L * 1024 * 1024;
@@ -32,7 +34,8 @@ final class BackupManager {
     private BackupManager() {}
 
     private static String[] dataFiles() {
-        return new String[]{PatientManager.FILE, TreatmentProgramManager.FILE, DataManager.CUSTOM_FILE};
+        return new String[]{PatientManager.FILE, TreatmentProgramManager.FILE, DataManager.CUSTOM_FILE, NotesActivity.FILE,
+                BookStore.FILE, BookStore.SHELVES};
     }
 
     private static void export(Context ctx, OutputStream raw) throws IOException {
@@ -48,9 +51,18 @@ final class BackupManager {
                 File f = LocalFileStore.file(ctx, lf.name);
                 if (!LocalFileStore.isLink(f)) addFile(zip, LIB + lf.name, f);
             }
+            addReferenced(ctx, zip, CLIPS, NoteMedia.CLIPS);
+            addReferenced(ctx, zip, MEDIA, NoteMedia.IMAGES);
             zip.finish();
         }
         AutoBackup.markBackup(ctx);
+    }
+
+    private static void addReferenced(Context ctx, ZipOutputStream zip, String prefix, String dir) throws IOException {
+        for (String name : NoteMedia.referenced(ctx, dir)) {
+            File f = NoteMedia.file(ctx, dir, name);
+            if (f.isFile()) addFile(zip, prefix + f.getName(), f);
+        }
     }
 
     static void exportEncrypted(Context ctx, OutputStream raw, char[] password) throws IOException {
@@ -136,6 +148,8 @@ final class BackupManager {
         File stage = new File(ctx.getFilesDir(), "restore_stage");
         deleteTree(stage);
         stage.mkdirs();
+        File extra = new File(ctx.getFilesDir(), "restore_extra");
+        deleteTree(extra);
         boolean marker = false;
         long total = 0;
         int entries = 0;
@@ -156,13 +170,15 @@ final class BackupManager {
                     if (total > MAX_TOTAL_BYTES) throw tooBig(stage);
                     dataNames.add(name);
                     dataBytes.add(bytes);
-                } else if (n.startsWith(LIB)) {
-                    String name = n.substring(LIB.length());
+                } else if (n.startsWith(LIB) || n.startsWith(CLIPS) || n.startsWith(MEDIA)) {
+                    File dir = n.startsWith(LIB) ? stage
+                            : new File(extra, n.startsWith(CLIPS) ? NoteMedia.CLIPS : NoteMedia.IMAGES);
+                    String name = n.substring(n.indexOf('/') + 1);
                     if (name.isEmpty() || name.contains("/") || name.contains("\\") || name.contains("..")
                             || name.startsWith(".") || name.endsWith(".tmp")) continue;
-                    File out = new File(stage, name);
+                    dir.mkdirs();
                     long written = 0;
-                    try (FileOutputStream fos = new FileOutputStream(out)) {
+                    try (FileOutputStream fos = new FileOutputStream(new File(dir, name))) {
                         byte[] buf = new byte[64 * 1024];
                         int c;
                         while ((c = zip.read(buf)) > 0) {
@@ -176,6 +192,7 @@ final class BackupManager {
             }
         } catch (IOException | RuntimeException ex) {
             deleteTree(stage);
+            deleteTree(extra);
             throw ex;
         }
         if (!marker) {
@@ -215,6 +232,8 @@ final class BackupManager {
                 swapped = true;
                 if (!stage.renameTo(lib)) throw new IOException("move failed");
             }
+            merge(ctx, extra, NoteMedia.CLIPS);
+            merge(ctx, extra, NoteMedia.IMAGES);
         } catch (IOException | RuntimeException ex) {
             if (swapped && libOld.exists()) {
                 deleteTree(lib);
@@ -229,10 +248,23 @@ final class BackupManager {
                 }
             }
             deleteTree(stage);
+            deleteTree(extra);
             throw ex;
         }
         deleteTree(libOld);
         deleteTree(stage);
+        deleteTree(extra);
+        NoteReminders.rescheduleAll(ctx);
+    }
+
+    private static void merge(Context ctx, File extra, String dir) throws IOException {
+        File[] files = new File(extra, dir).listFiles();
+        if (files == null) return;
+        File target = new File(ctx.getFilesDir(), dir);
+        target.mkdirs();
+        for (File f : files) {
+            if (!f.renameTo(new File(target, f.getName()))) throw new IOException("move failed");
+        }
     }
 
     private static boolean isJsonArray(byte[] bytes) {

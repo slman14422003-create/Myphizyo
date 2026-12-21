@@ -6,7 +6,6 @@ import android.view.View;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
-/** Library: favorites and the PDF reader for now; reference notes and deep search later. */
 public class LibraryActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -14,6 +13,10 @@ public class LibraryActivity extends BaseActivity {
         setContentView(R.layout.activity_library);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
+        open(R.id.btn_notes, NotesActivity.class);
+        open(R.id.btn_shelves, ShelvesActivity.class);
+        open(R.id.btn_index, BookIndexActivity.class);
+        open(R.id.btn_files, LocalFilesActivity.class);
         open(R.id.btn_favorites, FavoritesActivity.class);
         open(R.id.btn_pdf_reader, PdfViewerActivity.class);
     }
