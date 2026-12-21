@@ -1247,9 +1247,6 @@ public class PdfViewerActivity extends BaseActivity {
     private void applyPaper() {
         if (view == null) return;
         view.setPaper(paperColor(), new ColorMatrixColorFilter(buildEnhanceMatrix(pageMode)));
-        ColorMatrix dim = new ColorMatrix();
-        dim.setScale(0.65f, 0.65f, 0.65f, 1f);
-        view.setMixedFilter(pageMode == MODE_NIGHT ? new ColorMatrixColorFilter(dim) : null);
     }
 
     private static ColorMatrix buildEnhanceMatrix(int mode) {

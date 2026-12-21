@@ -598,34 +598,7 @@ public class PdfPagesView extends View {
         }
     }
 
-    private final java.util.WeakHashMap<Bitmap, Boolean> textPages = new java.util.WeakHashMap<>();
-    private ColorMatrixColorFilter pageFilter;
-    private ColorMatrixColorFilter mixedFilter;
-
-    /** Plain text page: at least 80% of the sampled pixels are near-white paper. */
-    private boolean isTextPage(Bitmap b) {
-        Boolean known = textPages.get(b);
-        if (known != null) return known;
-        int white = 0;
-        for (int y = 0; y < 24; y++) {
-            for (int x = 0; x < 24; x++) {
-                int p = b.getPixel((2 * x + 1) * b.getWidth() / 48, (2 * y + 1) * b.getHeight() / 48);
-                if (android.graphics.Color.red(p) > 232 && android.graphics.Color.green(p) > 232
-                        && android.graphics.Color.blue(p) > 232) white++;
-            }
-        }
-        boolean text = white >= 461;
-        textPages.put(b, text);
-        return text;
-    }
-
-    public void setMixedFilter(ColorMatrixColorFilter filter) {
-        mixedFilter = filter;
-        invalidate();
-    }
-
     public void setPaper(int paperColor, ColorMatrixColorFilter filter) {
-        pageFilter = filter;
         clearSelection();
         pagePaint.setColor(paperColor);
         placeholderPaint.setColor(blendPlaceholder(paperColor));
@@ -1543,8 +1516,6 @@ public class PdfPagesView extends View {
             }
             boolean haveBmp = b != null && !b.isRecycled();
             c.drawRect(dst, haveBmp ? pagePaint : placeholderPaint);
-            boolean mixed = haveBmp && mixedFilter != null && !isTextPage(b);
-            bmpPaint.setColorFilter(mixed ? mixedFilter : pageFilter);
             if (haveBmp) c.drawBitmap(b, null, dst, bmpPaint);
             Tile t = tiles.get(i);
             if (t != null && t.bmp != null && !t.bmp.isRecycled() && t.pageW > 0) {

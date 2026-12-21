@@ -135,8 +135,8 @@ public class MainActivity extends BaseActivity {
         resultsList.setItemViewCacheSize(8);
         resultsList.setAdapter(adapter);
 
-        TextView favoritesBtn = findViewById(R.id.btn_favorites);
-        favoritesBtn.setOnClickListener(v -> navigateTo(FavoritesActivity.class));
+        TextView libraryBtn = findViewById(R.id.btn_library);
+        libraryBtn.setOnClickListener(v -> navigateTo(LibraryActivity.class));
 
         TextView myCasesBtn = findViewById(R.id.btn_my_cases);
         myCasesBtn.setOnClickListener(v -> navigateTo(MyCasesActivity.class));
@@ -148,10 +148,8 @@ public class MainActivity extends BaseActivity {
         TextView scheduleBtn = findViewById(R.id.btn_schedule);
         scheduleBtn.setOnClickListener(v -> navigateToPatientsTab(1));
 
-        TextView pdfReaderBtn = findViewById(R.id.btn_pdf_reader);
-        pdfReaderBtn.setOnClickListener(v -> navigateTo(PdfViewerActivity.class));
 
-        for (View chip : new View[]{favoritesBtn, myCasesBtn, scheduleBtn, pdfReaderBtn}) {
+        for (View chip : new View[]{libraryBtn, myCasesBtn, scheduleBtn}) {
             Ui.applyPressFeedback(chip);
         }
 

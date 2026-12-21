@@ -413,5 +413,6 @@
       "For any question or feedback contact the app developer on WhatsApp: 0932934273 (you can tap the number directly in the Privacy policy)."
     ],
     "tip": true
-  }
+  },
+  {"icon": "info", "title": "Library", "body": "Open Library from Quick access on the home screen. It holds Favorites and the PDF reader."}
 ]
