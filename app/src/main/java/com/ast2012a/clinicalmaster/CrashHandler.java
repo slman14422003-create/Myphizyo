@@ -77,7 +77,7 @@ public final class CrashHandler implements Thread.UncaughtExceptionHandler {
      * A failure on one of our own worker threads (render, OCR, text, I/O pools) must not take the whole
      * app down. The error is logged and the thread ends; executors replace it on the next task.
      */
-    private static boolean isRecoverableBackground(Thread thread, Throwable ex) {
+    private boolean isRecoverableBackground(Thread thread, Throwable ex) {
         if (thread == null || thread == android.os.Looper.getMainLooper().getThread()) return false;
         String n = thread.getName() == null ? "" : thread.getName();
         boolean ours = n.startsWith("pdf-") || n.startsWith("ocr") || n.startsWith("pool-")
