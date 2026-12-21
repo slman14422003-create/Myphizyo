@@ -169,4 +169,5 @@
     <string name="rs_pick_sub">Depolamadan bir zip dosyası seçin</string>
     <string name="rs_restore">Geri yükle</string>
     <string name="ob_restore_hint">Veya geri yüklemeden devam etmek için İleri\'ye dokunun</string>
+    <string name="home_library_title">المكتبة · قيد التطوير</string>
 </resources>

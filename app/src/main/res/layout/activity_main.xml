@@ -244,6 +244,69 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/home_quick_access"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/Phizyo.HomeSection"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/ui_quick_access" />
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/btn_schedule"
+                                style="@style/Phizyo.HomeTile"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_card_elevated"
+                                android:drawableStart="@drawable/ic_calendar"
+                                android:stateListAnimator="@null"
+                                android:text="@string/ui_schedule" />
+
+                            <Space
+                                android:layout_width="10dp"
+                                android:layout_height="match_parent" />
+
+                            <TextView
+                                android:id="@+id/btn_my_cases"
+                                style="@style/Phizyo.HomeTile"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_card_elevated"
+                                android:drawableStart="@drawable/ic_folder"
+                                android:stateListAnimator="@null"
+                                android:text="@string/ui_my_cases" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="10dp"
+                            android:orientation="horizontal">
+
+                            <TextView
+                                android:id="@+id/btn_favorites"
+                                style="@style/Phizyo.HomeTile"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:background="@drawable/bg_card_elevated"
+                                android:drawableStart="@drawable/ic_star_stroke"
+                                android:stateListAnimator="@null"
+                                android:text="@string/ui_favorites" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:id="@+id/home_suggestions_container"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -443,6 +506,28 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/home_library"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical">
+                        <TextView
+                            style="@style/Phizyo.HomeSection"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/home_library_title" />
+                        <TextView
+                                android:id="@+id/btn_pdf_reader"
+                                style="@style/Phizyo.HomeTile"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                
+                                android:background="@drawable/bg_card_elevated"
+                                android:drawableStart="@drawable/ic_pdf"
+                                android:stateListAnimator="@null"
+                                android:text="@string/ui_pdf_reader" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:id="@+id/start_here_card"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -491,83 +576,6 @@
                             android:layout_height="16dp" />
                     </LinearLayout>
 
-                    <LinearLayout
-                        android:id="@+id/home_quick_access"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <TextView
-                            style="@style/Phizyo.HomeSection"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/ui_quick_access" />
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/btn_schedule"
-                                style="@style/Phizyo.HomeTile"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_card_elevated"
-                                android:drawableStart="@drawable/ic_calendar"
-                                android:stateListAnimator="@null"
-                                android:text="@string/ui_schedule" />
-
-                            <Space
-                                android:layout_width="10dp"
-                                android:layout_height="match_parent" />
-
-                            <TextView
-                                android:id="@+id/btn_my_cases"
-                                style="@style/Phizyo.HomeTile"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_card_elevated"
-                                android:drawableStart="@drawable/ic_folder"
-                                android:stateListAnimator="@null"
-                                android:text="@string/ui_my_cases" />
-                        </LinearLayout>
-
-                        <LinearLayout
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:orientation="horizontal">
-
-                            <TextView
-                                android:id="@+id/btn_favorites"
-                                style="@style/Phizyo.HomeTile"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_card_elevated"
-                                android:drawableStart="@drawable/ic_star_stroke"
-                                android:stateListAnimator="@null"
-                                android:text="@string/ui_favorites" />
-
-                            <Space
-                                android:layout_width="10dp"
-                                android:layout_height="match_parent" />
-
-                            <TextView
-                                android:id="@+id/btn_pdf_reader"
-                                style="@style/Phizyo.HomeTile"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_card_elevated"
-                                android:drawableStart="@drawable/ic_pdf"
-                                android:stateListAnimator="@null"
-                                android:text="@string/ui_pdf_reader" />
-                        </LinearLayout>
-                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/recent_searches_container"
