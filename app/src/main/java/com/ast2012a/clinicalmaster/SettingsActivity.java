@@ -63,6 +63,7 @@ public class SettingsActivity extends BaseActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
+        SettingsPages.install(this, toolbar);
 
         themeValue = findViewById(R.id.theme_value);
         paletteValue = findViewById(R.id.palette_value);

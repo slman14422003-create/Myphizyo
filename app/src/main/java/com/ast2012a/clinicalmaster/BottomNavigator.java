@@ -206,13 +206,13 @@ final class BottomNavigator {
         if (to == TAB_HOME) {
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
             activity.startActivity(intent);
-            activity.finish();
             Motion.tab(activity, from, to);
+            activity.finish();
             return;
         }
         activity.startActivity(intent);
-        if (from != TAB_HOME) activity.finish();
         Motion.tab(activity, from, to);
+        if (from != TAB_HOME) activity.finish();
     }
 
     static void syncDock(@Nullable FloatingNavBar bar, @Nullable View dock, boolean collapsed) {

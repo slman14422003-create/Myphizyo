@@ -75,9 +75,11 @@ public final class Motion {
 
             @Override
             public void onActivityResumed(Activity a) {
-                takePending();
+                int kind = takePending();
                 RESUMED.put(a, Boolean.TRUE);
                 settle(a);
+                // A reused screen (Home) gets no onCreate, so its tab motion starts here.
+                if (!isSystemScreen(a) && (kind == K_TAB_FWD || kind == K_TAB_BACK)) enter(a, kind);
                 if (!isSystemScreen(a)) PressFx.attach(a.getWindow(), !isManualScreen(a));
             }
 
