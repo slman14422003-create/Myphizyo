@@ -169,5 +169,6 @@
     <string name="rs_pick_sub">یک فایل zip از حافظه انتخاب کنید</string>
     <string name="rs_restore">بازیابی</string>
     <string name="ob_restore_hint">یا برای ادامه بدون بازیابی «بعدی» را بزنید</string>
-    <string name="home_library_title">المكتبة · قيد التطوير</string>
+    <string name="library_title">المكتبة</string>
+    <string name="library_soon">قيد التطوير: أدوات مراجع إضافية قريباً</string>
 </resources>

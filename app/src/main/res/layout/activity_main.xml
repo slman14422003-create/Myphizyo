@@ -294,15 +294,15 @@
                             android:orientation="horizontal">
 
                             <TextView
-                                android:id="@+id/btn_favorites"
+                                android:id="@+id/btn_library"
                                 style="@style/Phizyo.HomeTile"
                                 android:layout_width="0dp"
                                 android:layout_height="wrap_content"
                                 android:layout_weight="1"
                                 android:background="@drawable/bg_card_elevated"
-                                android:drawableStart="@drawable/ic_star_stroke"
+                                android:drawableStart="@drawable/ic_clipboard"
                                 android:stateListAnimator="@null"
-                                android:text="@string/ui_favorites" />
+                                android:text="@string/library_title" />
                         </LinearLayout>
                     </LinearLayout>
 
@@ -505,27 +505,6 @@
                             android:orientation="vertical" />
                     </LinearLayout>
 
-                    <LinearLayout
-                        android:id="@+id/home_library"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-                        <TextView
-                            style="@style/Phizyo.HomeSection"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:text="@string/home_library_title" />
-                        <TextView
-                                android:id="@+id/btn_pdf_reader"
-                                style="@style/Phizyo.HomeTile"
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                
-                                android:background="@drawable/bg_card_elevated"
-                                android:drawableStart="@drawable/ic_pdf"
-                                android:stateListAnimator="@null"
-                                android:text="@string/ui_pdf_reader" />
-                    </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/start_here_card"

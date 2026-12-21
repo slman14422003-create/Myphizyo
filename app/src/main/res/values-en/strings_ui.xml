@@ -169,5 +169,6 @@
     <string name="rs_pick_sub">Choose a zip file from storage</string>
     <string name="rs_restore">Restore</string>
     <string name="ob_restore_hint">Or tap Next to continue without restoring</string>
-    <string name="home_library_title">Library · In development</string>
+    <string name="library_title">Library</string>
+    <string name="library_soon">In development: more reference tools coming</string>
 </resources>
