@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lf_group_import">استيراد</string>
+    <string name="lf_group_files">ملفاتي</string>
+    <string name="lf_group_export">تصدير</string>
+    <string name="lf_export_all">تصدير كل الملفات إلى مجلد</string>
+    <string name="lf_export_all_done">تم تصدير %1$d ملفاً</string>
+    <string name="lf_export_all_empty">لا توجد ملفات للتصدير</string>
+</resources>

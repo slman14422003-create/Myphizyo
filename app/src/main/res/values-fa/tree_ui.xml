@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lf_group_import">وارد کردن</string>
+    <string name="lf_group_files">فایل‌های من</string>
+    <string name="lf_group_export">خروجی گرفتن</string>
+    <string name="lf_export_all">خروجی گرفتن از همه فایل‌ها در یک پوشه</string>
+    <string name="lf_export_all_done">%1$d فایل خروجی گرفته شد</string>
+    <string name="lf_export_all_empty">فایلی برای خروجی وجود ندارد</string>
+</resources>

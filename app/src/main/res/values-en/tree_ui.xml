@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lf_group_import">Import</string>
+    <string name="lf_group_files">My files</string>
+    <string name="lf_group_export">Export</string>
+    <string name="lf_export_all">Export all files to a folder</string>
+    <string name="lf_export_all_done">Exported %1$d files</string>
+    <string name="lf_export_all_empty">No files to export</string>
+</resources>
