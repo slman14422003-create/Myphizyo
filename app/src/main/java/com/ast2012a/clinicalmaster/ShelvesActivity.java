@@ -4,8 +4,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.graphics.Typeface;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -25,104 +30,190 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class ShelvesActivity extends BaseActivity {
-    private static final String STATE_FILTER = "filter";
+    private static final String STATE_CLOSED = "closed";
     private static final String UNSORTED = "";
+    private static final String ALL = "*";
     private static final long MAX_BYTES = 512L * 1024 * 1024;
 
-    private String filter;
-    private BookRows adapter;
+    private final Set<String> closed = new HashSet<>();
     private ActivityResultLauncher<String[]> picker;
+    private LinearLayout box;
+    private String lastSig = "";
+    private boolean first = true;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        setContentView(R.layout.activity_book_list);
+        setContentView(R.layout.activity_shelves);
         ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
-        ((TextView) findViewById(R.id.book_list_title)).setText(R.string.shelf_title);
-        if (state != null) filter = state.getString(STATE_FILTER);
+        if (state != null) {
+            ArrayList<String> saved = state.getStringArrayList(STATE_CLOSED);
+            if (saved != null) closed.addAll(saved);
+        }
         picker = registerForActivityResult(new ActivityResultContracts.OpenDocument(), this::addPicked);
-        adapter = new BookRows(this);
-        ListView list = findViewById(R.id.book_list);
-        list.setAdapter(adapter);
-        list.setEmptyView(findViewById(R.id.book_empty));
-        ((TextView) findViewById(R.id.book_empty)).setText(R.string.shelf_empty);
-        findViewById(R.id.book_add).setOnClickListener(v -> chooseSource());
-        findViewById(R.id.book_shelves).setOnClickListener(v -> manage());
+        box = findViewById(R.id.shelves_box);
+        FrameLayout emptyDisc = findViewById(R.id.shelves_empty_disc);
+        emptyDisc.addView(TreeKit.disc(this, R.drawable.ic_book, TreeKit.dp(this, 84), true));
+        LinearLayout dock = findViewById(R.id.shelves_dock);
+        TreeKit.Cap add = TreeKit.capsule(this, TreeKit.FILLED, R.drawable.ic_plus, getString(R.string.shelf_add_book), null);
+        add.view.setOnClickListener(v -> chooseSource());
+        TreeKit.Cap manage = TreeKit.capsule(this, TreeKit.HERO, R.drawable.ic_sliders, getString(R.string.shelf_manage), null);
+        manage.view.setOnClickListener(v -> manage());
+        LinearLayout.LayoutParams l1 = new LinearLayout.LayoutParams(0, -2, 1f);
+        l1.setMarginEnd(TreeKit.dp(this, 10));
+        dock.addView(add.view, l1);
+        dock.addView(manage.view, new LinearLayout.LayoutParams(0, -2, 1f));
+        if (TreeKit.animOn(this)) {
+            dock.setAlpha(0f);
+            dock.setTranslationY(TreeKit.dp(this, 60));
+            dock.animate().alpha(1f).translationY(0f).setStartDelay(260).setDuration(MotionTokens.DUR_SLOW)
+                    .setInterpolator(MotionTokens.ENTER).start();
+        }
     }
 
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        out.putString(STATE_FILTER, filter);
+        out.putStringArrayList(STATE_CLOSED, new ArrayList<>(closed));
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        render();
+        render(false);
     }
 
     private void toast(int text) {
         Toast.makeText(this, text, Toast.LENGTH_SHORT).show();
     }
 
-    private void chip(LinearLayout box, String label, String value) {
-        TextView chip = new TextView(this, null, 0, R.style.Phizyo_Chip);
-        chip.setText(label);
-        boolean on = value == null ? filter == null : value.equals(filter);
-        chip.setSelected(on);
-        if (on) {
-            chip.setTextColor(Ui.attr(this, R.attr.cmPrimary));
-            chip.setTypeface(null, android.graphics.Typeface.BOLD);
-        }
-        chip.setOnClickListener(v -> {
-            filter = value;
-            render();
-        });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.setMarginEnd(Ui.dp(this, 8));
-        box.addView(chip, lp);
+    private TextView titleView(String text) {
+        TextView t = TreeKit.label(this, text, 12.5f, true, 2);
+        t.setGravity(Gravity.CENTER_HORIZONTAL);
+        t.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        t.setPadding(0, 0, 0, 0);
+        return t;
     }
 
-    private void render() {
-        JSONArray shelves = BookStore.shelves(this);
-        if (filter != null && !filter.equals(UNSORTED) && BookStore.indexOf(shelves, "id", filter) < 0) filter = null;
-        LinearLayout chips = findViewById(R.id.book_chips);
-        chips.removeAllViews();
-        chip(chips, getString(R.string.shelf_all), null);
-        for (int i = 0; i < shelves.length(); i++) {
-            JSONObject s = shelves.optJSONObject(i);
-            chip(chips, s.optString("n"), s.optString("id"));
-        }
-        if (shelves.length() > 0) chip(chips, getString(R.string.shelf_unsorted), UNSORTED);
+    private View coverView(String src, String title) {
+        FrameLayout f = new FrameLayout(this);
+        BookCoverView cover = new BookCoverView(this);
+        cover.setTitle(title);
+        f.addView(cover, new FrameLayout.LayoutParams(-1, -1));
+        ImageView more = new ImageView(this);
+        more.setImageResource(R.drawable.ic_more_vert);
+        more.setImageTintList(android.content.res.ColorStateList.valueOf(0xFFFFFFFF));
+        int p = TreeKit.dp(this, 5);
+        more.setPadding(p, p, p, p);
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        d.setColor(0x88000000);
+        more.setBackground(d);
+        more.setContentDescription(getString(R.string.ui_more));
+        more.setOnClickListener(v -> actions(src, title));
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(TreeKit.dp(this, 28), TreeKit.dp(this, 28),
+                Gravity.TOP | Gravity.END);
+        lp.setMargins(TreeKit.dp(this, 6), TreeKit.dp(this, 6), TreeKit.dp(this, 6), TreeKit.dp(this, 6));
+        f.addView(more, lp);
+        f.setClickable(true);
+        f.setOnClickListener(v -> {
+            if (!Ui.isDoubleClick()) open(src, title);
+        });
+        f.setOnLongClickListener(v -> {
+            actions(src, title);
+            return true;
+        });
+        Ui.applyPressFeedback(f);
+        BookCovers.load(this, src, cover::setBitmap);
+        return f;
+    }
 
-        adapter.rows.clear();
-        JSONArray books = BookStore.books(this);
-        for (int i = books.length() - 1; i >= 0; i--) {
-            JSONObject book = books.optJSONObject(i);
-            List<String> ids = ShelfUi.ids(book);
-            List<String> names = new ArrayList<>();
-            for (String id : ids) {
-                int at = BookStore.indexOf(shelves, "id", id);
-                if (at >= 0) names.add(shelves.optJSONObject(at).optString("n"));
-            }
-            if (filter != null && (filter.equals(UNSORTED) ? !names.isEmpty() : !ids.contains(filter))) continue;
+    private void section(String id, String name, int icon, List<JSONObject> books, boolean editable, JSONObject shelf, boolean animate) {
+        LinearLayout wrap = new LinearLayout(this);
+        wrap.setOrientation(LinearLayout.VERTICAL);
+        TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.GROUP, icon, name, null);
+        TreeKit.addCount(this, cap, books.size());
+        if (editable) TreeKit.addMore(this, cap, () -> editShelf(shelf));
+        TreeKit.addChevron(this, cap);
+        boolean open = !closed.contains(id);
+        cap.setOpen(open, false);
+        LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
+        wrap.addView(cap.view, hl);
+        ShelfGridView grid = new ShelfGridView(this);
+        grid.setPadding(TreeKit.dp(this, 6), TreeKit.dp(this, 18), TreeKit.dp(this, 6), 0);
+        for (JSONObject book : books) {
             String src = book.optString("src");
             String title = book.optString("t");
-            JSONArray entries = book.optJSONArray("x");
-            BookRows.Row row = new BookRows.Row();
-            row.title = title;
-            row.sub = getString(R.string.shelf_entries, entries == null ? 0 : entries.length());
-            if (!names.isEmpty()) row.sub = android.text.TextUtils.join(" \u2022 ", names) + " \u2022 " + row.sub;
-            row.open = () -> open(src, title);
-            row.more = () -> actions(src, title);
-            adapter.rows.add(row);
+            grid.addBook(coverView(src, title), titleView(title));
         }
-        adapter.notifyDataSetChanged();
+        grid.setOpen(open, false);
+        wrap.addView(grid, new LinearLayout.LayoutParams(-1, -2));
+        cap.view.setOnClickListener(v -> {
+            boolean now = !grid.isOpen();
+            if (now) closed.remove(id);
+            else closed.add(id);
+            cap.setOpen(now, true);
+            grid.setOpen(now, true);
+        });
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-1, -2);
+        wl.bottomMargin = TreeKit.dp(this, 22);
+        box.addView(wrap, wl);
+        if (animate) {
+            int idx = box.getChildCount() - 1;
+            wrap.setAlpha(0f);
+            wrap.setTranslationY(TreeKit.dp(this, 24));
+            wrap.animate().alpha(1f).translationY(0f).setStartDelay(Math.min(idx, 5) * 90L)
+                    .setDuration(MotionTokens.DUR_SLOW).setInterpolator(MotionTokens.ENTER).start();
+            if (open) grid.playEnter();
+        }
+    }
+
+    private void render(boolean force) {
+        JSONArray shelves = BookStore.shelves(this);
+        JSONArray books = BookStore.books(this);
+        String sig = shelves.toString() + books.toString();
+        if (!force && sig.equals(lastSig)) return;
+        lastSig = sig;
+        boolean animate = first || TreeKit.animOn(this);
+        first = false;
+        box.removeAllViews();
+        findViewById(R.id.shelves_empty).setVisibility(books.length() == 0 ? View.VISIBLE : View.GONE);
+        findViewById(R.id.shelves_scroll).setVisibility(books.length() == 0 ? View.GONE : View.VISIBLE);
+        if (books.length() == 0) return;
+        if (shelves.length() == 0) {
+            List<JSONObject> all = new ArrayList<>();
+            for (int i = books.length() - 1; i >= 0; i--) all.add(books.optJSONObject(i));
+            section(ALL, getString(R.string.shelf_all), R.drawable.ic_book, all, false, null, animate);
+            return;
+        }
+        List<JSONObject> unsorted = new ArrayList<>();
+        for (int i = books.length() - 1; i >= 0; i--) {
+            JSONObject book = books.optJSONObject(i);
+            boolean any = false;
+            for (String id : ShelfUi.ids(book)) {
+                if (BookStore.indexOf(shelves, "id", id) >= 0) any = true;
+            }
+            if (!any) unsorted.add(book);
+        }
+        for (int s = 0; s < shelves.length(); s++) {
+            JSONObject shelf = shelves.optJSONObject(s);
+            String id = shelf.optString("id");
+            List<JSONObject> list = new ArrayList<>();
+            for (int i = books.length() - 1; i >= 0; i--) {
+                JSONObject book = books.optJSONObject(i);
+                if (ShelfUi.ids(book).contains(id)) list.add(book);
+            }
+            section(id, shelf.optString("n"), R.drawable.ic_lib_layers, list, true, shelf, animate);
+        }
+        if (!unsorted.isEmpty()) {
+            section(UNSORTED, getString(R.string.shelf_unsorted), R.drawable.ic_folder, unsorted, false, null, animate);
+        }
     }
 
     private void open(String src, String title) {
@@ -143,11 +234,11 @@ public class ShelvesActivity extends BaseActivity {
                         startActivity(new Intent(this, BookIndexActivity.class)
                                 .putExtra(BookIndexActivity.EXTRA_SRC, src));
                     } else if (which == 1) {
-                        ShelfUi.choose(this, src, this::render);
+                        ShelfUi.choose(this, src, () -> render(true));
                     } else {
                         confirm(R.string.shelf_remove_ask, () -> {
                             if (!BookStore.remove(this, src)) toast(R.string.notes_failed);
-                            render();
+                            render(true);
                         });
                     }
                 })
@@ -170,7 +261,7 @@ public class ShelvesActivity extends BaseActivity {
         new ClaudeDialog(this)
                 .setTitle(getString(R.string.shelf_manage))
                 .setItems(names, (d, which) -> {
-                    if (which == 0) ShelfUi.newShelf(this, id -> render());
+                    if (which == 0) ShelfUi.newShelf(this, id -> render(true));
                     else editShelf(shelves.optJSONObject(which - 1));
                 })
                 .show();
@@ -188,12 +279,12 @@ public class ShelvesActivity extends BaseActivity {
                                     String name = text.trim();
                                     if (name.isEmpty()) return;
                                     if (!BookStore.renameShelf(this, id, name)) toast(R.string.notes_failed);
-                                    render();
+                                    render(true);
                                 });
                     } else {
                         confirm(R.string.shelf_delete_ask, () -> {
                             if (!BookStore.removeShelf(this, id)) toast(R.string.notes_failed);
-                            render();
+                            render(true);
                         });
                     }
                 })
@@ -241,8 +332,8 @@ public class ShelvesActivity extends BaseActivity {
                 toast(R.string.notes_failed);
                 return;
             }
-            render();
-            ShelfUi.choose(this, src, this::render);
+            render(true);
+            ShelfUi.choose(this, src, () -> render(true));
         });
     }
 

@@ -193,4 +193,21 @@ final class LocalFileStore {
             out.flush();
         }
     }
+
+    static int exportAll(Context ctx, Uri tree) {
+        ContentResolver cr = ctx.getContentResolver();
+        Uri parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree));
+        int count = 0;
+        for (LocalFile f : list(ctx)) {
+            try {
+                String mime = android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(f.extension());
+                Uri doc = DocumentsContract.createDocument(cr, parent, mime == null ? "application/octet-stream" : mime, f.name);
+                if (doc == null) continue;
+                exportTo(ctx, f.name, doc);
+                count++;
+            } catch (Exception ignored) {
+            }
+        }
+        return count;
+    }
 }

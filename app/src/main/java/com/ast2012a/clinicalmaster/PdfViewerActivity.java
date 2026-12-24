@@ -108,9 +108,8 @@ public class PdfViewerActivity extends BaseActivity {
     private View topChrome;
     private View chooserBox;
     private View chooserColumn;
-    private LinearLayout chooserRecents;
-    private View chooserRecentLabel;
-    private View chooserEmpty;
+    private BranchList chooserTree;
+    private boolean recentOpen = true;
     private OnBackPressedCallback chooserBackCallback;
     private WindowInsetsControllerCompat insetsController;
     private int sysTop;
@@ -1768,12 +1767,8 @@ public class PdfViewerActivity extends BaseActivity {
     private void bindChooser() {
         chooserBox = findViewById(R.id.pdf_chooser);
         chooserColumn = findViewById(R.id.chooser_column);
-        chooserRecents = findViewById(R.id.chooser_recents);
-        chooserRecentLabel = findViewById(R.id.chooser_recent_label);
-        chooserEmpty = findViewById(R.id.chooser_empty);
-        View open = findViewById(R.id.chooser_open);
-        open.setOnClickListener(v -> launchPicker());
-        Ui.applyPressFeedback(open);
+        chooserTree = findViewById(R.id.chooser_tree);
+        chooserTree.setRoot(R.drawable.ic_pdf, this::launchPicker);
         ((MaterialToolbar) findViewById(R.id.chooser_toolbar)).setNavigationOnClickListener(v -> {
             if (renderer != null) hideChooser();
             else finish();
@@ -1795,16 +1790,7 @@ public class PdfViewerActivity extends BaseActivity {
     private void showChooser() {
         if (isFinishing() || isDestroyed() || chooserBox == null) return;
         dismissSelection();
-        List<PdfRecents.Item> items = PdfRecents.list(this);
-        chooserRecents.removeAllViews();
-        boolean none = items.isEmpty();
-        chooserRecentLabel.setVisibility(none ? View.GONE : View.VISIBLE);
-        chooserRecents.setVisibility(none ? View.GONE : View.VISIBLE);
-        chooserEmpty.setVisibility(none ? View.VISIBLE : View.GONE);
-        for (int i = 0; i < items.size(); i++) {
-            final PdfRecents.Item item = items.get(i);
-            chooserRecents.addView(recentRow(item));
-        }
+        renderChooser();
         loadingBox.setVisibility(View.GONE);
         emptyBox.setVisibility(View.GONE);
         chooserBox.setVisibility(View.VISIBLE);
@@ -1819,61 +1805,60 @@ public class PdfViewerActivity extends BaseActivity {
         applyChrome();
     }
 
-    private View recentRow(final PdfRecents.Item item) {
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setBackgroundResource(R.drawable.bg_glass_card_pressed);
-        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(-1, -2);
-        rowLp.bottomMargin = Ui.dp(this, 10);
-        row.setLayoutParams(rowLp);
-        row.setMinimumHeight(Ui.dp(this, 68));
-        row.setPadding(Ui.dp(this, 14), Ui.dp(this, 8), Ui.dp(this, 12), Ui.dp(this, 8));
-        row.setClickable(true);
-        row.setFocusable(true);
-        android.util.TypedValue tv = new android.util.TypedValue();
-        ImageView image = new ImageView(this);
-        image.setBackgroundColor(Color.WHITE);
-        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
-        final int radius = Ui.dp(this, 8);
-        image.setClipToOutline(true);
-        image.setOutlineProvider(new ViewOutlineProvider() {
-            @Override
-            public void getOutline(View v, Outline o) {
-                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), radius);
+    private void renderChooser() {
+        List<PdfRecents.Item> items = PdfRecents.list(this);
+        List<BranchList.Spec> specs = new ArrayList<>();
+        specs.add(new BranchList.Spec("open", "open", 0, () -> {
+            TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.FILLED, R.drawable.ic_folder, getString(R.string.pdft_open_file), null);
+            cap.view.setOnClickListener(v -> chooserTree.open("open", cap.view, this::launchPicker));
+            return cap.view;
+        }));
+        if (items.isEmpty()) {
+            specs.add(new BranchList.Spec("none", "none", 0, () -> {
+                TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.LEAF, R.drawable.ic_history, getString(R.string.pdfv_recent_none), null);
+                cap.view.setClickable(false);
+                return cap.view;
+            }));
+        } else {
+            final boolean open = recentOpen;
+            specs.add(new BranchList.Spec("recent", "recent" + items.size(), 0, () -> {
+                TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.GROUP, R.drawable.ic_history, getString(R.string.pdft_recent), null);
+                TreeKit.addCount(this, cap, items.size());
+                TreeKit.addChevron(this, cap);
+                cap.setOpen(open, false);
+                cap.view.setTag(open);
+                cap.view.setOnClickListener(v -> {
+                    boolean now = !Boolean.TRUE.equals(cap.view.getTag());
+                    cap.view.setTag(now);
+                    cap.setOpen(now, true);
+                    recentOpen = now;
+                    renderChooser();
+                });
+                return cap.view;
+            }));
+            if (open) {
+                for (PdfRecents.Item item : items) {
+                    final String key = "r:" + item.key;
+                    specs.add(new BranchList.Spec(key, item.title, 1, () -> recentCapsule(key, item)));
+                }
             }
-        });
+        }
+        chooserTree.submit(specs);
+    }
+
+    private View recentCapsule(String key, PdfRecents.Item item) {
+        TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.LEAF, 0, item.title, null);
         Bitmap b = PdfRecents.thumb(this, item.key);
         if (b != null) {
-            image.setImageBitmap(b);
+            TreeKit.addThumb(this, cap, b);
         } else {
-            image.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-            image.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
-            image.setImageResource(R.drawable.ic_pdf);
-            image.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmPrimary)));
-            image.setBackgroundResource(R.drawable.bg_icon_chip);
+            cap.view.addView(TreeKit.disc(this, R.drawable.ic_pdf, TreeKit.dp(this, 34), false), 0);
         }
-        row.addView(image, new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 52)));
-        TextView t = new TextView(this);
-        t.setText(item.title);
-        t.setTextSize(15f);
-        t.setTypeface(t.getTypeface(), android.graphics.Typeface.BOLD);
-        t.setMaxLines(2);
-        t.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
-        t.setTextColor(getColor(R.color.text_primary));
-        t.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
-        t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1f);
-        tl.setMarginStart(Ui.dp(this, 14));
-        tl.setMarginEnd(Ui.dp(this, 8));
-        row.addView(t, tl);
-        ImageView chev = new ImageView(this);
-        chev.setImageResource(R.drawable.ic_chevron_end);
-        chev.setImageTintList(android.content.res.ColorStateList.valueOf(getColor(R.color.text_tertiary)));
-        chev.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        row.addView(chev, new LinearLayout.LayoutParams(Ui.dp(this, 20), Ui.dp(this, 20)));
-        row.setOnClickListener(v -> openRecent(item));
-        return row;
+        cap.title.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
+        cap.title.setMaxLines(2);
+        cap.title.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+        cap.view.setOnClickListener(v -> chooserTree.open(key, cap.view, () -> openRecent(item)));
+        return cap.view;
     }
 
     private void openRecent(PdfRecents.Item item) {

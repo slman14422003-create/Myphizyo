@@ -9,22 +9,17 @@ import android.text.Editable;
 import android.text.TextWatcher;
 import android.text.format.DateFormat;
 import android.text.format.Formatter;
-import android.view.LayoutInflater;
+import android.view.Gravity;
 import android.view.View;
-import android.view.ViewGroup;
 import android.webkit.MimeTypeMap;
 import android.widget.EditText;
-import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.FileProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
@@ -32,8 +27,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Date;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -45,35 +42,39 @@ public class LocalFilesActivity extends BaseActivity {
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     private final List<LocalFile> all = new ArrayList<>();
     private final List<LocalFile> shown = new ArrayList<>();
-    private Adapter adapter;
-    private RecyclerView list;
-    private View empty;
-    private View progress;
+    private final Set<String> expanded = new HashSet<>();
+    private BranchList tree;
     private TextView subtitle;
     private EditText search;
     private int sort = SORT_DATE;
+    private boolean busy;
+    private boolean importOpen = true;
+    private boolean filesOpen = true;
+    private boolean exportOpen = true;
     private String pendingExportName;
 
     private ActivityResultLauncher<String[]> pickFiles;
     private ActivityResultLauncher<Uri> pickFolder;
+    private ActivityResultLauncher<Uri> exportFolder;
     private ActivityResultLauncher<String> exportLauncher;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_local_files);
-
+        setContentView(R.layout.activity_tree_screen);
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
-        subtitle = findViewById(R.id.header_subtitle);
-        list = findViewById(R.id.lf_list);
-        empty = findViewById(R.id.lf_empty);
-        progress = findViewById(R.id.lf_progress);
-        search = findViewById(R.id.lf_search);
-
-        adapter = new Adapter();
-        list.setLayoutManager(new LinearLayoutManager(this));
-        list.setAdapter(adapter);
+        ((TextView) findViewById(R.id.tree_title)).setText(R.string.lf_title);
+        subtitle = findViewById(R.id.tree_subtitle);
+        subtitle.setVisibility(View.VISIBLE);
+        findViewById(R.id.tree_bar).setBackground(TreeKit.pill(this, Ui.attr(this, R.attr.cmSurface1),
+                Ui.attr(this, R.attr.cmStroke), 1f));
+        search = findViewById(R.id.tree_search);
+        search.setHint(R.string.lf_search_hint);
+        View clear = findViewById(R.id.tree_clear);
+        clear.setOnClickListener(v -> search.setText(""));
+        tree = findViewById(R.id.tree_list);
+        tree.setRoot(R.drawable.ic_folder, null);
 
         pickFiles = registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(), uris -> {
             if (uris != null && !uris.isEmpty()) importFiles(uris);
@@ -81,19 +82,20 @@ public class LocalFilesActivity extends BaseActivity {
         pickFolder = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
             if (uri != null) importFolder(uri);
         });
+        exportFolder = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), uri -> {
+            if (uri != null) exportEverything(uri);
+        });
         exportLauncher = registerForActivityResult(new ActivityResultContracts.CreateDocument("*/*"), uri -> {
             if (uri != null && pendingExportName != null) exportFile(pendingExportName, uri);
         });
-
-        findViewById(R.id.lf_import_files).setOnClickListener(v -> pickFiles.launch(new String[]{"*/*"}));
-        findViewById(R.id.lf_import_folder).setOnClickListener(v -> pickFolder.launch(null));
-        findViewById(R.id.lf_sort).setOnClickListener(v -> showSortDialog());
         search.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
             @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
-            @Override public void afterTextChanged(Editable s) { applyFilter(); }
+            @Override public void afterTextChanged(Editable s) {
+                clear.setVisibility(s.length() > 0 ? View.VISIBLE : View.INVISIBLE);
+                applyFilter();
+            }
         });
-
         reload();
     }
 
@@ -122,10 +124,135 @@ public class LocalFilesActivity extends BaseActivity {
         else if (sort == SORT_SIZE) cmp = (a, b) -> Long.compare(b.size, a.size);
         else cmp = (a, b) -> Long.compare(b.modified, a.modified);
         Collections.sort(shown, cmp);
-        adapter.notifyDataSetChanged();
-        boolean none = shown.isEmpty();
-        empty.setVisibility(none ? View.VISIBLE : View.GONE);
-        list.setVisibility(none ? View.GONE : View.VISIBLE);
+        render();
+    }
+
+    private BranchList.Spec group(String key, int icon, String title, int count, boolean open, Runnable toggle) {
+        return new BranchList.Spec(key, key + count + title, 0, () -> {
+            TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.GROUP, icon, title, null);
+            if (count >= 0) TreeKit.addCount(this, cap, count);
+            TreeKit.addChevron(this, cap);
+            cap.setOpen(open, false);
+            cap.view.setTag(open);
+            cap.view.setOnClickListener(v -> {
+                boolean now = !Boolean.TRUE.equals(cap.view.getTag());
+                cap.view.setTag(now);
+                cap.setOpen(now, true);
+                toggle.run();
+            });
+            return cap.view;
+        });
+    }
+
+    private BranchList.Spec action(String key, int depth, int icon, String title, String sub, boolean filled, Runnable run) {
+        return new BranchList.Spec(key, title + "|" + sub, depth, () -> {
+            TreeKit.Cap cap = TreeKit.capsule(this, filled ? TreeKit.FILLED : TreeKit.LEAF, icon, title, sub);
+            cap.view.setOnClickListener(v -> tree.open(key, cap.view, () -> {
+                if (!busy) run.run();
+            }));
+            return cap.view;
+        });
+    }
+
+    private String sortName() {
+        return getString(sort == SORT_NAME ? R.string.lf_sort_name : sort == SORT_SIZE ? R.string.lf_sort_size : R.string.lf_sort_date);
+    }
+
+    private void render() {
+        if (tree == null) return;
+        List<BranchList.Spec> specs = new ArrayList<>();
+        specs.add(group("g:import", R.drawable.ic_download, getString(R.string.lf_group_import), -1, importOpen,
+                () -> {
+                    importOpen = !importOpen;
+                    render();
+                }));
+        if (importOpen) {
+            specs.add(action("import:files", 1, R.drawable.ic_plus, getString(R.string.lf_import_files), null, true,
+                    () -> pickFiles.launch(new String[]{"*/*"})));
+            specs.add(action("import:folder", 1, R.drawable.ic_folder, getString(R.string.lf_import_folder), null, false,
+                    () -> pickFolder.launch(null)));
+        }
+        specs.add(group("g:files", R.drawable.ic_lib_layers, getString(R.string.lf_group_files), shown.size(), filesOpen,
+                () -> {
+                    filesOpen = !filesOpen;
+                    render();
+                }));
+        if (filesOpen) {
+            specs.add(action("sort", 1, R.drawable.ic_sliders, getString(R.string.lf_sort_title), sortName(), false,
+                    this::showSortDialog));
+            if (shown.isEmpty()) {
+                specs.add(new BranchList.Spec("empty", "empty", 1, () -> {
+                    TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.LEAF, R.drawable.ic_folder,
+                            getString(R.string.lf_empty_title), getString(R.string.lf_empty_body));
+                    cap.view.setClickable(false);
+                    return cap.view;
+                }));
+            }
+            for (LocalFile f : shown) {
+                final String name = f.name;
+                String date = DateFormat.getMediumDateFormat(this).format(new Date(f.modified));
+                String sub = Formatter.formatShortFileSize(this, f.size) + "  \u00B7  " + date;
+                int icon = "pdf".equals(f.extension()) ? R.drawable.ic_pdf : R.drawable.ic_clipboard;
+                String key = "f:" + name;
+                specs.add(new BranchList.Spec(key, name + "|" + sub, 1, () -> {
+                    TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.LEAF, icon, name, sub);
+                    TreeKit.addMore(this, cap, () -> {
+                        if (!expanded.remove(name)) expanded.add(name);
+                        render();
+                    });
+                    cap.view.setOnClickListener(v -> tree.open(key, cap.view, () -> open(f)));
+                    cap.view.setOnLongClickListener(v -> {
+                        showMore(f);
+                        return true;
+                    });
+                    return cap.view;
+                }));
+                if (expanded.contains(name)) {
+                    specs.add(new BranchList.Spec("s:" + name, "strip" + name, 2, () -> strip(f)));
+                }
+            }
+        }
+        specs.add(group("g:export", R.drawable.ic_share_out, getString(R.string.lf_group_export), -1, exportOpen,
+                () -> {
+                    exportOpen = !exportOpen;
+                    render();
+                }));
+        if (exportOpen) {
+            specs.add(action("export:all", 1, R.drawable.ic_backup, getString(R.string.lf_export_all), null, false,
+                    () -> {
+                        if (all.isEmpty()) {
+                            Toast.makeText(this, R.string.lf_export_all_empty, Toast.LENGTH_SHORT).show();
+                        } else {
+                            exportFolder.launch(null);
+                        }
+                    }));
+        }
+        tree.submit(specs);
+    }
+
+    private View strip(LocalFile f) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        int s = TreeKit.dp(this, 44);
+        Object[][] defs = {
+                {R.drawable.ic_download, R.string.ui_open, false},
+                {R.drawable.ic_edit, R.string.ui_rename, false},
+                {R.drawable.ic_share_out, R.string.lf_share, false},
+                {R.drawable.ic_copy_out, R.string.lf_export, false},
+                {R.drawable.ic_trash, R.string.ui_delete, true}};
+        Runnable[] runs = {() -> open(f), () -> rename(f), () -> share(f), () -> {
+            pendingExportName = f.name;
+            exportLauncher.launch(f.name);
+        }, () -> confirmDelete(f)};
+        for (int i = 0; i < defs.length; i++) {
+            View v = TreeKit.actionDisc(this, (Integer) defs[i][0], getString((Integer) defs[i][1]),
+                    (Boolean) defs[i][2], runs[i]);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s, s);
+            lp.setMarginEnd(TreeKit.dp(this, 10));
+            row.addView(v, lp);
+        }
+        return row;
     }
 
     private void showSortDialog() {
@@ -140,10 +267,28 @@ public class LocalFilesActivity extends BaseActivity {
                 .show();
     }
 
-    private void setBusy(boolean busy) {
-        progress.setVisibility(busy ? View.VISIBLE : View.GONE);
-        findViewById(R.id.lf_import_files).setEnabled(!busy);
-        findViewById(R.id.lf_import_folder).setEnabled(!busy);
+    private void setBusy(boolean b) {
+        busy = b;
+        tree.setBusy(b);
+    }
+
+    private void exportEverything(Uri tree) {
+        setBusy(true);
+        io.execute(() -> {
+            int n;
+            try {
+                n = LocalFileStore.exportAll(this, tree);
+            } catch (Exception e) {
+                n = 0;
+            }
+            final int done = n;
+            runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                setBusy(false);
+                Toast.makeText(this, done == 0 ? getString(R.string.lf_export_failed)
+                        : getString(R.string.lf_export_all_done, done), Toast.LENGTH_LONG).show();
+            });
+        });
     }
 
     private void importFiles(List<Uri> uris) {
@@ -288,55 +433,6 @@ public class LocalFilesActivity extends BaseActivity {
                     exportLauncher.launch(f.name);
                 })
                 .show();
-    }
-
-    private final class Adapter extends RecyclerView.Adapter<Adapter.Holder> {
-        @NonNull
-        @Override
-        public Holder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-            return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_local_file, parent, false));
-        }
-
-        @Override
-        public void onBindViewHolder(@NonNull Holder h, int position) {
-            LocalFile f = shown.get(position);
-            h.title.setText(f.name);
-            String date = DateFormat.getMediumDateFormat(LocalFilesActivity.this).format(new Date(f.modified));
-            h.meta.setText(Formatter.formatShortFileSize(LocalFilesActivity.this, f.size) + "  \u00B7  " + date);
-            h.icon.setImageResource("pdf".equals(f.extension()) ? R.drawable.ic_pdf : R.drawable.ic_clipboard);
-            h.root.setOnClickListener(v -> open(f));
-            h.root.setOnLongClickListener(v -> {
-                showMore(f);
-                return true;
-            });
-            h.open.setOnClickListener(v -> open(f));
-            h.rename.setOnClickListener(v -> rename(f));
-            h.share.setOnClickListener(v -> share(f));
-            h.delete.setOnClickListener(v -> confirmDelete(f));
-        }
-
-        @Override
-        public int getItemCount() {
-            return shown.size();
-        }
-
-        final class Holder extends RecyclerView.ViewHolder {
-            final View root, open, rename, share, delete;
-            final TextView title, meta;
-            final ImageView icon;
-
-            Holder(View v) {
-                super(v);
-                root = v.findViewById(R.id.row_root);
-                title = v.findViewById(R.id.row_title);
-                meta = v.findViewById(R.id.row_meta);
-                icon = v.findViewById(R.id.row_icon);
-                open = v.findViewById(R.id.btn_open);
-                rename = v.findViewById(R.id.btn_rename);
-                share = v.findViewById(R.id.btn_share);
-                delete = v.findViewById(R.id.btn_delete);
-            }
-        }
     }
 
     @Override

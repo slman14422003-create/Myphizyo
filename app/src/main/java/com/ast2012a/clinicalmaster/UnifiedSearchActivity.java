@@ -5,42 +5,54 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.View;
-import android.widget.Button;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.LinearLayout;
-import android.widget.ListView;
 import android.widget.TextView;
+
+import androidx.activity.OnBackPressedCallback;
 
 import com.google.android.material.appbar.MaterialToolbar;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class UnifiedSearchActivity extends BaseActivity {
     static final String EXTRA_QUERY = "query";
-    private static final String STATE_FILTER = "filter";
+    private static final String STATE_ACTIVE = "stage_active";
     private static final int PREVIEW = 5;
     private static final int FULL = 200;
     private static final long DEBOUNCE_MS = 250;
     private static final long REFRESH_MS = 900;
+    private static final int[] ICONS = {R.drawable.ic_book, R.drawable.ic_folder, R.drawable.ic_pdf,
+            R.drawable.ic_list, R.drawable.ic_edit, R.drawable.ic_bookmark, R.drawable.ic_users,
+            R.drawable.ic_clipboard, R.drawable.ic_pulse};
 
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final AtomicInteger token = new AtomicInteger();
     private final List<List<UnifiedSearch.Result>> groups = new ArrayList<>();
+    private final Set<Integer> closed = new HashSet<>();
+    private final Set<Integer> full = new HashSet<>();
     private List<UnifiedSearch.Result> quickResults = new ArrayList<>();
     private List<UnifiedSearch.Result> pageResults = new ArrayList<>();
-    private int filter = -1;
     private boolean searched;
+    private boolean recentOpen = true;
     private EditText search;
-    private BookRows adapter;
+    private View clear;
     private TextView status;
-    private TextView empty;
+    private SearchStageView stage;
+    private BranchList tree;
+    private OnBackPressedCallback backCallback;
     private final Runnable runner = this::run;
 
     private final SearchIndex.Listener indexListener = new SearchIndex.Listener() {
@@ -50,6 +62,7 @@ public class UnifiedSearchActivity extends BaseActivity {
                 if (isFinishing() || isDestroyed()) return;
                 status.setVisibility(View.VISIBLE);
                 status.setText(getString(R.string.usearch_index_progress, done + 1, total));
+                stage.requestLayout();
             });
         }
 
@@ -73,52 +86,120 @@ public class UnifiedSearchActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        setContentView(R.layout.activity_book_list);
+        setContentView(R.layout.activity_unified_search);
         ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
-        ((TextView) findViewById(R.id.book_list_title)).setText(R.string.usearch_title);
-        search = findViewById(R.id.book_search);
-        search.setVisibility(View.VISIBLE);
-        search.setHint(R.string.usearch_hint);
-        status = findViewById(R.id.book_status);
-        empty = findViewById(R.id.book_empty);
-        Button synonyms = findViewById(R.id.book_add);
-        synonyms.setText(R.string.usearch_synonyms);
-        synonyms.setOnClickListener(v -> SynonymsUi.show(this, this::schedule));
-        Button reindex = findViewById(R.id.book_shelves);
-        reindex.setText(R.string.usearch_reindex);
-        reindex.setOnClickListener(v -> {
+        stage = findViewById(R.id.search_stage);
+        tree = findViewById(R.id.search_tree);
+        search = findViewById(R.id.search_input);
+        clear = findViewById(R.id.search_clear);
+        status = findViewById(R.id.search_status);
+        search.setEllipsize(TextUtils.TruncateAt.END);
+        View bar = findViewById(R.id.search_bar);
+        bar.setBackground(TreeKit.pill(this, Ui.attr(this, R.attr.cmSurface1), Ui.attr(this, R.attr.cmPrimary), 1.5f));
+        LinearLayout extras = findViewById(R.id.search_extras);
+        TreeKit.Cap syn = TreeKit.capsule(this, TreeKit.LEAF, R.drawable.ic_globe, getString(R.string.usearch_synonyms), null);
+        syn.view.setOnClickListener(v -> SynonymsUi.show(this, this::schedule));
+        TreeKit.Cap rebuild = TreeKit.capsule(this, TreeKit.LEAF, R.drawable.ic_refresh, getString(R.string.usearch_reindex), null);
+        rebuild.view.setOnClickListener(v -> {
             SearchIndex.rebuildAll(getApplicationContext());
             status.setVisibility(View.VISIBLE);
             status.setText(R.string.usearch_index_starting);
+            stage.requestLayout();
         });
-        adapter = new BookRows(this);
-        ListView list = findViewById(R.id.book_list);
-        list.setAdapter(adapter);
-        list.setEmptyView(empty);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
+        lp.setMarginStart(TreeKit.dp(this, 5));
+        lp.setMarginEnd(TreeKit.dp(this, 5));
+        extras.addView(syn.view, lp);
+        extras.addView(rebuild.view, new LinearLayout.LayoutParams(lp));
+        stage.bind(R.drawable.ic_search, bar, extras, status, findViewById(R.id.search_scroll), this::focusSearch);
         for (int i = 0; i < UnifiedSearch.TYPES; i++) groups.add(new ArrayList<>());
+
+        backCallback = new OnBackPressedCallback(false) {
+            @Override
+            public void handleOnBackPressed() {
+                collapse();
+            }
+        };
+        getOnBackPressedDispatcher().addCallback(this, backCallback);
+
+        search.setOnFocusChangeListener((v, focus) -> {
+            if (focus) expand();
+        });
+        search.setOnEditorActionListener((v, action, e) -> {
+            if (action == EditorInfo.IME_ACTION_SEARCH) {
+                hideKeyboard();
+                return true;
+            }
+            return false;
+        });
+        clear.setOnClickListener(v -> {
+            search.setText("");
+            search.requestFocus();
+        });
+        search.addTextChangedListener(new TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            public void afterTextChanged(Editable s) {
+                boolean has = s.length() > 0;
+                clear.animate().alpha(has ? 1f : 0f).setDuration(MotionTokens.DUR_FAST).start();
+                clear.setVisibility(has ? View.VISIBLE : View.INVISIBLE);
+                stage.setTyping(has);
+                full.clear();
+                if (has) expand();
+                schedule(DEBOUNCE_MS);
+            }
+        });
+
+        boolean start = false;
         if (state != null) {
-            filter = state.getInt(STATE_FILTER, -1);
+            start = state.getBoolean(STATE_ACTIVE, false);
         } else {
             String query = getIntent().getStringExtra(EXTRA_QUERY);
             if (query != null) {
                 search.setText(query);
                 search.setSelection(query.length());
+                start = true;
             }
         }
-        search.addTextChangedListener(new TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
-            public void onTextChanged(CharSequence s, int a, int b, int c) { }
-            public void afterTextChanged(Editable s) {
-                filter = -1;
-                schedule(DEBOUNCE_MS);
-            }
-        });
+        if (start) {
+            stage.setActive(true, false);
+            backCallback.setEnabled(true);
+        }
+    }
+
+    private void focusSearch() {
+        expand();
+        search.requestFocus();
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) imm.showSoftInput(search, InputMethodManager.SHOW_IMPLICIT);
+    }
+
+    private void expand() {
+        if (stage.isActive()) return;
+        stage.setActive(true, true);
+        backCallback.setEnabled(true);
+        render();
+    }
+
+    private void collapse() {
+        if (search.getText().length() > 0) {
+            search.setText("");
+        }
+        hideKeyboard();
+        stage.requestFocus();
+        stage.setActive(false, true);
+        backCallback.setEnabled(false);
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        if (imm != null) imm.hideSoftInputFromWindow(search.getWindowToken(), 0);
     }
 
     @Override
     protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
-        out.putInt(STATE_FILTER, filter);
+        out.putBoolean(STATE_ACTIVE, stage.isActive());
     }
 
     @Override
@@ -166,15 +247,18 @@ public class UnifiedSearchActivity extends BaseActivity {
             final boolean busy = SearchIndex.busy();
             runOnUiThread(() -> {
                 if (isFinishing() || isDestroyed()) return;
+                tree.setBusy(busy);
                 if (busy) return;
                 if (s[0] == 0) {
                     status.setVisibility(View.GONE);
+                    stage.requestLayout();
                     return;
                 }
                 String text = getString(R.string.usearch_index_ready, s[1], s[0]);
                 if (s[2] > 0) text += "  \u2022  " + getString(R.string.usearch_index_empty, s[2]);
                 status.setText(text);
                 status.setVisibility(View.VISIBLE);
+                stage.requestLayout();
             });
         });
     }
@@ -235,100 +319,102 @@ public class UnifiedSearchActivity extends BaseActivity {
         }
     }
 
-    private void chip(LinearLayout box, String text, int value) {
-        TextView chip = new TextView(this, null, 0, R.style.Phizyo_Chip);
-        chip.setText(text);
-        boolean on = filter == value;
-        chip.setSelected(on);
-        if (on) {
-            chip.setTextColor(Ui.attr(this, R.attr.cmPrimary));
-            chip.setTypeface(null, android.graphics.Typeface.BOLD);
-        }
-        chip.setOnClickListener(v -> {
-            filter = value;
-            render();
+    private BranchList.Spec groupSpec(String key, String sig, int icon, String title, int count, boolean open, Runnable toggle) {
+        return new BranchList.Spec(key, sig, 0, () -> {
+            TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.GROUP, icon, title, null);
+            TreeKit.addCount(this, cap, count);
+            TreeKit.addChevron(this, cap);
+            cap.setOpen(open, false);
+            cap.view.setTag(open);
+            cap.view.setOnClickListener(v -> {
+                boolean now = !Boolean.TRUE.equals(cap.view.getTag());
+                cap.view.setTag(now);
+                cap.setOpen(now, true);
+                toggle.run();
+            });
+            return cap.view;
         });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-2, -2);
-        lp.setMarginEnd(Ui.dp(this, 8));
-        box.addView(chip, lp);
     }
 
-    private BookRows.Row header(String title) {
-        BookRows.Row row = new BookRows.Row();
-        row.title = title;
-        row.header = true;
-        return row;
+    private BranchList.Spec leafSpec(String key, String sig, int depth, int icon, String title, String sub, Runnable action) {
+        return new BranchList.Spec(key, sig, depth, () -> {
+            TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.LEAF, icon, title, sub);
+            if (action == null) {
+                cap.view.setClickable(false);
+            } else {
+                cap.view.setOnClickListener(v -> tree.open(key, cap.view, action));
+            }
+            return cap.view;
+        });
     }
 
     private void render() {
+        if (tree == null) return;
         for (List<UnifiedSearch.Result> g : groups) g.clear();
         for (UnifiedSearch.Result r : quickResults) groups.get(r.type).add(r);
         for (UnifiedSearch.Result r : pageResults) groups.get(r.type).add(r);
         for (List<UnifiedSearch.Result> g : groups) UnifiedSearch.sort(g);
-        adapter.rows.clear();
-        LinearLayout chips = findViewById(R.id.book_chips);
-        chips.removeAllViews();
+        List<BranchList.Spec> specs = new ArrayList<>();
         if (!searched) {
-            findViewById(R.id.book_chips_scroll).setVisibility(View.GONE);
-            empty.setText(R.string.usearch_start);
             List<String> recent = RecentSearchManager.getRecent(this);
-            if (!recent.isEmpty()) {
-                adapter.rows.add(header(getString(R.string.usearch_recent)));
-                for (String q : recent) {
-                    BookRows.Row row = new BookRows.Row();
-                    row.title = q;
-                    row.open = () -> {
-                        search.setText(q);
-                        search.setSelection(q.length());
-                    };
-                    adapter.rows.add(row);
+            if (recent.isEmpty()) {
+                specs.add(leafSpec("hint", "hint", 0, R.drawable.ic_search, getString(R.string.usearch_start), null, null));
+            } else {
+                final boolean open = recentOpen;
+                specs.add(groupSpec("recent", "recent" + recent.size(), R.drawable.ic_history,
+                        getString(R.string.usearch_recent), recent.size(), open, () -> {
+                            recentOpen = !recentOpen;
+                            render();
+                        }));
+                if (open) {
+                    for (String q : recent) {
+                        specs.add(leafSpec("q:" + q, q, 1, R.drawable.ic_search, q, null, () -> {
+                            search.setText(q);
+                            search.setSelection(q.length());
+                        }));
+                    }
                 }
             }
-            adapter.notifyDataSetChanged();
+            tree.submit(specs);
             return;
         }
         int total = 0;
         for (List<UnifiedSearch.Result> g : groups) total += g.size();
-        findViewById(R.id.book_chips_scroll).setVisibility(total == 0 ? View.GONE : View.VISIBLE);
-        empty.setText(R.string.usearch_empty);
-        if (total > 0) {
-            if (filter >= 0 && groups.get(filter).isEmpty()) filter = -1;
-            chip(chips, getString(R.string.usearch_all) + " " + total, -1);
-            for (int t = 0; t < UnifiedSearch.TYPES; t++) {
-                if (!groups.get(t).isEmpty()) chip(chips, label(t) + " " + groups.get(t).size(), t);
-            }
+        if (total == 0) {
+            specs.add(leafSpec("empty", "empty", 0, R.drawable.ic_search, getString(R.string.usearch_empty), null, null));
         }
         for (int t = 0; t < UnifiedSearch.TYPES; t++) {
-            if (filter >= 0 && filter != t) continue;
             final List<UnifiedSearch.Result> g = groups.get(t);
             if (g.isEmpty()) continue;
-            adapter.rows.add(header(label(t) + " (" + g.size() + ")"));
-            int limit = filter >= 0 ? FULL : PREVIEW;
-            for (int i = 0; i < g.size() && i < limit; i++) adapter.rows.add(row(g.get(i)));
-            if (filter < 0 && g.size() > PREVIEW) {
-                final int type = t;
-                BookRows.Row more = new BookRows.Row();
-                more.title = getString(R.string.usearch_more, g.size());
-                more.open = () -> {
-                    filter = type;
-                    render();
-                };
-                adapter.rows.add(more);
+            final int type = t;
+            final boolean open = !closed.contains(t);
+            specs.add(groupSpec("g:" + t, "g" + t + ":" + g.size(), ICONS[t], label(t), g.size(), open, () -> {
+                if (!closed.remove(type)) closed.add(type);
+                render();
+            }));
+            if (!open) continue;
+            boolean all = full.contains(t);
+            int limit = all ? FULL : PREVIEW;
+            java.util.Map<String, Integer> seen = new java.util.HashMap<>();
+            for (int i = 0; i < g.size() && i < limit; i++) {
+                final UnifiedSearch.Result r = g.get(i);
+                Integer n = seen.get(r.key);
+                seen.put(r.key, n == null ? 1 : n + 1);
+                String key = "r:" + t + ":" + r.key + (n == null ? "" : "#" + n);
+                specs.add(leafSpec(key, r.title + "|" + r.sub, 1, ICONS[t], r.title, r.sub, () -> {
+                    SearchUsage.hit(this, r.key);
+                    RecentSearchManager.addQuery(this, search.getText().toString());
+                    r.open.run(this);
+                }));
+            }
+            if (!all && g.size() > PREVIEW) {
+                specs.add(leafSpec("more:" + t, "more" + g.size(), 1, R.drawable.ic_plus,
+                        getString(R.string.usearch_more, g.size()), null, () -> {
+                            full.add(type);
+                            render();
+                        }));
             }
         }
-        adapter.notifyDataSetChanged();
-    }
-
-    private BookRows.Row row(UnifiedSearch.Result r) {
-        BookRows.Row row = new BookRows.Row();
-        row.title = r.title;
-        row.sub = r.sub;
-        row.open = () -> {
-            if (Ui.isDoubleClick()) return;
-            SearchUsage.hit(this, r.key);
-            RecentSearchManager.addQuery(this, search.getText().toString());
-            r.open.run(this);
-        };
-        return row;
+        tree.submit(specs);
     }
 }
