@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lf_group_import">İçe aktar</string>
+    <string name="lf_group_files">Dosyalarım</string>
+    <string name="lf_group_export">Dışa aktar</string>
+    <string name="lf_export_all">Tüm dosyaları bir klasöre aktar</string>
+    <string name="lf_export_all_done">%1$d dosya dışa aktarıldı</string>
+    <string name="lf_export_all_empty">Dışa aktarılacak dosya yok</string>
+</resources>
