@@ -16,7 +16,7 @@
     <string name="res_searching">Searching references…</string>
     <string name="res_translated">Searching for: %1$s</string>
     <string name="res_none">No matching references. Try other words or remove some filters</string>
-    <string name="res_error">Couldn't connect. Check your internet and tap to try again</string>
+    <string name="res_error">Couldn\'t connect. Check your internet and tap to try again</string>
     <string name="res_more">Show more references</string>
     <string name="res_f_oa">Open access only</string>
     <string name="res_f_recent">Last 5 years</string>
@@ -28,7 +28,7 @@
     <string name="res_pdf_open">Open PDF</string>
     <string name="res_pdf_saving">Downloading…</string>
     <string name="res_pdf_saved">Saved to My files</string>
-    <string name="res_pdf_fail">Couldn't download the file directly, opened the page instead</string>
+    <string name="res_pdf_fail">Couldn\'t download the file directly, opened the page instead</string>
     <string name="res_page">Open page</string>
     <string name="res_cite">Copy citation</string>
     <string name="res_copied">Citation copied</string>
