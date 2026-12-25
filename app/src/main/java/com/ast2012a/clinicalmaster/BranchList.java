@@ -164,6 +164,13 @@ public class BranchList extends ViewGroup {
         postDelayed(action, animOn() ? 140 : 0);
     }
 
+    int topOf(String key) {
+        for (Row r : rows) {
+            if (!r.dying && r.key.equals(key)) return r.top + getPaddingTop();
+        }
+        return -1;
+    }
+
     int count() {
         int n = 0;
         for (Row r : rows) if (!r.dying) n++;

@@ -20,8 +20,8 @@ public class LibraryActivity extends BaseActivity {
         LibraryTreeView.Node[] heroes = {
                 new LibraryTreeView.Node("search", R.string.usearch_title,
                         R.drawable.ic_search, UnifiedSearchActivity.class, true),
-                new LibraryTreeView.Node("web", R.string.lib_web,
-                        R.drawable.ic_globe, WebSearchActivity.class, false)
+                new LibraryTreeView.Node("research", R.string.lib_research,
+                        R.drawable.ic_sparkle, ResearchActivity.class, false)
         };
         LibraryTreeView.Group[] groups = {
                 new LibraryTreeView.Group(R.string.lib_g_discover, R.drawable.ic_lib_compass,
