@@ -50,6 +50,7 @@ public class NotesActivity extends BaseActivity {
     private final LruCache<String, Bitmap> thumbs = new LruCache<>(24);
     private JSONArray notes;
     private EditText search;
+    private BranchList tree;
     private ActivityResultLauncher<String> exporter;
     private ActivityResultLauncher<String[]> picker;
     private ActivityResultLauncher<String> permission;
@@ -114,7 +115,8 @@ public class NotesActivity extends BaseActivity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        setContentView(R.layout.activity_notes);
+        setContentView(R.layout.activity_tree_screen);
+        ((TextView) findViewById(R.id.tree_title)).setText(R.string.notes_title);
         ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
         exporter = registerForActivityResult(new ActivityResultContracts.CreateDocument("application/pdf"), this::export);
         picker = registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(), this::attach);
@@ -122,15 +124,29 @@ public class NotesActivity extends BaseActivity {
             if (!granted) toast(R.string.note_reminder_blocked);
         });
         notes = load(this);
-        search = findViewById(R.id.notes_search);
+        search = findViewById(R.id.tree_search);
+        search.setHint(R.string.notes_search);
+        findViewById(R.id.tree_bar).setBackground(TreeKit.pill(this, Ui.attr(this, R.attr.cmSurface1),
+                Ui.attr(this, R.attr.cmStroke), 1f));
+        android.view.View clear = findViewById(R.id.tree_clear);
+        clear.setOnClickListener(v -> search.setText(""));
+        tree = findViewById(R.id.tree_list);
+        tree.setRoot(R.drawable.ic_edit, null);
+        LinearLayout dock = findViewById(R.id.tree_dock);
+        dock.setVisibility(android.view.View.VISIBLE);
+        TreeKit.Cap add = TreeKit.capsule(this, TreeKit.FILLED, R.drawable.ic_plus, getString(R.string.notes_add), null);
+        add.view.setOnClickListener(v -> edit(null));
+        dock.addView(add.view, new LinearLayout.LayoutParams(-1, -2));
         String query = getIntent().getStringExtra(EXTRA_QUERY);
         if (query != null) search.setText(query);
         search.addTextChangedListener(new TextWatcher() {
             public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
             public void onTextChanged(CharSequence s, int a, int b, int c) { }
-            public void afterTextChanged(Editable s) { render(); }
+            public void afterTextChanged(Editable s) {
+                clear.setVisibility(s.length() > 0 ? android.view.View.VISIBLE : android.view.View.INVISIBLE);
+                render();
+            }
         });
-        findViewById(R.id.notes_add).setOnClickListener(v -> edit(null));
         render();
         if (state == null) openFrom(getIntent());
     }
@@ -202,29 +218,33 @@ public class NotesActivity extends BaseActivity {
     }
 
     private void render() {
-        LinearLayout list = findViewById(R.id.notes_list);
-        list.removeAllViews();
-        int pad = dp(14);
+        if (tree == null) return;
         String query = search.getText().toString().trim();
+        List<BranchList.Spec> specs = new ArrayList<>();
         for (int i = notes.length() - 1; i >= 0; i--) {
-            JSONObject n = notes.optJSONObject(i);
+            final JSONObject n = notes.optJSONObject(i);
             if (n == null || (!query.isEmpty() && !matches(n, query))) continue;
-            String line = "\u25CF  " + n.optString("t") + "\n" + n.optString("g");
-            if (n.optLong("r") > 0) line += "\n" + getString(R.string.note_reminder_at, Fmt.dateTime(n.optLong("r")));
-            android.text.SpannableString text = new android.text.SpannableString(line);
-            text.setSpan(new android.text.style.ForegroundColorSpan(COLORS[n.optInt("c") % COLORS.length]), 0, 1, 0);
-            TextView row = new TextView(this);
-            row.setText(text);
-            row.setTextSize(16);
-            row.setPadding(pad, pad, pad, pad);
-            row.setBackgroundResource(R.drawable.bg_card_elevated);
-            Bitmap b = thumb(n);
-            if (b != null) row.setCompoundDrawablesRelative(null, null, null, fitted(b, dp(196), dp(140)));
-            row.setOnClickListener(v -> edit(n));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-            lp.bottomMargin = pad / 2;
-            list.addView(row, lp);
+            final String id = n.optString("id");
+            final String key = "n:" + id;
+            specs.add(new BranchList.Spec(key, n.toString(), 0, () -> {
+                String tags = n.optString("g");
+                String sub = tags;
+                if (n.optLong("r") > 0) {
+                    String r = getString(R.string.note_reminder_at, Fmt.dateTime(n.optLong("r")));
+                    sub = sub.isEmpty() ? r : sub + "\n" + r;
+                }
+                String title = n.optString("t");
+                int color = COLORS[n.optInt("c") % COLORS.length];
+                TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.LEAF, 0, title.isEmpty() ? "-" : title, sub);
+                cap.sub.setMaxLines(2);
+                cap.view.addView(TreeKit.colorDisc(this, R.drawable.ic_edit, dp(34), color), 0);
+                Bitmap b = thumb(n);
+                if (b != null) TreeKit.addThumb(this, cap, b, true);
+                cap.view.setOnClickListener(v -> tree.open(key, cap.view, () -> edit(n)));
+                return cap.view;
+            }));
         }
+        tree.submit(specs);
     }
 
     private EditText field(LinearLayout box, int hint, String value) {

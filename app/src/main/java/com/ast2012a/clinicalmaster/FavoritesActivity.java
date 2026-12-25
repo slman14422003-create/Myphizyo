@@ -5,45 +5,25 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
 
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
-
 import com.google.android.material.appbar.MaterialToolbar;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class FavoritesActivity extends BaseActivity {
-    private RecyclerView list;
-    private View emptyBox;
-    private TextView headerSubtitle;
-    private CaseAdapter adapter;
+    private BranchList tree;
+    private TextView subtitle;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_favorites);
-
-        MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
-
-        list = findViewById(R.id.favorites_list);
-        emptyBox = findViewById(R.id.empty_hint_container);
-        headerSubtitle = findViewById(R.id.header_subtitle);
-
-        ((android.widget.ImageView) emptyBox.findViewById(R.id.empty_icon)).setImageResource(R.drawable.ic_star_stroke);
-        ((TextView) emptyBox.findViewById(R.id.empty_title)).setText(Tr.s("لا توجد حالات مفضّلة بعد"));
-        ((TextView) emptyBox.findViewById(R.id.empty_body)).setText(
-                Tr.s("اضغط على النجمة بجانب أي حالة لإضافتها هنا."));
-        emptyBox.findViewById(R.id.empty_action).setVisibility(View.GONE);
-
-        adapter = new CaseAdapter(this::openDetail);
-        adapter.setOnFavoriteToggleListener((item, nowFavorite) -> {
-            if (!nowFavorite) reload();
-        });
-        list.setLayoutManager(new LinearLayoutManager(this));
-        list.setItemViewCacheSize(8);
-        list.setAdapter(adapter);
+        setContentView(R.layout.activity_tree_screen);
+        ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
+        ((TextView) findViewById(R.id.tree_title)).setText(R.string.ui_favorites);
+        subtitle = findViewById(R.id.tree_subtitle);
+        findViewById(R.id.tree_bar).setVisibility(View.GONE);
+        tree = findViewById(R.id.tree_list);
+        tree.setRoot(R.drawable.ic_star_filled, null);
     }
 
     @Override
@@ -54,16 +34,35 @@ public class FavoritesActivity extends BaseActivity {
 
     private void reload() {
         List<CaseItem> favorites = FavoritesManager.getFavoriteCases(this);
-        boolean empty = favorites.isEmpty();
-        list.setVisibility(empty ? View.GONE : View.VISIBLE);
-        emptyBox.setVisibility(empty ? View.VISIBLE : View.GONE);
-        if (empty) {
-            headerSubtitle.setVisibility(View.GONE);
+        List<BranchList.Spec> specs = new ArrayList<>();
+        if (favorites.isEmpty()) {
+            subtitle.setVisibility(View.GONE);
+            specs.add(new BranchList.Spec("empty", "empty", 0, () -> {
+                TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.LEAF, R.drawable.ic_star_stroke,
+                        getString(R.string.fav_empty_title), getString(R.string.fav_empty_body));
+                cap.sub.setMaxLines(3);
+                cap.view.setClickable(false);
+                return cap.view;
+            }));
         } else {
-            headerSubtitle.setText(favorites.size() == 1 ? Tr.s("حالة واحدة") : favorites.size() + Tr.s(" حالة"));
-            headerSubtitle.setVisibility(View.VISIBLE);
+            subtitle.setText(favorites.size() == 1 ? getString(R.string.fav_one)
+                    : getString(R.string.fav_many, favorites.size()));
+            subtitle.setVisibility(View.VISIBLE);
+            for (CaseItem item : favorites) {
+                String key = "c:" + (item.custom ? "u" : "b") + item.id + item.title;
+                String sub = !item.category.isEmpty() ? item.category : item.mode;
+                specs.add(new BranchList.Spec(key, item.title + "|" + sub, 0, () -> {
+                    TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.LEAF, R.drawable.ic_star_filled, item.title, sub);
+                    TreeKit.addTrail(this, cap, R.drawable.ic_star_filled, getString(R.string.ui_favorites), () -> {
+                        FavoritesManager.toggleFavorite(this, item.title);
+                        reload();
+                    });
+                    cap.view.setOnClickListener(v -> tree.open(key, cap.view, () -> openDetail(item)));
+                    return cap.view;
+                }));
+            }
         }
-        adapter.setItems(favorites);
+        tree.submit(specs);
     }
 
     private void openDetail(CaseItem item) {

@@ -62,6 +62,8 @@ public class LibraryTreeView extends ViewGroup {
     }
 
     private final float dens;
+    private final float scale;
+    private final float fontScale;
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint flow = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -70,13 +72,13 @@ public class LibraryTreeView extends ViewGroup {
     private final Path seg = new Path();
     private final PathMeasure pm = new PathMeasure();
     private final Rect rootR = new Rect();
-    private final Rect searchR = new Rect();
 
     private Listener listener;
-    private Node search;
+    private Node[] heroes = new Node[0];
     private Group[] groups = new Group[0];
     private View root;
-    private View searchCap;
+    private View[] heroCap;
+    private Rect[] heroR;
     private View[] groupCap;
     private TextView[] badge;
     private ImageView[] chevron;
@@ -103,9 +105,14 @@ public class LibraryTreeView extends ViewGroup {
     public LibraryTreeView(Context c, AttributeSet a) {
         super(c, a);
         dens = c.getResources().getDisplayMetrics().density;
+        int widthDp = c.getResources().getConfiguration().screenWidthDp;
+        scale = Math.max(0.86f, Math.min(1.3f, widthDp / 390f));
+        fontScale = Math.max(0.92f, Math.min(1.18f, scale));
         setWillNotDraw(false);
         setClipChildren(false);
         setClipToPadding(false);
+        setPadding(Math.round(12 * dens * scale), Math.round(12 * dens * scale),
+                Math.round(12 * dens * scale), Math.round(12 * dens * scale));
         primary = Ui.attr(c, R.attr.cmPrimary);
         for (Paint p : new Paint[]{line, glow, flow, ring}) {
             p.setStyle(Paint.Style.STROKE);
@@ -121,7 +128,7 @@ public class LibraryTreeView extends ViewGroup {
     }
 
     private int dp(float v) {
-        return Math.round(v * dens);
+        return Math.round(v * dens * scale);
     }
 
     private boolean animOn() {
@@ -131,9 +138,11 @@ public class LibraryTreeView extends ViewGroup {
 
     // ---------------------------------------------------------------- building
 
-    void setData(Node searchNode, Group[] g, Listener l) {
+    void setData(Node[] h, Group[] g, Listener l) {
         removeAllViews();
-        search = searchNode;
+        heroes = h;
+        heroCap = new View[h.length];
+        heroR = new Rect[h.length];
         groups = g;
         listener = l;
         int n = g.length;
@@ -148,8 +157,11 @@ public class LibraryTreeView extends ViewGroup {
         leafCap = new View[n][];
         root = rootView();
         addView(root);
-        searchCap = capsule(search, true);
-        addView(searchCap);
+        for (int hi = 0; hi < h.length; hi++) {
+            heroR[hi] = new Rect();
+            heroCap[hi] = capsule(h[hi], true);
+            addView(heroCap[hi]);
+        }
         for (int gi = 0; gi < n; gi++) {
             final int idx = gi;
             groupR[gi] = new Rect();
@@ -230,7 +242,7 @@ public class LibraryTreeView extends ViewGroup {
     private TextView label(int res, float sp, boolean bold) {
         TextView t = new TextView(getContext());
         t.setText(res);
-        t.setTextSize(sp);
+        t.setTextSize(sp * fontScale);
         t.setTypeface(null, bold ? Typeface.BOLD : Typeface.NORMAL);
         t.setTextColor(Ui.attr(getContext(), android.R.attr.textColorPrimary));
         t.setMaxLines(2);
@@ -299,7 +311,7 @@ public class LibraryTreeView extends ViewGroup {
     private TextView badgeView(int count) {
         TextView t = new TextView(getContext());
         t.setText(String.valueOf(count));
-        t.setTextSize(11f);
+        t.setTextSize(11f * fontScale);
         t.setTypeface(null, Typeface.BOLD);
         t.setGravity(Gravity.CENTER);
         t.setTextColor(Ui.attr(getContext(), R.attr.cmOnPrimary));
@@ -315,7 +327,7 @@ public class LibraryTreeView extends ViewGroup {
     private void setOpen(int gi, boolean o, boolean animate) {
         if (open[gi] == o) return;
         open[gi] = o;
-        if (o && getWidth() < dp(600)) {
+        if (o && getWidth() < Math.round(600 * dens)) {
             for (int j = 0; j < open.length; j++) if (j != gi && open[j]) setOpen(j, false, animate);
         }
         if (anims[gi] != null) anims[gi].cancel();
@@ -352,6 +364,10 @@ public class LibraryTreeView extends ViewGroup {
         }, 700);
     }
 
+    private float groupOffset() {
+        return 0.25f + 0.07f * Math.max(0, heroes.length - 1);
+    }
+
     private static float c01(float v) {
         return v < 0 ? 0 : Math.min(v, 1f);
     }
@@ -366,11 +382,13 @@ public class LibraryTreeView extends ViewGroup {
         root.setAlpha(rp);
         root.setScaleX(0.6f + 0.4f * rp);
         root.setScaleY(0.6f + 0.4f * rp);
-        float sp = ease(c01((intro - 0.15f) / 0.35f));
-        searchCap.setAlpha(sp);
-        searchCap.setTranslationX((rtl ? 1 : -1) * dp(18) * (1 - sp));
+        for (int hi = 0; hi < heroes.length; hi++) {
+            float sp = ease(c01((intro - 0.15f - hi * 0.07f) / 0.35f));
+            heroCap[hi].setAlpha(sp);
+            heroCap[hi].setTranslationX((rtl ? 1 : -1) * dp(18) * (1 - sp));
+        }
         for (int gi = 0; gi < groups.length; gi++) {
-            float gp = ease(c01((intro - 0.25f - gi * 0.1f) / 0.35f));
+            float gp = ease(c01((intro - groupOffset() - gi * 0.1f) / 0.35f));
             groupCap[gi].setAlpha(gp);
             groupCap[gi].setTranslationX((rtl ? 1 : -1) * dp(18) * (1 - gp));
             badge[gi].setAlpha(gp * (1f - frac[gi]));
@@ -391,12 +409,12 @@ public class LibraryTreeView extends ViewGroup {
         rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
         int rootS = dp(56);
         int g1 = dp(16);
-        int groupW = cw >= dp(560) ? dp(150) : dp(106);
+        int groupW = cw >= Math.round(560 * dens) ? dp(150) : dp(106);
         int g2 = dp(16);
         int groupX = rootS + g1;
         int leafX = groupX + groupW + g2;
         int leafW = Math.max(dp(120), cw - leafX);
-        int cols = leafW >= dp(420) ? 2 : 1;
+        int cols = leafW >= Math.round(420 * dens) ? 2 : 1;
         int gapX = dp(10);
         int gapY = dp(9);
         int cellW = (leafW - (cols - 1) * gapX) / cols;
@@ -406,8 +424,12 @@ public class LibraryTreeView extends ViewGroup {
         int blockGap = dp(18);
         int inPad = dp(6);
         int y = 0;
-        searchR.set(mx(groupX, cw - groupX, cw), y, mx(groupX, cw - groupX, cw) + cw - groupX, y + heroH);
-        y += heroH + blockGap;
+        int heroGap = dp(10);
+        for (int hi = 0; hi < heroes.length; hi++) {
+            int hx = mx(groupX, cw - groupX, cw);
+            heroR[hi].set(hx, y, hx + cw - groupX, y + heroH);
+            y += heroH + (hi == heroes.length - 1 ? blockGap : heroGap);
+        }
         for (int gi = 0; gi < groups.length; gi++) {
             int n = groups[gi].nodes.length;
             int rows = (n + cols - 1) / cols;
@@ -450,7 +472,7 @@ public class LibraryTreeView extends ViewGroup {
         }
         compute(w - getPaddingLeft() - getPaddingRight());
         fit(root, rootR);
-        fit(searchCap, searchR);
+        for (int hi = 0; hi < heroes.length; hi++) fit(heroCap[hi], heroR[hi]);
         for (int gi = 0; gi < groups.length; gi++) {
             fit(groupCap[gi], groupR[gi]);
             badge[gi].measure(MeasureSpec.makeMeasureSpec(dp(20), MeasureSpec.EXACTLY),
@@ -469,7 +491,7 @@ public class LibraryTreeView extends ViewGroup {
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         if (root == null) return;
         place(root, rootR);
-        place(searchCap, searchR);
+        for (int hi = 0; hi < heroes.length; hi++) place(heroCap[hi], heroR[hi]);
         for (int gi = 0; gi < groups.length; gi++) {
             place(groupCap[gi], groupR[gi]);
             Rect g = groupR[gi];
@@ -517,9 +539,11 @@ public class LibraryTreeView extends ViewGroup {
             float pulse = animOn() ? (float) Math.sin(ticker * 2 * Math.PI) : 0f;
             ring.setAlpha(Math.round(70 * ease(c01(intro / 0.35f))));
             cv.drawCircle(rootR.exactCenterX(), rootR.exactCenterY(), dp(35) + dp(3) * pulse, ring);
-            link(cv, rootR, searchR, ease(c01((intro - 0.15f) / 0.5f)), litNode == search);
+            for (int hi = 0; hi < heroes.length; hi++) {
+                link(cv, rootR, heroR[hi], ease(c01((intro - 0.15f - hi * 0.07f) / 0.5f)), litNode == heroes[hi]);
+            }
             for (int gi = 0; gi < groups.length; gi++) {
-                link(cv, rootR, groupR[gi], ease(c01((intro - 0.25f - gi * 0.1f) / 0.5f)), frac[gi] > 0.02f);
+                link(cv, rootR, groupR[gi], ease(c01((intro - groupOffset() - gi * 0.1f) / 0.5f)), frac[gi] > 0.02f);
                 for (int li = 0; li < leafR[gi].length; li++) {
                     float pr = ease(c01(frac[gi] * 1.4f - li * 0.15f));
                     link(cv, groupR[gi], leafR[gi][li], pr, litNode == groups[gi].nodes[li]);

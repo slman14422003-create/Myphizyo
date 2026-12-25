@@ -48,9 +48,9 @@ public class LocalFilesActivity extends BaseActivity {
     private EditText search;
     private int sort = SORT_DATE;
     private boolean busy;
-    private boolean importOpen = true;
+    private boolean importOpen;
     private boolean filesOpen = true;
-    private boolean exportOpen = true;
+    private boolean exportOpen;
     private String pendingExportName;
 
     private ActivityResultLauncher<String[]> pickFiles;

@@ -2,8 +2,7 @@ package com.ast2012a.clinicalmaster;
 
 import android.os.Bundle;
 import android.view.View;
-import android.widget.Button;
-import android.widget.ListView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import com.google.android.material.appbar.MaterialToolbar;
@@ -16,24 +15,22 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class PatientSheetsActivity extends BaseActivity {
-    private BookRows adapter;
+    private BranchList tree;
 
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        setContentView(R.layout.activity_book_list);
+        setContentView(R.layout.activity_tree_screen);
         ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
-        ((TextView) findViewById(R.id.book_list_title)).setText(R.string.sheet_title);
-        findViewById(R.id.book_chips_scroll).setVisibility(View.GONE);
-        findViewById(R.id.book_shelves).setVisibility(View.GONE);
-        Button add = findViewById(R.id.book_add);
-        add.setText(R.string.sheet_new);
-        add.setOnClickListener(v -> startActivity(PatientSheets.editor(this, null, null, null)));
-        adapter = new BookRows(this);
-        ListView list = findViewById(R.id.book_list);
-        list.setAdapter(adapter);
-        list.setEmptyView(findViewById(R.id.book_empty));
-        ((TextView) findViewById(R.id.book_empty)).setText(R.string.sheet_empty);
+        ((TextView) findViewById(R.id.tree_title)).setText(R.string.sheet_title);
+        findViewById(R.id.tree_bar).setVisibility(View.GONE);
+        tree = findViewById(R.id.tree_list);
+        tree.setRoot(R.drawable.ic_clipboard, null);
+        LinearLayout dock = findViewById(R.id.tree_dock);
+        dock.setVisibility(View.VISIBLE);
+        TreeKit.Cap add = TreeKit.capsule(this, TreeKit.FILLED, R.drawable.ic_plus, getString(R.string.sheet_new), null);
+        add.view.setOnClickListener(v -> startActivity(PatientSheets.editor(this, null, null, null)));
+        dock.addView(add.view, new LinearLayout.LayoutParams(-1, -2));
     }
 
     @Override
@@ -43,22 +40,36 @@ public class PatientSheetsActivity extends BaseActivity {
     }
 
     private void reload() {
-        adapter.rows.clear();
+        List<BranchList.Spec> specs = new ArrayList<>();
         JSONArray all = PatientSheets.load(this);
         for (int i = all.length() - 1; i >= 0; i--) {
             final JSONObject s = all.optJSONObject(i);
             if (s == null) continue;
-            BookRows.Row row = new BookRows.Row();
-            row.title = s.optString("t");
+            String t = s.optString("t");
             String who = s.optString("pn");
             String date = Fmt.date(s.optLong("ts"));
-            row.sub = who.isEmpty() ? date : who + "  \u2022  " + date;
+            final String title = !t.isEmpty() ? t : !who.isEmpty() ? who : date;
+            final String sub = t.isEmpty() ? (who.isEmpty() ? null : date)
+                    : who.isEmpty() ? date : who + "  \u2022  " + date;
             final String id = s.optString("id");
-            row.open = () -> startActivity(PatientSheets.editor(this, id, null, null));
-            row.more = () -> confirmDelete(id);
-            adapter.rows.add(row);
+            final String key = "s:" + id;
+            specs.add(new BranchList.Spec(key, title + "|" + sub, 0, () -> {
+                TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.LEAF, R.drawable.ic_clipboard, title, sub);
+                TreeKit.addTrail(this, cap, R.drawable.ic_trash, getString(R.string.notes_delete), () -> confirmDelete(id));
+                cap.view.setOnClickListener(v -> tree.open(key, cap.view,
+                        () -> startActivity(PatientSheets.editor(this, id, null, null))));
+                return cap.view;
+            }));
         }
-        adapter.notifyDataSetChanged();
+        if (specs.isEmpty()) {
+            specs.add(new BranchList.Spec("empty", "empty", 0, () -> {
+                TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.LEAF, R.drawable.ic_clipboard,
+                        getString(R.string.sheet_empty), null);
+                cap.view.setClickable(false);
+                return cap.view;
+            }));
+        }
+        tree.submit(specs);
     }
 
     private void confirmDelete(String id) {

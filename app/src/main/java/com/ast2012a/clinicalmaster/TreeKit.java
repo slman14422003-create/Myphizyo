@@ -206,7 +206,38 @@ final class TreeKit {
         cap.more = m;
     }
 
+    static void addTrail(Context c, Cap cap, int icon, CharSequence desc, Runnable action) {
+        ImageView m = new ImageView(c);
+        m.setImageResource(icon);
+        m.setImageTintList(ColorStateList.valueOf(Ui.attr(c, R.attr.cmPrimary)));
+        m.setPadding(dp(c, 9), dp(c, 9), dp(c, 9), dp(c, 9));
+        m.setContentDescription(desc);
+        m.setOnClickListener(v -> action.run());
+        cap.view.addView(m, new LinearLayout.LayoutParams(dp(c, 38), dp(c, 38)));
+        cap.more = m;
+    }
+
+    static FrameLayout colorDisc(Context c, int icon, int size, int color) {
+        FrameLayout f = new FrameLayout(c);
+        GradientDrawable d = new GradientDrawable();
+        d.setShape(GradientDrawable.OVAL);
+        d.setColor(Ui.attr(c, R.attr.cmSurface2));
+        d.setStroke(dp(c, 2), color);
+        f.setBackground(d);
+        ImageView i = new ImageView(c);
+        i.setImageResource(icon);
+        i.setImageTintList(ColorStateList.valueOf(color));
+        int s = Math.round(size * 0.52f);
+        f.addView(i, new FrameLayout.LayoutParams(s, s, Gravity.CENTER));
+        f.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+        return f;
+    }
+
     static void addThumb(Context c, Cap cap, Bitmap bmp) {
+        addThumb(c, cap, bmp, false);
+    }
+
+    static void addThumb(Context c, Cap cap, Bitmap bmp, boolean end) {
         ImageView im = new ImageView(c);
         im.setScaleType(ImageView.ScaleType.CENTER_CROP);
         im.setBackgroundColor(0xFFFFFFFF);
@@ -221,7 +252,9 @@ final class TreeKit {
         im.setImageBitmap(bmp);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(c, 30), dp(c, 40));
         lp.setMarginStart(dp(c, 4));
-        cap.view.addView(im, 0, lp);
+        lp.setMarginEnd(dp(c, 6));
+        if (end) cap.view.addView(im, lp);
+        else cap.view.addView(im, 0, lp);
         cap.lead = im;
     }
 

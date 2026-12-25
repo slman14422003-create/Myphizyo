@@ -55,6 +55,7 @@
         <activity android:name=".UnifiedSearchActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".PatientSheetActivity" android:exported="false" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|keyboardHidden" />
         <activity android:name=".PatientSheetsActivity" android:exported="false" />
+        <activity android:name=".WebSearchActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity android:name=".ContinueReadingActivity" android:exported="false" />
         <activity android:name=".FavoritesActivity" android:exported="false" />
         <activity android:name=".UserGuideActivity" android:exported="false" />

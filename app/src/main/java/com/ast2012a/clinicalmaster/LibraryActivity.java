@@ -17,8 +17,12 @@ public class LibraryActivity extends BaseActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
         tree = findViewById(R.id.library_tree);
 
-        LibraryTreeView.Node search = new LibraryTreeView.Node("search", R.string.usearch_title,
-                R.drawable.ic_search, UnifiedSearchActivity.class, true);
+        LibraryTreeView.Node[] heroes = {
+                new LibraryTreeView.Node("search", R.string.usearch_title,
+                        R.drawable.ic_search, UnifiedSearchActivity.class, true),
+                new LibraryTreeView.Node("web", R.string.lib_web,
+                        R.drawable.ic_globe, WebSearchActivity.class, false)
+        };
         LibraryTreeView.Group[] groups = {
                 new LibraryTreeView.Group(R.string.lib_g_discover, R.drawable.ic_lib_compass,
                         new LibraryTreeView.Node("continue", R.string.read_title,
@@ -40,7 +44,7 @@ public class LibraryActivity extends BaseActivity {
                         new LibraryTreeView.Node("notes", R.string.notes_title,
                                 R.drawable.ic_edit, NotesActivity.class, true))
         };
-        tree.setData(search, groups, new LibraryTreeView.Listener() {
+        tree.setData(heroes, groups, new LibraryTreeView.Listener() {
             @Override
             public void onOpen(LibraryTreeView.Node n) {
                 if (Ui.isDoubleClick()) return;
