@@ -283,3 +283,7 @@
 - تنزيل PDF: ScholarClient.downloadPdf يتبع التحويلات يدويًا ويرفع http إلى https، ويتحقق من ترويسة %PDF قبل الحفظ، ويحفظ في «ملفاتي» (LocalFileStore) ثم يفتحه في قارئ التطبيق؛ إن لم يكن الرابط PDF فعليًا تُفتح صفحة المقال بدلًا منه.
 - ما لم يُنفَّذ بعد: ملخص نصي مولَّد بنموذج لغوي مع الاستشهادات (يحتاج مزوّد نماذج ومفتاحًا)، حفظ سجل المحادثات بين الجلسات، وإضافة المرجع إلى رف الكتب أو الملاحظات.
 - نصوص جديدة res_* وlib_research في values/tree_ui.xml بالأربع لغات؛ أُزيلت lib_web وweb_* وحُذف WebSearchActivity.
+
+## إصلاح بناء (GitHub Actions)
+- فشل البناء بسبب فاصلة عليا غير مهرّبة داخل نصوص res_error وres_pdf_fail (الإنجليزية) وres_welcome وres_pdf_saved (التركية)؛ هُرّبت كلها بـ \\'. عند كتابة أي نص جديد يجب تهريب ' و" و& في ملفات values.
+- الملف القديم WebSearchActivity.java ظل في المستودع لأن الحزمة لا تحذف الملفات، فاستُبدل بصنف فارغ يرث ResearchActivity ليُبنى بلا أخطاء؛ يمكن حذفه بأمان مع BookRows.java وactivity_book_list.xml وactivity_notes.xml وactivity_favorites.xml وactivity_local_files.xml وitem_local_file.xml.

@@ -12,7 +12,7 @@
     <string name="fav_many">%1$d vaka</string>
     <string name="lib_research">Bilimsel arama</string>
     <string name="res_hint">Bir konu sor ya da anahtar kelime yaz</string>
-    <string name="res_welcome">Milyonlarca bilimsel kaynakta (PubMed, Europe PMC, OpenAlex) Türkçe veya herhangi bir dilde ara, kaynakları doğrudan gör ve ücretsiz PDF'leri indir.</string>
+    <string name="res_welcome">Milyonlarca bilimsel kaynakta (PubMed, Europe PMC, OpenAlex) Türkçe veya herhangi bir dilde ara, kaynakları doğrudan gör ve ücretsiz PDF\'leri indir.</string>
     <string name="res_searching">Kaynaklar aranıyor…</string>
     <string name="res_translated">Aranan: %1$s</string>
     <string name="res_none">Eşleşen kaynak yok. Başka kelimeler dene ya da bazı filtreleri kaldır</string>
@@ -27,7 +27,7 @@
     <string name="res_pdf_get">PDF indir</string>
     <string name="res_pdf_open">PDF aç</string>
     <string name="res_pdf_saving">İndiriliyor…</string>
-    <string name="res_pdf_saved">Dosyalarım'a kaydedildi</string>
+    <string name="res_pdf_saved">Dosyalarım\'a kaydedildi</string>
     <string name="res_pdf_fail">Dosya doğrudan indirilemedi, sayfa açıldı</string>
     <string name="res_page">Sayfayı aç</string>
     <string name="res_cite">Alıntıyı kopyala</string>
