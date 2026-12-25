@@ -6,4 +6,11 @@
     <string name="lf_export_all">تصدير كل الملفات إلى مجلد</string>
     <string name="lf_export_all_done">تم تصدير %1$d ملفاً</string>
     <string name="lf_export_all_empty">لا توجد ملفات للتصدير</string>
+    <string name="lib_web">البحث في الويب</string>
+    <string name="web_hint">اكتب ما تبحث عنه ثم اختر المحرّك</string>
+    <string name="web_type_first">اكتب كلمة البحث أولاً</string>
+    <string name="fav_empty_title">لا توجد حالات مفضّلة بعد</string>
+    <string name="fav_empty_body">اضغط على النجمة بجانب أي حالة لإضافتها هنا.</string>
+    <string name="fav_one">حالة واحدة</string>
+    <string name="fav_many">%1$d حالة</string>
 </resources>

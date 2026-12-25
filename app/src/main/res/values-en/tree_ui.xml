@@ -6,4 +6,11 @@
     <string name="lf_export_all">Export all files to a folder</string>
     <string name="lf_export_all_done">Exported %1$d files</string>
     <string name="lf_export_all_empty">No files to export</string>
+    <string name="lib_web">Web search</string>
+    <string name="web_hint">Type what you need, then pick a search engine</string>
+    <string name="web_type_first">Type your search first</string>
+    <string name="fav_empty_title">No favorite cases yet</string>
+    <string name="fav_empty_body">Tap the star next to any case to add it here.</string>
+    <string name="fav_one">One case</string>
+    <string name="fav_many">%1$d cases</string>
 </resources>

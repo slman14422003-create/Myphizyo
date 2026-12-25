@@ -6,4 +6,11 @@
     <string name="lf_export_all">خروجی گرفتن از همه فایل‌ها در یک پوشه</string>
     <string name="lf_export_all_done">%1$d فایل خروجی گرفته شد</string>
     <string name="lf_export_all_empty">فایلی برای خروجی وجود ندارد</string>
+    <string name="lib_web">جستجو در وب</string>
+    <string name="web_hint">عبارت را بنویسید و موتور جستجو را انتخاب کنید</string>
+    <string name="web_type_first">ابتدا عبارت جستجو را بنویسید</string>
+    <string name="fav_empty_title">هنوز موردی به علاقه‌مندی‌ها اضافه نشده</string>
+    <string name="fav_empty_body">روی ستاره کنار هر مورد بزنید تا اینجا اضافه شود.</string>
+    <string name="fav_one">یک مورد</string>
+    <string name="fav_many">%1$d مورد</string>
 </resources>

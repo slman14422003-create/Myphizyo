@@ -92,4 +92,12 @@
             android:paddingEnd="16dp"
             android:paddingBottom="36dp" />
     </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/tree_dock"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:padding="16dp"
+        android:visibility="gone" />
 </LinearLayout>
