@@ -143,7 +143,7 @@ public class PatientSheetActivity extends BaseActivity {
     private final Set<String> flags = new LinkedHashSet<>();
     private final List<ImgEntry> imaging = new ArrayList<>();
     private final List<LabEntry> labs = new ArrayList<>();
-    private final Strip others = new Strip();
+    private Strip others;
     private final Map<String, String> captions = new HashMap<>();
     private final Set<String> persisted = new HashSet<>();
     private final Set<String> fresh = new HashSet<>();
@@ -170,6 +170,7 @@ public class PatientSheetActivity extends BaseActivity {
         barSub = findViewById(R.id.sheet_bar_sub);
         picker = registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(), this::attached);
         form = findViewById(R.id.sheet_form);
+        others = new Strip();
 
         sheetId = getIntent().getStringExtra(PatientSheets.EXTRA_SHEET);
         JSONObject ex = null;
