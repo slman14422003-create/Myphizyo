@@ -7,7 +7,6 @@ import android.graphics.DashPathEffect;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.PathMeasure;
-import android.graphics.RectF;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.ViewGroup;
@@ -56,6 +55,7 @@ public class BranchList extends ViewGroup {
         int h;
         int x;
         int w;
+        int mw = -1;
     }
 
     private final float dens;
@@ -63,23 +63,19 @@ public class BranchList extends ViewGroup {
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint flow = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint spin = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path path = new Path();
     private final Path seg = new Path();
     private final PathMeasure pm = new PathMeasure();
-    private final RectF arc = new RectF();
     private View root;
+    private PulseView pulseView;
     private int rootCx;
     private int rootCy;
     private boolean rtl;
-    private boolean busy;
     private boolean ticking;
     private float ticker;
-    private ValueAnimator tickAnim;
+    private ValueAnimator flowAnim;
     private String lit;
     private int total;
-    private boolean pulse = true;
     private final Runnable step = this::advance;
 
     public BranchList(Context c) {
@@ -93,7 +89,7 @@ public class BranchList extends ViewGroup {
         setClipChildren(false);
         setClipToPadding(false);
         int primary = Ui.attr(c, R.attr.cmPrimary);
-        for (Paint p : new Paint[]{line, glow, flow, ring, spin}) {
+        for (Paint p : new Paint[]{line, glow, flow}) {
             p.setStyle(Paint.Style.STROKE);
             p.setStrokeCap(Paint.Cap.ROUND);
             p.setColor(primary);
@@ -101,8 +97,6 @@ public class BranchList extends ViewGroup {
         line.setStrokeWidth(dp(1.6f));
         glow.setStrokeWidth(dp(7f));
         flow.setStrokeWidth(dp(2.6f));
-        ring.setStrokeWidth(dp(2f));
-        spin.setStrokeWidth(dp(3f));
     }
 
     private int dp(float v) {
@@ -127,33 +121,59 @@ public class BranchList extends ViewGroup {
 
     void setRoot(int icon, Runnable click) {
         if (root != null) removeView(root);
+        if (pulseView != null) removeView(pulseView);
+        pulseView = new PulseView(getContext());
+        pulseView.configure(rootS() / 2f, dp(7), dp(3));
+        pulseView.setLayoutParams(new LayoutParams(pulseView.sizeFor(), pulseView.sizeFor()));
+        addView(pulseView, 0);
         root = TreeKit.disc(getContext(), icon, rootS(), true);
         root.setLayoutParams(new LayoutParams(rootS(), rootS()));
         if (click != null) {
             root.setOnClickListener(v -> click.run());
             Ui.applyPressFeedback(root);
         }
-        addView(root, 0);
+        addView(root, 1);
         requestLayout();
     }
 
     void setPulse(boolean on) {
-        pulse = on;
-        invalidate();
+        if (pulseView != null) pulseView.setPulse(on);
     }
 
     void setBusy(boolean b) {
-        busy = b;
-        invalidate();
+        if (pulseView != null) pulseView.setBusy(b);
     }
 
     void flash(String key) {
         lit = key;
-        invalidate();
+        startFlow();
         postDelayed(() -> {
             if (key.equals(lit)) lit = null;
+            if (lit == null) stopFlow();
             invalidate();
         }, 800);
+    }
+
+    private void startFlow() {
+        if (!animOn()) {
+            invalidate();
+            return;
+        }
+        if (flowAnim == null) {
+            flowAnim = ValueAnimator.ofFloat(0f, 1f);
+            flowAnim.setDuration(1800);
+            flowAnim.setRepeatCount(ValueAnimator.INFINITE);
+            flowAnim.setInterpolator(new LinearInterpolator());
+            flowAnim.addUpdateListener(v -> {
+                ticker = (float) v.getAnimatedValue();
+                invalidate();
+            });
+        }
+        if (!flowAnim.isRunning()) flowAnim.start();
+    }
+
+    private void stopFlow() {
+        if (flowAnim != null) flowAnim.cancel();
     }
 
     void open(String key, View cap, Runnable action) {
@@ -305,6 +325,9 @@ public class BranchList extends ViewGroup {
         if (root != null) {
             root.measure(MeasureSpec.makeMeasureSpec(rootS(), MeasureSpec.EXACTLY),
                     MeasureSpec.makeMeasureSpec(rootS(), MeasureSpec.EXACTLY));
+            int ps = pulseView.sizeFor();
+            pulseView.measure(MeasureSpec.makeMeasureSpec(ps, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(ps, MeasureSpec.EXACTLY));
             y = rootS() + dp(16);
         } else {
             y = dp(12);
@@ -313,9 +336,12 @@ public class BranchList extends ViewGroup {
         for (Row r : rows) {
             r.x = edge(Math.min(r.depth, 5));
             r.w = Math.max(dp(90), cw - r.x);
-            r.view.measure(MeasureSpec.makeMeasureSpec(r.w, MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-            r.h = r.view.getMeasuredHeight();
+            if (r.view.isLayoutRequested() || r.mw != r.w || r.h == 0) {
+                r.view.measure(MeasureSpec.makeMeasureSpec(r.w, MeasureSpec.EXACTLY),
+                        MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
+                r.h = r.view.getMeasuredHeight();
+                r.mw = r.w;
+            }
             r.top = y;
             y += Math.round((r.h + gap) * r.reveal);
         }
@@ -333,6 +359,10 @@ public class BranchList extends ViewGroup {
         if (root != null) {
             int rx = mx(0, rootS(), cw) + getPaddingLeft();
             root.layout(rx, getPaddingTop(), rx + rootS(), getPaddingTop() + rootS());
+            int ps = pulseView.getMeasuredWidth();
+            int px = rx + rootS() / 2 - ps / 2;
+            int py = getPaddingTop() + rootS() / 2 - ps / 2;
+            pulseView.layout(px, py, px + ps, py + ps);
             rootCx = rx - getPaddingLeft() + rootS() / 2;
             rootCy = rootS() / 2;
         }
@@ -390,17 +420,6 @@ public class BranchList extends ViewGroup {
         int cw = getWidth() - getPaddingLeft() - getPaddingRight();
         cv.save();
         cv.translate(getPaddingLeft(), getPaddingTop());
-        if (root != null) {
-            float s = pulse && animOn() ? (float) Math.sin(ticker * 2 * Math.PI) : 0f;
-            ring.setAlpha(70);
-            cv.drawCircle(rootCx, rootCy, dp(35) + dp(3) * s, ring);
-            if (busy) {
-                float r = dp(35);
-                arc.set(rootCx - r, rootCy - r, rootCx + r, rootCy + r);
-                spin.setAlpha(230);
-                cv.drawArc(arc, ticker * 360f * 2f, 110f, false, spin);
-            }
-        }
         float anchorTop = root != null ? rootS() : 0;
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
@@ -437,22 +456,11 @@ public class BranchList extends ViewGroup {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         kick();
-        if (animOn()) {
-            tickAnim = ValueAnimator.ofFloat(0f, 1f);
-            tickAnim.setDuration(1800);
-            tickAnim.setRepeatCount(ValueAnimator.INFINITE);
-            tickAnim.setInterpolator(new LinearInterpolator());
-            tickAnim.addUpdateListener(v -> {
-                ticker = (float) v.getAnimatedValue();
-                if (root != null || lit != null) invalidate();
-            });
-            tickAnim.start();
-        }
     }
 
     @Override
     protected void onDetachedFromWindow() {
-        if (tickAnim != null) tickAnim.cancel();
+        stopFlow();
         removeCallbacks(step);
         ticking = false;
         super.onDetachedFromWindow();

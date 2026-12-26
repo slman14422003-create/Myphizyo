@@ -1848,12 +1848,8 @@ public class PdfViewerActivity extends BaseActivity {
 
     private View recentCapsule(String key, PdfRecents.Item item) {
         TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.LEAF, 0, item.title, null);
-        Bitmap b = PdfRecents.thumb(this, item.key);
-        if (b != null) {
-            TreeKit.addThumb(this, cap, b);
-        } else {
-            cap.view.addView(TreeKit.disc(this, R.drawable.ic_pdf, TreeKit.dp(this, 34), false), 0);
-        }
+        final android.content.Context app = getApplicationContext();
+        TreeKit.addThumbAsync(this, cap, () -> PdfRecents.thumb(app, item.key), false);
         cap.title.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         cap.title.setMaxLines(2);
         cap.title.setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);

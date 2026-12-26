@@ -238,8 +238,9 @@ public class NotesActivity extends BaseActivity {
                 TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.LEAF, 0, title.isEmpty() ? "-" : title, sub);
                 cap.sub.setMaxLines(2);
                 cap.view.addView(TreeKit.colorDisc(this, R.drawable.ic_edit, dp(34), color), 0);
-                Bitmap b = thumb(n);
-                if (b != null) TreeKit.addThumb(this, cap, b, true);
+                if (n.has("img") || !NoteMedia.images(n).isEmpty()) {
+                    TreeKit.addThumbAsync(this, cap, () -> thumb(n), true);
+                }
                 cap.view.setOnClickListener(v -> tree.open(key, cap.view, () -> edit(n)));
                 return cap.view;
             }));

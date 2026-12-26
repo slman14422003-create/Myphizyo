@@ -16,8 +16,8 @@ public class SearchStageView extends ViewGroup {
     private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint glow = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint flow = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
     private FrameLayout disc;
+    private PulseView pulse;
     private View bar;
     private View extras;
     private View status;
@@ -27,8 +27,8 @@ public class SearchStageView extends ViewGroup {
     private boolean typing;
     private boolean rtl;
     private float ticker;
-    private ValueAnimator move;
     private ValueAnimator tick;
+    private ValueAnimator move;
     private float discCx;
     private float discCy;
     private float discS;
@@ -45,7 +45,7 @@ public class SearchStageView extends ViewGroup {
         setClipChildren(false);
         setClipToPadding(false);
         int primary = Ui.attr(c, R.attr.cmPrimary);
-        for (Paint q : new Paint[]{line, glow, flow, ring}) {
+        for (Paint q : new Paint[]{line, glow, flow}) {
             q.setStyle(Paint.Style.STROKE);
             q.setStrokeCap(Paint.Cap.ROUND);
             q.setColor(primary);
@@ -55,7 +55,6 @@ public class SearchStageView extends ViewGroup {
         glow.setStrokeWidth(dp(7f));
         glow.setAlpha(55);
         flow.setStrokeWidth(dp(2.6f));
-        ring.setStrokeWidth(dp(2f));
     }
 
     private int dp(float v) {
@@ -75,6 +74,8 @@ public class SearchStageView extends ViewGroup {
         disc.setLayoutParams(new LayoutParams(dp(56), dp(56)));
         disc.setOnClickListener(v -> discClick.run());
         Ui.applyPressFeedback(disc);
+        pulse = new PulseView(getContext());
+        addView(pulse);
         addView(disc);
         apply();
     }
@@ -84,7 +85,23 @@ public class SearchStageView extends ViewGroup {
     }
 
     void setTyping(boolean on) {
+        if (typing == on) return;
         typing = on;
+        if (on && animOn()) {
+            if (tick == null) {
+                tick = ValueAnimator.ofFloat(0f, 1f);
+                tick.setDuration(1800);
+                tick.setRepeatCount(ValueAnimator.INFINITE);
+                tick.setInterpolator(new LinearInterpolator());
+                tick.addUpdateListener(v -> {
+                    ticker = (float) v.getAnimatedValue();
+                    invalidate();
+                });
+            }
+            if (!tick.isRunning()) tick.start();
+        } else if (tick != null) {
+            tick.cancel();
+        }
         invalidate();
     }
 
@@ -142,6 +159,10 @@ public class SearchStageView extends ViewGroup {
                 MeasureSpec.makeMeasureSpec(dp(56), MeasureSpec.EXACTLY));
         disc.measure(MeasureSpec.makeMeasureSpec(dp(56), MeasureSpec.EXACTLY),
                 MeasureSpec.makeMeasureSpec(dp(56), MeasureSpec.EXACTLY));
+        pulse.configure(dp(46), dp(6), dp(4));
+        int ps = pulse.sizeFor();
+        pulse.measure(MeasureSpec.makeMeasureSpec(ps, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(ps, MeasureSpec.EXACTLY));
         extras.measure(MeasureSpec.makeMeasureSpec(w - 2 * pad, MeasureSpec.AT_MOST),
                 MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
         status.measure(MeasureSpec.makeMeasureSpec(w - 2 * pad, MeasureSpec.EXACTLY),
@@ -172,6 +193,11 @@ public class SearchStageView extends ViewGroup {
         discCy = centerY;
         disc.layout(Math.round(discCx - dp(28)), Math.round(centerY - dp(28)),
                 Math.round(discCx + dp(28)), Math.round(centerY + dp(28)));
+        int ps = pulse.getMeasuredWidth();
+        pulse.layout(Math.round(discCx - ps / 2f), Math.round(centerY - ps / 2f),
+                Math.round(discCx + ps / 2f), Math.round(centerY + ps / 2f));
+        pulse.setScaleX(discS / dp(92));
+        pulse.setScaleY(discS / dp(92));
         float gap = lerp(dp(26), dp(18), p);
         barTop = dTop + discS + gap;
         int bw = bar.getMeasuredWidth();
@@ -192,9 +218,6 @@ public class SearchStageView extends ViewGroup {
     @Override
     protected void dispatchDraw(Canvas cv) {
         if (bar != null) {
-            float s = animOn() ? (float) Math.sin(ticker * 2 * Math.PI) : 0f;
-            ring.setAlpha(Math.round(lerp(90, 60, p)));
-            cv.drawCircle(discCx, discCy, discS / 2f + dp(6) + dp(3.5f) * s * (1f - p * 0.4f), ring);
             float y1 = discCy + discS / 2f;
             float y2 = barTop;
             if (y2 > y1) {
@@ -208,22 +231,6 @@ public class SearchStageView extends ViewGroup {
             }
         }
         super.dispatchDraw(cv);
-    }
-
-    @Override
-    protected void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        if (animOn()) {
-            tick = ValueAnimator.ofFloat(0f, 1f);
-            tick.setDuration(2200);
-            tick.setRepeatCount(ValueAnimator.INFINITE);
-            tick.setInterpolator(new LinearInterpolator());
-            tick.addUpdateListener(v -> {
-                ticker = (float) v.getAnimatedValue();
-                invalidate();
-            });
-            tick.start();
-        }
     }
 
     @Override

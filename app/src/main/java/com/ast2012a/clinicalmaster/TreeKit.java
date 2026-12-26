@@ -233,6 +233,66 @@ final class TreeKit {
         return f;
     }
 
+    interface BitmapLoader {
+        Bitmap load();
+    }
+
+    private static final java.util.concurrent.ExecutorService THUMBS = java.util.concurrent.Executors.newFixedThreadPool(2);
+
+    static void loadAsync(final android.app.Activity a, final ImageView im, final BitmapLoader loader) {
+        THUMBS.execute(() -> {
+            Bitmap b = null;
+            try {
+                b = loader.load();
+            } catch (Throwable ignored) {
+            }
+            final Bitmap out = b;
+            if (out == null) return;
+            a.runOnUiThread(() -> {
+                if (a.isFinishing() || a.isDestroyed()) return;
+                im.setImageBitmap(out);
+            });
+        });
+    }
+
+    static void addThumbAsync(final android.app.Activity a, Cap cap, final BitmapLoader loader, boolean end) {
+        final ImageView im = new ImageView(a);
+        im.setImageResource(R.drawable.ic_pdf);
+        im.setImageTintList(ColorStateList.valueOf(Ui.attr(a, R.attr.cmPrimary)));
+        im.setScaleType(ImageView.ScaleType.CENTER);
+        im.setBackgroundColor(Ui.attr(a, R.attr.cmSurface2));
+        final int r = dp(a, 7);
+        im.setClipToOutline(true);
+        im.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, android.graphics.Outline o) {
+                o.setRoundRect(0, 0, v.getWidth(), v.getHeight(), r);
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(a, 30), dp(a, 40));
+        lp.setMarginStart(dp(a, 4));
+        lp.setMarginEnd(dp(a, 6));
+        if (end) cap.view.addView(im, lp);
+        else cap.view.addView(im, 0, lp);
+        cap.lead = im;
+        THUMBS.execute(() -> {
+            Bitmap b = null;
+            try {
+                b = loader.load();
+            } catch (Throwable ignored) {
+            }
+            final Bitmap out = b;
+            if (out == null) return;
+            a.runOnUiThread(() -> {
+                if (a.isFinishing() || a.isDestroyed()) return;
+                im.setImageTintList(null);
+                im.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                im.setBackgroundColor(0xFFFFFFFF);
+                im.setImageBitmap(out);
+            });
+        });
+    }
+
     static void addThumb(Context c, Cap cap, Bitmap bmp) {
         addThumb(c, cap, bmp, false);
     }

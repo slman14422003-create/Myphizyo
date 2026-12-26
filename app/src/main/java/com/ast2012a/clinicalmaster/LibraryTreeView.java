@@ -77,6 +77,7 @@ public class LibraryTreeView extends ViewGroup {
     private Node[] heroes = new Node[0];
     private Group[] groups = new Group[0];
     private View root;
+    private PulseView pulseView;
     private View[] heroCap;
     private Rect[] heroR;
     private View[] groupCap;
@@ -156,6 +157,9 @@ public class LibraryTreeView extends ViewGroup {
         chevron = new ImageView[n];
         leafCap = new View[n][];
         root = rootView();
+        pulseView = new PulseView(getContext());
+        pulseView.configure(dp(28), dp(7), dp(3));
+        addView(pulseView);
         addView(root);
         for (int hi = 0; hi < h.length; hi++) {
             heroR[hi] = new Rect();
@@ -198,6 +202,7 @@ public class LibraryTreeView extends ViewGroup {
         }
         applyState();
         requestLayout();
+        ensureTick();
     }
 
     private View rootView() {
@@ -327,6 +332,7 @@ public class LibraryTreeView extends ViewGroup {
     private void setOpen(int gi, boolean o, boolean animate) {
         if (open[gi] == o) return;
         open[gi] = o;
+        if (o) ensureTick();
         if (o && getWidth() < Math.round(600 * dens)) {
             for (int j = 0; j < open.length; j++) if (j != gi && open[j]) setOpen(j, false, animate);
         }
@@ -354,6 +360,7 @@ public class LibraryTreeView extends ViewGroup {
     private void openNode(final Node nd, final View cap) {
         if (listener == null) return;
         litNode = nd;
+        ensureTick();
         invalidate();
         cap.animate().scaleX(1.035f).scaleY(1.035f).setDuration(MotionTokens.DUR_FAST).start();
         postDelayed(() -> listener.onOpen(nd), animOn() ? 150 : 0);
@@ -472,6 +479,9 @@ public class LibraryTreeView extends ViewGroup {
         }
         compute(w - getPaddingLeft() - getPaddingRight());
         fit(root, rootR);
+        int psz = pulseView.sizeFor();
+        pulseView.measure(MeasureSpec.makeMeasureSpec(psz, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(psz, MeasureSpec.EXACTLY));
         for (int hi = 0; hi < heroes.length; hi++) fit(heroCap[hi], heroR[hi]);
         for (int gi = 0; gi < groups.length; gi++) {
             fit(groupCap[gi], groupR[gi]);
@@ -491,6 +501,10 @@ public class LibraryTreeView extends ViewGroup {
     protected void onLayout(boolean changed, int l, int t, int r, int b) {
         if (root == null) return;
         place(root, rootR);
+        int ps = pulseView.getMeasuredWidth();
+        int px = rootR.centerX() - ps / 2 + getPaddingLeft();
+        int py = rootR.centerY() - ps / 2 + getPaddingTop();
+        pulseView.layout(px, py, px + ps, py + ps);
         for (int hi = 0; hi < heroes.length; hi++) place(heroCap[hi], heroR[hi]);
         for (int gi = 0; gi < groups.length; gi++) {
             place(groupCap[gi], groupR[gi]);
@@ -536,9 +550,6 @@ public class LibraryTreeView extends ViewGroup {
         if (root != null) {
             cv.save();
             cv.translate(getPaddingLeft(), getPaddingTop());
-            float pulse = animOn() ? (float) Math.sin(ticker * 2 * Math.PI) : 0f;
-            ring.setAlpha(Math.round(70 * ease(c01(intro / 0.35f))));
-            cv.drawCircle(rootR.exactCenterX(), rootR.exactCenterY(), dp(35) + dp(3) * pulse, ring);
             for (int hi = 0; hi < heroes.length; hi++) {
                 link(cv, rootR, heroR[hi], ease(c01((intro - 0.15f - hi * 0.07f) / 0.5f)), litNode == heroes[hi]);
             }
@@ -555,6 +566,32 @@ public class LibraryTreeView extends ViewGroup {
     }
 
     // ---------------------------------------------------------------- lifecycle
+
+    private boolean needTick() {
+        if (litNode != null) return true;
+        for (int gi = 0; gi < groups.length; gi++) if (open[gi] || frac[gi] > 0.02f) return true;
+        return false;
+    }
+
+    private void ensureTick() {
+        if (!animOn() || !isAttachedToWindow() || !needTick()) return;
+        if (tickAnim != null && tickAnim.isRunning()) return;
+        tickAnim = ValueAnimator.ofFloat(0f, 1f);
+        tickAnim.setDuration(1800);
+        tickAnim.setRepeatCount(ValueAnimator.INFINITE);
+        tickAnim.setInterpolator(new LinearInterpolator());
+        final int[] skip = {0};
+        tickAnim.addUpdateListener(v -> {
+            ticker = (float) v.getAnimatedValue();
+            if (!needTick()) {
+                tickAnim.cancel();
+                invalidate();
+                return;
+            }
+            if ((skip[0]++ & 1) == 0) invalidate();
+        });
+        tickAnim.start();
+    }
 
     private void startIntro() {
         if (introDone || root == null) return;
@@ -574,17 +611,7 @@ public class LibraryTreeView extends ViewGroup {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         startIntro();
-        if (animOn()) {
-            tickAnim = ValueAnimator.ofFloat(0f, 1f);
-            tickAnim.setDuration(1800);
-            tickAnim.setRepeatCount(ValueAnimator.INFINITE);
-            tickAnim.setInterpolator(new LinearInterpolator());
-            tickAnim.addUpdateListener(v -> {
-                ticker = (float) v.getAnimatedValue();
-                invalidate();
-            });
-            tickAnim.start();
-        }
+        ensureTick();
     }
 
     @Override

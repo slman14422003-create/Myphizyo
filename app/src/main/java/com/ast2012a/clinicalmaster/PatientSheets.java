@@ -16,6 +16,7 @@ import java.util.Set;
 
 final class PatientSheets {
     static final String FILE = "patient_sheets.json";
+    static final int SECTIONS = 8;
     static final String EXTRA_SHEET = "sheet_id";
     static final String EXTRA_PATIENT = "patient_id";
     static final String EXTRA_PATIENT_NAME = "patient_name";
@@ -51,13 +52,49 @@ final class PatientSheets {
 
     static Set<String> images(JSONObject sheet) {
         Set<String> out = new LinkedHashSet<>();
-        JSONArray items = sheet == null ? null : sheet.optJSONArray("it");
-        if (items == null) return out;
-        for (int i = 0; i < items.length(); i++) {
-            JSONObject o = items.optJSONObject(i);
-            if (o != null && !o.optString("i").isEmpty()) out.add(o.optString("i"));
+        if (sheet == null) return out;
+        JSONArray items = sheet.optJSONArray("it");
+        if (items != null) {
+            for (int i = 0; i < items.length(); i++) {
+                JSONObject o = items.optJSONObject(i);
+                if (o != null && !o.optString("i").isEmpty()) out.add(o.optString("i"));
+            }
+        }
+        for (String key : new String[]{"img", "lab"}) {
+            JSONArray list = sheet.optJSONArray(key);
+            if (list == null) continue;
+            for (int i = 0; i < list.length(); i++) {
+                JSONObject o = list.optJSONObject(i);
+                JSONArray names = o == null ? null : o.optJSONArray("i");
+                if (names == null) continue;
+                for (int k = 0; k < names.length(); k++) {
+                    if (!names.optString(k).isEmpty()) out.add(names.optString(k));
+                }
+            }
         }
         return out;
+    }
+
+    static boolean has(JSONObject o, String... keys) {
+        for (String k : keys) if (!o.optString(k).trim().isEmpty()) return true;
+        return false;
+    }
+
+    static int filled(JSONObject s) {
+        JSONArray flags = s.optJSONArray("flags");
+        JSONArray img = s.optJSONArray("img");
+        JSONArray lab = s.optJSONArray("lab");
+        JSONArray it = s.optJSONArray("it");
+        int n = 0;
+        if (has(s, "cc", "onset", "mech", "ploc", "agg", "rel", "prev") || s.optInt("pv", -1) >= 0) n++;
+        if (has(s, "hx", "surg", "meds", "alg") || (flags != null && flags.length() > 0)) n++;
+        if (has(s, "dr", "drs", "drd", "dx", "dn", "drest")) n++;
+        if (img != null && img.length() > 0) n++;
+        if (lab != null && lab.length() > 0) n++;
+        if (has(s, "obs", "rom", "mmt", "st", "fn")) n++;
+        if (has(s, "pd", "goals", "plan", "fu")) n++;
+        if (has(s, "b") || (it != null && it.length() > 0)) n++;
+        return n;
     }
 
     static Set<String> images(Context c) {

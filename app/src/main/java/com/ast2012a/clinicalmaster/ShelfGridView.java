@@ -22,6 +22,8 @@ public class ShelfGridView extends ViewGroup {
     private final Paint top = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint shade = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final RectF rect = new RectF();
+    private LinearGradient plankShader;
+    private LinearGradient shadeShader;
     private float enter = 1f;
     private float reveal = 1f;
     private boolean rtl;
@@ -169,20 +171,29 @@ public class ShelfGridView extends ViewGroup {
             int surface = Ui.attr(getContext(), R.attr.cmSurface2);
             int cw = getWidth() - getPaddingLeft() - getPaddingRight();
             float pe = TreeKit.ease(TreeKit.c01(enter * 1.3f)) * TreeKit.c01(reveal * 1.6f - 0.3f);
+            if (plankShader == null) {
+                plankShader = new LinearGradient(0, 0, 0, dp(8),
+                        new int[]{(primary & 0x00FFFFFF) | 0x55000000, surface, (surface & 0x00FFFFFF) | 0xCC000000},
+                        null, Shader.TileMode.CLAMP);
+                shadeShader = new LinearGradient(0, 0, 0, dp(8), 0x38000000, 0x00000000, Shader.TileMode.CLAMP);
+                plank.setShader(plankShader);
+                shade.setShader(shadeShader);
+                top.setColor((primary & 0x00FFFFFF) | 0x80000000);
+            }
             for (int row = 0; row < rows; row++) {
                 float y = getPaddingTop() + row * rowH + coverH + dp(2);
                 float len = cw * pe;
                 float x0 = rtl ? getPaddingLeft() + cw - len : getPaddingLeft();
-                rect.set(x0 - dp(4), y, x0 + len + dp(4), y + dp(8));
-                plank.setShader(new LinearGradient(0, y, 0, y + dp(8),
-                        new int[]{(primary & 0x00FFFFFF) | 0x55000000, surface, (surface & 0x00FFFFFF) | 0xCC000000},
-                        null, Shader.TileMode.CLAMP));
+                rect.set(x0 - dp(4), 0, x0 + len + dp(4), dp(8));
+                cv.save();
+                cv.translate(0, y);
                 cv.drawRoundRect(rect, dp(4), dp(4), plank);
-                top.setColor((primary & 0x00FFFFFF) | 0x80000000);
-                cv.drawLine(rect.left + dp(4), y + dp(0.5f), rect.right - dp(4), y + dp(0.5f), top);
-                shade.setShader(new LinearGradient(0, y + dp(8), 0, y + dp(16),
-                        0x38000000, 0x00000000, Shader.TileMode.CLAMP));
-                cv.drawRect(rect.left + dp(6), y + dp(8), rect.right - dp(6), y + dp(16), shade);
+                cv.drawLine(rect.left + dp(4), dp(0.5f), rect.right - dp(4), dp(0.5f), top);
+                cv.save();
+                cv.translate(0, dp(8));
+                cv.drawRect(rect.left + dp(6), 0, rect.right - dp(6), dp(8), shade);
+                cv.restore();
+                cv.restore();
             }
         }
         super.dispatchDraw(cv);

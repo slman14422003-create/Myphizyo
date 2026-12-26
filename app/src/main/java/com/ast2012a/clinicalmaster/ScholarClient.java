@@ -4,11 +4,13 @@ import android.content.Context;
 import android.text.Html;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,8 +22,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -31,23 +36,60 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 
 final class ScholarClient {
     static final int SORT_RELEVANCE = 0;
-    static final int SORT_CITED = 1;
+    static final int SORT_STRONG = 1;
     static final int SORT_NEWEST = 2;
-    static final int PAGE_SIZE = 10;
+    static final int SORT_PDF = 3;
+    static final int SORT_COUNT = 4;
+
+    static final int TYPE_ANY = 0;
+    static final int TYPE_SYNTHESIS = 1;
+    static final int TYPE_RCT = 2;
+    static final int TYPE_GUIDE = 3;
+    static final int TYPE_COUNT = 4;
+
+    static final int PAGE_SIZE = 25;
+    static final int PAGES_PER_FETCH = 2;
 
     private static final String UA = "Mozilla/5.0 (Linux; Android 12; Mobile) AppleWebKit/537.36 Chrome/120.0 Mobile Safari/537.36";
-    private static final int MAX_JSON = 4 * 1024 * 1024;
+    private static final int MAX_JSON = 6 * 1024 * 1024;
     private static final long MAX_PDF = 200L * 1024 * 1024;
     private static final Set<String> STOP = new HashSet<>(Arrays.asList(
             "a", "an", "the", "and", "or", "of", "in", "on", "for", "to", "with", "by", "from", "at", "as", "is", "are",
             "was", "were", "be", "been", "what", "which", "who", "how", "why", "when", "does", "do", "did", "can",
             "could", "should", "would", "about", "into", "than", "that", "this", "these", "those", "it", "its", "there",
-            "their", "any", "some", "me", "my", "give", "show", "find", "tell", "please", "effect", "effects", "best",
-            "latest", "recent", "studies", "study", "research", "papers", "paper", "articles", "article", "references"));
+            "their", "any", "some", "me", "my", "give", "show", "find", "tell", "please", "best", "latest", "recent",
+            "studies", "study", "research", "papers", "paper", "articles", "article", "references", "reference",
+            "effect", "effects", "effectiveness", "using", "use", "after", "during", "between", "versus", "vs"));
+    private static final Map<String, String[]> SYN = new HashMap<>();
     private static final ExecutorService POOL = Executors.newCachedThreadPool();
+
+    static {
+        SYN.put("physiotherapy", new String[]{"physical therapy", "physical therapist"});
+        SYN.put("physiotherapist", new String[]{"physical therapist"});
+        SYN.put("rehab", new String[]{"rehabilitation"});
+        SYN.put("tens", new String[]{"transcutaneous electrical nerve stimulation"});
+        SYN.put("ems", new String[]{"electrical muscle stimulation", "neuromuscular electrical stimulation"});
+        SYN.put("nmes", new String[]{"neuromuscular electrical stimulation"});
+        SYN.put("lbp", new String[]{"low back pain"});
+        SYN.put("acl", new String[]{"anterior cruciate ligament"});
+        SYN.put("tka", new String[]{"total knee arthroplasty"});
+        SYN.put("oa", new String[]{"osteoarthritis"});
+        SYN.put("kinesiotaping", new String[]{"kinesio taping"});
+        SYN.put("stroke", new String[]{"cerebrovascular accident"});
+        SYN.put("cp", new String[]{"cerebral palsy"});
+        SYN.put("copd", new String[]{"chronic obstructive pulmonary disease"});
+        SYN.put("sci", new String[]{"spinal cord injury"});
+        SYN.put("ms", new String[]{"multiple sclerosis"});
+        SYN.put("hamstring", new String[]{"hamstrings"});
+        SYN.put("exercise", new String[]{"exercises", "exercise therapy"});
+        SYN.put("tendinopathy", new String[]{"tendinitis", "tendinosis"});
+        SYN.put("disc", new String[]{"disk"});
+        SYN.put("herniation", new String[]{"herniated", "prolapse"});
+    }
 
     static final class Ref {
         String key = "";
@@ -59,15 +101,55 @@ final class ScholarClient {
         String abstractText = "";
         String pdfUrl = "";
         String pageUrl = "";
+        String type = "";
+        String note = "";
         int year;
         int cited;
+        int influential;
+        int sources;
         boolean oa;
+        float score;
+        long savedAt;
+
+        JSONObject toJson(int abstractMax) {
+            try {
+                String ab = abstractText.length() > abstractMax ? abstractText.substring(0, abstractMax) : abstractText;
+                return new JSONObject().put("k", key).put("t", title).put("a", authors).put("j", journal)
+                        .put("d", doi).put("m", pmid).put("x", ab).put("p", pdfUrl).put("u", pageUrl)
+                        .put("ty", type).put("n", note).put("y", year).put("c", cited).put("ic", influential)
+                        .put("o", oa).put("s", savedAt);
+            } catch (JSONException e) {
+                return new JSONObject();
+            }
+        }
+
+        static Ref fromJson(JSONObject o) {
+            Ref r = new Ref();
+            r.key = o.optString("k");
+            r.title = o.optString("t");
+            r.authors = o.optString("a");
+            r.journal = o.optString("j");
+            r.doi = o.optString("d");
+            r.pmid = o.optString("m");
+            r.abstractText = o.optString("x");
+            r.pdfUrl = o.optString("p");
+            r.pageUrl = o.optString("u");
+            r.type = o.optString("ty");
+            r.note = o.optString("n");
+            r.year = o.optInt("y");
+            r.cited = o.optInt("c");
+            r.influential = o.optInt("ic");
+            r.oa = o.optBoolean("o");
+            r.savedAt = o.optLong("s");
+            return r;
+        }
     }
 
     static final class Options {
         boolean oaOnly;
         boolean recent;
         int sort;
+        int type;
         int page = 1;
     }
 
@@ -81,23 +163,39 @@ final class ScholarClient {
         return false;
     }
 
-    static String toEnglish(String q) {
-        try {
-            String url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=en&dt=t&ie=UTF-8&oe=UTF-8&q="
-                    + URLEncoder.encode(q, "UTF-8");
-            JSONArray root = new JSONArray(get(url, 8000, 12000));
-            JSONArray parts = root.optJSONArray(0);
-            if (parts == null) return q;
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < parts.length(); i++) {
-                JSONArray p = parts.optJSONArray(i);
-                if (p != null) sb.append(p.optString(0, ""));
+    static String translate(String text, String target) {
+        if (text == null || text.trim().isEmpty()) return "";
+        StringBuilder out = new StringBuilder();
+        int from = 0;
+        while (from < text.length()) {
+            int to = Math.min(text.length(), from + 1400);
+            if (to < text.length()) {
+                int dot = text.lastIndexOf(". ", to);
+                if (dot > from + 400) to = dot + 1;
             }
-            String out = sb.toString().trim();
-            return out.isEmpty() ? q : out;
-        } catch (Exception e) {
-            return q;
+            String chunk = text.substring(from, to);
+            try {
+                String url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + target
+                        + "&dt=t&ie=UTF-8&oe=UTF-8&q=" + URLEncoder.encode(chunk, "UTF-8");
+                JSONArray root = new JSONArray(get(url, 8000, 15000));
+                JSONArray parts = root.optJSONArray(0);
+                if (parts == null) return out.length() == 0 ? text : out.toString().trim();
+                for (int i = 0; i < parts.length(); i++) {
+                    JSONArray p = parts.optJSONArray(i);
+                    if (p != null) out.append(p.optString(0, ""));
+                }
+                out.append(' ');
+            } catch (Exception e) {
+                return out.length() == 0 ? "" : out.toString().trim();
+            }
+            from = to;
         }
+        return out.toString().trim();
+    }
+
+    static String toEnglish(String q) {
+        String t = translate(q, "en");
+        return t.isEmpty() ? q : t;
     }
 
     static List<String> keywords(String english) {
@@ -143,44 +241,52 @@ final class ScholarClient {
         }
     }
 
-    static List<Ref> search(String english, Options o) throws IOException {
+    static List<Ref> fetch(String english, Options o) throws IOException {
         List<String> words = keywords(english);
         if (words.isEmpty()) words.add(english.trim().toLowerCase(Locale.ROOT));
         List<Ref> merged = run(words, o);
-        if (merged.isEmpty() && words.size() > 3 && o.page == 1) {
-            merged = run(words.subList(0, 3), o);
-        }
+        if (merged.isEmpty() && words.size() > 3 && o.page == 1) merged = run(words.subList(0, 3), o);
         return merged;
     }
 
     private static List<Ref> run(final List<String> words, final Options o) throws IOException {
-        final String text = join(words);
-        Future<List<Ref>> a = POOL.submit(new Callable<List<Ref>>() {
-            @Override
-            public List<Ref> call() throws Exception {
-                return europePmc(text, o);
+        List<Future<List<Ref>>> jobs = new ArrayList<>();
+        final boolean oa = o.oaOnly || o.sort == SORT_PDF;
+        for (int p = 0; p < PAGES_PER_FETCH; p++) {
+            final int page = o.page + p;
+            jobs.add(POOL.submit(new Callable<List<Ref>>() {
+                @Override
+                public List<Ref> call() throws Exception {
+                    return europePmc(words, o, oa, page);
+                }
+            }));
+            if (o.type == TYPE_ANY) {
+                jobs.add(POOL.submit(new Callable<List<Ref>>() {
+                    @Override
+                    public List<Ref> call() throws Exception {
+                        return openAlex(join(words), o, oa, page);
+                    }
+                }));
             }
-        });
-        Future<List<Ref>> b = POOL.submit(new Callable<List<Ref>>() {
-            @Override
-            public List<Ref> call() throws Exception {
-                return openAlex(text, o);
+            jobs.add(POOL.submit(new Callable<List<Ref>>() {
+                @Override
+                public List<Ref> call() throws Exception {
+                    return semanticScholar(join(words), o, oa, page);
+                }
+            }));
+        }
+        List<List<Ref>> parts = new ArrayList<>();
+        int ok = 0;
+        for (Future<List<Ref>> f : jobs) {
+            try {
+                parts.add(f.get(28, TimeUnit.SECONDS));
+                ok++;
+            } catch (Exception e) {
+                f.cancel(true);
             }
-        });
-        List<Ref> first = null;
-        List<Ref> second = null;
-        boolean failed = false;
-        try {
-            first = a.get();
-        } catch (Exception e) {
-            failed = true;
         }
-        try {
-            second = b.get();
-        } catch (Exception e) {
-            if (failed) throw new IOException("offline");
-        }
-        return merge(first, second);
+        if (ok == 0) throw new IOException("offline");
+        return rank(merge(parts), words, o);
     }
 
     private static String join(List<String> words) {
@@ -192,16 +298,44 @@ final class ScholarClient {
         return sb.toString();
     }
 
-    private static List<Ref> europePmc(String text, Options o) throws Exception {
+    private static String clause(String k) {
+        String[] alt = SYN.get(k);
+        if (alt == null) return k;
+        StringBuilder sb = new StringBuilder("(").append(k);
+        for (String a : alt) sb.append(" OR \"").append(a).append("\"");
+        return sb.append(")").toString();
+    }
+
+    private static List<Ref> europePmc(List<String> words, Options o, boolean oa, int page) throws Exception {
         int year = Calendar.getInstance().get(Calendar.YEAR);
-        StringBuilder q = new StringBuilder(text);
-        if (o.oaOnly) q.append(" AND OPEN_ACCESS:y");
-        if (o.recent) q.append(" AND PUB_YEAR:[").append(year - 4).append(" TO ").append(year).append("]");
-        String url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=" + enc(q.toString())
-                + "&format=json&resultType=core&pageSize=" + PAGE_SIZE + "&page=" + o.page;
-        if (o.sort == SORT_CITED) url += "&sort=" + enc("CITED desc");
-        if (o.sort == SORT_NEWEST) url += "&sort=" + enc("P_PDATE_D desc");
-        JSONObject root = new JSONObject(get(url, 10000, 20000));
+        StringBuilder core = new StringBuilder();
+        for (String w : words) {
+            if (core.length() > 0) core.append(" AND ");
+            core.append(clause(w));
+        }
+        StringBuilder filters = new StringBuilder();
+        if (oa) filters.append(" AND OPEN_ACCESS:y");
+        if (o.recent) filters.append(" AND PUB_YEAR:[").append(year - 4).append(" TO ").append(year).append("]");
+        if (o.type == TYPE_SYNTHESIS) {
+            filters.append(" AND (PUB_TYPE:\"Systematic Review\" OR PUB_TYPE:\"Meta-Analysis\")");
+        } else if (o.type == TYPE_RCT) {
+            filters.append(" AND PUB_TYPE:\"Randomized Controlled Trial\"");
+        } else if (o.type == TYPE_GUIDE) {
+            filters.append(" AND (PUB_TYPE:\"Practice Guideline\" OR PUB_TYPE:\"Guideline\")");
+        }
+        String sort = "";
+        if (o.sort == SORT_STRONG) sort = "&sort=" + enc("CITED desc");
+        if (o.sort == SORT_NEWEST) sort = "&sort=" + enc("P_PDATE_D desc");
+        String fielded = "(TITLE:(" + core + ") OR ABSTRACT:(" + core + "))" + filters;
+        List<Ref> out = epmcQuery(fielded, page, sort);
+        if (out.isEmpty()) out = epmcQuery(core + filters.toString(), page, sort);
+        return out;
+    }
+
+    private static List<Ref> epmcQuery(String q, int page, String sort) throws Exception {
+        String url = "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=" + enc(q)
+                + "&format=json&resultType=core&pageSize=" + PAGE_SIZE + "&page=" + page + sort;
+        JSONObject root = new JSONObject(get(url, 10000, 22000));
         JSONObject list = root.optJSONObject("resultList");
         JSONArray arr = list == null ? null : list.optJSONArray("result");
         List<Ref> out = new ArrayList<>();
@@ -222,6 +356,26 @@ final class ScholarClient {
             ref.cited = r.optInt("citedByCount");
             ref.abstractText = clean(Html.fromHtml(r.optString("abstractText"), Html.FROM_HTML_MODE_LEGACY).toString());
             ref.oa = "Y".equalsIgnoreCase(r.optString("isOpenAccess"));
+            boolean preprint = "PPR".equals(r.optString("source"));
+            JSONObject pl = r.optJSONObject("pubTypeList");
+            JSONArray types = pl == null ? null : pl.optJSONArray("pubType");
+            boolean retracted = false;
+            String t = preprint ? "PRE" : "";
+            if (types != null) {
+                for (int k = 0; k < types.length(); k++) {
+                    String pt = types.optString(k).toLowerCase(Locale.ROOT);
+                    if (pt.contains("retract")) retracted = true;
+                    if (pt.contains("randomized controlled")) t = "RCT";
+                    else if (pt.contains("meta-analysis") && !"RCT".equals(t)) t = "MA";
+                    else if (pt.contains("systematic review") && t.isEmpty()) t = "SR";
+                    else if (pt.contains("guideline") && t.isEmpty()) t = "GUIDE";
+                    else if (pt.equals("review") && t.isEmpty()) t = "REVIEW";
+                    else if (pt.contains("clinical trial") && t.isEmpty()) t = "TRIAL";
+                    else if (pt.contains("case report") && t.isEmpty()) t = "CASE";
+                }
+            }
+            if (retracted) continue;
+            ref.type = t;
             JSONObject fl = r.optJSONObject("fullTextUrlList");
             JSONArray urls = fl == null ? null : fl.optJSONArray("fullTextUrl");
             if (urls != null) {
@@ -242,30 +396,30 @@ final class ScholarClient {
             if (!ref.doi.isEmpty()) ref.pageUrl = "https://doi.org/" + ref.doi;
             else if (!ref.pmid.isEmpty()) ref.pageUrl = "https://pubmed.ncbi.nlm.nih.gov/" + ref.pmid + "/";
             else ref.pageUrl = "https://europepmc.org/article/" + r.optString("source") + "/" + r.optString("id");
+            ref.sources = 1;
             out.add(ref);
         }
         return out;
     }
 
-    private static List<Ref> openAlex(String text, Options o) throws Exception {
+    private static List<Ref> openAlex(String text, Options o, boolean oa, int page) throws Exception {
         int year = Calendar.getInstance().get(Calendar.YEAR);
         List<String> filters = new ArrayList<>();
-        if (o.oaOnly) filters.add("open_access.is_oa:true");
+        filters.add("is_retracted:false");
+        if (oa) filters.add("open_access.is_oa:true");
         if (o.recent) filters.add("from_publication_date:" + (year - 4) + "-01-01");
-        String url = "https://api.openalex.org/works?search=" + enc(text) + "&per-page=" + PAGE_SIZE + "&page=" + o.page
-                + "&select=" + enc("id,display_name,publication_year,doi,authorships,primary_location,cited_by_count,"
-                + "abstract_inverted_index,open_access,best_oa_location,ids");
-        if (!filters.isEmpty()) {
-            StringBuilder f = new StringBuilder();
-            for (String s : filters) {
-                if (f.length() > 0) f.append(',');
-                f.append(s);
-            }
-            url += "&filter=" + enc(f.toString());
+        StringBuilder f = new StringBuilder();
+        for (String s : filters) {
+            if (f.length() > 0) f.append(',');
+            f.append(s);
         }
-        if (o.sort == SORT_CITED) url += "&sort=cited_by_count:desc";
+        String url = "https://api.openalex.org/works?search=" + enc(text) + "&per-page=" + PAGE_SIZE + "&page=" + page
+                + "&filter=" + enc(f.toString())
+                + "&select=" + enc("id,display_name,publication_year,doi,authorships,primary_location,cited_by_count,"
+                + "abstract_inverted_index,open_access,best_oa_location,ids,type");
+        if (o.sort == SORT_STRONG) url += "&sort=cited_by_count:desc";
         if (o.sort == SORT_NEWEST) url += "&sort=publication_date:desc";
-        JSONObject root = new JSONObject(get(url, 10000, 20000));
+        JSONObject root = new JSONObject(get(url, 10000, 22000));
         JSONArray arr = root.optJSONArray("results");
         List<Ref> out = new ArrayList<>();
         if (arr == null) return out;
@@ -295,8 +449,8 @@ final class ScholarClient {
             JSONObject src = pl == null ? null : pl.optJSONObject("source");
             ref.journal = src == null || src.isNull("display_name") ? "" : src.optString("display_name");
             ref.abstractText = abstractOf(r.optJSONObject("abstract_inverted_index"));
-            JSONObject oa = r.optJSONObject("open_access");
-            ref.oa = oa != null && oa.optBoolean("is_oa");
+            JSONObject oao = r.optJSONObject("open_access");
+            ref.oa = oao != null && oao.optBoolean("is_oa");
             JSONObject best = r.optJSONObject("best_oa_location");
             if (best != null && !best.isNull("pdf_url")) ref.pdfUrl = best.optString("pdf_url");
             JSONObject ids = r.optJSONObject("ids");
@@ -304,9 +458,78 @@ final class ScholarClient {
                 String p = ids.optString("pmid");
                 ref.pmid = p.substring(p.lastIndexOf('/') + 1).replace("/", "");
             }
+            String type = r.isNull("type") ? "" : r.optString("type");
+            if ("preprint".equals(type)) ref.type = "PRE";
+            else if ("review".equals(type)) ref.type = "REVIEW";
             if (!ref.doi.isEmpty()) ref.pageUrl = "https://doi.org/" + ref.doi;
             else if (best != null && !best.isNull("landing_page_url")) ref.pageUrl = best.optString("landing_page_url");
             else ref.pageUrl = r.optString("id");
+            ref.sources = 1;
+            out.add(ref);
+        }
+        return out;
+    }
+
+    private static List<Ref> semanticScholar(String text, Options o, boolean oa, int page) throws Exception {
+        int year = Calendar.getInstance().get(Calendar.YEAR);
+        String url = "https://api.semanticscholar.org/graph/v1/paper/search?query=" + enc(text) + "&limit=" + PAGE_SIZE
+                + "&offset=" + ((page - 1) * PAGE_SIZE) + "&fields=" + enc("title,authors,year,venue,journal,externalIds,"
+                + "abstract,citationCount,influentialCitationCount,openAccessPdf,publicationTypes,isOpenAccess");
+        if (o.recent) url += "&year=" + (year - 4) + "-";
+        if (oa) url += "&openAccessPdf";
+        if (o.type == TYPE_SYNTHESIS) url += "&publicationTypes=" + enc("MetaAnalysis,Review");
+        else if (o.type == TYPE_RCT) url += "&publicationTypes=ClinicalTrial";
+        else if (o.type == TYPE_GUIDE) return new ArrayList<>();
+        JSONObject root = new JSONObject(get(url, 10000, 22000));
+        JSONArray arr = root.optJSONArray("data");
+        List<Ref> out = new ArrayList<>();
+        if (arr == null) return out;
+        for (int i = 0; i < arr.length(); i++) {
+            JSONObject r = arr.optJSONObject(i);
+            if (r == null) continue;
+            Ref ref = new Ref();
+            ref.title = clean(r.optString("title"));
+            if (ref.title.isEmpty()) continue;
+            ref.year = r.optInt("year");
+            ref.cited = r.optInt("citationCount");
+            ref.influential = r.optInt("influentialCitationCount");
+            ref.abstractText = r.isNull("abstract") ? "" : clean(r.optString("abstract"));
+            JSONArray au = r.optJSONArray("authors");
+            StringBuilder names = new StringBuilder();
+            if (au != null) {
+                for (int k = 0; k < au.length() && k < 40; k++) {
+                    JSONObject a = au.optJSONObject(k);
+                    if (a == null) continue;
+                    if (names.length() > 0) names.append(", ");
+                    names.append(a.optString("name"));
+                }
+            }
+            ref.authors = shortAuthors(names.toString());
+            JSONObject jn = r.optJSONObject("journal");
+            String venue = jn != null && !jn.isNull("name") ? jn.optString("name") : "";
+            ref.journal = venue.isEmpty() && !r.isNull("venue") ? r.optString("venue") : venue;
+            JSONObject ext = r.optJSONObject("externalIds");
+            if (ext != null) {
+                if (!ext.isNull("DOI")) ref.doi = ext.optString("DOI");
+                if (!ext.isNull("PubMed")) ref.pmid = ext.optString("PubMed");
+            }
+            JSONObject pdf = r.optJSONObject("openAccessPdf");
+            if (pdf != null && !pdf.isNull("url")) ref.pdfUrl = pdf.optString("url");
+            ref.oa = r.optBoolean("isOpenAccess") || !ref.pdfUrl.isEmpty();
+            JSONArray pt = r.optJSONArray("publicationTypes");
+            if (pt != null) {
+                for (int k = 0; k < pt.length(); k++) {
+                    String t = pt.optString(k);
+                    if ("MetaAnalysis".equals(t)) ref.type = "MA";
+                    else if ("Review".equals(t) && ref.type.isEmpty()) ref.type = "REVIEW";
+                    else if ("ClinicalTrial".equals(t) && ref.type.isEmpty()) ref.type = "TRIAL";
+                    else if ("CaseReport".equals(t) && ref.type.isEmpty()) ref.type = "CASE";
+                }
+            }
+            if (!ref.doi.isEmpty()) ref.pageUrl = "https://doi.org/" + ref.doi;
+            else if (!ref.pmid.isEmpty()) ref.pageUrl = "https://pubmed.ncbi.nlm.nih.gov/" + ref.pmid + "/";
+            else ref.pageUrl = "https://www.semanticscholar.org/search?q=" + enc(ref.title);
+            ref.sources = 1;
             out.add(ref);
         }
         return out;
@@ -316,7 +539,7 @@ final class ScholarClient {
         if (inv == null) return "";
         Map<Integer, String> at = new HashMap<>();
         int max = -1;
-        java.util.Iterator<String> it = inv.keys();
+        Iterator<String> it = inv.keys();
         while (it.hasNext()) {
             String w = it.next();
             JSONArray pos = inv.optJSONArray(w);
@@ -328,7 +551,7 @@ final class ScholarClient {
             }
         }
         StringBuilder sb = new StringBuilder();
-        for (int i = 0; i <= max && sb.length() < 1800; i++) {
+        for (int i = 0; i <= max && sb.length() < 2400; i++) {
             String w = at.get(i);
             if (w == null) continue;
             if (sb.length() > 0) sb.append(' ');
@@ -355,36 +578,140 @@ final class ScholarClient {
 
     private static String norm(Ref r) {
         if (!r.doi.isEmpty()) return "d:" + r.doi.toLowerCase(Locale.ROOT);
+        if (!r.pmid.isEmpty()) return "m:" + r.pmid;
         String t = r.title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9\\p{L}]", "");
         return "t:" + (t.length() > 90 ? t.substring(0, 90) : t);
     }
 
-    private static List<Ref> merge(List<Ref> a, List<Ref> b) {
+    private static List<Ref> merge(List<List<Ref>> parts) {
         List<Ref> out = new ArrayList<>();
         Map<String, Ref> seen = new HashMap<>();
-        int n = Math.max(a == null ? 0 : a.size(), b == null ? 0 : b.size());
-        for (int i = 0; i < n; i++) {
-            for (int s = 0; s < 2; s++) {
-                List<Ref> src = s == 0 ? a : b;
-                if (src == null || i >= src.size()) continue;
+        Map<String, Ref> byTitle = new HashMap<>();
+        int max = 0;
+        for (List<Ref> p : parts) max = Math.max(max, p.size());
+        for (int i = 0; i < max; i++) {
+            for (List<Ref> src : parts) {
+                if (i >= src.size()) continue;
                 Ref r = src.get(i);
                 String k = norm(r);
+                String tk = "t:" + r.title.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9\\p{L}]", "");
                 Ref old = seen.get(k);
+                if (old == null) old = byTitle.get(tk);
                 if (old == null) {
                     r.key = Integer.toHexString(k.hashCode());
                     seen.put(k, r);
+                    byTitle.put(tk, r);
                     out.add(r);
                 } else {
                     if (old.pdfUrl.isEmpty()) old.pdfUrl = r.pdfUrl;
-                    if (old.abstractText.isEmpty()) old.abstractText = r.abstractText;
+                    if (old.abstractText.length() < r.abstractText.length()) old.abstractText = r.abstractText;
                     if (old.journal.isEmpty()) old.journal = r.journal;
                     if (old.pmid.isEmpty()) old.pmid = r.pmid;
+                    if (old.doi.isEmpty()) old.doi = r.doi;
+                    if (old.type.isEmpty() || "PRE".equals(old.type)) old.type = r.type.isEmpty() ? old.type : r.type;
                     old.cited = Math.max(old.cited, r.cited);
+                    old.influential = Math.max(old.influential, r.influential);
                     old.oa = old.oa || r.oa;
+                    old.sources++;
                 }
             }
         }
         return out;
+    }
+
+    private static float typeBonus(String t) {
+        switch (t) {
+            case "SR":
+            case "MA":
+                return 1.3f;
+            case "RCT":
+                return 1.1f;
+            case "GUIDE":
+                return 1.1f;
+            case "TRIAL":
+                return 0.5f;
+            case "REVIEW":
+                return 0.4f;
+            case "PRE":
+                return -1.0f;
+            case "CASE":
+                return -0.4f;
+            default:
+                return 0f;
+        }
+    }
+
+    private static List<Ref> rank(List<Ref> all, List<String> words, final Options o) {
+        int year = Calendar.getInstance().get(Calendar.YEAR);
+        List<Ref> kept = new ArrayList<>();
+        for (Ref r : all) {
+            if (o.type == TYPE_SYNTHESIS && !("SR".equals(r.type) || "MA".equals(r.type) || "REVIEW".equals(r.type))) continue;
+            if (o.type == TYPE_RCT && !("RCT".equals(r.type) || "TRIAL".equals(r.type))) continue;
+            if (o.type == TYPE_GUIDE && !"GUIDE".equals(r.type)) continue;
+            String title = r.title.toLowerCase(Locale.ROOT);
+            String abs = r.abstractText.toLowerCase(Locale.ROOT);
+            int t = 0;
+            int a = 0;
+            for (String w : words) {
+                if (title.contains(w)) t++;
+                else if (alt(title, w)) t++;
+                if (abs.contains(w)) a++;
+                else if (alt(abs, w)) a++;
+            }
+            float n = Math.max(1, words.size());
+            float s = 3f * (t / n) + 1.2f * (a / n) + (r.pmid.isEmpty() ? 0f : 1.2f) + typeBonus(r.type)
+                    + (float) Math.log10(1 + r.cited) * 0.6f + (r.oa ? 0.3f : 0f)
+                    + (r.year >= year - 5 ? 0.3f : 0f) + (r.sources > 1 ? 0.5f : 0f);
+            r.score = s;
+            kept.add(r);
+        }
+        Comparator<Ref> byScore = new Comparator<Ref>() {
+            @Override
+            public int compare(Ref x, Ref y) {
+                return Float.compare(y.score, x.score);
+            }
+        };
+        Comparator<Ref> cmp;
+        switch (o.sort) {
+            case SORT_STRONG:
+                cmp = new Comparator<Ref>() {
+                    @Override
+                    public int compare(Ref x, Ref y) {
+                        int c = Integer.compare(y.cited + 3 * y.influential, x.cited + 3 * x.influential);
+                        return c != 0 ? c : Float.compare(y.score, x.score);
+                    }
+                };
+                break;
+            case SORT_NEWEST:
+                cmp = new Comparator<Ref>() {
+                    @Override
+                    public int compare(Ref x, Ref y) {
+                        int c = Integer.compare(y.year, x.year);
+                        return c != 0 ? c : Float.compare(y.score, x.score);
+                    }
+                };
+                break;
+            case SORT_PDF:
+                cmp = new Comparator<Ref>() {
+                    @Override
+                    public int compare(Ref x, Ref y) {
+                        int c = Boolean.compare(!y.pdfUrl.isEmpty(), !x.pdfUrl.isEmpty());
+                        return c != 0 ? c : Float.compare(y.score, x.score);
+                    }
+                };
+                break;
+            default:
+                cmp = byScore;
+        }
+        Collections.sort(kept, cmp);
+        return kept;
+    }
+
+    private static boolean alt(String text, String word) {
+        String[] a = SYN.get(word);
+        if (a == null) return false;
+        for (String s : a) if (text.contains(s)) return true;
+        return false;
     }
 
     static String citation(Ref r) {
@@ -440,7 +767,7 @@ final class ScholarClient {
                     }
                     File dest = LocalFileStore.file(ctx, name);
                     if (!tmp.renameTo(dest)) {
-                        try (InputStream src = new java.io.FileInputStream(tmp); OutputStream out = new FileOutputStream(dest)) {
+                        try (InputStream src = new FileInputStream(tmp); OutputStream out = new FileOutputStream(dest)) {
                             byte[] buf = new byte[32768];
                             while ((n = src.read(buf)) > 0) out.write(buf, 0, n);
                         } finally {
