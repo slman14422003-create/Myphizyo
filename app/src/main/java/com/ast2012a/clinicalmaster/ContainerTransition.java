@@ -29,7 +29,6 @@ final class ContainerTransition {
     private static final int RETURNING = 2;
     private static final Map<Activity, Integer> STATE = new WeakHashMap<>();
     private static final float FAB_RADIUS_DP = 20f;
-    private static String lastLaunchName;
 
     private ContainerTransition() {
     }
@@ -57,32 +56,6 @@ final class ContainerTransition {
         w.requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS);
         w.setExitTransition(hold());
         Hold reenter = hold();
-        reenter.addListener(new android.transition.Transition.TransitionListener() {
-            @Override
-            public void onTransitionStart(android.transition.Transition transition) {
-            }
-
-            @Override
-            public void onTransitionEnd(android.transition.Transition transition) {
-                String name = lastLaunchName;
-                lastLaunchName = null;
-                if (!BottomNavigator.NAV_ADD_TRANSITION.equals(name)) return;
-                View bar = a.findViewById(R.id.floating_nav);
-                if (bar instanceof FloatingNavBar) ((FloatingNavBar) bar).pulseAction();
-            }
-
-            @Override
-            public void onTransitionCancel(android.transition.Transition transition) {
-            }
-
-            @Override
-            public void onTransitionPause(android.transition.Transition transition) {
-            }
-
-            @Override
-            public void onTransitionResume(android.transition.Transition transition) {
-            }
-        });
         w.setReenterTransition(reenter);
         a.setExitSharedElementCallback(new MaterialContainerTransformSharedElementCallback());
     }
@@ -180,7 +153,6 @@ final class ContainerTransition {
             return;
         }
         intent.putExtra(EXTRA_NAME, name);
-        lastLaunchName = name;
         src.startActivity(intent, b);
         Motion.noAnimation(src);
     }

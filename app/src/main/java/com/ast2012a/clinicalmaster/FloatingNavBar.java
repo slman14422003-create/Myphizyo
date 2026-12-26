@@ -697,9 +697,10 @@ public class FloatingNavBar extends FrameLayout {
                     ? getContext().getString(R.string.nav_badge_overflow)
                     : Integer.toString(count);
             boolean changed = !text.toString().contentEquals(h.badge.getText());
+            boolean wasShown = h.badge.getVisibility() == View.VISIBLE;
             if (changed) h.badge.setText(text);
             h.badge.setVisibility(View.VISIBLE);
-            if (changed && h.badge.isAttachedToWindow() && Motion.animationsEnabled(getContext())) {
+            if (changed && wasShown && hasWindowFocus() && Motion.animationsEnabled(getContext())) {
                 h.badge.setScaleX(1.35f);
                 h.badge.setScaleY(1.35f);
                 Spring.on(h.badge).scaleX(1f).scaleY(1f).spring(0.4f, 0.6f).start();

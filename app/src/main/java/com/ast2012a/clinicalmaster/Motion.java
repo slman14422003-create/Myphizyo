@@ -124,10 +124,6 @@ public final class Motion {
         content.setTag(R.id.tag_enter_active, Boolean.TRUE);
         content.setAlpha(0f);
         content.setTranslationX(sideFor(a, !backward) * dx);
-        if (!tab) {
-            content.setScaleX(0.97f);
-            content.setScaleY(0.97f);
-        }
         final Runnable clear = () -> {
             content.setTag(R.id.tag_enter_active, null);
             content.setAlpha(1f);
