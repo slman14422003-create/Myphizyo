@@ -33,4 +33,10 @@
     <string name="mt_cleaned">Freed %s</string>
     <string name="mt_row_title">Maintenance &amp; log</string>
     <string name="mt_row_sub">Check the app, view the error log and find the cause of a problem</string>
+    <string name="mt_anim_start">Start motion log</string>
+    <string name="mt_anim_stop">Stop motion log</string>
+    <string name="mt_anim_share">Share motion log</string>
+    <string name="mt_anim_clear">Clear motion log</string>
+    <string name="mt_anim_none">No motion log yet</string>
+    <string name="mt_anim_cleared">Motion log cleared</string>
 </resources>

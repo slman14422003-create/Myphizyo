@@ -33,4 +33,10 @@
     <string name="mt_cleaned">تم تحرير %s</string>
     <string name="mt_row_title">الصيانة والسجل</string>
     <string name="mt_row_sub">فحص التطبيق وسجل الأخطاء ومعرفة سبب أي مشكلة</string>
+    <string name="mt_anim_start">تشغيل الحركات</string>
+    <string name="mt_anim_stop">إيقاف الحركات</string>
+    <string name="mt_anim_share">مشاركة الحركات</string>
+    <string name="mt_anim_clear">مسح الحركات</string>
+    <string name="mt_anim_none">لا يوجد سجل حركات بعد</string>
+    <string name="mt_anim_cleared">تم مسح سجل الحركات</string>
 </resources>

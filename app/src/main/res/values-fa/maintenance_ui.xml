@@ -33,4 +33,10 @@
     <string name="mt_cleaned">%s آزاد شد</string>
     <string name="mt_row_title">نگهداری و گزارش</string>
     <string name="mt_row_sub">بررسی برنامه، گزارش خطاها و یافتن علت مشکل</string>
+    <string name="mt_anim_start">شروع ثبت حرکت‌ها</string>
+    <string name="mt_anim_stop">توقف ثبت حرکت‌ها</string>
+    <string name="mt_anim_share">اشتراک ثبت حرکت‌ها</string>
+    <string name="mt_anim_clear">پاک کردن ثبت حرکت‌ها</string>
+    <string name="mt_anim_none">هنوز ثبتی نیست</string>
+    <string name="mt_anim_cleared">ثبت حرکت‌ها پاک شد</string>
 </resources>

@@ -33,4 +33,10 @@
     <string name="mt_cleaned">%s boşaltıldı</string>
     <string name="mt_row_title">Bakım ve günlük</string>
     <string name="mt_row_sub">Uygulamayı kontrol edin, hata günlüğünü görün ve sorunun nedenini bulun</string>
+    <string name="mt_anim_start">Hareket günlüğünü başlat</string>
+    <string name="mt_anim_stop">Hareket günlüğünü durdur</string>
+    <string name="mt_anim_share">Hareket günlüğünü paylaş</string>
+    <string name="mt_anim_clear">Hareket günlüğünü sil</string>
+    <string name="mt_anim_none">Henüz hareket günlüğü yok</string>
+    <string name="mt_anim_cleared">Hareket günlüğü silindi</string>
 </resources>
