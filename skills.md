@@ -387,3 +387,6 @@
 7. Power saving: pulse rings and looping drawings are still.
 8. Android 14+: edge swipe back, then cancel it.
 9. Rotate with an open sheet and a visible Undo bar; first launch; resume from background on notes.
+
+## Pulse fix on screen changes
+- Removed the 0.97 scale from Motion.enter and the add button pulse on return; the badge pulses only for a change while the screen has focus. Not built.
