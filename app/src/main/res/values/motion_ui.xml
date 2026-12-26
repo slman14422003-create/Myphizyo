@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="undo_action">تراجع</string>
-    <string name="undo_deleted">تم الحذف</string>
-    <string name="undo_unfavorited">أزيل من المفضلة</string>
-</resources>
