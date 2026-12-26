@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Pal.Device" parent="Pal.Teal">
+        <item name="cmAccent">@android:color/system_accent1_600</item>
+        <item name="cmOnPrimary">@color/white</item>
+        <item name="cmPrimary">@android:color/system_accent1_600</item>
+        <item name="cmPrimaryDark">@android:color/system_accent1_700</item>
+        <item name="cmPrimaryLight">@android:color/system_accent1_400</item>
+        <item name="cmPrimarySoft">@android:color/system_accent1_50</item>
+        <item name="cmPrimaryContainer">@android:color/system_accent1_100</item>
+        <item name="cmOnPrimaryContainer">@android:color/system_accent1_900</item>
+        <item name="cmHighlight">#1F000000</item>
+        <item name="cmHeroStart">@android:color/system_accent1_600</item>
+        <item name="cmHeroEnd">@android:color/system_accent1_800</item>
+        <item name="cmOnHero">@color/white</item>
+        <item name="cmOnHeroMuted">#E6FFFFFF</item>
+        <item name="cmHeroButtonBg">@color/white</item>
+        <item name="cmOnHeroButton">@android:color/system_accent1_800</item>
+        <item name="cmSurface1">@android:color/system_accent1_10</item>
+        <item name="cmSurface2">@android:color/system_accent1_0</item>
+        <item name="cmSurface3">@android:color/system_accent1_50</item>
+        <item name="cmStroke">@android:color/system_accent1_100</item>
+        <item name="cmStrokeSoft">@android:color/system_accent1_50</item>
+        <item name="cmNavTop">@android:color/system_accent1_0</item>
+        <item name="cmNavBottom">@android:color/system_accent1_10</item>
+        <item name="cmBgDeep">@android:color/system_neutral1_0</item>
+        <item name="cmBgTop">@android:color/system_neutral1_0</item>
+        <item name="cmBgBottom">@android:color/system_neutral1_0</item>
+    </style>
+</resources>

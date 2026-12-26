@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_terms_conditions">شرایط و ضوابط</string>
+    <string name="terms_hero_title">شرایط استفاده و حفاظت از مالکیت</string>
+    <string name="terms_hero_body">با استفاده از My Phizyo، شرایط زیر را می‌پذیرید.</string>
+
+    <string name="terms_s1_title">استفاده مجاز</string>
+    <string name="terms_s1_body">•  این برنامه برای استفاده شخصی و حرفه‌ای قانونی فیزیوتراپیست‌ها و دانشجویان است.&#10;•  برنامه را فقط باید از نسخه رسمی منتشرشده توسط توسعه‌دهنده دریافت کنید.</string>
+    <string name="terms_s2_title">موارد غیرمجاز</string>
+    <string name="terms_s2_body">•  کپی، توزیع، فروش یا اجاره برنامه بدون اجازه کتبی توسعه‌دهنده.&#10;•  مهندسی معکوس، دیکامپایل یا تغییر برنامه، یا استخراج کد و محتوای آن.&#10;•  امضای مجدد، بسته‌بندی مجدد یا انتشار نسخه تغییریافته برنامه.&#10;•  حذف یا تغییر اعلان مالکیت.</string>
+    <string name="terms_s3_title">فقط برای مرجع</string>
+    <string name="terms_s3_body">محتوای برنامه (موردها، پروتکل‌ها و برنامه‌ها) فقط برای مرجع و کمک است و جایگزین ارزیابی بالینی نمی‌شود. تصمیم نهایی درمان همیشه با فیزیوتراپیست مسئول بیمار است.</string>
+    <string name="terms_s4_title">مالکیت داده‌های شما</string>
+    <string name="terms_s4_body">شما تنها مالک داده‌های بیماران و نسخه‌های پشتیبانی هستید که ایجاد می‌کنید و این‌ها فقط روی دستگاه شما ذخیره می‌شوند. مسئولیت محافظت از آن‌ها و رعایت قوانین حریم خصوصی بیماران در کشور خود بر عهده شماست.</string>
+    <string name="terms_s5_title">تغییر شرایط</string>
+    <string name="terms_s5_body">این شرایط ممکن است با گذشت زمان تغییر کند. در صورت تغییر، پیش از ادامه استفاده از برنامه دوباره از شما تأیید می‌گیریم.</string>
+    <string name="terms_s6_title">ارتباط</string>
+    <string name="terms_s6_body">برای هر پرسش یا درخواست اجازه، از طریق زیر با توسعه‌دهنده تماس بگیرید:</string>
+
+    <string name="ob_terms_title">شرایط و ضوابط</string>
+    <string name="ob_terms_summary">فقط استفاده مجاز: بدون کپی، فروش، مهندسی معکوس یا امضای مجدد. محتوا برای مرجع است و تصمیم درمان با درمانگر است. داده‌های بیماران و نسخه‌های پشتیبان متعلق به شماست.</string>
+    <string name="ob_terms_read">خواندن کامل شرایط</string>
+    <string name="ob_terms_agree">شرایط و ضوابط را خوانده‌ام و می‌پذیرم</string>
+    <string name="ob_terms_must_agree">برای ادامه، شرایط را بپذیرید.</string>
+
+    <string name="rights_footer">© تمامی حقوق محفوظ است - PT Slman</string>
+    <string name="rights_splash">© تمامی حقوق محفوظ است</string>
+
+    <string name="unofficial_title">نسخه غیررسمی</string>
+    <string name="unofficial_body">این نسخه از برنامه، نسخه رسمی امضاشده توسط توسعه‌دهنده نیست یا در محیطی نامطمئن اجرا می‌شود؛ بنابراین برای حفاظت از داده‌های بیماران متوقف شد. نسخه رسمی را از توسعه‌دهنده دریافت کنید.</string>
+    <string name="unofficial_contact">تماس با توسعه‌دهنده</string>
+    <string name="unofficial_exit">خروج</string>
+    <string name="integrity_soft_warning">برنامه از منبعی غیرمعمول نصب شده است. مطمئن شوید نسخه رسمی است.</string>
+    <string name="integrity_hook_warning">ابزارهای تغییر یا ردیابی روی این دستگاه شناسایی شد. این فقط یک هشدار است و چیزی مسدود نشد.</string>
+    <string name="integrity_root_warning">به نظر می‌رسد این دستگاه روت شده است. این فقط یک هشدار است و چیزی مسدود نشد.</string>
+</resources>

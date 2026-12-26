@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="undo_action">Geri al</string>
+    <string name="undo_deleted">Silindi</string>
+    <string name="undo_unfavorited">Favorilerden kaldırıldı</string>
+</resources>
