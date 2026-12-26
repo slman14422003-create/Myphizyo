@@ -188,6 +188,7 @@ public class AddEditCaseActivity extends BaseActivity {
             Toast.makeText(this, R.string.case_updated, Toast.LENGTH_SHORT).show();
         } else {
             DataManager.addCustomCase(this, f);
+            Ui.hapticConfirm(getWindow().getDecorView());
             Toast.makeText(this, R.string.case_saved, Toast.LENGTH_SHORT).show();
         }
         finish();

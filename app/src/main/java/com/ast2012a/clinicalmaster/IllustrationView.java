@@ -124,6 +124,7 @@ public class IllustrationView extends View {
         if (!scrollWanted || scene != PULSE || !isAttachedToWindow() || !motionAllowed()) return;
         if (scrollAnimator != null && scrollAnimator.isRunning()) return;
         scrollAnimator = ObjectAnimator.ofFloat(this, "scrollPhase", 0f, 1f);
+        if (Perf.ON) Perf.hook(scrollAnimator, "IllustrationView:126");
         scrollAnimator.setDuration(SCROLL_MS);
         scrollAnimator.setRepeatCount(ValueAnimator.INFINITE);
         scrollAnimator.setInterpolator(new LinearInterpolator());
@@ -219,6 +220,7 @@ public class IllustrationView extends View {
     private void runCycles(final int cycles) {
         stopAnim();
         final ValueAnimator va = ValueAnimator.ofFloat(0f, 1f);
+        if (Perf.ON) Perf.hook(va, "IllustrationView:221");
         animator = va;
         va.setDuration(CYCLE_MS);
         va.setRepeatCount(cycles == ValueAnimator.INFINITE ? ValueAnimator.INFINITE : cycles - 1);
@@ -252,6 +254,7 @@ public class IllustrationView extends View {
             pulseAnimator = null;
         }
         final ValueAnimator va = ValueAnimator.ofFloat(0f, 1f);
+        if (Perf.ON) Perf.hook(va, "IllustrationView:254");
         pulseAnimator = va;
         va.setDuration(PULSE_MS);
         va.setInterpolator(new LinearInterpolator());

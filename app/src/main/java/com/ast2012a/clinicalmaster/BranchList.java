@@ -161,7 +161,8 @@ public class BranchList extends ViewGroup {
         }
         if (flowAnim == null) {
             flowAnim = ValueAnimator.ofFloat(0f, 1f);
-            flowAnim.setDuration(1800);
+            if (Perf.ON) Perf.hook(flowAnim, "BranchList:163");
+            flowAnim.setDuration(MotionTokens.DUR_AMBIENT);
             flowAnim.setRepeatCount(ValueAnimator.INFINITE);
             flowAnim.setInterpolator(new LinearInterpolator());
             flowAnim.addUpdateListener(v -> {

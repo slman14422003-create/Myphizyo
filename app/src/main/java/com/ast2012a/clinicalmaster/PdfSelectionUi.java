@@ -127,7 +127,7 @@ final class PdfSelectionUi {
         if (b != null) {
             Spring.on(b).cancel();
             if (animate && Motion.animationsEnabled(act) && b.getParent() != null) {
-                Spring.on(b).alpha(0f).scaleX(0.94f).scaleY(0.94f).setDuration(110)
+                Spring.on(b).alpha(0f).scaleX(0.94f).scaleY(0.94f).setDuration(MotionTokens.DUR_PRESS_IN)
                         .setInterpolator(new DecelerateInterpolator())
                         .withEndAction(() -> removeView(b)).start();
             } else {
@@ -213,7 +213,7 @@ final class PdfSelectionUi {
         if (remove) {
             bar = null;
             if (Motion.animationsEnabled(act) && b.getVisibility() == View.VISIBLE) {
-                Spring.on(b).alpha(0f).setDuration(90).withEndAction(() -> removeView(b)).start();
+                Spring.on(b).alpha(0f).setDuration(MotionTokens.DUR_TAP_OUT).withEndAction(() -> removeView(b)).start();
             } else {
                 removeView(b);
             }
@@ -272,7 +272,7 @@ final class PdfSelectionUi {
                 if (Motion.animationsEnabled(act)) {
                     bar.setScaleX(0.92f);
                     bar.setScaleY(0.92f);
-                    Spring.on(bar).alpha(1f).scaleX(1f).scaleY(1f).setDuration(130)
+                    Spring.on(bar).alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_SMALL_IN)
                             .setInterpolator(new DecelerateInterpolator()).start();
                 } else {
                     bar.setAlpha(1f);
@@ -368,7 +368,7 @@ final class PdfSelectionUi {
         if (Motion.animationsEnabled(act)) {
             shown.setScaleX(0.92f);
             shown.setScaleY(0.92f);
-            Spring.on(shown).alpha(1f).scaleX(1f).scaleY(1f).setDuration(160)
+            Spring.on(shown).alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_SMALL)
                     .setInterpolator(new DecelerateInterpolator()).start();
         } else {
             shown.setAlpha(1f);

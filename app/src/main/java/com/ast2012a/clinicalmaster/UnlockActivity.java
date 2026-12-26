@@ -117,6 +117,6 @@ public class UnlockActivity extends BaseActivity {
     @Override
     public void finish() {
         super.finish();
-        overridePendingTransition(0, 0);
+        Motion.fade(this);
     }
 }

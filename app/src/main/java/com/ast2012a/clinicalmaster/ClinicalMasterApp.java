@@ -46,6 +46,7 @@ public class ClinicalMasterApp extends Application {
         // each hook is isolated: a failure in one must not abort the whole launch
         CrashHandler.install(this);
         guard(() -> Motion.install(this));
+        guard(() -> Perf.install(this));
         IntegrityGuard.install(this);
         Ownership.installGate(this);
         guard(() -> AppLock.install(this));

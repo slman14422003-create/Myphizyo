@@ -114,6 +114,7 @@ public final class Motion {
 
     /** The new screen glides in on a spring: position, opacity and a hint of scale settle together. */
     private static void enter(final Activity a, int kind) {
+        if (Perf.ON) Perf.anim("ENTER", kind + " " + a.getClass().getSimpleName(), 0);
         if (kind == K_NONE || transitionMode(a) != MODE_FULL) return;
         final View content = a.findViewById(android.R.id.content);
         if (content == null) return;
@@ -250,6 +251,7 @@ public final class Motion {
     }
 
     private static void apply(Activity a, boolean open, int[] p) {
+        if (Perf.ON) Perf.anim("TRANSITION", a.getClass().getSimpleName() + " open=" + open, 0);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             a.overrideActivityTransition(open ? Activity.OVERRIDE_TRANSITION_OPEN
                     : Activity.OVERRIDE_TRANSITION_CLOSE, p[0], p[1]);

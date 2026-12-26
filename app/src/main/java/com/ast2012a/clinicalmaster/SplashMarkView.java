@@ -170,6 +170,7 @@ public class SplashMarkView extends View {
         stop();
         t = 0f;
         reveal = ValueAnimator.ofFloat(0f, 1f);
+        if (Perf.ON) Perf.hook(reveal, "SplashMarkView:172");
         reveal.setDuration(durationMs);
         reveal.setInterpolator(new LinearInterpolator());
         reveal.addUpdateListener(a -> {
@@ -197,7 +198,8 @@ public class SplashMarkView extends View {
 
     private void startIdle() {
         idleAnim = ValueAnimator.ofFloat(0f, 1f);
-        idleAnim.setDuration(2600);
+        if (Perf.ON) Perf.hook(idleAnim, "SplashMarkView:199");
+        idleAnim.setDuration(MotionTokens.DUR_IDLE);
         idleAnim.setRepeatCount(ValueAnimator.INFINITE);
         idleAnim.setInterpolator(new LinearInterpolator());
         idleAnim.addUpdateListener(a -> {

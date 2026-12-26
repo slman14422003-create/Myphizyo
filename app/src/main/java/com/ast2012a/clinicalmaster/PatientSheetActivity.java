@@ -218,7 +218,10 @@ public class PatientSheetActivity extends BaseActivity {
         LinearLayout dock = findViewById(R.id.sheet_dock);
         TreeKit.Cap save = TreeKit.capsule(this, TreeKit.FILLED, R.drawable.ic_check, getString(R.string.notes_save), null);
         save.view.setOnClickListener(v -> {
-            if (save(true)) Toast.makeText(this, R.string.sheet_saved, Toast.LENGTH_SHORT).show();
+            if (save(true)) {
+                Ui.hapticConfirm(getWindow().getDecorView());
+                Toast.makeText(this, R.string.sheet_saved, Toast.LENGTH_SHORT).show();
+            }
         });
         TreeKit.Cap share = TreeKit.capsule(this, TreeKit.HERO, R.drawable.ic_share_out, getString(R.string.sheet_share), null);
         share.view.setOnClickListener(v -> share());
@@ -265,6 +268,7 @@ public class PatientSheetActivity extends BaseActivity {
             v.setAlpha(0f);
             v.setVisibility(View.VISIBLE);
             android.animation.ValueAnimator a = android.animation.ValueAnimator.ofInt(0, target);
+            if (Perf.ON) Perf.hook(a, "PatientSheetActivity:270");
             a.setDuration(MotionTokens.DUR_SLOW);
             a.setInterpolator(MotionTokens.ENTER);
             a.addUpdateListener(x -> {
@@ -284,6 +288,7 @@ public class PatientSheetActivity extends BaseActivity {
         } else {
             final int from = v.getHeight();
             android.animation.ValueAnimator a = android.animation.ValueAnimator.ofInt(from, 0);
+            if (Perf.ON) Perf.hook(a, "PatientSheetActivity:289");
             a.setDuration(MotionTokens.DUR_NORMAL);
             a.setInterpolator(MotionTokens.ENTER);
             a.addUpdateListener(x -> {

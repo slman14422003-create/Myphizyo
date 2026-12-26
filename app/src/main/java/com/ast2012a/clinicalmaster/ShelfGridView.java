@@ -73,7 +73,8 @@ public class ShelfGridView extends ViewGroup {
         enter = 0f;
         if (enterAnim != null) enterAnim.cancel();
         enterAnim = ValueAnimator.ofFloat(0f, 1f);
-        enterAnim.setDuration(900);
+        if (Perf.ON) Perf.hook(enterAnim, "ShelfGridView:75");
+        enterAnim.setDuration(MotionTokens.DUR_ENTER_LONG);
         enterAnim.setInterpolator(MotionTokens.ENTER);
         enterAnim.addUpdateListener(v -> {
             enter = (float) v.getAnimatedValue();
@@ -93,6 +94,7 @@ public class ShelfGridView extends ViewGroup {
             return;
         }
         revealAnim = ValueAnimator.ofFloat(reveal, to);
+        if (Perf.ON) Perf.hook(revealAnim, "ShelfGridView:95");
         revealAnim.setDuration(MotionTokens.DUR_SLOW);
         revealAnim.setInterpolator(MotionTokens.ENTER);
         revealAnim.addUpdateListener(v -> {

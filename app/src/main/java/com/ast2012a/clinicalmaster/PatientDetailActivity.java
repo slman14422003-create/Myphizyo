@@ -898,6 +898,7 @@ public class PatientDetailActivity extends BaseActivity {
                 .setMessage(getString(R.string.pt_delete_patient_message, patient.displayName()))
                 .setPositiveButton(getString(R.string.pt_delete), (dialog, which) -> {
                     PatientManager.deletePatient(this, patientId);
+                    Ui.hapticDelete(getWindow().getDecorView());
                     Toast.makeText(this, R.string.pt_patient_deleted, Toast.LENGTH_SHORT).show();
                     finish();
                 })

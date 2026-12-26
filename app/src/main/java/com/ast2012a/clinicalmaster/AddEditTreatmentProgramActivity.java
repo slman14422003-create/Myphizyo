@@ -158,6 +158,7 @@ public class AddEditTreatmentProgramActivity extends BaseActivity {
             Toast.makeText(this, R.string.program_updated, Toast.LENGTH_SHORT).show();
         } else {
             TreatmentProgramManager.addProgram(this, t);
+            Ui.hapticConfirm(getWindow().getDecorView());
             Toast.makeText(this, R.string.program_saved, Toast.LENGTH_SHORT).show();
         }
         finish();

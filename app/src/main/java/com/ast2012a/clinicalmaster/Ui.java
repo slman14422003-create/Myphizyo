@@ -240,4 +240,25 @@ public final class Ui {
         });
         androidx.core.view.ViewCompat.requestApplyInsets(bar);
     }
+
+    public static void hapticConfirm(android.view.View v) {
+        hapticFor(v, android.os.Build.VERSION.SDK_INT >= 30 ? android.view.HapticFeedbackConstants.CONFIRM : android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+    }
+
+    public static void hapticDelete(android.view.View v) {
+        hapticFor(v, android.view.HapticFeedbackConstants.VIRTUAL_KEY);
+    }
+
+    public static void hapticTick(android.view.View v) {
+        hapticFor(v, android.view.HapticFeedbackConstants.CLOCK_TICK);
+    }
+
+    private static void hapticFor(android.view.View v, int kind) {
+        if (v == null) return;
+        android.content.Context c = v.getContext();
+        if (Motion.isReduceMotion(c)) return;
+        if (android.provider.Settings.System.getInt(c.getContentResolver(),
+                android.provider.Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) == 0) return;
+        v.performHapticFeedback(kind);
+    }
 }

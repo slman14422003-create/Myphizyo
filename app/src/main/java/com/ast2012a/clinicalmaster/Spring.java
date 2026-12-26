@@ -59,6 +59,7 @@ public final class Spring {
     /** Free-standing spring on a float value (for custom drawing, counters, colour blends). */
     public static SpringAnimation value(float from, float to, float response, float damping,
                                         final FloatUpdate update, final Runnable end) {
+        if (Perf.ON) Perf.anim("SPRING_VALUE", from + "->" + to, 0);
         final SpringAnimation sa = new SpringAnimation(new FloatValueHolder(from));
         sa.setSpring(new SpringForce(to).setStiffness(stiffness(response)).setDampingRatio(damping));
         sa.setMinimumVisibleChange(Math.max(0.0005f, Math.abs(to - from) / 800f));
@@ -82,6 +83,7 @@ public final class Spring {
     /** Springs between two colours (the blend factor is the simulated value). */
     public static SpringAnimation colors(final int from, final int to, float response, float damping,
                                          final ColorUpdate update, final Runnable end) {
+        if (Perf.ON) Perf.anim("SPRING_VALUE", from + "->" + to, 0);
         final android.animation.ArgbEvaluator ev = new android.animation.ArgbEvaluator();
         return value(0f, 1f, response, damping, p -> {
             float c = Math.max(0f, Math.min(1f, p));
@@ -200,6 +202,7 @@ public final class Spring {
         }
 
         public void start() {
+            if (Perf.ON) Perf.anim("SPRING", Perf.label(view) + " delay=" + delay + " resp=" + response, delay);
             final State st = stateOf(view);
             if (st.pending != null) {
                 view.removeCallbacks(st.pending);
@@ -218,6 +221,8 @@ public final class Spring {
         }
 
         private void run(final State st) {
+            final long t0 = System.nanoTime();
+            final String lbl = Perf.label(view);
             final int mode = Motion.transitionMode(view.getContext());
             final int token = ++st.token;
             int n = 0;
@@ -228,6 +233,7 @@ public final class Spring {
             if (sy != null) n++;
             if (rot != null) n++;
             final Runnable finish = () -> {
+                if (Perf.ON) Perf.end("SPRING", lbl, t0);
                 if (endAction != null) endAction.run();
                 if (listener != null) listener.onAnimationEnd(null);
             };

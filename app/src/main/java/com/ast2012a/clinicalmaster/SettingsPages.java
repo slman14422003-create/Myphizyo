@@ -69,7 +69,7 @@ final class SettingsPages {
             toolbar.setTitle(root ? title : labels.get(open[0]).getText());
             back.setEnabled(!root);
             content.setAlpha(0f);
-            content.animate().alpha(1f).setDuration(220).start();
+            content.animate().alpha(1f).setDuration(MotionTokens.DUR_QUICK).start();
         };
         TypedValue ripple = new TypedValue();
         a.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, ripple, true);

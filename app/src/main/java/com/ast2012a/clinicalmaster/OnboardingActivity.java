@@ -311,7 +311,7 @@ public class OnboardingActivity extends BaseActivity {
                 c.setTranslationY(0f);
                 continue;
             }
-            Spring.on(c).alpha(1f).translationY(0f).setStartDelay(baseDelay + n * 55L).setDuration(480)
+            Spring.on(c).alpha(1f).translationY(0f).setStartDelay(baseDelay + n * 55L).setDuration(MotionTokens.DUR_STEP)
                     .setInterpolator(EASE).start();
             n++;
         }
@@ -345,7 +345,8 @@ public class OnboardingActivity extends BaseActivity {
         if (floatTarget == null || !Motion.animationsEnabled(this)) return;
         ObjectAnimator a = ObjectAnimator.ofFloat(floatTarget, View.TRANSLATION_Y,
                 -Ui.dp(this, 4), Ui.dp(this, 4));
-        a.setDuration(2600);
+        if (Perf.ON) Perf.hook(a, "OnboardingActivity:346");
+        a.setDuration(MotionTokens.DUR_IDLE);
         a.setRepeatCount(ValueAnimator.INFINITE);
         a.setRepeatMode(ValueAnimator.REVERSE);
         a.setInterpolator(new AccelerateDecelerateInterpolator());

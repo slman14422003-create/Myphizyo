@@ -346,6 +346,7 @@ public class LibraryTreeView extends ViewGroup {
             return;
         }
         ValueAnimator a = ValueAnimator.ofFloat(frac[gi], to);
+        if (Perf.ON) Perf.hook(a, "LibraryTreeView:348");
         a.setDuration(MotionTokens.DUR_SLOW);
         a.setInterpolator(MotionTokens.ENTER);
         a.addUpdateListener(v -> {
@@ -577,7 +578,8 @@ public class LibraryTreeView extends ViewGroup {
         if (!animOn() || !isAttachedToWindow() || !needTick()) return;
         if (tickAnim != null && tickAnim.isRunning()) return;
         tickAnim = ValueAnimator.ofFloat(0f, 1f);
-        tickAnim.setDuration(1800);
+        if (Perf.ON) Perf.hook(tickAnim, "LibraryTreeView:579");
+        tickAnim.setDuration(MotionTokens.DUR_AMBIENT);
         tickAnim.setRepeatCount(ValueAnimator.INFINITE);
         tickAnim.setInterpolator(new LinearInterpolator());
         final int[] skip = {0};
@@ -597,7 +599,8 @@ public class LibraryTreeView extends ViewGroup {
         if (introDone || root == null) return;
         introDone = true;
         introAnim = ValueAnimator.ofFloat(0f, 1f);
-        introAnim.setDuration(1100);
+        if (Perf.ON) Perf.hook(introAnim, "LibraryTreeView:599");
+        introAnim.setDuration(MotionTokens.DUR_INTRO);
         introAnim.setInterpolator(new LinearInterpolator());
         introAnim.addUpdateListener(v -> {
             intro = (float) v.getAnimatedValue();

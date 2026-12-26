@@ -215,6 +215,7 @@ public class AddEditPatientActivity extends BaseActivity {
 
         if (editingId != null) {
             PatientManager.updatePatient(this, p);
+            Ui.hapticConfirm(getWindow().getDecorView());
             Toast.makeText(this, Tr.s("تم حفظ التعديلات."), Toast.LENGTH_SHORT).show();
         } else {
             PatientManager.addPatient(this, p);

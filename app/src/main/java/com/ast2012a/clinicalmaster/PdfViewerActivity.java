@@ -212,7 +212,7 @@ public class PdfViewerActivity extends BaseActivity {
             pageIndicator.setVisibility(View.GONE);
             return;
         }
-        Spring.on(pageIndicator).alpha(0f).setDuration(250)
+        Spring.on(pageIndicator).alpha(0f).setDuration(MotionTokens.DUR_PAGE_INDICATOR)
                 .withEndAction(() -> pageIndicator.setVisibility(View.GONE)).start();
     };
 
@@ -1352,7 +1352,7 @@ public class PdfViewerActivity extends BaseActivity {
                 pageIndicator.setAlpha(0f);
                 pageIndicator.setVisibility(View.VISIBLE);
             }
-            Spring.on(pageIndicator).alpha(1f).setDuration(120).start();
+            Spring.on(pageIndicator).alpha(1f).setDuration(MotionTokens.PRESS_DOWN_MS).start();
         } else {
             pageIndicator.setAlpha(1f);
             pageIndicator.setVisibility(View.VISIBLE);
@@ -2069,7 +2069,7 @@ public class PdfViewerActivity extends BaseActivity {
                 v.setVisibility(View.VISIBLE);
             }
             if (anim) {
-                Spring.on(v).alpha(1f).translationY(0f).setDuration(200)
+                Spring.on(v).alpha(1f).translationY(0f).setDuration(MotionTokens.DUR_FAST)
                         .setInterpolator(new DecelerateInterpolator()).start();
             } else {
                 v.setAlpha(1f);
@@ -2081,7 +2081,7 @@ public class PdfViewerActivity extends BaseActivity {
                 v.setVisibility(View.GONE);
                 return;
             }
-            Spring.on(v).alpha(0f).translationY(dy).setDuration(170).withEndAction(() -> {
+            Spring.on(v).alpha(0f).translationY(dy).setDuration(MotionTokens.DUR_MICRO_OUT).withEndAction(() -> {
                 if (v.getAlpha() <= 0.01f) v.setVisibility(View.GONE);
             }).start();
         }

@@ -38,6 +38,7 @@ public class MaintenanceActivity extends BaseActivity {
     private final TextView[] chips = new TextView[4];
     private int filter = 0;
     private List<DiagLog.Entry> entries;
+    private TextView animToggle;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -143,6 +144,18 @@ public class MaintenanceActivity extends BaseActivity {
         col.addView(actions2, alp2);
         addAction(actions2, getString(R.string.mt_clean_cache), false, v -> cleanCache());
         addAction(actions2, getString(R.string.mt_clear), false, v -> confirmClear());
+
+        LinearLayout actions3 = new LinearLayout(this);
+        actions3.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams alp3 = new LinearLayout.LayoutParams(-1, -2);
+        alp3.topMargin = dp(8);
+        col.addView(actions3, alp3);
+        animToggle = button(animLabel(), Perf.ON, v -> toggleAnim());
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0, -2, 1f);
+        tlp.setMarginEnd(dp(6));
+        actions3.addView(animToggle, tlp);
+        addAction(actions3, getString(R.string.mt_anim_share), false, v -> shareAnim());
+        addAction(actions3, getString(R.string.mt_anim_clear), false, v -> clearAnim());
 
         LinearLayout chipRow = new LinearLayout(this);
         chipRow.setOrientation(LinearLayout.HORIZONTAL);
@@ -342,6 +355,42 @@ public class MaintenanceActivity extends BaseActivity {
                 Toast.makeText(this, R.string.mt_copied, Toast.LENGTH_SHORT).show();
             });
         });
+    }
+
+    private String animLabel() {
+        return getString(Perf.ON ? R.string.mt_anim_stop : R.string.mt_anim_start);
+    }
+
+    private void toggleAnim() {
+        Perf.setEnabled(this, !Perf.ON);
+        animToggle.setText(animLabel());
+    }
+
+    private void shareAnim() {
+        worker.execute(() -> {
+            try {
+                final File f = Perf.exportFile(this);
+                runOnUiThread(() -> {
+                    try {
+                        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", f);
+                        Intent send = new Intent(Intent.ACTION_SEND)
+                                .setType("text/plain")
+                                .putExtra(Intent.EXTRA_STREAM, uri)
+                                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        startActivity(Intent.createChooser(send, getString(R.string.mt_anim_share)));
+                    } catch (Exception e) {
+                        android.widget.Toast.makeText(this, R.string.mt_anim_none, android.widget.Toast.LENGTH_SHORT).show();
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> android.widget.Toast.makeText(this, R.string.mt_anim_none, android.widget.Toast.LENGTH_SHORT).show());
+            }
+        });
+    }
+
+    private void clearAnim() {
+        Perf.clear(this);
+        android.widget.Toast.makeText(this, R.string.mt_anim_cleared, android.widget.Toast.LENGTH_SHORT).show();
     }
 
     private void shareAll() {

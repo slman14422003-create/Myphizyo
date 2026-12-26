@@ -63,7 +63,8 @@ final class PulseView extends View {
         boolean need = isAttachedToWindow() && TreeKit.animOn(getContext()) && (pulse || busy);
         if (need && anim == null) {
             anim = ValueAnimator.ofFloat(0f, 1f);
-            anim.setDuration(1800);
+            if (Perf.ON) Perf.hook(anim, "PulseView:65");
+            anim.setDuration(MotionTokens.DUR_AMBIENT);
             anim.setRepeatCount(ValueAnimator.INFINITE);
             anim.setInterpolator(new LinearInterpolator());
             anim.addUpdateListener(v -> {

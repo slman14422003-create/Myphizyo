@@ -427,7 +427,7 @@ public class FloatingNavBar extends FrameLayout {
                 int index = indexAt(ev.getRawX());
                 if (index >= 0 && index != peekIndex) {
                     peekIndex = index;
-                    performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+                    Ui.hapticTick(this);
                     if (peekListener != null) peekListener.onPeekChange(index);
                 }
                 break;
@@ -589,7 +589,7 @@ public class FloatingNavBar extends FrameLayout {
         boolean changed = clamped != selectedIndex;
         selectedIndex = clamped;
         updateSelectionState(animated && changed);
-        if (changed && fromUser) performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
+        if (changed && fromUser) Ui.hapticTick(this);
         if (geometryReady) {
             boolean slide = animated && changed && Motion.animationsEnabled(getContext());
             moveIndicator(slide);
@@ -842,7 +842,7 @@ public class FloatingNavBar extends FrameLayout {
         float target = down ? base * PRESS_ICON_SCALE : base;
         Spring.on(h.icon).cancel();
         Spring.on(h.icon).scaleX(target).scaleY(target)
-                .setDuration(down ? 110L : MotionTokens.PRESS_UP_MS)
+                .setDuration(down ? MotionTokens.DUR_PRESS_IN : MotionTokens.PRESS_UP_MS)
                 .setInterpolator(down ? MotionTokens.ENTER : MotionTokens.SPRING)
                 .start();
     }

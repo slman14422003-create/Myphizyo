@@ -90,7 +90,8 @@ public class SearchStageView extends ViewGroup {
         if (on && animOn()) {
             if (tick == null) {
                 tick = ValueAnimator.ofFloat(0f, 1f);
-                tick.setDuration(1800);
+                if (Perf.ON) Perf.hook(tick, "SearchStageView:92");
+                tick.setDuration(MotionTokens.DUR_AMBIENT);
                 tick.setRepeatCount(ValueAnimator.INFINITE);
                 tick.setInterpolator(new LinearInterpolator());
                 tick.addUpdateListener(v -> {
@@ -116,7 +117,8 @@ public class SearchStageView extends ViewGroup {
             return;
         }
         move = ValueAnimator.ofFloat(p, to);
-        move.setDuration(on ? 620 : 480);
+        if (Perf.ON) Perf.hook(move, "SearchStageView:118");
+        move.setDuration(on ? MotionTokens.DUR_MOVE : MotionTokens.DUR_STEP);
         move.setInterpolator(MotionTokens.ENTER);
         move.addUpdateListener(v -> {
             p = (float) v.getAnimatedValue();

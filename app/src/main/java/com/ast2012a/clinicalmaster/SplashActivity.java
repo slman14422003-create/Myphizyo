@@ -105,9 +105,9 @@ public class SplashActivity extends BaseActivity {
                 for (int i = 0; i < group.length; i++) {
                     group[i].setTranslationY(dy * 0.5f);
                     Spring.on(group[i]).alpha(alpha[i]).translationY(0f).setStartDelay(560)
-                            .setDuration(380).setInterpolator(new DecelerateInterpolator(1.8f)).start();
+                            .setDuration(MotionTokens.DUR_SPLASH_STEP).setInterpolator(new DecelerateInterpolator(1.8f)).start();
                 }
-                Spring.on(rule).alpha(1f).scaleX(1f).setStartDelay(560).setDuration(380)
+                Spring.on(rule).alpha(1f).scaleX(1f).setStartDelay(560).setDuration(MotionTokens.DUR_SPLASH_STEP)
                         .setInterpolator(new DecelerateInterpolator()).start();
                 navigateAt = QUICK_NAVIGATE_MS;
             } else {
@@ -115,15 +115,15 @@ public class SplashActivity extends BaseActivity {
                 title.setTranslationY(dy);
                 title.setScaleX(0.94f);
                 Spring.on(title).alpha(1f).translationY(0f).scaleX(1f).setStartDelay(1000)
-                        .setDuration(650).setInterpolator(new DecelerateInterpolator(1.8f)).start();
+                        .setDuration(MotionTokens.DUR_SPLASH_EXIT).setInterpolator(new DecelerateInterpolator(1.8f)).start();
                 rule.setScaleX(0f);
-                Spring.on(rule).alpha(1f).scaleX(1f).setStartDelay(1300).setDuration(500)
+                Spring.on(rule).alpha(1f).scaleX(1f).setStartDelay(1300).setDuration(MotionTokens.DUR_SPLASH_RULE)
                         .setInterpolator(new DecelerateInterpolator()).start();
                 author.setTranslationY(dy * 0.5f);
-                Spring.on(author).alpha(1f).translationY(0f).setStartDelay(1450).setDuration(550)
+                Spring.on(author).alpha(1f).translationY(0f).setStartDelay(1450).setDuration(MotionTokens.DUR_SPLASH_TEXT)
                         .setInterpolator(new DecelerateInterpolator()).start();
                 rights.setTranslationY(dy * 0.4f);
-                Spring.on(rights).alpha(0.9f).translationY(0f).setStartDelay(1600).setDuration(550)
+                Spring.on(rights).alpha(0.9f).translationY(0f).setStartDelay(1600).setDuration(MotionTokens.DUR_SPLASH_TEXT)
                         .setInterpolator(new DecelerateInterpolator()).start();
                 navigateAt = FULL_NAVIGATE_MS;
             }

@@ -18,6 +18,26 @@ public final class MotionTokens {
     public static final int TRANSITION_SLIDE_DP = 36;
     public static final int TAB_SLIDE_DP = 22;
 
+    public static final int DUR_TAP_OUT = 90;
+    public static final int DUR_PRESS_IN = 110;
+    public static final int DUR_SMALL_IN = 130;
+    public static final int DUR_SMALL = 160;
+    public static final int DUR_MICRO_OUT = 170;
+    public static final int DUR_QUICK = 220;
+    public static final int DUR_PAGE_INDICATOR = 250;
+    public static final int DUR_MICRO = 260;
+    public static final int DUR_SPLASH_STEP = 380;
+    public static final int DUR_STEP = 480;
+    public static final int DUR_SPLASH_RULE = 500;
+    public static final int DUR_SPLASH_TEXT = 550;
+    public static final int DUR_THEME_FADE = 560;
+    public static final int DUR_MOVE = 620;
+    public static final int DUR_SPLASH_EXIT = 650;
+    public static final int DUR_ENTER_LONG = 900;
+    public static final int DUR_INTRO = 1100;
+    public static final int DUR_AMBIENT = 1800;
+    public static final int DUR_IDLE = 2600;
+
     public static final Interpolator ENTER = new PathInterpolator(0.16f, 1f, 0.3f, 1f);
     public static final Interpolator EXIT = new PathInterpolator(0.4f, 0f, 0.7f, 0.2f);
     public static final Interpolator CONFIRM = new OvershootInterpolator(1.1f);
