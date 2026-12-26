@@ -1,0 +1,71 @@
+package com.ast2012a.clinicalmaster;
+
+import java.security.MessageDigest;
+import java.util.regex.Pattern;
+
+final class IntegrityRules {
+    static final String PACKAGE = "com.salman.myphizyo";
+
+    private IntegrityRules() {
+    }
+
+    private static byte[] key() {
+        return new byte[]{(byte) 0x4D, (byte) 0x79, (byte) 0x50, (byte) 0x68, (byte) 0x7A, (byte) 0x31, (byte) 0xA7, (byte) 0x3C, (byte) 0x91, (byte) 0x0E, (byte) 0xD2, (byte) 0x55, (byte) 0x68, (byte) 0xB4, (byte) 0x1F, (byte) 0x83};
+    }
+
+    private static byte[] c0() {
+        return new byte[]{(byte) 0x2A, (byte) 0xC3, (byte) 0x42, (byte) 0x6F, (byte) 0x6E, (byte) 0xAC, (byte) 0xD2, (byte) 0xF3};
+    }
+
+    private static byte[] c1() {
+        return new byte[]{(byte) 0xB1, (byte) 0xE0, (byte) 0xBF, (byte) 0xE7, (byte) 0xB3, (byte) 0x99, (byte) 0x17, (byte) 0xAC};
+    }
+
+    private static byte[] c2() {
+        return new byte[]{(byte) 0x06, (byte) 0xB0, (byte) 0x43, (byte) 0x23, (byte) 0xF7, (byte) 0x5D, (byte) 0xE7, (byte) 0x49};
+    }
+
+    private static byte[] c3() {
+        return new byte[]{(byte) 0x4D, (byte) 0x27, (byte) 0x02, (byte) 0xBB, (byte) 0x02, (byte) 0x93, (byte) 0xF3, (byte) 0x71};
+    }
+
+    static byte[] expectedCertSha256() {
+        byte[] k = key();
+        byte[][] parts = {c0(), c1(), c2(), c3()};
+        byte[] out = new byte[32];
+        int n = 0;
+        for (byte[] p : parts) {
+            for (byte b : p) {
+                out[n] = (byte) (b ^ k[n % k.length] ^ (n * 37 + 11));
+                n++;
+            }
+        }
+        return out;
+    }
+
+    static boolean certMatches(byte[] actualSha256) {
+        return actualSha256 != null && MessageDigest.isEqual(actualSha256, expectedCertSha256());
+    }
+
+    private static final Pattern DATA_DIR = Pattern.compile(
+            "^(/data/data/|/data/user/[0-9]+/|/mnt/expand/[0-9a-fA-F-]+/user/[0-9]+/)"
+                    + Pattern.quote(PACKAGE) + "(/.*)?$");
+
+    private static final Pattern CODE_DIR = Pattern.compile(
+            "^(/data/app/|/mnt/expand/[0-9a-fA-F-]+/app/).+");
+
+    static boolean isNormalDataDir(String path) {
+        return path != null && DATA_DIR.matcher(path).matches();
+    }
+
+    static boolean isNormalCodeDir(String path) {
+        return path != null && CODE_DIR.matcher(path).matches();
+    }
+
+    static boolean isNormalProcessName(String name) {
+        if (name == null) return false;
+        return name.equals(PACKAGE) || name.startsWith(PACKAGE + ":");
+    }
+
+
+}
