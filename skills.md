@@ -329,3 +329,61 @@
 - build-debug.yml ملف منفصل يُشغَّل يدويًا فقط من تبويب Actions (Run workflow). يبني assembleDebug ويرفع artifact باسم my-phizyo-debug-apk-<رقم البناء>.
 - نسخة debug تُوقَّع بنفس مفتاح release وبنفس applicationId، فتُثبَّت فوق النسخة الحالية دون حذفها.
 - IntegrityGuard لا يعمل في debug، وStrictMode وفحص الذاكرة (Perf) يعملان فيها.
+
+## تحديث: الجولة الثانية للأداء (بناءً على سجل debug 1.0.1)
+- Perf.site(): لم تعد تتجاوز Motion وUi وPressFx وTapFx، فصار مكان الحركة الحقيقي يظهر بدل SafeLoop. تبقى Spring وPerf فقط مُتجاوزتين.
+- IllustrationView: الحركة تبدأ بعد الرسم الأول عبر post، وفقط إذا كانت الرسوم ظاهرة فعلًا (isShown). هذا يقلل حركات الرسوم التي كانت تبدأ أثناء الانتقال ثم تُلغى.
+- Motion.staggerIn: أول 7 عناصر فقط تتحرك بتتابع (كان 11). الباقي يبقى ظاهرًا بدون حركة.
+- DropMenu.showUp: أول 8 عناصر فقط تتحرك، والباقي يظهر مباشرة.
+- UserGuideActivity: تحميل البيانات في خيط خلفي، وبناء الأقسام دفعتين في كل إطار عبر postOnAnimation، بدل بناء كل الدليل في onCreate. يُوقف البناء إذا أُغلقت الشاشة.
+- المتوقع: إزالة الإطار الذي استغرق 787ms في دليل الاستخدام، وتقليل الحركات المتزامنة عند الدخول والقائمة.
+- لم يُبنَ المشروع هنا (لا Android SDK). يجب تجربة نسخة debug جديدة ومقارنة السجل مع سجل 1.0.1.
+
+## تحديث: إيقاع الحركة الموحد (ضبط مركزي في MotionTokens)
+- الهدف: حركات أسرع وأنعم ضمن المعيار: الانتقالات 300 إلى 420ms، والتفاعلات الصغيرة 120 إلى 220ms.
+- القيم الجديدة (القديمة بين قوسين): DUR_NORMAL 300 (340)، DUR_SLOW 400 (540)، DUR_TRANSITION 360 (440)، DUR_TRANSITION_EXIT 260 (320)، DUR_TAB_ENTER 300 (340)، DUR_MICRO 220 (260)، DUR_PAGE_INDICATOR 220 (250)، DUR_STEP 360 (480)، DUR_THEME_FADE 380 (560)، DUR_MOVE 420 (620)، DUR_ENTER_LONG 480 (900)، PRESS_UP_MS 260 (400)، STAGGER_STEP 35 (45).
+- بقيت دون تغيير عمدًا: شاشة البداية (DUR_SPLASH_*، وتأخيراتها)، وحلقات الرسوم المتكررة (DUR_AMBIENT، DUR_INTRO، DUR_IDLE)، لأنها جزء من الهوية وتوقيت العرض.
+- للرجوع إلى الإيقاع القديم: أعد الأرقام الموجودة بين الأقواس أعلاه في MotionTokens.java.
+- لم يُبنَ المشروع هنا (لا Android SDK). يجب التحقق بالإحساس على الجهاز ومقارنة السجل.
+
+## Motion phases 2-6 (partial pass, not built: no Android SDK)
+
+### Phase 2, transitions
+- Done: container transform for my cases and favorites to case detail, and patient sheets to the sheet editor (reverses on back). BackPreview.java gives an API 34+ scale and offset preview on BaseActivity screens that are not the task root. Patient sheet list loads off the main thread.
+- Existing: other screens already use the RTL aware spring slide with fade (Motion.enter).
+- Not done: notes open a dialog editor and research references expand inline, so there is no destination screen to transform. PatientSheetActivity still builds its form in onCreate, because deferring it could let an autosave write an unbuilt form.
+- Risk: BackPreview takes over the back gesture, so the system cross-activity preview no longer shows on those screens. Container transform screens keep their own back callback and get no preview.
+
+### Phase 3, lists and content
+- Done: swipe to delete with Undo (cases, notes, patient sheets), swipe to remove a favorite with Undo, swipe to favorite a case (toward end). DiffUtil gives add, remove and move animation in my cases. Skeleton and empty state fade in my cases. ClaudeDialog is now a draggable bottom sheet.
+- Deletion is committed when the Snackbar closes or the screen pauses. Process death before that keeps the item.
+- Not done: MaterialAlertDialogBuilder and AlertDialog dialogs are not sheets. Toasts are unchanged. Large collapsing titles and the top bar shadow are not implemented. Skeletons only in my cases. BottomSheet drag uses the Material settle, not Spring.
+
+### Phase 4, bottom bar (checked by reading code)
+- Present: two spring indicator with stretch, label on the selected tab, hide on scroll, outside tap closes the menu, content descriptions.
+- Added: show at list end, badge pulse on change, new patient sheet and new note entries in the add menu.
+- Decision: the menu keeps the earlier actions (7) plus the two new ones instead of only three, so no feature is lost.
+- Not done: outline to filled icon swap (tabs have a single icon).
+
+### Phase 5, performance
+- Done: notes and patient sheet lists read off the main thread. PulseView, BranchList flow and looping illustrations stop in power saving.
+- Not done: PatientSheetActivity, BookStore screens, case detail and other JSON reads are still on the main thread. No overdraw pass. LibraryTreeView and SearchStageView ticks ignore power saving. BranchList still allocates a DashPathEffect while drawing a highlighted branch. No new image cache.
+
+### Phase 6
+- Checked: bracket balance, XML parsing, R.string and R.id references, new strings in 4 languages. assembleDebug and assembleRelease were NOT run.
+- Older gap found: several usearch_*, note_links_*, sheet_* and read_* strings are missing from values-fa and values-tr.
+
+### Animation sites not in the log
+- View.animate(): BranchList, LibraryTreeView, SettingsPages, ShelvesActivity, TreeKit, UnifiedSearchActivity, ValueAnimatorHelper (Spring.java has one internal use).
+- RecyclerView ItemAnimator, ItemTouchHelper, ContainerTransition, BottomSheet and Snackbar animations, BackPreview progress.
+
+### Device test steps
+1. Build both variants. Install release over the current version.
+2. Arabic and Persian: swipe a note toward the start (right), tap Undo, swipe again and wait. English and Turkish: same, mirrored.
+3. Cases: swipe both directions; open a case and go back (row transform), also delete from the detail screen.
+4. Patient sheets: open, edit, go back; new sheet and new note from the + button.
+5. Every delete and input dialog: drag down, keyboard open, dark mode, small screen.
+6. Reduce motion and animator scale off: no slides, everything still works.
+7. Power saving: pulse rings and looping drawings are still.
+8. Android 14+: edge swipe back, then cancel it.
+9. Rotate with an open sheet and a visible Undo bar; first launch; resume from background on notes.
