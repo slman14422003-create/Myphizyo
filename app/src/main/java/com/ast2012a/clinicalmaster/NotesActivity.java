@@ -248,12 +248,73 @@ public class NotesActivity extends BaseActivity {
         tree.submit(specs);
     }
 
+    private android.graphics.drawable.GradientDrawable tile(int radius, int fillAttr, int strokeAttr) {
+        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
+        g.setCornerRadius(radius);
+        g.setColor(Ui.attr(this, fillAttr));
+        g.setStroke(dp(1), Ui.attr(this, strokeAttr));
+        return g;
+    }
+
     private EditText field(LinearLayout box, int hint, String value) {
         EditText e = new EditText(this);
         e.setHint(hint);
         e.setText(value);
-        box.addView(e);
+        e.setTextSize(16);
+        e.setHintTextColor(Ui.attr(this, R.attr.cmStroke));
+        e.setPadding(dp(16), dp(14), dp(16), dp(14));
+        e.setBackground(tile(dp(16), R.attr.cmSurface2, R.attr.cmStrokeSoft));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(10);
+        box.addView(e, lp);
         return e;
+    }
+
+    private TextView row(LinearLayout box, int label, int icon) {
+        LinearLayout r = new LinearLayout(this);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+        r.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        r.setPadding(dp(16), dp(12), dp(16), dp(12));
+        r.setMinimumHeight(dp(52));
+        r.setBackground(tile(dp(16), R.attr.cmSurface2, R.attr.cmStrokeSoft));
+        android.widget.ImageView ic = new android.widget.ImageView(this);
+        ic.setImageResource(icon);
+        ic.setColorFilter(Ui.attr(this, R.attr.cmPrimary));
+        r.addView(ic, new LinearLayout.LayoutParams(dp(22), dp(22)));
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextSize(15);
+        t.setTextColor(Ui.attr(this, R.attr.cmPrimary));
+        LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1f);
+        tl.setMarginStart(dp(12));
+        r.addView(t, tl);
+        r.setOnClickListener(v -> t.performClick());
+        LinearLayout.LayoutParams rl = new LinearLayout.LayoutParams(-1, -2);
+        rl.topMargin = dp(10);
+        box.addView(r, rl);
+        return t;
+    }
+
+    private android.widget.FrameLayout colorDot(int color) {
+        android.widget.FrameLayout f = new android.widget.FrameLayout(this);
+        android.view.View ring = new android.view.View(this);
+        android.graphics.drawable.GradientDrawable r = new android.graphics.drawable.GradientDrawable();
+        r.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        r.setColor(0x00000000);
+        r.setStroke(dp(2), Ui.attr(this, R.attr.cmPrimary));
+        ring.setBackground(r);
+        ring.setVisibility(android.view.View.GONE);
+        f.addView(ring, new android.widget.FrameLayout.LayoutParams(-1, -1));
+        android.view.View dot = new android.view.View(this);
+        android.graphics.drawable.GradientDrawable d = new android.graphics.drawable.GradientDrawable();
+        d.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        d.setColor(color);
+        dot.setBackground(d);
+        int inset = dp(7);
+        android.widget.FrameLayout.LayoutParams dl = new android.widget.FrameLayout.LayoutParams(-1, -1);
+        dl.setMargins(inset, inset, inset, inset);
+        f.addView(dot, dl);
+        return f;
     }
 
     private TextView action(LinearLayout box, int label) {
@@ -287,31 +348,57 @@ public class NotesActivity extends BaseActivity {
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         int pad = dp(20);
-        box.setPadding(pad, 0, pad, 0);
+        box.setPadding(pad, dp(4), pad, dp(8));
         if (old.has("img")) clip(box, old);
         EditText title = field(box, R.string.notes_name, old.optString("t"));
         EditText body = field(box, R.string.notes_body, old.optString("b"));
         body.setMinLines(4);
+        body.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
         EditText tags = field(box, R.string.notes_tags, old.optString("g"));
+
         RadioGroup colors = new RadioGroup(this);
-        colors.setOrientation(RadioGroup.HORIZONTAL);
         for (int i = 0; i < COLORS.length; i++) {
             RadioButton b = new RadioButton(this);
             b.setId(i + 1);
-            b.setButtonTintList(android.content.res.ColorStateList.valueOf(COLORS[i]));
             colors.addView(b);
         }
         colors.check(old.optInt("c") + 1);
-        box.addView(colors);
+
+        LinearLayout dots = new LinearLayout(this);
+        dots.setOrientation(LinearLayout.HORIZONTAL);
+        dots.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        dots.setPadding(dp(4), dp(14), 0, dp(4));
+        Runnable paint = () -> {
+            for (int i = 0; i < dots.getChildCount(); i++) {
+                android.widget.FrameLayout f = (android.widget.FrameLayout) dots.getChildAt(i);
+                f.getChildAt(0).setVisibility(colors.getCheckedRadioButtonId() == i + 1
+                        ? android.view.View.VISIBLE : android.view.View.GONE);
+            }
+        };
+        for (int i = 0; i < COLORS.length; i++) {
+            final int index = i;
+            android.widget.FrameLayout dot = colorDot(COLORS[i]);
+            dot.setOnClickListener(v -> {
+                colors.check(index + 1);
+                paint.run();
+            });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(40), dp(40));
+            lp.setMarginEnd(dp(12));
+            dots.addView(dot, lp);
+        }
+        paint.run();
+        box.addView(dots);
 
         HorizontalScrollView pictures = new HorizontalScrollView(this);
         strip = new LinearLayout(this);
         pictures.addView(strip);
-        box.addView(pictures, -1, -2);
+        LinearLayout.LayoutParams pl = new LinearLayout.LayoutParams(-1, -2);
+        pl.topMargin = dp(10);
+        box.addView(pictures, pl);
         fillStrip();
-        action(box, R.string.note_add_images).setOnClickListener(v -> picker.launch(new String[]{"image/*"}));
+        row(box, R.string.note_add_images, R.drawable.ic_folder).setOnClickListener(v -> picker.launch(new String[]{"image/*"}));
 
-        TextView reminder = action(box, R.string.note_reminder_set);
+        TextView reminder = row(box, R.string.note_reminder_set, R.drawable.ic_bell);
         TextView remove = action(box, R.string.note_reminder_remove);
         Runnable show = () -> {
             reminder.setText(draftReminder > 0
@@ -326,7 +413,7 @@ public class NotesActivity extends BaseActivity {
             show.run();
         });
 
-        TextView linksView = action(box, R.string.note_links_set);
+        TextView linksView = row(box, R.string.note_links_set, R.drawable.ic_users);
         Runnable showLinks = () -> {
             if (draftLinks == null) return;
             if (draftLinks.isEmpty()) {
