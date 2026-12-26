@@ -21,7 +21,7 @@
     <string name="res_f_oa">Yalnızca açık erişim</string>
     <string name="res_f_recent">Son 5 yıl</string>
     <string name="res_sort_rel">En alakalı</string>
-    <string name="res_sort_cit">En çok atıf alan</string>
+    <string name="res_sort_cit">En güçlü (en çok atıf)</string>
     <string name="res_sort_new">En yeni</string>
     <string name="res_new_chat">Yeni sohbet</string>
     <string name="res_pdf_get">PDF indir</string>
