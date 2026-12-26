@@ -277,14 +277,14 @@
     <string name="sheet_title">أوراق المرضى</string>
     <string name="sheet_new">ورقة جديدة</string>
     <string name="sheet_edit_title">ورقة المريض</string>
-    <string name="sheet_empty">لا توجد أوراق بعد. أنشئ ورقة بصور التمارين والتعليمات لتشاركها مع المريض.</string>
-    <string name="sheet_untitled">ورقة تمارين</string>
+    <string name="sheet_empty">لا توجد أوراق بعد. أنشئ ورقة لجمع معلومات المريض: الشكوى، التاريخ المرضي، تقرير الطبيب، الأشعة والتحاليل.</string>
+    <string name="sheet_untitled">ورقة مريض</string>
     <string name="sheet_title_hint">عنوان الورقة</string>
     <string name="sheet_body_hint">تعليمات للمريض</string>
     <string name="sheet_patient_pick">اختيار المريض (اختياري)</string>
     <string name="sheet_patient_remove">إزالة المريض</string>
     <string name="sheet_patient_line">المريض: %1$s</string>
-    <string name="sheet_images">صور التمارين</string>
+    <string name="sheet_images">مرفقات أخرى</string>
     <string name="sheet_add_images">إضافة صور تمارين</string>
     <string name="sheet_caption_hint">وصف التمرين (التكرار، المدة...)</string>
     <string name="sheet_share">مشاركة PDF</string>

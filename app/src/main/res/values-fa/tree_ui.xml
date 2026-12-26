@@ -21,7 +21,7 @@
     <string name="res_f_oa">فقط دسترسی آزاد</string>
     <string name="res_f_recent">۵ سال اخیر</string>
     <string name="res_sort_rel">مرتبط‌ترین</string>
-    <string name="res_sort_cit">پراستنادترین</string>
+    <string name="res_sort_cit">قوی‌ترین (پراستنادترین)</string>
     <string name="res_sort_new">جدیدترین</string>
     <string name="res_new_chat">گفتگوی جدید</string>
     <string name="res_pdf_get">دانلود PDF</string>

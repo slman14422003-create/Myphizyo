@@ -21,7 +21,7 @@
     <string name="res_f_oa">Open access only</string>
     <string name="res_f_recent">Last 5 years</string>
     <string name="res_sort_rel">Most relevant</string>
-    <string name="res_sort_cit">Most cited</string>
+    <string name="res_sort_cit">Strongest (most cited)</string>
     <string name="res_sort_new">Newest</string>
     <string name="res_new_chat">New chat</string>
     <string name="res_pdf_get">Download PDF</string>

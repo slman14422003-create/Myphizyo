@@ -21,7 +21,7 @@
     <string name="res_f_oa">مفتوح الوصول فقط</string>
     <string name="res_f_recent">آخر 5 سنوات</string>
     <string name="res_sort_rel">الأكثر صلة</string>
-    <string name="res_sort_cit">الأكثر استشهادًا</string>
+    <string name="res_sort_cit">الأقوى (الأكثر استشهادًا)</string>
     <string name="res_sort_new">الأحدث</string>
     <string name="res_new_chat">محادثة جديدة</string>
     <string name="res_pdf_get">تنزيل PDF</string>

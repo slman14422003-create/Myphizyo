@@ -275,14 +275,14 @@
     <string name="sheet_title">Patient sheets</string>
     <string name="sheet_new">New sheet</string>
     <string name="sheet_edit_title">Patient sheet</string>
-    <string name="sheet_empty">No sheets yet. Create one with exercise pictures and instructions to share with the patient.</string>
-    <string name="sheet_untitled">Exercise sheet</string>
+    <string name="sheet_empty">No sheets yet. Create one to collect patient information: complaint, history, doctor\'s report, imaging and lab tests.</string>
+    <string name="sheet_untitled">Patient sheet</string>
     <string name="sheet_title_hint">Sheet title</string>
     <string name="sheet_body_hint">Instructions for the patient</string>
     <string name="sheet_patient_pick">Choose patient (optional)</string>
     <string name="sheet_patient_remove">Remove patient</string>
     <string name="sheet_patient_line">Patient: %1$s</string>
-    <string name="sheet_images">Exercise pictures</string>
+    <string name="sheet_images">Other attachments</string>
     <string name="sheet_add_images">Add exercise pictures</string>
     <string name="sheet_caption_hint">Exercise caption (reps, duration...)</string>
     <string name="sheet_share">Share PDF</string>
