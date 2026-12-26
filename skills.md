@@ -325,7 +325,7 @@
 - لم يُبنَ المشروع هنا (لا Android SDK).
 
 ## تحديث: نسخة debug من CI
-- workflow build-apk.yml يبني الآن نسختين: release (كما كان، مع mapping.txt) ونسخة debug.
-- artifact النسخة debug اسمه my-phizyo-debug-apk-<رقم البناء> ويُرفع في نهاية الـ workflow.
+- build-apk.yml يبني release فقط (يُشغَّل عند push إلى main أو master)، كما كان.
+- build-debug.yml ملف منفصل يُشغَّل يدويًا فقط من تبويب Actions (Run workflow). يبني assembleDebug ويرفع artifact باسم my-phizyo-debug-apk-<رقم البناء>.
 - نسخة debug تُوقَّع بنفس مفتاح release وبنفس applicationId، فتُثبَّت فوق النسخة الحالية دون حذفها.
 - IntegrityGuard لا يعمل في debug، وStrictMode وفحص الذاكرة (Perf) يعملان فيها.
