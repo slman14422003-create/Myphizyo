@@ -44,8 +44,6 @@ public class UserGuideActivity extends BaseActivity {
         for (int i = from; i < end; i++) addSection(container, sections.get(i));
         if (end < sections.size()) {
             container.postOnAnimation(() -> buildGuide(container, sections, end));
-        } else {
-            Motion.playOnce(container);
         }
     }
 

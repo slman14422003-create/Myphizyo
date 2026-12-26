@@ -55,8 +55,6 @@ public final class Motion {
     private Motion() {}
 
     private static final Map<Activity, Boolean> RESUMED = new WeakHashMap<>();
-    private static volatile long lastLaunchAt;
-    private static volatile long lastExitAt;
 
     public static void install(Application app) {
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
@@ -86,7 +84,6 @@ public final class Motion {
             @Override
             public void onActivityPaused(Activity a) {
                 RESUMED.remove(a);
-                if (a.isFinishing()) lastExitAt = android.os.SystemClock.elapsedRealtime();
             }
 
             @Override
@@ -112,66 +109,33 @@ public final class Motion {
         return isRtl(a) ? -s : s;
     }
 
-    /** The new screen glides in on a spring: position, opacity and a hint of scale settle together. */
     private static void enter(final Activity a, int kind) {
         if (Perf.ON) Perf.anim("ENTER", kind + " " + a.getClass().getSimpleName(), 0);
-        if (kind == K_NONE || transitionMode(a) != MODE_FULL) return;
+        if (kind != K_TAB_FWD && kind != K_TAB_BACK) return;
+        apply(a, true, new int[]{0, 0});
+        if (transitionMode(a) != MODE_FULL) return;
         final View content = a.findViewById(android.R.id.content);
         if (content == null) return;
-        final boolean tab = kind == K_TAB_FWD || kind == K_TAB_BACK;
-        final boolean backward = kind == K_BACK || kind == K_TAB_BACK;
-        final float dx = Ui.dp(a, tab ? 28 : 64);
+        final boolean backward = kind == K_TAB_BACK;
         content.setTag(R.id.tag_enter_active, Boolean.TRUE);
         content.setAlpha(0f);
-        content.setTranslationX(sideFor(a, !backward) * dx);
+        content.setTranslationX(sideFor(a, !backward) * Ui.dp(a, 28));
         final Runnable clear = () -> {
             content.setTag(R.id.tag_enter_active, null);
             content.setAlpha(1f);
             content.setTranslationX(0f);
-            content.setScaleX(1f);
-            content.setScaleY(1f);
         };
         content.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
             @Override
             public boolean onPreDraw() {
                 ViewTreeObserver o = content.getViewTreeObserver();
                 if (o.isAlive()) o.removeOnPreDrawListener(this);
-                Spring.on(content).alpha(1f).translationX(0f).scaleX(1f).scaleY(1f)
-                        .spring(tab ? 0.34f : 0.46f, 0.92f)
+                Spring.on(content).alpha(1f).translationX(0f).spring(0.34f, 0.92f)
                         .withEndAction(clear).start();
                 return true;
             }
         });
         content.postDelayed(clear, 1400L);
-    }
-
-    /**
-     * Plays the leaving spring for {@code a} and runs {@code real} (the real finish) when it settles.
-     * Returns false when the screen should simply close now.
-     */
-    static boolean playExit(final Activity a, final Runnable real) {
-        if (isSystemScreen(a) || transitionMode(a) != MODE_FULL) return false;
-        if (!RESUMED.containsKey(a) || a.isChangingConfigurations() || ContainerTransition.isActive(a)) return false;
-        if (android.os.SystemClock.elapsedRealtime() - lastLaunchAt < 700L) return false;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && finishedBySystemBack(a)) return false;
-        final View content = a.findViewById(android.R.id.content);
-        if (content == null || content.getWidth() == 0 || isEntering(content)) return false;
-        final java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
-        final Runnable go = () -> {
-            if (!once.compareAndSet(false, true)) return;
-            a.overridePendingTransition(0, 0);
-            real.run();
-        };
-        content.setTag(R.id.tag_enter_active, Boolean.TRUE);
-        lastExitAt = android.os.SystemClock.elapsedRealtime();
-        try {
-            a.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
-        } catch (RuntimeException ignored) {
-        }
-        Spring.on(content).translationX(sideFor(a, true) * content.getWidth())
-                .spring(0.30f, 1f).withEndAction(go).start();
-        content.postDelayed(go, 650L);
-        return true;
     }
 
     private static boolean isSystemScreen(Activity a) {
@@ -273,9 +237,8 @@ public final class Motion {
      * records the kind and the new activity picks it up in onActivityCreated.
      */
     private static void launch(Activity a, int kind) {
-        lastLaunchAt = android.os.SystemClock.elapsedRealtime();
         setPending(kind);
-        apply(a, true, new int[]{0, 0});
+        if (kind != K_FORWARD) apply(a, true, new int[]{0, 0});
     }
 
     public static void forward(Activity a) {
@@ -287,31 +250,7 @@ public final class Motion {
         launch(a, K_NONE);
     }
 
-    /**
-     * Called right after finish(). On API 34+ a system back gesture is left alone so the system
-     * draws its own preview/commit animation; in-app back buttons get the shared axis.
-     */
     public static void back(Activity a) {
-        if (a.isFinishing() && !RESUMED.containsKey(a)) apply(a, false, new int[]{0, 0});
-    }
-
-    private static boolean finishedBySystemBack(Activity a) {
-        StackTraceElement[] st = new Throwable().getStackTrace();
-        String self = a.getClass().getName();
-        String base = BaseActivity.class.getName();
-        String me = Motion.class.getName();
-        boolean seenFinish = false;
-        for (StackTraceElement e : st) {
-            String cn = e.getClassName();
-            if (cn.equals(me)) continue;
-            boolean ours = (cn.equals(self) || cn.equals(base)) && "finish".equals(e.getMethodName());
-            if (ours) {
-                seenFinish = true;
-                continue;
-            }
-            if (seenFinish) return cn.startsWith("android.") || cn.startsWith("androidx.");
-        }
-        return false;
     }
 
     /** Bottom-nav tab switch: content slides in the direction of travel (toIndex > fromIndex = forward). */
