@@ -64,6 +64,9 @@
         <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.M3.Corner.Medium</item>
         <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.M3.Corner.Large</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.ClinicalMaster.Dialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.ClinicalMaster.Dialog</item>
+        <item name="android:datePickerDialogTheme">@style/Phizyo.Picker</item>
+        <item name="android:timePickerDialogTheme">@style/Phizyo.Picker</item>
         <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowAllowEnterTransitionOverlap">true</item>
         <item name="android:windowEnterTransition">@null</item>

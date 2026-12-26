@@ -66,6 +66,9 @@
         <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.M3.Corner.Medium</item>
         <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.M3.Corner.Large</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.ClinicalMaster.Dialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.ClinicalMaster.Dialog</item>
+        <item name="android:datePickerDialogTheme">@style/Phizyo.Picker</item>
+        <item name="android:timePickerDialogTheme">@style/Phizyo.Picker</item>
         <item name="android:windowActivityTransitions">true</item>
         <item name="android:windowAllowEnterTransitionOverlap">true</item>
         <item name="android:windowEnterTransition">@null</item>
@@ -151,18 +154,23 @@
     </style>
 
     <style name="ThemeOverlay.ClinicalMaster.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
-        <item name="colorSurface">@color/glass_fill_strong</item>
-        <item name="colorSurfaceContainerHigh">@color/glass_fill_strong</item>
-        <item name="colorSurfaceContainerHighest">@color/glass_fill_strong</item>
+        <item name="colorSurface">?attr/cmSurface2</item>
+        <item name="colorSurfaceContainerHigh">?attr/cmSurface2</item>
+        <item name="colorSurfaceContainerHighest">?attr/cmSurface2</item>
+        <item name="colorPrimary">?attr/cmPrimary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Phizyo.Dialog.Positive</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Phizyo.Dialog.Negative</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Phizyo.Dialog.Neutral</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.ClinicalMaster.Title</item>
-        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.M3.Corner.Large</item>
+        <item name="shapeAppearanceOverlay">@style/Phizyo.Dialog.Shape</item>
         <item name="android:windowAnimationStyle">@style/Animation.ClinicalMaster.Dialog</item>
     </style>
 
     <style name="MaterialAlertDialog.ClinicalMaster.Title" parent="MaterialAlertDialog.Material3.Title.Text">
         <item name="android:textDirection">locale</item>
-        <item name="android:gravity">end</item>
+        <item name="android:gravity">start</item>
     </style>
 
     <style name="ThemeOverlay.ClinicalMaster.PopupMenu" parent="">

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Phizyo.Dialog.Positive" parent="Widget.Material3.Button">
+        <item name="cornerRadius">24dp</item>
+        <item name="backgroundTint">?attr/cmPrimary</item>
+        <item name="android:textColor">?attr/cmOnPrimary</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="Phizyo.Dialog.Negative" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="cornerRadius">24dp</item>
+        <item name="strokeColor">?attr/cmStroke</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:layout_marginEnd">8dp</item>
+    </style>
+
+    <style name="Phizyo.Dialog.Neutral" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="Phizyo.Picker" parent="android:ThemeOverlay.Material.Dialog">
+        <item name="android:colorAccent">?attr/cmPrimary</item>
+        <item name="android:colorControlActivated">?attr/cmPrimary</item>
+        <item name="android:colorBackgroundFloating">?attr/cmSurface2</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+    </style>
+</resources>
