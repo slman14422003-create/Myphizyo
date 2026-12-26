@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_no_device_secure">Uygulama kilidi açık ancak cihazınızda ekran kilidi yok. Cihaz ayarlarında PIN, desen veya parmak izi belirleyip uygulamaya dönün.</string>
+    <string name="lock_open_settings">Güvenlik ayarlarını aç</string>
+    <string name="notif_public_text">Yeni bir hatırlatmanız var</string>
+    <string name="online_consent_title">Çevrimiçi çeviri</string>
+    <string name="online_consent_msg">Seçili metin internet üzerinden Google çeviri hizmetine gönderilir. Hasta verisi içeren metinler için kullanmayın. Yalnızca cihaz üzerinde çeviriyi kullanabilirsiniz.</string>
+    <string name="online_consent_allow">İzin ver</string>
+    <string name="online_consent_deny">Yalnızca cihazda</string>
+</resources>

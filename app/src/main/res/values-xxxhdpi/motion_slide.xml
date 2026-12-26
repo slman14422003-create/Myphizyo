@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="transition_slide_px">120</integer>
+    <integer name="transition_slide_px_neg">-120</integer>
+    <integer name="transition_slide_tab_px">96</integer>
+    <integer name="transition_slide_tab_px_neg">-96</integer>
+</resources>
