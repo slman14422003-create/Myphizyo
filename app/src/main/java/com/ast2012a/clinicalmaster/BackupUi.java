@@ -27,6 +27,7 @@ final class BackupUi {
     static void promptPassword(final Activity activity, final int titleRes, final int msgRes,
                                final boolean allowSkip, final Consumer<char[]> cb) {
         final EditText input = new EditText(activity);
+        AppSheet.style(input);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         input.setHint(R.string.bk_pw_hint);
         input.setSingleLine(true);

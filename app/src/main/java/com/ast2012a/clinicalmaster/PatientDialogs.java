@@ -256,6 +256,7 @@ public final class PatientDialogs {
         root.setOrientation(LinearLayout.VERTICAL);
 
         final EditText search = new EditText(activity);
+        AppSheet.style(search);
         search.setBackgroundResource(R.drawable.bg_input_field);
         search.setHint(Tr.s("ابحث أو اكتب اسم بروتوكول..."));
         search.setHintTextColor(activity.getColor(R.color.text_tertiary));

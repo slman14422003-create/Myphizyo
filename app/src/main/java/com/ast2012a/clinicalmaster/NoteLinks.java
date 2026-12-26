@@ -126,6 +126,7 @@ final class NoteLinks {
         int pad = Ui.dp(a, 16);
         box.setPadding(pad, pad / 2, pad, 0);
         EditText filter = new EditText(a);
+        AppSheet.style(filter);
         filter.setHint(R.string.usearch_hint);
         filter.setSingleLine(true);
         box.addView(filter, -1, -2);

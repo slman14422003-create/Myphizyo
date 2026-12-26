@@ -45,6 +45,7 @@ final class OcrDialogs {
         ArrayAdapter<String> a = new ArrayAdapter<>(c, android.R.layout.simple_spinner_dropdown_item, items);
         s.setAdapter(a);
         s.setSelection(Math.max(0, Math.min(items.length - 1, selected)));
+        s.setPopupBackgroundResource(R.drawable.bg_popup_surface);
         return s;
     }
 

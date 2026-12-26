@@ -23,7 +23,6 @@ import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.appcompat.app.AlertDialog;
 import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 
@@ -60,7 +59,8 @@ public class NotesActivity extends BaseActivity {
     private ActivityResultLauncher<String[]> picker;
     private ActivityResultLauncher<String> permission;
 
-    private AlertDialog editor;
+    private android.app.Dialog editor;
+    private AppSheet editorSheet;
     private List<String> draftImages;
     private List<String> draftAdded;
     private long draftReminder;
@@ -287,21 +287,40 @@ public class NotesActivity extends BaseActivity {
     }
 
     private EditText field(LinearLayout box, int hint, String value) {
+        TextView label = new TextView(this);
+        label.setText(hint);
+        label.setTextSize(13f);
+        label.setTextColor(getColor(R.color.text_secondary));
+        label.setPadding(dp(4), dp(10), dp(4), dp(6));
+        box.addView(label, -1, -2);
         EditText e = new EditText(this);
-        e.setHint(hint);
         e.setText(value);
-        box.addView(e);
+        e.setContentDescription(getString(hint));
+        AppSheet.style(e);
+        box.addView(e, -1, -2);
         return e;
     }
 
     private TextView action(LinearLayout box, int label) {
         TextView t = new TextView(this);
         t.setText(label);
-        t.setTextSize(15);
-        t.setTextColor(Ui.attr(this, R.attr.cmPrimary));
-        t.setMinHeight(dp(48));
+        t.setTextSize(15f);
+        t.setTextColor(getColor(R.color.text_primary));
         t.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        box.addView(t, -1, -2);
+        t.setMinHeight(dp(52));
+        t.setPadding(dp(16), dp(8), dp(16), dp(8));
+        t.setBackground(TreeKit.pill(this, Ui.attr(this, R.attr.cmSurface1), Ui.attr(this, R.attr.cmStroke), 1f));
+        int icon = label == R.string.note_add_images ? R.drawable.ic_plus
+                : label == R.string.note_reminder_set ? R.drawable.ic_bell
+                : label == R.string.note_reminder_remove ? R.drawable.ic_trash
+                : label == R.string.note_links_set ? R.drawable.ic_users : R.drawable.ic_book;
+        t.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+        t.setCompoundDrawablePadding(dp(12));
+        t.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmPrimary)));
+        Ui.applyPressFeedback(t);
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
+        p.topMargin = dp(8);
+        box.addView(t, p);
         return t;
     }
 
@@ -324,8 +343,7 @@ public class NotesActivity extends BaseActivity {
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
-        int pad = dp(20);
-        box.setPadding(pad, 0, pad, 0);
+        box.setPadding(0, 0, 0, dp(4));
         if (old.has("img")) clip(box, old);
         EditText title = field(box, R.string.notes_name, old.optString("t"));
         EditText body = field(box, R.string.notes_body, old.optString("b"));
@@ -336,10 +354,16 @@ public class NotesActivity extends BaseActivity {
         for (int i = 0; i < COLORS.length; i++) {
             RadioButton b = new RadioButton(this);
             b.setId(i + 1);
-            b.setButtonTintList(android.content.res.ColorStateList.valueOf(COLORS[i]));
+            b.setButtonDrawable(null);
+            b.setBackground(swatch(COLORS[i]));
+            b.setContentDescription(getString(R.string.notes_tags) + " " + (i + 1));
+            RadioGroup.LayoutParams sp = new RadioGroup.LayoutParams(dp(44), dp(44));
+            sp.setMarginEnd(dp(12));
+            b.setLayoutParams(sp);
             colors.addView(b);
         }
         colors.check(old.optInt("c") + 1);
+        colors.setPadding(dp(4), dp(14), dp(4), dp(6));
         box.addView(colors);
 
         HorizontalScrollView pictures = new HorizontalScrollView(this);
@@ -378,16 +402,12 @@ public class NotesActivity extends BaseActivity {
         showLinks.run();
         linksView.setOnClickListener(v -> NoteLinks.manage(this, draftLinks, showLinks));
 
-        android.widget.ScrollView scroll = new android.widget.ScrollView(this);
-        scroll.addView(box);
         boolean[] saved = {false};
         Runnable commit = () -> saved[0] = commit(old, id, before, title, body, tags, colors);
-        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(this)
-                .setView(scroll)
-                .setPositiveButton(R.string.notes_save, (d, w) -> commit.run());
+        AppSheet sheet = new AppSheet(this, getString(fresh ? R.string.notes_add : R.string.notes_title), box);
         if (!fresh) {
-            dialog.setNeutralButton(R.string.notes_delete, (d, w) -> confirmDelete(id));
-            dialog.setNegativeButton(R.string.notes_export, (d, w) -> {
+            sheet.button(R.string.notes_delete, false, () -> confirmDelete(id));
+            sheet.button(R.string.notes_export, false, () -> {
                 commit.run();
                 if (saved[0]) {
                     pendingExport = id;
@@ -395,13 +415,16 @@ public class NotesActivity extends BaseActivity {
                 }
             });
         } else {
-            dialog.setNegativeButton(android.R.string.cancel, null);
+            sheet.button(android.R.string.cancel, false, () -> {
+            });
         }
-        editor = dialog.create();
-        editor.setCanceledOnTouchOutside(false);
+        sheet.button(R.string.notes_save, true, commit);
+        editorSheet = sheet;
+        editor = sheet.dialog;
         editor.setOnDismissListener(d -> {
             if (!saved[0]) NoteMedia.delete(this, added);
             editor = null;
+            editorSheet = null;
             draftImages = null;
             draftAdded = null;
             draftLinks = null;
@@ -449,6 +472,20 @@ public class NotesActivity extends BaseActivity {
         }
     }
 
+    private android.graphics.drawable.Drawable swatch(int color) {
+        android.graphics.drawable.GradientDrawable off = new android.graphics.drawable.GradientDrawable();
+        off.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        off.setColor(color);
+        android.graphics.drawable.GradientDrawable on = new android.graphics.drawable.GradientDrawable();
+        on.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+        on.setColor(color);
+        on.setStroke(dp(4), getColor(R.color.text_primary));
+        android.graphics.drawable.StateListDrawable states = new android.graphics.drawable.StateListDrawable();
+        states.addState(new int[]{android.R.attr.state_checked}, on);
+        states.addState(new int[]{}, new android.graphics.drawable.InsetDrawable(off, dp(5)));
+        return states;
+    }
+
     private void preview(String name) {
         ImageView image = new ImageView(this);
         image.setImageBitmap(NoteMedia.decode(NoteMedia.file(this, NoteMedia.IMAGES, name), 1600));
@@ -466,7 +503,7 @@ public class NotesActivity extends BaseActivity {
 
     private void attach(List<Uri> uris) {
         if (uris == null || uris.isEmpty() || editor == null) return;
-        AlertDialog owner = editor;
+        android.app.Dialog owner = editor;
         busy(owner, true);
         Context app = getApplicationContext();
         Bg.run(this, () -> {
@@ -492,10 +529,11 @@ public class NotesActivity extends BaseActivity {
         });
     }
 
-    private void busy(AlertDialog dialog, boolean on) {
-        for (int which : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE}) {
-            android.widget.Button b = dialog.getButton(which);
-            if (b != null) b.setEnabled(!on);
+    private void busy(android.app.Dialog dialog, boolean on) {
+        if (editorSheet == null || editorSheet.dialog != dialog) return;
+        for (android.view.View b : editorSheet.buttons) {
+            b.setEnabled(!on);
+            b.setAlpha(on ? 0.5f : 1f);
         }
     }
 

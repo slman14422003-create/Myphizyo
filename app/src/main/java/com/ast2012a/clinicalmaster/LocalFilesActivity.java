@@ -388,6 +388,7 @@ public class LocalFilesActivity extends BaseActivity {
 
     private void rename(LocalFile f) {
         EditText input = new EditText(this);
+        AppSheet.style(input);
         input.setText(f.name);
         input.setSingleLine(true);
         input.setBackgroundResource(R.drawable.bg_input_field);
