@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_no_device_secure">قفل التطبيق مفعّل لكن جهازك بلا قفل شاشة. اضبط رمزًا أو بصمة في إعدادات الجهاز ثم ارجع إلى التطبيق.</string>
+    <string name="lock_open_settings">فتح إعدادات الأمان</string>
+    <string name="notif_public_text">لديك تذكير جديد</string>
+    <string name="online_consent_title">الترجمة عبر الإنترنت</string>
+    <string name="online_consent_msg">سيُرسَل النص المحدد عبر الإنترنت إلى خدمة ترجمة Google. لا تستخدمها لنصوص تحوي بيانات مرضى. يمكنك الاكتفاء بالترجمة على الجهاز.</string>
+    <string name="online_consent_allow">السماح</string>
+    <string name="online_consent_deny">على الجهاز فقط</string>
+</resources>

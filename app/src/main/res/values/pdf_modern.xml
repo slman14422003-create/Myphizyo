@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Settings.RowIconChip" parent="">
+        <item name="android:layout_width">36dp</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="android:layout_marginEnd">14dp</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:background">@drawable/bg_icon_chip</item>
+        <item name="android:importantForAccessibility">no</item>
+        <item name="android:tint">?attr/cmPrimary</item>
+    </style>
+
+    <style name="Settings.DividerChip" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_marginStart">68dp</item>
+        <item name="android:background">?attr/cmStrokeSoft</item>
+    </style>
+
+
+
+
+
+
+
+</resources>

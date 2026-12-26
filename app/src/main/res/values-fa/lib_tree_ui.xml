@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lib_g_discover">کشف</string>
+    <string name="lib_g_mine">کتابخانه من</string>
+    <string name="lib_g_work">کار من</string>
+    <string name="lib_set_title">تنظیمات %1$s</string>
+    <string name="lib_pdf_mode">حالت صفحه</string>
+    <string name="lib_mode_auto">خودکار</string>
+    <string name="lib_pdf_paged">ورق‌زدن افقی</string>
+    <string name="lib_pdf_spread">نمایش دوصفحه‌ای</string>
+    <string name="lib_pdf_note">هنگام باز کردن سند اعمال می‌شود</string>
+</resources>

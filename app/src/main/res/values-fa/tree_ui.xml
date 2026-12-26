@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lf_group_import">وارد کردن</string>
+    <string name="lf_group_files">فایل‌های من</string>
+    <string name="lf_group_export">خروجی گرفتن</string>
+    <string name="lf_export_all">خروجی گرفتن از همه فایل‌ها در یک پوشه</string>
+    <string name="lf_export_all_done">%1$d فایل خروجی گرفته شد</string>
+    <string name="lf_export_all_empty">فایلی برای خروجی وجود ندارد</string>
+    <string name="fav_empty_title">هنوز موردی به علاقه‌مندی‌ها اضافه نشده</string>
+    <string name="fav_empty_body">روی ستاره کنار هر مورد بزنید تا اینجا اضافه شود.</string>
+    <string name="fav_one">یک مورد</string>
+    <string name="fav_many">%1$d مورد</string>
+    <string name="lib_research">جستجوی علمی</string>
+    <string name="res_hint">درباره یک موضوع بپرسید یا کلمات کلیدی بنویسید</string>
+    <string name="res_welcome">در میلیون‌ها مرجع علمی (PubMed، Europe PMC و OpenAlex) به فارسی یا هر زبان دیگر جستجو کنید، مراجع را مستقیم ببینید و PDF رایگان را دانلود کنید.</string>
+    <string name="res_searching">در حال جستجوی مراجع…</string>
+    <string name="res_translated">جستجو برای: %1$s</string>
+    <string name="res_none">مرجع مطابقی یافت نشد. کلمات دیگری امتحان کنید یا فیلترها را بردارید</string>
+    <string name="res_error">اتصال برقرار نشد. اینترنت را بررسی کنید و برای تلاش دوباره بزنید</string>
+    <string name="res_more">نمایش مراجع بیشتر</string>
+    <string name="res_f_oa">فقط دسترسی آزاد</string>
+    <string name="res_f_recent">۵ سال اخیر</string>
+    <string name="res_sort_rel">مرتبط‌ترین</string>
+    <string name="res_sort_cit">قوی‌ترین (پراستنادترین)</string>
+    <string name="res_sort_new">جدیدترین</string>
+    <string name="res_new_chat">گفتگوی جدید</string>
+    <string name="res_pdf_get">دانلود PDF</string>
+    <string name="res_pdf_open">باز کردن PDF</string>
+    <string name="res_pdf_saving">در حال دانلود…</string>
+    <string name="res_pdf_saved">در «فایل‌های من» ذخیره شد</string>
+    <string name="res_pdf_fail">دانلود مستقیم ممکن نشد؛ صفحه باز شد</string>
+    <string name="res_page">باز کردن صفحه</string>
+    <string name="res_cite">کپی ارجاع</string>
+    <string name="res_copied">ارجاع کپی شد</string>
+    <string name="res_cited">%1$d بار ارجاع شده</string>
+    <string name="res_oa">دسترسی آزاد</string>
+    <string name="res_send">ارسال</string>
+    <string name="res_no_abstract">چکیده‌ای برای این مرجع موجود نیست</string>
+</resources>

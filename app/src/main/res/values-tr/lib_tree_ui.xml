@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lib_g_discover">Keşfet</string>
+    <string name="lib_g_mine">Kitaplığım</string>
+    <string name="lib_g_work">Çalışmam</string>
+    <string name="lib_set_title">%1$s ayarları</string>
+    <string name="lib_pdf_mode">Sayfa modu</string>
+    <string name="lib_mode_auto">Otomatik</string>
+    <string name="lib_pdf_paged">Yatay çevirme</string>
+    <string name="lib_pdf_spread">Çift sayfa</string>
+    <string name="lib_pdf_note">Belge açılırken uygulanır</string>
+</resources>

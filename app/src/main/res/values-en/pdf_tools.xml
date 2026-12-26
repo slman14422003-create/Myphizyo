@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdft_outline">Outline</string>
+    <string name="pdft_no_outline">This file has no outline.</string>
+    <string name="pdft_pages">Pages</string>
+    <string name="pdft_page_n">Page %1$d</string>
+    <string name="pdft_toggle_grid">Switch strip or grid</string>
+    <string name="pdft_info">Document info</string>
+    <string name="pdft_recent">Recent files</string>
+    <string name="pdft_open_file">Open a file</string>
+    <string name="pdft_highlight">Highlight</string>
+    <string name="pdft_underline">Underline</string>
+    <string name="pdft_pen">Pen</string>
+    <string name="pdft_note">Note</string>
+    <string name="pdft_color_n">Colour %1$d</string>
+    <string name="pdft_undo">Undo</string>
+    <string name="pdft_export">Export</string>
+    <string name="pdft_done">Done</string>
+    <string name="pdft_ocr_title">OCR engine</string>
+    <string name="pdft_ocr_downloading">Downloading: %1$s of %2$s (%3$d%%)</string>
+    <string name="pdft_ocr_installed">Installed (%1$s)</string>
+    <string name="pdft_ocr_off">Off. One-time download (%1$s)</string>
+    <string name="pdft_ocr_err_network">Connection failed. Tap to resume.</string>
+    <string name="pdft_ocr_err_checksum">File verification failed. Try again.</string>
+    <string name="pdft_ocr_err_space">Not enough storage.</string>
+    <string name="pdft_delete">Delete</string>
+    <string name="pdft_download">Download</string>
+    <string name="pdft_ocr_delete_confirm">Delete the OCR model?</string>
+    <string name="pdft_ocr_confirm">%1$s will be downloaded once from Hugging Face. Continue?</string>
+</resources>

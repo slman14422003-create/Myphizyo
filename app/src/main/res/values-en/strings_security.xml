@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lock_no_device_secure">App lock is on but this device has no screen lock. Set a PIN, pattern or fingerprint in device settings, then return to the app.</string>
+    <string name="lock_open_settings">Open security settings</string>
+    <string name="notif_public_text">You have a new reminder</string>
+    <string name="online_consent_title">Online translation</string>
+    <string name="online_consent_msg">The selected text will be sent over the internet to Google’s translation service. Do not use it for text that contains patient data. You can keep using on-device translation only.</string>
+    <string name="online_consent_allow">Allow</string>
+    <string name="online_consent_deny">On-device only</string>
+</resources>
