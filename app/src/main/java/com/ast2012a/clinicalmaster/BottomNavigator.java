@@ -139,11 +139,23 @@ final class BottomNavigator {
         };
         int[] icons = {R.drawable.ic_user_plus, R.drawable.ic_folder, R.drawable.ic_clipboard,
                 R.drawable.ic_plus, R.drawable.ic_nav_programs, R.drawable.ic_bell, R.drawable.ic_download};
-        DropMenu.Item[] items = new DropMenu.Item[options.length];
-        for (int i = 0; i < options.length; i++) items[i] = new DropMenu.Item(i, icons[i], options[i]);
+        DropMenu.Item[] items = new DropMenu.Item[options.length + 2];
+        items[0] = new DropMenu.Item(0, icons[0], options[0]);
+        items[1] = new DropMenu.Item(7, R.drawable.ic_clipboard, activity.getString(R.string.sheet_new));
+        items[2] = new DropMenu.Item(8, R.drawable.ic_edit, activity.getString(R.string.notes_add));
+        for (int i = 1; i < options.length; i++) items[i + 2] = new DropMenu.Item(i, icons[i], options[i]);
         final View button = activity.findViewById(R.id.nav_action);
         DropMenu.showUp(activity, button, Tr.s("ماذا تريد أن تضيف؟"), items, 4, which -> {
             switch (which) {
+                case 7:
+                    ContainerTransition.launch(activity, PatientSheets.editor(activity, null, null, null),
+                            button, NAV_ADD_TRANSITION);
+                    break;
+                case 8:
+                    activity.startActivity(new Intent(activity, NotesActivity.class)
+                            .putExtra(NotesActivity.EXTRA_NEW, true));
+                    Motion.forward(activity);
+                    break;
                 case 0:
                     ContainerTransition.launch(activity, new Intent(activity, AddEditPatientActivity.class),
                             button, NAV_ADD_TRANSITION);

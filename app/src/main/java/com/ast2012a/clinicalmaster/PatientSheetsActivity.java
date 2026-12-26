@@ -17,9 +17,13 @@ import java.util.List;
 public class PatientSheetsActivity extends BaseActivity {
     private BranchList tree;
     private android.widget.EditText search;
+    private final java.util.Set<String> hidden = new java.util.HashSet<>();
+    private JSONArray data;
+    private int loadGen;
 
     @Override
     protected void onCreate(Bundle state) {
+        ContainerTransition.prepareSource(this);
         super.onCreate(state);
         setContentView(R.layout.activity_tree_screen);
         ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
@@ -50,17 +54,36 @@ public class PatientSheetsActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        reload();
+        load();
+    }
+
+    @Override
+    protected void onPause() {
+        UndoBar.flush(this);
+        super.onPause();
+    }
+
+    private void load() {
+        final int gen = ++loadGen;
+        final android.content.Context app = getApplicationContext();
+        if (data == null) tree.setBusy(true);
+        Bg.run(this, () -> PatientSheets.load(app), loaded -> {
+            if (gen != loadGen) return;
+            data = loaded;
+            tree.setBusy(false);
+            reload();
+        });
     }
 
     private void reload() {
+        if (data == null) return;
         List<BranchList.Spec> specs = new ArrayList<>();
-        JSONArray all = PatientSheets.load(this);
+        JSONArray all = data;
         String q = search == null ? "" : DataManager.normalize(search.getText().toString()).trim();
         int[] visits = {R.string.sh_v_initial, R.string.sh_v_follow, R.string.sh_v_discharge};
         for (int i = all.length() - 1; i >= 0; i--) {
             final JSONObject s = all.optJSONObject(i);
-            if (s == null) continue;
+            if (s == null || hidden.contains(s.optString("id"))) continue;
             String t = s.optString("t");
             String who = s.optString("pn");
             String dx = s.optString("dx");
@@ -82,7 +105,9 @@ public class PatientSheetsActivity extends BaseActivity {
                 cap.sub.setMaxLines(2);
                 TreeKit.addTrail(this, cap, R.drawable.ic_trash, getString(R.string.notes_delete), () -> confirmDelete(id));
                 cap.view.setOnClickListener(v -> tree.open(key, cap.view,
-                        () -> startActivity(PatientSheets.editor(this, id, null, null))));
+                        () -> ContainerTransition.launch(this, PatientSheets.editor(this, id, null, null),
+                        cap.view, "sheet_" + id)));
+                SwipeRow.attach(cap.view, () -> swipeDelete(id));
                 return cap.view;
             }));
         }
@@ -97,17 +122,30 @@ public class PatientSheetsActivity extends BaseActivity {
         tree.submit(specs);
     }
 
+    private void remove(String id) {
+        JSONArray all = PatientSheets.load(this);
+        int at = PatientSheets.indexOf(all, id);
+        if (at < 0) return;
+        List<String> images = new ArrayList<>(PatientSheets.images(all.optJSONObject(at)));
+        all.remove(at);
+        if (PatientSheets.store(this, all)) NoteMedia.delete(this, images);
+        load();
+    }
+
+    private void swipeDelete(String id) {
+        hidden.add(id);
+        reload();
+        UndoBar.show(this, R.string.undo_deleted, () -> {
+            hidden.remove(id);
+            reload();
+        }, () -> remove(id));
+    }
+
     private void confirmDelete(String id) {
         new MaterialAlertDialogBuilder(this)
                 .setMessage(R.string.sheet_delete_ask)
                 .setPositiveButton(R.string.notes_delete, (d, w) -> {
-                    JSONArray all = PatientSheets.load(this);
-                    int at = PatientSheets.indexOf(all, id);
-                    if (at < 0) return;
-                    List<String> images = new ArrayList<>(PatientSheets.images(all.optJSONObject(at)));
-                    all.remove(at);
-                    if (PatientSheets.store(this, all)) NoteMedia.delete(this, images);
-                    reload();
+                    remove(id);
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();

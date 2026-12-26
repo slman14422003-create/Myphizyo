@@ -48,6 +48,11 @@ public class NotesActivity extends BaseActivity {
     private static String pendingExport = "";
 
     private final LruCache<String, Bitmap> thumbs = new LruCache<>(24);
+    static final String EXTRA_NEW = "new_note";
+    private final java.util.Set<String> hidden = new java.util.HashSet<>();
+    private boolean loaded;
+    private boolean openPending;
+    private int loadGen;
     private JSONArray notes;
     private EditText search;
     private BranchList tree;
@@ -123,7 +128,8 @@ public class NotesActivity extends BaseActivity {
         permission = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
             if (!granted) toast(R.string.note_reminder_blocked);
         });
-        notes = load(this);
+        notes = new JSONArray();
+        openPending = state == null;
         search = findViewById(R.id.tree_search);
         search.setHint(R.string.notes_search);
         findViewById(R.id.tree_bar).setBackground(TreeKit.pill(this, Ui.attr(this, R.attr.cmSurface1),
@@ -135,7 +141,9 @@ public class NotesActivity extends BaseActivity {
         LinearLayout dock = findViewById(R.id.tree_dock);
         dock.setVisibility(android.view.View.VISIBLE);
         TreeKit.Cap add = TreeKit.capsule(this, TreeKit.FILLED, R.drawable.ic_plus, getString(R.string.notes_add), null);
-        add.view.setOnClickListener(v -> edit(null));
+        add.view.setOnClickListener(v -> {
+            if (loaded) edit(null);
+        });
         dock.addView(add.view, new LinearLayout.LayoutParams(-1, -2));
         String query = getIntent().getStringExtra(EXTRA_QUERY);
         if (query != null) search.setText(query);
@@ -147,19 +155,48 @@ public class NotesActivity extends BaseActivity {
                 render();
             }
         });
-        render();
-        if (state == null) openFrom(getIntent());
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         setIntent(intent);
+        loadGen++;
         notes = load(this);
+        loaded = true;
+        openPending = false;
         openFrom(intent);
     }
 
+    private void refresh() {
+        final int gen = ++loadGen;
+        final Context app = getApplicationContext();
+        if (!loaded) tree.setBusy(true);
+        Bg.run(this, () -> load(app), all -> {
+            if (gen != loadGen) return;
+            notes = all;
+            loaded = true;
+            tree.setBusy(false);
+            render();
+            if (openPending) {
+                openPending = false;
+                openFrom(getIntent());
+            }
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        UndoBar.flush(this);
+        super.onPause();
+    }
+
     private void openFrom(Intent intent) {
+        if (intent.getBooleanExtra(EXTRA_NEW, false) && editor == null) {
+            intent.removeExtra(EXTRA_NEW);
+            edit(null);
+            return;
+        }
         String linkKind = intent.getStringExtra(EXTRA_LINK_KIND);
         if (linkKind != null && editor == null) {
             presetLink = NoteLinks.link(linkKind, intent.getStringExtra(EXTRA_LINK_ID), intent.getStringExtra(EXTRA_LINK_NAME));
@@ -176,8 +213,7 @@ public class NotesActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        notes = load(this);
-        render();
+        refresh();
     }
 
     private void toast(int text) {
@@ -218,12 +254,13 @@ public class NotesActivity extends BaseActivity {
     }
 
     private void render() {
-        if (tree == null) return;
+        if (tree == null || !loaded) return;
         String query = search.getText().toString().trim();
         List<BranchList.Spec> specs = new ArrayList<>();
         for (int i = notes.length() - 1; i >= 0; i--) {
             final JSONObject n = notes.optJSONObject(i);
-            if (n == null || (!query.isEmpty() && !matches(n, query))) continue;
+            if (n == null || hidden.contains(n.optString("id"))
+                    || (!query.isEmpty() && !matches(n, query))) continue;
             final String id = n.optString("id");
             final String key = "n:" + id;
             specs.add(new BranchList.Spec(key, n.toString(), 0, () -> {
@@ -242,6 +279,7 @@ public class NotesActivity extends BaseActivity {
                     TreeKit.addThumbAsync(this, cap, () -> thumb(n), true);
                 }
                 cap.view.setOnClickListener(v -> tree.open(key, cap.view, () -> edit(n)));
+                SwipeRow.attach(cap.view, () -> swipeDelete(id));
                 return cap.view;
             }));
         }
@@ -497,6 +535,7 @@ public class NotesActivity extends BaseActivity {
             else n.remove("r");
             if (draftLinks == null || draftLinks.isEmpty()) n.remove("ln");
             else n.put("ln", NoteLinks.toArray(draftLinks));
+            loadGen++;
             int at = indexOf(id);
             if (at < 0) notes.put(n);
             else notes.put(at, n);
@@ -518,29 +557,44 @@ public class NotesActivity extends BaseActivity {
         }
     }
 
+    private void remove(String id) {
+        loadGen++;
+        notes = load(this);
+        loaded = true;
+        int at = indexOf(id);
+        if (at < 0) return;
+        List<String> images = NoteMedia.images(notes.optJSONObject(at));
+        notes.remove(at);
+        if (store(this, notes)) {
+            NoteMedia.delete(this, images);
+            NoteReminders.arm(this, id, 0);
+        } else {
+            notes = load(this);
+            toast(R.string.notes_failed);
+        }
+        render();
+    }
+
+    private void swipeDelete(String id) {
+        hidden.add(id);
+        render();
+        UndoBar.show(this, R.string.undo_deleted, () -> {
+            hidden.remove(id);
+            render();
+        }, () -> remove(id));
+    }
+
     private void confirmDelete(String id) {
         new MaterialAlertDialogBuilder(this)
                 .setMessage(R.string.notes_delete_ask)
-                .setPositiveButton(R.string.notes_delete, (d, w) -> {
-                    int at = indexOf(id);
-                    if (at < 0) return;
-                    List<String> images = NoteMedia.images(notes.optJSONObject(at));
-                    notes.remove(at);
-                    if (store(this, notes)) {
-                        NoteMedia.delete(this, images);
-                        NoteReminders.arm(this, id, 0);
-                    } else {
-                        notes = load(this);
-                        toast(R.string.notes_failed);
-                    }
-                    render();
-                })
+                .setPositiveButton(R.string.notes_delete, (d, w) -> remove(id))
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
 
     private void export(Uri uri) {
         if (uri == null) return;
+        if (!loaded) notes = load(this);
         int at = indexOf(pendingExport);
         if (at < 0) return;
         JSONObject note = notes.optJSONObject(at);

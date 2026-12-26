@@ -9,6 +9,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
@@ -16,7 +17,7 @@ import java.util.List;
 
 public class CaseRowAdapter extends RecyclerView.Adapter<CaseRowAdapter.ViewHolder> {
     public interface Callback {
-        void onOpen(CaseItem item);
+        void onOpen(CaseItem item, View row);
         void onEdit(CaseItem item);
         void onDelete(CaseItem item);
         void onToggleFavorite(CaseItem item);
@@ -29,9 +30,46 @@ public class CaseRowAdapter extends RecyclerView.Adapter<CaseRowAdapter.ViewHold
         this.callback = callback;
     }
 
-    public void setItems(List<CaseItem> newItems) {
-        this.items = newItems == null ? new ArrayList<CaseItem>() : newItems;
-        notifyDataSetChanged();
+    private List<String> signatures = new ArrayList<>();
+
+    public void setItems(Context context, List<CaseItem> newItems) {
+        final List<CaseItem> next = newItems == null ? new ArrayList<CaseItem>() : newItems;
+        final List<CaseItem> prev = items;
+        final List<String> prevSigs = signatures;
+        final List<String> nextSigs = new ArrayList<>(next.size());
+        for (CaseItem c : next) {
+            nextSigs.add(c.title + '|' + c.category + '|' + c.stage + '|' + c.severity + '|' + c.mode + '|'
+                    + c.sessionsPerWeek + '|' + c.duration + '|' + c.freq + '|' + CaseItem.joinList(c.regions) + '|'
+                    + FavoritesManager.isFavorite(context, c.title));
+        }
+        DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return prev.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return next.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int o, int n) {
+                return String.valueOf(prev.get(o).id).equals(String.valueOf(next.get(n).id));
+            }
+
+            @Override
+            public boolean areContentsTheSame(int o, int n) {
+                return prevSigs.get(o).equals(nextSigs.get(n));
+            }
+        });
+        items = next;
+        signatures = nextSigs;
+        diff.dispatchUpdatesTo(this);
+    }
+
+    CaseItem itemAt(int position) {
+        return position >= 0 && position < items.size() ? items.get(position) : null;
     }
 
     @NonNull
@@ -103,7 +141,7 @@ public class CaseRowAdapter extends RecyclerView.Adapter<CaseRowAdapter.ViewHold
         boolean fav = FavoritesManager.isFavorite(ctx, item.title);
         holder.favorite.setImageResource(fav ? R.drawable.ic_star_filled : R.drawable.ic_star_outline);
 
-        holder.itemView.setOnClickListener(v -> { if (callback != null) callback.onOpen(item); });
+        holder.itemView.setOnClickListener(v -> { if (callback != null) callback.onOpen(item, holder.itemView); });
         holder.favorite.setOnClickListener(v -> {
             Ui.popAnimation(holder.favorite);
             if (callback != null) callback.onToggleFavorite(item);

@@ -40,7 +40,7 @@ final class Perf {
     private static final long MAX_BYTES = 4L * 1024L * 1024L;
     private static final long SLOW_FRAME_NS = 24_000_000L;
     private static final Set<String> SKIP = new HashSet<>(Arrays.asList(
-            "Spring", "Perf", "Motion", "Ui", "PressFx", "TapFx", "BaseActivity"));
+            "Spring", "Perf"));
     private static final Map<Activity, Window.OnFrameMetricsAvailableListener> LISTENERS = new WeakHashMap<>();
     private static final ExecutorService IO = Executors.newSingleThreadExecutor();
     private static final SimpleDateFormat STAMP = new SimpleDateFormat("HH:mm:ss.SSS", Locale.ROOT);

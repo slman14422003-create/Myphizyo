@@ -453,7 +453,7 @@ final class DropMenu {
         Spring.on(scroll).alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_SLOW - 60)
                 .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).withLayer().start();
         float dy = Ui.dp(activity, 12);
-        int n = column.getChildCount();
+        int n = Math.min(column.getChildCount(), 8);
         for (int i = 0; i < n; i++) {
             View c = column.getChildAt(i);
             c.setAlpha(0f);

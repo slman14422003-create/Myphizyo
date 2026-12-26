@@ -60,7 +60,8 @@ final class PulseView extends View {
     }
 
     private void refresh() {
-        boolean need = isAttachedToWindow() && TreeKit.animOn(getContext()) && (pulse || busy);
+        boolean need = isAttachedToWindow() && TreeKit.animOn(getContext())
+                && (busy || pulse && !Power.saving(getContext()));
         if (need && anim == null) {
             anim = ValueAnimator.ofFloat(0f, 1f);
             if (Perf.ON) Perf.hook(anim, "PulseView:65");
@@ -97,6 +98,17 @@ final class PulseView extends View {
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
         refresh();
+    }
+
+    @Override
+    public void onVisibilityAggregated(boolean visible) {
+        super.onVisibilityAggregated(visible);
+        if (visible) {
+            refresh();
+        } else if (anim != null) {
+            anim.cancel();
+            anim = null;
+        }
     }
 
     @Override

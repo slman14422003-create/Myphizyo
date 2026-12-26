@@ -225,7 +225,7 @@ public final class Motion {
         if (group == null || !animationsEnabled(group.getContext())) return;
         float dy = MotionTokens.enterOffsetPx(group.getContext()) * 1.5f;
         int n = 0;
-        for (int i = 0; i < group.getChildCount() && n < MotionTokens.MAX_STAGGERED + 4; i++) {
+        for (int i = 0; i < group.getChildCount() && n < MotionTokens.MAX_STAGGERED; i++) {
             View c = group.getChildAt(i);
             if (c.getVisibility() != View.VISIBLE) continue;
             c.setAlpha(0f);

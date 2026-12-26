@@ -32,26 +32,40 @@ public class UserGuideActivity extends BaseActivity {
 
         LinearLayout container = findViewById(R.id.guide_container);
 
-        List<JSONObject> sections = DataManager.loadUserGuide(this);
-        for (JSONObject section : sections) {
-            String title = section.optString("title", "");
-            String icon = section.optString("icon", "");
-            if (!title.isEmpty()) addSectionTitle(container, title, icon);
+        new Thread(() -> {
+            final List<JSONObject> sections = DataManager.loadUserGuide(this);
+            runOnUiThread(() -> buildGuide(container, sections, 0));
+        }).start();
+    }
 
-            String body = section.optString("body", "");
-            if (!body.isEmpty()) {
-                addTextCard(container, body, section.optBoolean("tip", false));
-            }
-
-            JSONArray scenes = section.optJSONArray("scenes");
-            if (scenes != null && scenes.length() > 0) addScenes(container, scenes);
-
-            JSONArray bullets = section.optJSONArray("bullets");
-            if (bullets != null && bullets.length() > 0) {
-                addBulletCard(container, bullets, section.optBoolean("warning", false));
-            }
+    private void buildGuide(final LinearLayout container, final List<JSONObject> sections, final int from) {
+        if (isDestroyed()) return;
+        int end = Math.min(sections.size(), from + 2);
+        for (int i = from; i < end; i++) addSection(container, sections.get(i));
+        if (end < sections.size()) {
+            container.postOnAnimation(() -> buildGuide(container, sections, end));
+        } else {
+            Motion.playOnce(container);
         }
-        Motion.playOnce(container);
+    }
+
+    private void addSection(LinearLayout container, JSONObject section) {
+        String title = section.optString("title", "");
+        String icon = section.optString("icon", "");
+        if (!title.isEmpty()) addSectionTitle(container, title, icon);
+
+        String body = section.optString("body", "");
+        if (!body.isEmpty()) {
+            addTextCard(container, body, section.optBoolean("tip", false));
+        }
+
+        JSONArray scenes = section.optJSONArray("scenes");
+        if (scenes != null && scenes.length() > 0) addScenes(container, scenes);
+
+        JSONArray bullets = section.optJSONArray("bullets");
+        if (bullets != null && bullets.length() > 0) {
+            addBulletCard(container, bullets, section.optBoolean("warning", false));
+        }
     }
 
     private void addSectionTitle(LinearLayout container, String title, String iconName) {

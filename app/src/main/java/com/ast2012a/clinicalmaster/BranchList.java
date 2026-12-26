@@ -155,7 +155,7 @@ public class BranchList extends ViewGroup {
     }
 
     private void startFlow() {
-        if (!animOn()) {
+        if (!animOn() || Power.saving(getContext())) {
             invalidate();
             return;
         }

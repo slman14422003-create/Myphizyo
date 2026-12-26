@@ -164,8 +164,10 @@ public class PatientSheetActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle state) {
+        ContainerTransition.prepareDestination(this);
         super.onCreate(state);
         setContentView(R.layout.activity_patient_sheet);
+        ContainerTransition.bindDestination(this);
         ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
         barSub = findViewById(R.id.sheet_bar_sub);
         picker = registerForActivityResult(new ActivityResultContracts.OpenMultipleDocuments(), this::attached);
@@ -841,6 +843,7 @@ public class PatientSheetActivity extends BaseActivity {
     @Override
     public void finish() {
         save(false);
+        if (ContainerTransition.interceptFinish(this)) return;
         super.finish();
     }
 

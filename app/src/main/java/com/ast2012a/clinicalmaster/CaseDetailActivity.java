@@ -27,8 +27,10 @@ public class CaseDetailActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ContainerTransition.prepareDestination(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_detail);
+        ContainerTransition.bindDestination(this);
         inflater = LayoutInflater.from(this);
 
         toolbar = findViewById(R.id.toolbar);
@@ -561,6 +563,7 @@ public class CaseDetailActivity extends BaseActivity {
 
     @Override
     public void finish() {
+        if (ContainerTransition.interceptFinish(this)) return;
         super.finish();
         Motion.back(this);
     }

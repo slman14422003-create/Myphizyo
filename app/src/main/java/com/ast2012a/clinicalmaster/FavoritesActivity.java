@@ -16,6 +16,7 @@ public class FavoritesActivity extends BaseActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ContainerTransition.prepareSource(this);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tree_screen);
         ((MaterialToolbar) findViewById(R.id.toolbar)).setNavigationOnClickListener(v -> finish());
@@ -33,7 +34,11 @@ public class FavoritesActivity extends BaseActivity {
     }
 
     private void reload() {
-        List<CaseItem> favorites = FavoritesManager.getFavoriteCases(this);
+        List<CaseItem> loaded = FavoritesManager.getFavoriteCases(this);
+        final List<CaseItem> favorites = new ArrayList<>(loaded);
+        for (java.util.Iterator<CaseItem> it = favorites.iterator(); it.hasNext(); ) {
+            if (hidden.contains(it.next().title)) it.remove();
+        }
         List<BranchList.Spec> specs = new ArrayList<>();
         if (favorites.isEmpty()) {
             subtitle.setVisibility(View.GONE);
@@ -57,7 +62,8 @@ public class FavoritesActivity extends BaseActivity {
                         FavoritesManager.toggleFavorite(this, item.title);
                         reload();
                     });
-                    cap.view.setOnClickListener(v -> tree.open(key, cap.view, () -> openDetail(item)));
+                    cap.view.setOnClickListener(v -> tree.open(key, cap.view, () -> openDetail(item, cap.view)));
+                    SwipeRow.attach(cap.view, () -> swipeRemove(item));
                     return cap.view;
                 }));
             }
@@ -65,13 +71,33 @@ public class FavoritesActivity extends BaseActivity {
         tree.submit(specs);
     }
 
-    private void openDetail(CaseItem item) {
+    private final java.util.Set<String> hidden = new java.util.HashSet<>();
+
+    private void swipeRemove(CaseItem item) {
+        hidden.add(item.title);
+        reload();
+        UndoBar.show(this, R.string.undo_unfavorited, () -> {
+            hidden.remove(item.title);
+            reload();
+        }, () -> {
+            if (FavoritesManager.isFavorite(this, item.title)) FavoritesManager.toggleFavorite(this, item.title);
+            hidden.remove(item.title);
+            reload();
+        });
+    }
+
+    @Override
+    protected void onPause() {
+        UndoBar.flush(this);
+        super.onPause();
+    }
+
+    private void openDetail(CaseItem item, View row) {
         Intent i = new Intent(this, CaseDetailActivity.class);
         i.putExtra("case_id", item.id);
         i.putExtra("is_custom", item.custom);
         i.putExtra("case_title", item.title);
-        startActivity(i);
-        Motion.forward(this);
+        ContainerTransition.launch(this, i, row, "case_" + item.id + item.title);
     }
 
     @Override

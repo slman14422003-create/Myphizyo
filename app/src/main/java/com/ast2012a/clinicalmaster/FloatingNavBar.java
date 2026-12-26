@@ -469,13 +469,13 @@ public class FloatingNavBar extends FrameLayout {
             recyclerScrollListener = new RecyclerView.OnScrollListener() {
                 @Override
                 public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
-                    onScrollDelta(dy, !rv.canScrollVertically(-1));
+                    onScrollDelta(dy, !rv.canScrollVertically(-1) || !rv.canScrollVertically(1));
                 }
             };
             recycler.addOnScrollListener(recyclerScrollListener);
         } else {
             view.setOnScrollChangeListener((v, scrollX, scrollY, oldScrollX, oldScrollY) ->
-                    onScrollDelta(scrollY - oldScrollY, scrollY <= 0));
+                    onScrollDelta(scrollY - oldScrollY, scrollY <= 0 || !v.canScrollVertically(1)));
         }
     }
 
@@ -696,8 +696,14 @@ public class FloatingNavBar extends FrameLayout {
             CharSequence text = count > BADGE_CAP
                     ? getContext().getString(R.string.nav_badge_overflow)
                     : Integer.toString(count);
-            if (!text.toString().contentEquals(h.badge.getText())) h.badge.setText(text);
+            boolean changed = !text.toString().contentEquals(h.badge.getText());
+            if (changed) h.badge.setText(text);
             h.badge.setVisibility(View.VISIBLE);
+            if (changed && h.badge.isAttachedToWindow() && Motion.animationsEnabled(getContext())) {
+                h.badge.setScaleX(1.35f);
+                h.badge.setScaleY(1.35f);
+                Spring.on(h.badge).scaleX(1f).scaleY(1f).spring(0.4f, 0.6f).start();
+            }
         }
         updateDescription(index);
     }

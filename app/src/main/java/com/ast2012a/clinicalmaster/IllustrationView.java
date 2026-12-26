@@ -121,7 +121,8 @@ public class IllustrationView extends View {
     }
 
     private void runScroll() {
-        if (!scrollWanted || scene != PULSE || !isAttachedToWindow() || !motionAllowed()) return;
+        if (!scrollWanted || scene != PULSE || !isAttachedToWindow() || !motionAllowed()
+                || Power.saving(getContext())) return;
         if (scrollAnimator != null && scrollAnimator.isRunning()) return;
         scrollAnimator = ObjectAnimator.ofFloat(this, "scrollPhase", 0f, 1f);
         if (Perf.ON) Perf.hook(scrollAnimator, "IllustrationView:126");
@@ -145,7 +146,8 @@ public class IllustrationView extends View {
     }
 
     private void replayOnce() {
-        if (loop || !isAttachedToWindow() || !motionAllowed()) return;
+        if (loop || !isAttachedToWindow() || !motionAllowed()
+                || Power.saving(getContext())) return;
         if (scene == PULSE) {
             runPulse();
             return;
@@ -177,7 +179,11 @@ public class IllustrationView extends View {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        startAnim();
+        post(this::startAnimIfShown);
+    }
+
+    private void startAnimIfShown() {
+        if (isShown()) startAnim();
     }
 
     @Override
@@ -200,7 +206,7 @@ public class IllustrationView extends View {
     private void startAnim() {
         if (!isAttachedToWindow()) return;
         runScroll();
-        if (!motionAllowed()) {
+        if (!motionAllowed() || loop && Power.saving(getContext())) {
             stopAnim();
             t = 0f;
             pulseT = 1f;

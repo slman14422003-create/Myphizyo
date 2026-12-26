@@ -4,7 +4,6 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.ColorStateList;
-import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -12,6 +11,9 @@ import android.view.Window;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
+import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 public class ClaudeDialog {
     private final Context context;
@@ -95,13 +97,15 @@ public class ClaudeDialog {
 
     public Dialog show() {
         Dialog dialog = create();
-        Motion.presentDialog(dialog, false);
+        if (dialog.getWindow() != null && !Motion.animationsEnabled(context)) {
+            dialog.getWindow().setWindowAnimations(R.style.Anim_None);
+        }
         dialog.show();
         return dialog;
     }
 
     public Dialog create() {
-        final Dialog dialog = new Dialog(context, R.style.ClaudeDialogTheme);
+        final BottomSheetDialog dialog = new BottomSheetDialog(context, R.style.ClaudeSheetTheme);
         Context dctx = dialog.getContext();
         View root = LayoutInflater.from(dctx).inflate(R.layout.dialog_claude, null, false);
 
@@ -220,12 +224,11 @@ public class ClaudeDialog {
         Window window = dialog.getWindow();
         PressFx.attach(window);
         if (window != null) {
-            window.setBackgroundDrawableResource(android.R.color.transparent);
-            DisplayMetrics dm = dctx.getResources().getDisplayMetrics();
-            int width = Math.min(dm.widthPixels - dp(dctx, 40), dp(dctx, 420));
-            window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
             window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
+        BottomSheetBehavior<FrameLayout> behavior = dialog.getBehavior();
+        behavior.setSkipCollapsed(true);
+        behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
         return dialog;
     }
 
