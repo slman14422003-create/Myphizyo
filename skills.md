@@ -323,3 +323,9 @@
 - ملاحظة: مستمعو ValueAnimator يُربطون عند إنشاء الحركة، فالحركات التي أُنشئت قبل التفعيل تُسجَّل عند فتح الشاشة مرة أخرى.
 - ما زال غير مغطى: 12 موقعًا لـ View.animate() وتحريكات RecyclerView وContainerTransition.
 - لم يُبنَ المشروع هنا (لا Android SDK).
+
+## تحديث: نسخة debug من CI
+- workflow build-apk.yml يبني الآن نسختين: release (كما كان، مع mapping.txt) ونسخة debug.
+- artifact النسخة debug اسمه my-phizyo-debug-apk-<رقم البناء> ويُرفع في نهاية الـ workflow.
+- نسخة debug تُوقَّع بنفس مفتاح release وبنفس applicationId، فتُثبَّت فوق النسخة الحالية دون حذفها.
+- IntegrityGuard لا يعمل في debug، وStrictMode وفحص الذاكرة (Perf) يعملان فيها.
