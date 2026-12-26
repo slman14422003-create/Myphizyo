@@ -165,6 +165,20 @@
         <item name="colorSurface">?attr/cmSurface2</item>
     </style>
 
+    <style name="ClaudeSheetTheme" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/ClaudeSheet</item>
+        <item name="android:layoutDirection">locale</item>
+        <item name="android:textDirection">locale</item>
+        <item name="colorPrimary">?attr/cmPrimary</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurface">?attr/cmSurface2</item>
+    </style>
+
+    <style name="ClaudeSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@android:color/transparent</item>
+        <item name="android:elevation">0dp</item>
+    </style>
+
 
     <style name="Phizyo.FormLabel" parent="">
         <item name="android:layout_width">match_parent</item>
