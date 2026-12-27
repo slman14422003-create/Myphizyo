@@ -7,4 +7,7 @@
     <string name="online_consent_msg">The text (your selection, research query or article abstract) will be sent over the internet to Google’s translation service. Do not use it for text that contains patient data. You can keep using on-device translation only.</string>
     <string name="online_consent_allow">Allow</string>
     <string name="online_consent_deny">On-device only</string>
+    <string name="debug_block_title">USB debugging is on</string>
+    <string name="debug_block_body">To protect patient data the app does not run while USB or wireless debugging (ADB) is enabled. Turn it off in Developer options, then come back.</string>
+    <string name="debug_block_settings">Open Developer options</string>
 </resources>
