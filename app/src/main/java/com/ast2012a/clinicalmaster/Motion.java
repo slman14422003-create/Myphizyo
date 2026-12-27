@@ -293,6 +293,7 @@ public final class Motion {
     /** Dialogs and sheets rise on a spring when shown (no system window animation). */
     public static void presentDialog(android.app.Dialog d, final boolean sheet) {
         if (d == null || d.getWindow() == null) return;
+        AppLock.blockOverlays(d.getWindow());
         if (AppLock.isSecureEnabled(d.getContext())) {
             d.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
         }

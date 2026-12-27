@@ -61,7 +61,19 @@ final class BackupManager {
     private static void addReferenced(Context ctx, ZipOutputStream zip, String prefix, String dir) throws IOException {
         for (String name : NoteMedia.referenced(ctx, dir)) {
             File f = NoteMedia.file(ctx, dir, name);
-            if (f.isFile()) addFile(zip, prefix + f.getName(), f);
+            if (!f.isFile()) continue;
+            if (NoteMedia.IMAGES.equals(dir)) {
+                byte[] bytes;
+                try {
+                    bytes = NoteMedia.plain(f);
+                } catch (IOException e) {
+                    DiagLog.crumb("backup skipped unreadable image");
+                    continue;
+                }
+                addBytes(zip, prefix + f.getName(), bytes);
+            } else {
+                addFile(zip, prefix + f.getName(), f);
+            }
         }
     }
 
@@ -256,6 +268,7 @@ final class BackupManager {
         deleteTree(libOld);
         deleteTree(stage);
         deleteTree(extra);
+        NoteMedia.sealAll(ctx);
         NoteReminders.rescheduleAll(ctx);
     }
 

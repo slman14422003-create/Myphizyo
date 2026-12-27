@@ -63,5 +63,6 @@ public class ClinicalMasterApp extends Application {
         guard(() -> ThemePalette.install(this));
         guard(() -> AutoBackup.runDaily(this));
         new Thread(() -> TempCleanup.run(this), "cache-clean").start();
+        new Thread(() -> guard(() -> NoteMedia.sealAll(this)), "image-seal").start();
     }
 }

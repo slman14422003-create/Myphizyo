@@ -429,7 +429,9 @@ public class PdfViewerActivity extends BaseActivity {
                 showChooser();
                 return;
             }
-            if ((getPackageName() + ".fileprovider").equals(data.getAuthority())
+            String authority = String.valueOf(data.getAuthority());
+            authority = authority.substring(authority.lastIndexOf('@') + 1);
+            if (authority.startsWith(getPackageName())
                     && !OPEN_TOKEN.equals(intent.getStringExtra(EXTRA_OPEN_TOKEN))) {
                 showChooser();
                 return;

@@ -48,7 +48,19 @@ public final class AppLock {
         unlocked = true;
     }
 
+    static void blockOverlays(android.view.Window w) {
+        if (w == null) return;
+        w.getDecorView().setFilterTouchesWhenObscured(true);
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            try {
+                w.setHideOverlayWindows(true);
+            } catch (SecurityException ignored) {
+            }
+        }
+    }
+
     static void applySecure(Activity a) {
+        blockOverlays(a.getWindow());
         if (isSecureEnabled(a) || a instanceof UnlockActivity) {
             a.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         } else {
@@ -79,7 +91,8 @@ public final class AppLock {
     }
 
     private static boolean needsUnlock(Activity a) {
-        return !unlocked && !(a instanceof UnlockActivity) && isLockEnabled(a);
+        return !unlocked && !(a instanceof UnlockActivity) && !(a instanceof DebugBlockActivity)
+                && !a.isFinishing() && isLockEnabled(a);
     }
 
     private static void concealUntilUnlocked(Activity a, boolean conceal) {

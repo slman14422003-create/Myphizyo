@@ -11,6 +11,7 @@ import android.content.pm.Signature;
 import android.content.pm.SigningInfo;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.widget.Toast;
 
 import java.io.BufferedReader;
@@ -53,8 +54,10 @@ public final class IntegrityGuard {
         app.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override
             public void onActivityCreated(Activity a, Bundle b) {
-                if (a instanceof UnofficialCopyActivity) return;
-                if (!isTrusted(a)) {
+                if (a instanceof UnofficialCopyActivity || a instanceof DebugBlockActivity) return;
+                if (debugActive(a)) {
+                    blockDebug(a);
+                } else if (!isTrusted(a)) {
                     block(a);
                 } else if (softReason != 0 && !softShown && !(a instanceof SplashActivity)) {
                     softShown = true;
@@ -66,16 +69,51 @@ public final class IntegrityGuard {
 
             @Override
             public void onActivityStarted(Activity a) {
-                if (a instanceof UnofficialCopyActivity) return;
-                if (!isTrusted(a)) block(a);
+                if (a instanceof UnofficialCopyActivity || a instanceof DebugBlockActivity) return;
+                if (a.isFinishing()) return;
+                if (debugActive(a)) blockDebug(a);
+                else if (!isTrusted(a)) block(a);
             }
 
-            @Override public void onActivityResumed(Activity a) { }
+            @Override
+            public void onActivityResumed(Activity a) {
+                if (!(a instanceof DebugBlockActivity) && !a.isFinishing() && debugActive(a)) blockDebug(a);
+            }
             @Override public void onActivityPaused(Activity a) { }
             @Override public void onActivityStopped(Activity a) { }
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) { }
             @Override public void onActivityDestroyed(Activity a) { }
         });
+    }
+
+    static boolean debugActive(Context c) {
+        if (!BuildConfig.ENFORCE_INTEGRITY) return false;
+        if (android.os.Debug.isDebuggerConnected() || android.os.Debug.waitingForDebugger()) return true;
+        try {
+            android.content.ContentResolver r = c.getContentResolver();
+            if (Settings.Global.getInt(r, Settings.Global.ADB_ENABLED, 0) == 1) return true;
+            if (Settings.Global.getInt(r, "adb_wifi_enabled", 0) == 1) return true;
+        } catch (Throwable ignored) {
+        }
+        return isTraced();
+    }
+
+    private static boolean isTraced() {
+        try (BufferedReader r = new BufferedReader(new FileReader("/proc/self/status"))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+                if (line.startsWith("TracerPid:")) return !"0".equals(line.substring(10).trim());
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    private static void blockDebug(Activity a) {
+        a.startActivity(new Intent(a, DebugBlockActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK
+                        | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+        a.finish();
     }
 
     private static void block(Activity a) {

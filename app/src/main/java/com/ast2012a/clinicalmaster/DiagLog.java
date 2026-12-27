@@ -301,7 +301,8 @@ final class DiagLog {
         while (cur != null && depth < 4) {
             sb.append(depth == 0 ? "" : "Caused by: ").append(cur.getClass().getName());
             String m = cur.getMessage();
-            if (m != null && !m.isEmpty()) sb.append(": ").append(clip(m, 200));
+            boolean echoesInput = cur instanceof org.json.JSONException || cur instanceof NumberFormatException;
+            if (!echoesInput && m != null && !m.isEmpty()) sb.append(": ").append(clip(m, 200));
             sb.append('\n');
             StackTraceElement[] st = cur.getStackTrace();
             int limit = depth == 0 ? MAX_FRAMES : 8;

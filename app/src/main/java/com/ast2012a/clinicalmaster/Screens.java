@@ -23,6 +23,7 @@ final class Screens {
         Context c = d.getContext();
         float dp = c.getResources().getDisplayMetrics().density;
         int bg = Ui.attr(c, R.attr.cmBgDeep);
+        AppLock.blockOverlays(w);
         if (AppLock.isSecureEnabled(c)) w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         w.setBackgroundDrawable(new ColorDrawable(bg));
         w.getDecorView().setOnTouchListener(null);

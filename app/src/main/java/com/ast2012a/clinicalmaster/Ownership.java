@@ -61,6 +61,6 @@ public final class Ownership {
     private static boolean isExempt(Activity a) {
         return a instanceof RestoreActivity || a instanceof SplashActivity || a instanceof OnboardingActivity
                 || a instanceof TermsActivity || a instanceof UnofficialCopyActivity
-                || a instanceof UnlockActivity || a instanceof CrashActivity;
+                || a instanceof UnlockActivity || a instanceof CrashActivity || a instanceof DebugBlockActivity;
     }
 }

@@ -14,10 +14,8 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -28,6 +26,7 @@ final class NoteMedia {
     static final String IMAGES = "note_images";
     static final String CLIPS = "clip_books";
     private static final int MAX_SIDE = 1600;
+    private static final long MAX_STORED = 32L * 1024 * 1024;
 
     private NoteMedia() {
     }
@@ -73,13 +72,45 @@ final class NoteMedia {
         for (String name : names) file(c, IMAGES, name).delete();
     }
 
+    static byte[] plain(File f) throws IOException {
+        byte[] raw = new byte[(int) Math.min(f.length(), MAX_STORED)];
+        try (java.io.DataInputStream in = new java.io.DataInputStream(new java.io.FileInputStream(f))) {
+            in.readFully(raw);
+        }
+        return SecureStore.isSealed(raw) ? SecureStore.open(raw) : raw;
+    }
+
+    static synchronized void sealAll(Context c) {
+        File[] files = new File(c.getFilesDir(), IMAGES).listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            if (!f.isFile() || f.getName().endsWith(".tmp") || f.length() > MAX_STORED) continue;
+            try {
+                byte[] head = new byte[8];
+                int n;
+                try (InputStream in = new java.io.FileInputStream(f)) {
+                    n = in.read(head);
+                }
+                if (n < head.length || SecureStore.isSealed(head)) continue;
+                LocalIo.writeAtomic(f, SecureStore.seal(plain(f)));
+            } catch (IOException | RuntimeException e) {
+                DiagLog.crumb("image seal failed " + e.getClass().getSimpleName());
+            }
+        }
+    }
+
     static Bitmap decode(File f, int maxSide) {
-        BitmapFactory.Options o = new BitmapFactory.Options();
-        o.inJustDecodeBounds = true;
-        BitmapFactory.decodeFile(f.getPath(), o);
-        o.inSampleSize = sample(o, maxSide);
-        o.inJustDecodeBounds = false;
-        return BitmapFactory.decodeFile(f.getPath(), o);
+        try {
+            byte[] data = plain(f);
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(data, 0, data.length, o);
+            o.inSampleSize = sample(o, maxSide);
+            o.inJustDecodeBounds = false;
+            return BitmapFactory.decodeByteArray(data, 0, data.length, o);
+        } catch (IOException | RuntimeException | OutOfMemoryError e) {
+            return null;
+        }
     }
 
     static Bitmap decode(String base64, int maxSide) {
@@ -128,15 +159,9 @@ final class NoteMedia {
             String name = UUID.randomUUID().toString() + ".jpg";
             File target = file(c, IMAGES, name);
             target.getParentFile().mkdirs();
-            File part = new File(target.getPath() + ".tmp");
-            boolean written;
-            try (OutputStream out = new FileOutputStream(part)) {
-                written = flat.compress(Bitmap.CompressFormat.JPEG, 85, out);
-            }
-            if (!written || !part.renameTo(target)) {
-                part.delete();
-                return null;
-            }
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            if (!flat.compress(Bitmap.CompressFormat.JPEG, 85, out)) return null;
+            LocalIo.writeAtomic(target, SecureStore.seal(out.toByteArray()));
             return name;
         } catch (IOException | RuntimeException | OutOfMemoryError e) {
             DiagLog.crumb("note image failed " + e.getClass().getSimpleName());

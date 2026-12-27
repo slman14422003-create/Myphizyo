@@ -72,7 +72,7 @@ final class SafeLoop {
         DiagLog.w("swallowed", "harmless UI exception ignored", t);
         try {
             app.getSharedPreferences(CrashHandler.PREFS, Context.MODE_PRIVATE).edit()
-                    .putString("last_swallowed", t.getClass().getName() + ": " + t.getMessage())
+                    .putString("last_swallowed", t.getClass().getName())
                     .putLong("last_swallowed_time", System.currentTimeMillis())
                     .apply();
         } catch (Throwable ignored) {
