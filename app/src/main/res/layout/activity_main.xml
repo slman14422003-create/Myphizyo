@@ -255,7 +255,13 @@
                             android:layout_height="wrap_content"
                             android:text="@string/ui_quick_access" />
 
+                        <com.ast2012a.clinicalmaster.BranchList
+                            android:id="@+id/home_tree"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+
                         <LinearLayout
+ android:visibility="gone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:orientation="horizontal">
@@ -288,6 +294,7 @@
                         </LinearLayout>
 
                         <LinearLayout
+ android:visibility="gone"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="10dp"

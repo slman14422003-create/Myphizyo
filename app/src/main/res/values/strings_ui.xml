@@ -296,4 +296,16 @@
     <string name="read_title">متابعة القراءة</string>
     <string name="read_empty">لم تقرأ أي كتاب أو ملف بعد.</string>
     <string name="read_sub">الصفحة %1$d من %2$d  •  %3$s</string>
+    <string name="tree_patients">المرضى</string>
+    <string name="tree_all_patients">كل المرضى</string>
+    <string name="tree_add_patient">إضافة مريض</string>
+    <string name="tree_cases">حالاتي</string>
+    <string name="tree_schedule">الجدول</string>
+    <string name="tree_treatment">العلاج</string>
+    <string name="tree_programs">برامج العلاج</string>
+    <string name="tree_library">المكتبة</string>
+    <string name="tree_library_open">فتح المكتبة</string>
+    <string name="tree_notes">الملاحظات</string>
+    <string name="save_and_note">حفظ وإضافة ملاحظة</string>
+    <string name="save_and_sheet">حفظ وإضافة ورقة للمريض</string>
 </resources>
