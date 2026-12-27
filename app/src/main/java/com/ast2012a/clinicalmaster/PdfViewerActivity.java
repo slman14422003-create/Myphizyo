@@ -2689,7 +2689,7 @@ public class PdfViewerActivity extends BaseActivity {
         int pad = Ui.dp(this, 20);
         box.setPadding(pad, 0, pad, 0);
         box.addView(name);
-        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
+        new ScreenDialogBuilder(this)
                 .setTitle(getString(R.string.index_add_page, page + 1))
                 .setView(box)
                 .setPositiveButton(R.string.notes_save, (d, w) -> {

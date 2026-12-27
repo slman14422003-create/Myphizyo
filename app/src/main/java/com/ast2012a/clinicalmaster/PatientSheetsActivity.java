@@ -98,7 +98,7 @@ public class PatientSheetsActivity extends BaseActivity {
     }
 
     private void confirmDelete(String id) {
-        new MaterialAlertDialogBuilder(this)
+        new ScreenDialogBuilder(this)
                 .setMessage(R.string.sheet_delete_ask)
                 .setPositiveButton(R.string.notes_delete, (d, w) -> {
                     JSONArray all = PatientSheets.load(this);

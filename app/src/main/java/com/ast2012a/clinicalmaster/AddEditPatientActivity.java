@@ -107,6 +107,8 @@ public class AddEditPatientActivity extends BaseActivity {
         updateTimeRow();
 
         findViewById(R.id.btn_save).setOnClickListener(v -> save());
+        findViewById(R.id.btn_save_note).setOnClickListener(v -> { next = "note"; save(); next = null; });
+        findViewById(R.id.btn_save_sheet).setOnClickListener(v -> { next = "sheet"; save(); next = null; });
         findViewById(R.id.btn_cancel).setOnClickListener(v -> finish());
     }
 
@@ -179,6 +181,8 @@ public class AddEditPatientActivity extends BaseActivity {
         return String.valueOf(Math.round(d * 100.0) / 100.0);
     }
 
+    private String next;
+
     private void save() {
         String name = textOf(fieldName);
         if (name.isEmpty()) {
@@ -220,6 +224,14 @@ public class AddEditPatientActivity extends BaseActivity {
         } else {
             PatientManager.addPatient(this, p);
             Toast.makeText(this, Tr.s("تمت إضافة المريض."), Toast.LENGTH_SHORT).show();
+        }
+        if ("note".equals(next)) {
+            startActivity(new android.content.Intent(this, NotesActivity.class)
+                    .putExtra(NotesActivity.EXTRA_LINK_KIND, NoteLinks.PATIENT)
+                    .putExtra(NotesActivity.EXTRA_LINK_ID, p.id)
+                    .putExtra(NotesActivity.EXTRA_LINK_NAME, p.name));
+        } else if ("sheet".equals(next)) {
+            startActivity(PatientSheets.editor(this, null, p.id, p.name));
         }
         finish();
     }

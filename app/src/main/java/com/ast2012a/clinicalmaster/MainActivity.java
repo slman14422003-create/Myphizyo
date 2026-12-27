@@ -141,6 +141,8 @@ public class MainActivity extends BaseActivity {
         TextView myCasesBtn = findViewById(R.id.btn_my_cases);
         myCasesBtn.setOnClickListener(v -> navigateTo(MyCasesActivity.class));
 
+        buildHomeTree();
+
         startHereCard = findViewById(R.id.start_here_card);
         startHereCard.setOnClickListener(v -> navigateTo(UserGuideActivity.class));
         Ui.applyPressFeedback(startHereCard);
@@ -694,6 +696,36 @@ public class MainActivity extends BaseActivity {
         super.onDestroy();
         executor.shutdownNow();
         if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
+    }
+
+    private void buildHomeTree() {
+        BranchList tree = findViewById(R.id.home_tree);
+        tree.setRoot(R.drawable.ic_pulse, null);
+        List<BranchList.Spec> s = new java.util.ArrayList<>();
+        branch(s, R.string.tree_patients, R.drawable.ic_users);
+        leaf(s, R.string.tree_all_patients, R.drawable.ic_users, () -> navigateToPatientsTab(0));
+        leaf(s, R.string.tree_add_patient, R.drawable.ic_user_plus, () -> navigateTo(AddEditPatientActivity.class));
+        leaf(s, R.string.tree_cases, R.drawable.ic_folder, () -> navigateTo(MyCasesActivity.class));
+        leaf(s, R.string.tree_schedule, R.drawable.ic_calendar, () -> navigateToPatientsTab(1));
+        branch(s, R.string.tree_treatment, R.drawable.ic_clipboard);
+        leaf(s, R.string.tree_programs, R.drawable.ic_nav_programs, () -> navigateTo(TreatmentProgramsActivity.class));
+        branch(s, R.string.tree_library, R.drawable.ic_book);
+        leaf(s, R.string.tree_library_open, R.drawable.ic_book, () -> navigateTo(LibraryActivity.class));
+        leaf(s, R.string.tree_notes, R.drawable.ic_edit, () -> navigateTo(NotesActivity.class));
+        tree.submit(s);
+    }
+
+    private void branch(List<BranchList.Spec> s, int title, int icon) {
+        s.add(new BranchList.Spec("g" + title, "g", 0,
+                () -> TreeKit.capsule(this, TreeKit.GROUP, icon, getString(title), null).view));
+    }
+
+    private void leaf(List<BranchList.Spec> s, int title, int icon, Runnable go) {
+        s.add(new BranchList.Spec("l" + title, "l", 1, () -> {
+            View v = TreeKit.capsule(this, TreeKit.LEAF, icon, getString(title), null).view;
+            v.setOnClickListener(x -> go.run());
+            return v;
+        }));
     }
 
     private void navigateToPatientsTab(int tab) {

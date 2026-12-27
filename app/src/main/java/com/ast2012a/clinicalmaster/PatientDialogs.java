@@ -91,7 +91,7 @@ public final class PatientDialogs {
         final TextInputEditText input = view.findViewById(R.id.dlg_input);
         if (initial != null) input.setText(initial);
 
-        final AlertDialog dialog = new MaterialAlertDialogBuilder(activity).setView(view).create();
+        final AlertDialog dialog = new ScreenDialogBuilder(activity).setView(view).create();
         PressFx.attach(dialog.getWindow());
         view.findViewById(R.id.dlg_cancel).setOnClickListener(v -> dialog.dismiss());
         view.findViewById(R.id.dlg_save).setOnClickListener(v -> {
@@ -169,7 +169,7 @@ public final class PatientDialogs {
         final int[] statusValue = {session.status};
         buildStatusChips(activity, (LinearLayout) view.findViewById(R.id.dlg_status_row), statusValue);
 
-        final AlertDialog dialog = new MaterialAlertDialogBuilder(activity).setView(view).create();
+        final AlertDialog dialog = new ScreenDialogBuilder(activity).setView(view).create();
         PressFx.attach(dialog.getWindow());
         view.findViewById(R.id.dlg_cancel).setOnClickListener(v -> dialog.dismiss());
         view.findViewById(R.id.dlg_save).setOnClickListener(v -> {
@@ -423,7 +423,7 @@ public final class PatientDialogs {
         final TextInputEditText noteField = view.findViewById(R.id.dlg_note);
         if (balance > 0.004) amountField.setText(numText(balance));
 
-        final AlertDialog dialog = new MaterialAlertDialogBuilder(activity).setView(view).create();
+        final AlertDialog dialog = new ScreenDialogBuilder(activity).setView(view).create();
         PressFx.attach(dialog.getWindow());
         view.findViewById(R.id.dlg_cancel).setOnClickListener(v -> dialog.dismiss());
         view.findViewById(R.id.dlg_save).setOnClickListener(v -> {

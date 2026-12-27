@@ -143,7 +143,7 @@ public class SettingsActivity extends BaseActivity {
                 folderLauncher.launch(null);
                 return;
             }
-            new androidx.appcompat.app.AlertDialog.Builder(this)
+            new ScreenDialogBuilder(this)
                     .setTitle(R.string.bk_folder_title)
                     .setItems(new CharSequence[]{getString(R.string.bk_folder_pick), getString(R.string.bk_folder_reset)}, (d, which) -> {
                         if (which == 0) {

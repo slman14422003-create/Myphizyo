@@ -226,6 +226,11 @@ public class ClaudeDialog {
             window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
             window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
+        dialog.setOnShowListener(x -> {
+            if (root.getTag() != null) return;
+            root.setTag(Boolean.TRUE);
+            Screens.full(dialog, (LinearLayout) root);
+        });
         return dialog;
     }
 

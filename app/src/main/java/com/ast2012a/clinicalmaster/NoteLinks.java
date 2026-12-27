@@ -160,7 +160,7 @@ final class NoteLinks {
             public void onTextChanged(CharSequence s, int x, int y, int z) { }
             public void afterTextChanged(android.text.Editable s) { refill.run(); }
         });
-        final androidx.appcompat.app.AlertDialog dialog = new MaterialAlertDialogBuilder(a)
+        final androidx.appcompat.app.AlertDialog dialog = new ScreenDialogBuilder(a)
                 .setTitle(kindLabel(kind))
                 .setView(box)
                 .setNegativeButton(android.R.string.cancel, null)

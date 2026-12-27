@@ -139,7 +139,7 @@ final class RecurringSessions {
         };
         refresh[0].run();
 
-        final AlertDialog dialog = new MaterialAlertDialogBuilder(activity)
+        final AlertDialog dialog = new ScreenDialogBuilder(activity)
                 .setTitle(Tr.s("جدولة جلسات متكررة") + " · " + patient.displayName())
                 .setView(root)
                 .setNegativeButton(Tr.s("إلغاء"), null)
@@ -152,7 +152,7 @@ final class RecurringSessions {
             }
             Patient clash = Scheduling.findWeeklyConflict(activity, mask[0], timeMin[0], patientId);
             if (clash != null) {
-                new MaterialAlertDialogBuilder(activity)
+                new ScreenDialogBuilder(activity)
                         .setTitle(Tr.s("يوجد تعارض"))
                         .setMessage(Tr.s("هذا الموعد قريب من موعد المريض: ") + clash.displayName())
                         .setNegativeButton(Tr.s("تعديل"), null)

@@ -431,7 +431,7 @@ public class NotesActivity extends BaseActivity {
         scroll.addView(box);
         boolean[] saved = {false};
         Runnable commit = () -> saved[0] = commit(old, id, before, title, body, tags, colors);
-        MaterialAlertDialogBuilder dialog = new MaterialAlertDialogBuilder(this)
+        MaterialAlertDialogBuilder dialog = new ScreenDialogBuilder(this)
                 .setView(scroll)
                 .setPositiveButton(R.string.notes_save, (d, w) -> commit.run());
         if (!fresh) {
@@ -502,7 +502,7 @@ public class NotesActivity extends BaseActivity {
         ImageView image = new ImageView(this);
         image.setImageBitmap(NoteMedia.decode(NoteMedia.file(this, NoteMedia.IMAGES, name), 1600));
         image.setAdjustViewBounds(true);
-        new MaterialAlertDialogBuilder(this)
+        new ScreenDialogBuilder(this)
                 .setView(image)
                 .setPositiveButton(R.string.note_close, null)
                 .setNegativeButton(R.string.note_remove_image, (d, w) -> {
@@ -606,7 +606,7 @@ public class NotesActivity extends BaseActivity {
     }
 
     private void confirmDelete(String id) {
-        new MaterialAlertDialogBuilder(this)
+        new ScreenDialogBuilder(this)
                 .setMessage(R.string.notes_delete_ask)
                 .setPositiveButton(R.string.notes_delete, (d, w) -> {
                     int at = indexOf(id);

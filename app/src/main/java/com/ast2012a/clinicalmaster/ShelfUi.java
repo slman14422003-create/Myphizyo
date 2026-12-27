@@ -57,7 +57,7 @@ final class ShelfUi {
             ids[i] = s.optString("id");
             checked[i] = selected.contains(ids[i]);
         }
-        new MaterialAlertDialogBuilder(a)
+        new ScreenDialogBuilder(a)
                 .setTitle(R.string.shelf_choose)
                 .setMultiChoiceItems(names, checked, (d, which, on) -> checked[which] = on)
                 .setPositiveButton(R.string.notes_save, (d, w) -> {

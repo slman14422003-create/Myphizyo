@@ -246,7 +246,7 @@ public class ShelvesActivity extends BaseActivity {
     }
 
     private void confirm(int message, Runnable yes) {
-        new MaterialAlertDialogBuilder(this)
+        new ScreenDialogBuilder(this)
                 .setMessage(message)
                 .setPositiveButton(R.string.notes_delete, (d, w) -> yes.run())
                 .setNegativeButton(android.R.string.cancel, null)
