@@ -698,26 +698,56 @@ public class MainActivity extends BaseActivity {
         if (pendingSearch != null) searchHandler.removeCallbacks(pendingSearch);
     }
 
+    private boolean treeOpen;
+    private final java.util.Set<Integer> openBranches = new java.util.HashSet<>();
+
     private void buildHomeTree() {
         BranchList tree = findViewById(R.id.home_tree);
-        tree.setRoot(R.drawable.ic_pulse, null);
+        tree.setRoot(R.drawable.ic_pulse, () -> toggleTree(tree));
+        findViewById(R.id.home_tree_label).setOnClickListener(v -> toggleTree(tree));
+        renderTree(tree);
+    }
+
+    private void toggleTree(BranchList tree) {
+        treeOpen = !treeOpen;
+        if (!treeOpen) openBranches.clear();
+        renderTree(tree);
+    }
+
+    private void renderTree(BranchList tree) {
         List<BranchList.Spec> s = new java.util.ArrayList<>();
-        branch(s, R.string.tree_patients, R.drawable.ic_users);
-        leaf(s, R.string.tree_all_patients, R.drawable.ic_users, () -> navigateToPatientsTab(0));
-        leaf(s, R.string.tree_add_patient, R.drawable.ic_user_plus, () -> navigateTo(AddEditPatientActivity.class));
-        leaf(s, R.string.tree_cases, R.drawable.ic_folder, () -> navigateTo(MyCasesActivity.class));
-        leaf(s, R.string.tree_schedule, R.drawable.ic_calendar, () -> navigateToPatientsTab(1));
-        branch(s, R.string.tree_treatment, R.drawable.ic_clipboard);
-        leaf(s, R.string.tree_programs, R.drawable.ic_nav_programs, () -> navigateTo(TreatmentProgramsActivity.class));
-        branch(s, R.string.tree_library, R.drawable.ic_book);
-        leaf(s, R.string.tree_library_open, R.drawable.ic_book, () -> navigateTo(LibraryActivity.class));
-        leaf(s, R.string.tree_notes, R.drawable.ic_edit, () -> navigateTo(NotesActivity.class));
+        if (treeOpen) {
+            if (branch(s, tree, R.string.tree_patients, R.drawable.ic_users)) {
+                leaf(s, R.string.tree_all_patients, R.drawable.ic_users, () -> navigateToPatientsTab(0));
+                leaf(s, R.string.tree_add_patient, R.drawable.ic_user_plus, () -> navigateTo(AddEditPatientActivity.class));
+                leaf(s, R.string.tree_cases, R.drawable.ic_folder, () -> navigateTo(MyCasesActivity.class));
+                leaf(s, R.string.tree_schedule, R.drawable.ic_calendar, () -> navigateToPatientsTab(1));
+            }
+            if (branch(s, tree, R.string.tree_treatment, R.drawable.ic_clipboard)) {
+                leaf(s, R.string.tree_programs, R.drawable.ic_nav_programs, () -> navigateTo(TreatmentProgramsActivity.class));
+            }
+            if (branch(s, tree, R.string.tree_library, R.drawable.ic_book)) {
+                leaf(s, R.string.tree_library_open, R.drawable.ic_book, () -> navigateTo(LibraryActivity.class));
+                leaf(s, R.string.tree_notes, R.drawable.ic_edit, () -> navigateTo(NotesActivity.class));
+            }
+        }
         tree.submit(s);
     }
 
-    private void branch(List<BranchList.Spec> s, int title, int icon) {
-        s.add(new BranchList.Spec("g" + title, "g", 0,
-                () -> TreeKit.capsule(this, TreeKit.GROUP, icon, getString(title), null).view));
+    private boolean branch(List<BranchList.Spec> s, BranchList tree, int title, int icon) {
+        s.add(new BranchList.Spec("g" + title, "g", 0, () -> {
+            TreeKit.Cap cap = TreeKit.capsule(this, TreeKit.GROUP, icon, getString(title), null);
+            TreeKit.addChevron(this, cap);
+            cap.setOpen(openBranches.contains(title), false);
+            cap.view.setOnClickListener(v -> {
+                boolean now = !openBranches.remove(title);
+                if (now) openBranches.add(title);
+                cap.setOpen(now, true);
+                renderTree(tree);
+            });
+            return cap.view;
+        }));
+        return openBranches.contains(title);
     }
 
     private void leaf(List<BranchList.Spec> s, int title, int icon, Runnable go) {

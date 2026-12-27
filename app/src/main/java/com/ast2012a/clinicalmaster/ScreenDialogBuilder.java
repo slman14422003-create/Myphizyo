@@ -4,7 +4,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.view.View;
 import android.widget.Button;
-import android.widget.LinearLayout;
+import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.appcompat.app.AlertDialog;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -22,14 +22,14 @@ class ScreenDialogBuilder extends MaterialAlertDialogBuilder {
             @Override
             public void onViewAttachedToWindow(View v) {
                 v.removeOnAttachStateChangeListener(this);
-                LinearLayout root = d.findViewById(androidx.appcompat.R.id.parentPanel);
+                LinearLayoutCompat root = d.findViewById(androidx.appcompat.R.id.parentPanel);
                 if (root == null) return;
                 View body = d.findViewById(androidx.appcompat.R.id.customPanel);
                 if (body == null || body.getVisibility() != View.VISIBLE) {
                     body = d.findViewById(androidx.appcompat.R.id.contentPanel);
                 }
                 if (body != null) {
-                    LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) body.getLayoutParams();
+                    LinearLayoutCompat.LayoutParams lp = (LinearLayoutCompat.LayoutParams) body.getLayoutParams();
                     lp.height = 0;
                     lp.weight = 1;
                     body.setLayoutParams(lp);

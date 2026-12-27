@@ -10,11 +10,12 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.core.view.WindowCompat;
 
 /** Turns any dialog into a full app screen with a back header. */
 final class Screens {
-    static void full(Dialog d, LinearLayout root) {
+    static void full(Dialog d, ViewGroup root) {
         Window w = d.getWindow();
         if (w == null || root == null) return;
         Context c = d.getContext();
@@ -40,8 +41,17 @@ final class Screens {
         back.setPadding(p, p, p, p);
         back.setContentDescription(c.getString(R.string.ui_cancel));
         back.setOnClickListener(v -> d.cancel());
-        LinearLayout.LayoutParams b = new LinearLayout.LayoutParams((int) (48 * dp), (int) (48 * dp));
-        b.gravity = Gravity.START;
+        int size = (int) (48 * dp);
+        ViewGroup.MarginLayoutParams b;
+        if (root instanceof LinearLayoutCompat) {
+            LinearLayoutCompat.LayoutParams l = new LinearLayoutCompat.LayoutParams(size, size);
+            l.gravity = Gravity.START;
+            b = l;
+        } else {
+            LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(size, size);
+            l.gravity = Gravity.START;
+            b = l;
+        }
         b.setMargins(p, p, p, 0);
         root.addView(back, 0, b);
     }
