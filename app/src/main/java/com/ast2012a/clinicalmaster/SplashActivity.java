@@ -57,7 +57,7 @@ public class SplashActivity extends BaseActivity {
         final View author = findViewById(R.id.splash_author);
         final View rule = findViewById(R.id.splash_rule);
 
-        int primary = ThemePalette.previewColor(this, ThemePalette.index(this));
+        int primary = ThemePalette.accentColor(this, ThemePalette.option(this, ThemePalette.KEY_ACCENT, ThemePalette.ACCENTS.length));
         mark.setAccent(primary);
         startBg = getColor(R.color.bg_deep_1);
         final int splashBg = ColorUtils.blendARGB(startBg, primary, 0.10f);

@@ -319,6 +319,7 @@ public class ComfortThemeActivity extends BaseActivity {
     }
 
     private void accept() {
+        ThemePalette.setOption(this, ThemePalette.KEY_ACCENT, 0);
         ThemePalette.set(this, ThemePalette.COMFORT[pos]);
         Toast.makeText(this, R.string.cf_applied, Toast.LENGTH_SHORT).show();
         finish();

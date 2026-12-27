@@ -8,8 +8,10 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.core.view.WindowCompat;
 
@@ -20,7 +22,8 @@ final class Screens {
         if (w == null || root == null) return;
         Context c = d.getContext();
         float dp = c.getResources().getDisplayMetrics().density;
-        int bg = c.getColor(R.color.bg_deep_1);
+        int bg = Ui.attr(c, R.attr.cmBgDeep);
+        if (AppLock.isSecureEnabled(c)) w.addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         w.setBackgroundDrawable(new ColorDrawable(bg));
         w.getDecorView().setOnTouchListener(null);
         w.getDecorView().setPadding(0, 0, 0, 0);
@@ -38,21 +41,28 @@ final class Screens {
         back.setImageResource(R.drawable.ic_arrow_back);
         back.setColorFilter(c.getColor(R.color.text_primary));
         int p = (int) (12 * dp);
+        int size = (int) (48 * dp);
         back.setPadding(p, p, p, p);
+        back.setBackgroundResource(R.drawable.bg_icon_button);
         back.setContentDescription(c.getString(R.string.ui_cancel));
         back.setOnClickListener(v -> d.cancel());
-        int size = (int) (48 * dp);
-        ViewGroup.MarginLayoutParams b;
-        if (root instanceof LinearLayoutCompat) {
-            LinearLayoutCompat.LayoutParams l = new LinearLayoutCompat.LayoutParams(size, size);
-            l.gravity = Gravity.START;
-            b = l;
-        } else {
-            LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(size, size);
-            l.gravity = Gravity.START;
-            b = l;
+
+        FrameLayout header = new FrameLayout(c);
+        TextView title = root.findViewById(R.id.cd_title);
+        if (title != null && title.getVisibility() == View.VISIBLE) {
+            ((ViewGroup) title.getParent()).removeView(title);
+            title.setGravity(Gravity.CENTER);
+            title.setTextAlignment(View.TEXT_ALIGNMENT_GRAVITY);
+            FrameLayout.LayoutParams t = new FrameLayout.LayoutParams(-1, -2, Gravity.CENTER);
+            t.setMarginStart(size + p);
+            t.setMarginEnd(size + p);
+            header.addView(title, t);
         }
-        b.setMargins(p, p, p, 0);
-        root.addView(back, 0, b);
+        header.addView(back, new FrameLayout.LayoutParams(size, size, Gravity.START | Gravity.CENTER_VERTICAL));
+        ViewGroup.MarginLayoutParams h = root instanceof LinearLayoutCompat
+                ? new LinearLayoutCompat.LayoutParams(-1, -2)
+                : new LinearLayout.LayoutParams(-1, -2);
+        h.setMargins(p, p, p, 0);
+        root.addView(header, 0, h);
     }
 }

@@ -74,6 +74,7 @@
         <activity android:name=".CrashActivity" android:exported="false" />
         <activity android:name=".MaintenanceActivity" android:exported="false" />
         <activity android:name=".ComfortThemeActivity" android:exported="false" />
+        <activity android:name=".ThemeStudioActivity" android:exported="false" />
 
         <activity
             android:name=".PdfViewerActivity"

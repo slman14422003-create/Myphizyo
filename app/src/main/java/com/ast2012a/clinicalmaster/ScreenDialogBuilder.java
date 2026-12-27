@@ -38,7 +38,7 @@ class ScreenDialogBuilder extends MaterialAlertDialogBuilder {
                 Button ok = d.getButton(AlertDialog.BUTTON_POSITIVE);
                 if (ok instanceof MaterialButton) {
                     ok.setBackgroundTintList(ColorStateList.valueOf(Ui.attr(getContext(), R.attr.cmPrimary)));
-                    ok.setTextColor(getContext().getColor(R.color.bg_deep_1));
+                    ok.setTextColor(Ui.attr(getContext(), R.attr.cmOnPrimary));
                 }
             }
 

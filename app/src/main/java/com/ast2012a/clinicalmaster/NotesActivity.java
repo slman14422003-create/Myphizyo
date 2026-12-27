@@ -77,7 +77,9 @@ public class NotesActivity extends BaseActivity {
                     changed = true;
                 }
             }
-            if (changed) store(c, all);
+            if (changed || bytes == null) {
+                if (store(c, all)) c.getSharedPreferences("library_notes", Context.MODE_PRIVATE).edit().remove("notes").apply();
+            }
             return all;
         } catch (java.io.IOException | JSONException e) {
             return new JSONArray();
@@ -261,7 +263,8 @@ public class NotesActivity extends BaseActivity {
         e.setHint(hint);
         e.setText(value);
         e.setTextSize(16);
-        e.setHintTextColor(Ui.attr(this, R.attr.cmStroke));
+        e.setTextColor(getColor(R.color.text_primary));
+        e.setHintTextColor(getColor(R.color.text_tertiary));
         e.setPadding(dp(16), dp(14), dp(16), dp(14));
         e.setBackground(tile(dp(16), R.attr.cmSurface2, R.attr.cmStrokeSoft));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);

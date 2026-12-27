@@ -67,7 +67,10 @@ public class SettingsActivity extends BaseActivity {
 
         themeValue = findViewById(R.id.theme_value);
         paletteValue = findViewById(R.id.palette_value);
-        findViewById(R.id.btn_palette).setOnClickListener(v -> showPaletteDialog());
+        findViewById(R.id.btn_palette).setOnClickListener(v -> {
+            startActivity(new android.content.Intent(this, ThemeStudioActivity.class));
+            Motion.forward(this);
+        });
         findViewById(R.id.btn_comfort).setOnClickListener(v -> {
             startActivity(new android.content.Intent(this, ComfortThemeActivity.class));
             Motion.forward(this);
@@ -336,56 +339,6 @@ public class SettingsActivity extends BaseActivity {
     private void refreshThemeRow() {
         themeValue.setText(ThemeManager.labelFor(ThemeManager.getCurrentMode(this)));
         paletteValue.setText(ThemePalette.nameRes(ThemePalette.index(this)));
-    }
-
-    private void showPaletteDialog() {
-        final int cur = ThemePalette.index(this);
-        final android.widget.LinearLayout grid = new android.widget.LinearLayout(this);
-        grid.setOrientation(android.widget.LinearLayout.VERTICAL);
-        int pad = Ui.dp(this, 16);
-        grid.setPadding(pad, Ui.dp(this, 4), pad, Ui.dp(this, 8));
-        final android.app.Dialog[] holder = new android.app.Dialog[1];
-        for (int i = 0; i < ThemePalette.IDS.length; i++) {
-            if (!ThemePalette.available(i)) continue;
-            final int idx = i;
-            android.widget.LinearLayout row = new android.widget.LinearLayout(this);
-            row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-            row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            row.setPadding(0, Ui.dp(this, 10), 0, Ui.dp(this, 10));
-            android.view.View dot = new android.view.View(this);
-            android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-            g.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-            g.setColor(ThemePalette.previewColor(this, i));
-            dot.setBackground(g);
-            row.addView(dot, new android.widget.LinearLayout.LayoutParams(Ui.dp(this, 28), Ui.dp(this, 28)));
-            TextView name = new TextView(this);
-            name.setText(ThemePalette.nameRes(i));
-            name.setTextSize(16);
-            name.setTextColor(getColor(R.color.text_primary));
-            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(0,
-                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
-            lp.setMarginStart(Ui.dp(this, 14));
-            row.addView(name, lp);
-            if (i == cur) {
-                android.widget.ImageView ck = new android.widget.ImageView(this);
-                ck.setImageResource(R.drawable.ic_check);
-                ck.setImageTintList(android.content.res.ColorStateList.valueOf(Ui.attr(this, R.attr.cmPrimary)));
-                row.addView(ck, new android.widget.LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)));
-            }
-            row.setOnClickListener(v -> {
-                if (holder[0] != null) holder[0].dismiss();
-                if (idx != cur) {
-                    ThemePalette.set(this, idx);
-                    recreate();
-                }
-            });
-            grid.addView(row);
-        }
-        holder[0] = new ClaudeDialog(this)
-                .setTitle(getString(R.string.ui_color_theme_pick))
-                .setView(grid)
-                .setNegativeButton(getString(android.R.string.cancel), null)
-                .show();
     }
 
     private void showThemeDialog() {

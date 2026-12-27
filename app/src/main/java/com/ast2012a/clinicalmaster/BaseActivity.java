@@ -1,19 +1,25 @@
 package com.ast2012a.clinicalmaster;
 
+import android.content.Context;
+import android.content.res.Configuration;
+
 import androidx.appcompat.app.AppCompatActivity;
 
-/** Common base: closing a screen plays the leaving spring first, then really finishes. */
 public class BaseActivity extends AppCompatActivity {
-    private void realFinish() {
-        super.finish();
+    @Override
+    protected void attachBaseContext(Context base) {
+        float scale = ThemePalette.fontFactor(base);
+        if (scale != 1f) {
+            Configuration o = new Configuration();
+            o.fontScale = base.getResources().getConfiguration().fontScale * scale;
+            base = base.createConfigurationContext(o);
+        }
+        super.attachBaseContext(base);
     }
 
     @Override
     public void finish() {
-        if (isFinishing()) {
-            super.finish();
-            return;
-        }
-        if (!Motion.playExit(this, this::realFinish)) super.finish();
+        super.finish();
+        Motion.back(this);
     }
 }

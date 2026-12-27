@@ -149,35 +149,6 @@ public final class Motion {
         content.postDelayed(clear, 1400L);
     }
 
-    /**
-     * Plays the leaving spring for {@code a} and runs {@code real} (the real finish) when it settles.
-     * Returns false when the screen should simply close now.
-     */
-    static boolean playExit(final Activity a, final Runnable real) {
-        if (isSystemScreen(a) || transitionMode(a) != MODE_FULL) return false;
-        if (!RESUMED.containsKey(a) || a.isChangingConfigurations() || ContainerTransition.isActive(a)) return false;
-        if (android.os.SystemClock.elapsedRealtime() - lastLaunchAt < 700L) return false;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && finishedBySystemBack(a)) return false;
-        final View content = a.findViewById(android.R.id.content);
-        if (content == null || content.getWidth() == 0 || isEntering(content)) return false;
-        final java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
-        final Runnable go = () -> {
-            if (!once.compareAndSet(false, true)) return;
-            a.overridePendingTransition(0, 0);
-            real.run();
-        };
-        content.setTag(R.id.tag_enter_active, Boolean.TRUE);
-        lastExitAt = android.os.SystemClock.elapsedRealtime();
-        try {
-            a.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE);
-        } catch (RuntimeException ignored) {
-        }
-        Spring.on(content).translationX(sideFor(a, true) * content.getWidth())
-                .spring(0.30f, 1f).withEndAction(go).start();
-        content.postDelayed(go, 650L);
-        return true;
-    }
-
     private static boolean isSystemScreen(Activity a) {
         return a instanceof SplashActivity || a instanceof CrashActivity;
     }
@@ -291,31 +262,18 @@ public final class Motion {
         launch(a, K_NONE);
     }
 
-    /**
-     * Called right after finish(). On API 34+ a system back gesture is left alone so the system
-     * draws its own preview/commit animation; in-app back buttons get the shared axis.
-     */
     public static void back(Activity a) {
-        if (a.isFinishing() && !RESUMED.containsKey(a)) apply(a, false, new int[]{0, 0});
-    }
-
-    private static boolean finishedBySystemBack(Activity a) {
-        StackTraceElement[] st = new Throwable().getStackTrace();
-        String self = a.getClass().getName();
-        String base = BaseActivity.class.getName();
-        String me = Motion.class.getName();
-        boolean seenFinish = false;
-        for (StackTraceElement e : st) {
-            String cn = e.getClassName();
-            if (cn.equals(me)) continue;
-            boolean ours = (cn.equals(self) || cn.equals(base)) && "finish".equals(e.getMethodName());
-            if (ours) {
-                seenFinish = true;
-                continue;
-            }
-            if (seenFinish) return cn.startsWith("android.") || cn.startsWith("androidx.");
+        if (!a.isFinishing() || isSystemScreen(a) || a instanceof UnlockActivity
+                || ContainerTransition.isActive(a)) return;
+        int mode = transitionMode(a);
+        int[] p = {0, 0};
+        if (mode == MODE_FADE) {
+            p = new int[]{R.anim.reduce_fade_in, R.anim.reduce_fade_out};
+        } else if (mode == MODE_FULL) {
+            p = isRtl(a) ? new int[]{R.anim.close_enter_rtl, R.anim.close_exit_rtl}
+                    : new int[]{R.anim.close_enter, R.anim.close_exit};
         }
-        return false;
+        apply(a, false, p);
     }
 
     /** Bottom-nav tab switch: content slides in the direction of travel (toIndex > fromIndex = forward). */

@@ -142,11 +142,11 @@ public class ClaudeDialog {
                 row.setText(items[i]);
                 row.setTextColor(dctx.getColor(R.color.text_primary));
                 row.setTextSize(16f);
-                row.setTextDirection(View.TEXT_DIRECTION_RTL);
+                row.setTextDirection(View.TEXT_DIRECTION_LOCALE);
                 row.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
                 row.setGravity(android.view.Gravity.CENTER_VERTICAL);
                 row.setMinHeight(dp(dctx, 56));
-                row.setPadding(0, dp(dctx, 8), 0, dp(dctx, 8));
+                row.setPadding(dp(dctx, 16), dp(dctx, 8), dp(dctx, 16), dp(dctx, 8));
                 row.setCompoundDrawablePadding(dp(dctx, 14));
 
                 int startIcon = (itemIcons != null && i < itemIcons.length) ? itemIcons[i] : 0;
@@ -155,25 +155,17 @@ public class ClaudeDialog {
                 row.setCompoundDrawableTintList(ColorStateList.valueOf(
                         (endIcon != 0 ? Ui.attr(dctx, R.attr.cmPrimary) : dctx.getColor(R.color.text_secondary))));
 
-                android.util.TypedValue tv = new android.util.TypedValue();
-                if (dctx.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) {
-                    row.setBackgroundResource(tv.resourceId);
-                }
+                row.setBackgroundResource(R.drawable.bg_list_row);
                 row.setClickable(true);
                 row.setFocusable(true);
                 row.setOnClickListener(v -> {
                     if (itemsListener != null) itemsListener.onClick(dialog, index);
                     dialog.dismiss();
                 });
-                itemsBox.addView(row, new LinearLayout.LayoutParams(
-                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-
-                if (i < items.length - 1) {
-                    View divider = new View(dctx);
-                    divider.setBackgroundColor(Ui.attr(dctx, R.attr.cmStrokeSoft));
-                    itemsBox.addView(divider, new LinearLayout.LayoutParams(
-                            ViewGroup.LayoutParams.MATCH_PARENT, dp(dctx, 1)));
-                }
+                LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                rp.topMargin = dp(dctx, 8);
+                itemsBox.addView(row, rp);
             }
         }
 

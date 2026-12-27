@@ -39,7 +39,9 @@ final class LocalIo {
     static boolean isProtected(String name) {
         return PatientManager.FILE.equals(name)
                 || TreatmentProgramManager.FILE.equals(name)
-                || DataManager.CUSTOM_FILE.equals(name);
+                || DataManager.CUSTOM_FILE.equals(name)
+                || PatientSheets.FILE.equals(name)
+                || NotesActivity.FILE.equals(name);
     }
 
     static void writeAtomic(File target, byte[] data) throws IOException {
