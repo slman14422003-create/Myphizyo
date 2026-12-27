@@ -726,10 +726,6 @@ public class MainActivity extends BaseActivity {
             if (branch(s, tree, R.string.tree_treatment, R.drawable.ic_clipboard)) {
                 leaf(s, R.string.tree_programs, R.drawable.ic_nav_programs, () -> navigateTo(TreatmentProgramsActivity.class));
             }
-            if (branch(s, tree, R.string.tree_library, R.drawable.ic_book)) {
-                leaf(s, R.string.tree_library_open, R.drawable.ic_book, () -> navigateTo(LibraryActivity.class));
-                leaf(s, R.string.tree_notes, R.drawable.ic_edit, () -> navigateTo(NotesActivity.class));
-            }
         }
         tree.submit(s);
     }

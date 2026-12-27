@@ -64,7 +64,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: my-phizyo-apk-${{ github.run_number }}
-          path: app/build/outputs/apk/release/*.apk
+          path: |
+            app/build/outputs/apk/release/*arm64-v8a*.apk
+            app/build/outputs/apk/release/*universal*.apk
           if-no-files-found: error
 
       # needed to read crash traces from the R8-obfuscated release build
