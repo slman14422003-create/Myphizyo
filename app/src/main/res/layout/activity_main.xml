@@ -250,15 +250,36 @@
                         android:orientation="vertical">
 
                         <TextView
+                            android:visibility="gone"
                             style="@style/Phizyo.HomeSection"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:text="@string/ui_quick_access" />
 
-                        <com.ast2012a.clinicalmaster.BranchList
-                            android:id="@+id/home_tree"
+                        <FrameLayout
                             android:layout_width="match_parent"
-                            android:layout_height="wrap_content" />
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="12dp"
+                            android:layout_marginStart="12dp"
+                            android:layout_marginEnd="12dp"
+                            android:clipChildren="false">
+
+                            <com.ast2012a.clinicalmaster.BranchList
+                                android:id="@+id/home_tree"
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content" />
+
+                            <TextView
+                                android:id="@+id/home_tree_label"
+                                android:layout_width="wrap_content"
+                                android:layout_height="56dp"
+                                android:layout_marginStart="76dp"
+                                android:gravity="center_vertical"
+                                android:text="@string/ui_quick_access"
+                                android:textColor="@color/text_primary"
+                                android:textSize="20sp"
+                                android:textStyle="bold" />
+                        </FrameLayout>
 
                         <LinearLayout
  android:visibility="gone"
