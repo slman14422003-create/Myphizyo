@@ -14,9 +14,9 @@ import java.util.List;
 import java.util.UUID;
 
 final class ResearchStore {
-    private static final String SAVED = "research_saved.json";
-    private static final String FILES = "research_files.json";
-    private static final String CHATS = "research_chats.json";
+    static final String SAVED = "research_saved.json";
+    static final String FILES = "research_files.json";
+    static final String CHATS = "research_chats.json";
     private static final int MAX_CHATS = 25;
 
     static final class Download {

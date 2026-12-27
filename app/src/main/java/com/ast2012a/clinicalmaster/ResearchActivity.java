@@ -54,6 +54,7 @@ public class ResearchActivity extends BaseActivity {
         int id;
         String query;
         volatile String english;
+        boolean consentAsked;
         int status = LOADING;
         int shown;
         int nextPage = 1;
@@ -378,6 +379,11 @@ public class ResearchActivity extends BaseActivity {
     }
 
     private void run(final Turn t, final boolean first) {
+        if (t.english == null && !t.consentAsked && ScholarClient.needsTranslation(t.query)) {
+            t.consentAsked = true;
+            OnlineConsent.ensure(this, () -> run(t, first));
+            return;
+        }
         final ScholarClient.Options o = new ScholarClient.Options();
         o.oaOnly = t.oaOnly;
         o.recent = t.recent;
@@ -387,7 +393,8 @@ public class ResearchActivity extends BaseActivity {
         io.execute(() -> {
             if (t.english == null) {
                 String q = t.query;
-                String en = ScholarClient.needsTranslation(q) ? ScholarClient.toEnglish(q) : q;
+                String en = OnlineConsent.granted(this) && ScholarClient.needsTranslation(q)
+                        ? ScholarClient.toEnglish(q) : q;
                 t.english = en;
                 if (!en.equals(q)) runOnUiThread(this::render);
             }
@@ -803,6 +810,13 @@ public class ResearchActivity extends BaseActivity {
             Toast.makeText(this, R.string.res_no_abstract, Toast.LENGTH_SHORT).show();
             return;
         }
+        OnlineConsent.ensure(this, () -> {
+            if (OnlineConsent.granted(this)) startTranslation(r);
+            else Toast.makeText(this, R.string.res_translate_fail, Toast.LENGTH_SHORT).show();
+        });
+    }
+
+    private void startTranslation(final ScholarClient.Ref r) {
         if (!translating.add(r.key)) return;
         render();
         final String lang = langCode();
@@ -883,9 +897,10 @@ public class ResearchActivity extends BaseActivity {
     }
 
     private void page(ScholarClient.Ref r) {
-        if (r.pageUrl.isEmpty()) return;
+        String url = ScholarClient.safeUrl(r.pageUrl);
+        if (url == null) return;
         try {
-            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(r.pageUrl)));
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addCategory(Intent.CATEGORY_BROWSABLE));
         } catch (ActivityNotFoundException ignored) {
         }
     }

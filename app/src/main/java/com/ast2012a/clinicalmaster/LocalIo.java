@@ -41,7 +41,11 @@ final class LocalIo {
                 || TreatmentProgramManager.FILE.equals(name)
                 || DataManager.CUSTOM_FILE.equals(name)
                 || PatientSheets.FILE.equals(name)
-                || NotesActivity.FILE.equals(name);
+                || NotesActivity.FILE.equals(name)
+                || ResearchStore.SAVED.equals(name)
+                || ResearchStore.FILES.equals(name)
+                || ResearchStore.CHATS.equals(name)
+                || SearchUsage.FILE.equals(name);
     }
 
     static void writeAtomic(File target, byte[] data) throws IOException {

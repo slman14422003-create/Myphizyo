@@ -692,6 +692,9 @@ public class PatientSheetActivity extends BaseActivity {
         im.setBackgroundColor(0xFF000000);
         im.setOnClickListener(v -> d.dismiss());
         d.setContentView(im);
+        if (AppLock.isSecureEnabled(this) && d.getWindow() != null) {
+            d.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        }
         d.show();
         TreeKit.loadAsync(this, im, () -> NoteMedia.decode(f, 1800));
     }

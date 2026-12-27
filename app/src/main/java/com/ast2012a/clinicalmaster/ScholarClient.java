@@ -725,9 +725,26 @@ final class ScholarClient {
         return sb.toString().trim();
     }
 
+    static String safeUrl(String url) {
+        if (url == null) return null;
+        String u = url.trim().replaceFirst("(?i)^http://", "https://");
+        try {
+            URL parsed = new URL(u);
+            String host = parsed.getHost().toLowerCase(Locale.ROOT);
+            if (!"https".equals(parsed.getProtocol()) || parsed.getUserInfo() != null) return null;
+            if (host.isEmpty() || host.indexOf('.') < 0 || host.indexOf(':') >= 0
+                    || host.matches("[0-9.]+") || host.endsWith(".local") || host.endsWith(".")
+                    || host.endsWith(".localhost") || host.endsWith(".internal")) return null;
+            return u;
+        } catch (java.net.MalformedURLException e) {
+            return null;
+        }
+    }
+
     static String downloadPdf(Context ctx, String url, String title) throws IOException {
-        String current = url.replace("http://", "https://");
+        String current = safeUrl(url);
         for (int hop = 0; hop < 7; hop++) {
+            if (current == null) throw new IOException("unsafe url");
             HttpURLConnection c = (HttpURLConnection) new URL(current).openConnection();
             try {
                 c.setInstanceFollowRedirects(false);
@@ -739,7 +756,7 @@ final class ScholarClient {
                 if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
                     String loc = c.getHeaderField("Location");
                     if (loc == null) throw new IOException("redirect");
-                    current = new URL(new URL(current), loc).toString().replace("http://", "https://");
+                    current = safeUrl(new URL(new URL(current), loc).toString());
                     continue;
                 }
                 if (code != 200) throw new IOException("http " + code);

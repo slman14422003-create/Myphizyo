@@ -24,7 +24,7 @@ final class OnlineConsent {
             proceed.run();
             return;
         }
-        new ClaudeDialog(a)
+        android.app.Dialog dialog = new ClaudeDialog(a)
                 .setTitle(a.getString(R.string.online_consent_title))
                 .setMessage(a.getString(R.string.online_consent_msg))
                 .setPositiveButton(a.getString(R.string.online_consent_allow), (d, w) -> {
@@ -36,5 +36,9 @@ final class OnlineConsent {
                     proceed.run();
                 })
                 .show();
+        dialog.setOnCancelListener(d -> {
+            declinedThisSession = true;
+            proceed.run();
+        });
     }
 }
