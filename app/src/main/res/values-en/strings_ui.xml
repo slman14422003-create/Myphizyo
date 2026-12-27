@@ -301,9 +301,6 @@
     <string name="tree_schedule">Schedule</string>
     <string name="tree_treatment">Treatment</string>
     <string name="tree_programs">Treatment programs</string>
-    <string name="tree_library">Library</string>
-    <string name="tree_library_open">Open library</string>
-    <string name="tree_notes">Notes</string>
     <string name="save_and_note">Save and add note</string>
     <string name="save_and_sheet">Save and add sheet</string>
 </resources>

@@ -37,7 +37,11 @@
                     android:orientation="vertical"
                     android:visibility="invisible">
 
-                    <LinearLayout
+                    <FrameLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content">
+
+                        <LinearLayout
                         android:id="@+id/home_header"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -69,6 +73,19 @@
                             android:textDirection="locale"
                             android:textSize="14sp" />
                     </LinearLayout>
+
+                        <TextView
+                            android:id="@+id/btn_library"
+                            style="@style/Phizyo.HomeTile"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end|center_vertical"
+                            android:layout_marginEnd="@dimen/space_4"
+                            android:background="@drawable/bg_card_elevated"
+                            android:drawableStart="@drawable/ic_book"
+                            android:stateListAnimator="@null"
+                            android:text="@string/library_title" />
+                    </FrameLayout>
 
                     <LinearLayout
                         android:id="@+id/home_next_card"
@@ -259,13 +276,13 @@
                         <FrameLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="12dp"
-                            android:layout_marginStart="12dp"
-                            android:layout_marginEnd="12dp"
                             android:clipChildren="false">
 
                             <com.ast2012a.clinicalmaster.BranchList
                                 android:id="@+id/home_tree"
+                                android:paddingStart="12dp"
+                                android:paddingEnd="12dp"
+                                android:paddingTop="12dp"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content" />
 
@@ -273,7 +290,8 @@
                                 android:id="@+id/home_tree_label"
                                 android:layout_width="wrap_content"
                                 android:layout_height="56dp"
-                                android:layout_marginStart="76dp"
+                                android:layout_marginStart="88dp"
+                                android:layout_marginTop="12dp"
                                 android:gravity="center_vertical"
                                 android:text="@string/ui_quick_access"
                                 android:textColor="@color/text_primary"
@@ -321,16 +339,7 @@
                             android:layout_marginTop="10dp"
                             android:orientation="horizontal">
 
-                            <TextView
-                                android:id="@+id/btn_library"
-                                style="@style/Phizyo.HomeTile"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:background="@drawable/bg_card_elevated"
-                                android:drawableStart="@drawable/ic_clipboard"
-                                android:stateListAnimator="@null"
-                                android:text="@string/library_title" />
+                            
                         </LinearLayout>
                     </LinearLayout>
 

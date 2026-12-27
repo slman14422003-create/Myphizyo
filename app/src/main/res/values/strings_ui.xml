@@ -303,9 +303,6 @@
     <string name="tree_schedule">الجدول</string>
     <string name="tree_treatment">العلاج</string>
     <string name="tree_programs">برامج العلاج</string>
-    <string name="tree_library">المكتبة</string>
-    <string name="tree_library_open">فتح المكتبة</string>
-    <string name="tree_notes">الملاحظات</string>
     <string name="save_and_note">حفظ وإضافة ملاحظة</string>
     <string name="save_and_sheet">حفظ وإضافة ورقة للمريض</string>
 </resources>
