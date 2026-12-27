@@ -4,7 +4,7 @@
     <string name="lock_open_settings">Güvenlik ayarlarını aç</string>
     <string name="notif_public_text">Yeni bir hatırlatmanız var</string>
     <string name="online_consent_title">Çevrimiçi çeviri</string>
-    <string name="online_consent_msg">Seçili metin internet üzerinden Google çeviri hizmetine gönderilir. Hasta verisi içeren metinler için kullanmayın. Yalnızca cihaz üzerinde çeviriyi kullanabilirsiniz.</string>
+    <string name="online_consent_msg">Metin (seçiminiz, araştırma sorgunuz veya makale özeti) internet üzerinden Google çeviri hizmetine gönderilir. Hasta verisi içeren metinler için kullanmayın. Yalnızca cihaz üzerinde çeviriyi kullanabilirsiniz.</string>
     <string name="online_consent_allow">İzin ver</string>
     <string name="online_consent_deny">Yalnızca cihazda</string>
 </resources>
