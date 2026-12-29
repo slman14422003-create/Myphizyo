@@ -27,9 +27,16 @@ class ScreenDialogBuilder extends MaterialAlertDialogBuilder {
             @Override
             public void onViewAttachedToWindow(View v) {
                 v.removeOnAttachStateChangeListener(this);
-                Sheets.dock(d);
                 View custom = d.findViewById(androidx.appcompat.R.id.customPanel);
-                if (custom != null && custom.getVisibility() == View.VISIBLE) d.setCanceledOnTouchOutside(false);
+                boolean form = custom != null && custom.getVisibility() == View.VISIBLE;
+                if (form) d.setCanceledOnTouchOutside(false);
+                // Forms and lists sit at the bottom; short messages and confirmations pop up in the middle.
+                if (form || d.getListView() != null) {
+                    Sheets.dock(d);
+                } else {
+                    d.getWindow().setBackgroundDrawable(new android.graphics.drawable.InsetDrawable(
+                            ContextCompat.getDrawable(getContext(), R.drawable.bg_popup_menu), Ui.dp(getContext(), 24)));
+                }
                 Button ok = d.getButton(AlertDialog.BUTTON_POSITIVE);
                 if (ok instanceof MaterialButton) {
                     boolean danger = ClaudeDialog.looksDestructive(ok.getText());

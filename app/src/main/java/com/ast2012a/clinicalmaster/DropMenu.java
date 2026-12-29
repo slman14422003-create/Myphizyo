@@ -67,7 +67,7 @@ final class DropMenu {
 
     static Dialog showDown(Activity activity, View anchor, Item[] items, OnPick onPick, Runnable onDismiss) {
         LinearLayout column = column(activity);
-        Dialog d = Sheets.menu(activity, column);
+        Dialog d = Sheets.dropdown(activity, anchor, column);
         fill(activity, column, items, id -> {
             d.dismiss();
             onPick.onPick(id);
@@ -82,7 +82,7 @@ final class DropMenu {
 
     static Dialog showDownPaged(Activity activity, View anchor, Item[] root, Item[] more, OnPick onPick) {
         LinearLayout column = column(activity);
-        Dialog d = Sheets.menu(activity, column);
+        Dialog d = Sheets.dropdown(activity, anchor, column);
         OnPick[] handler = new OnPick[1];
         handler[0] = id -> {
             if (id == ID_MORE) {
@@ -129,7 +129,7 @@ final class DropMenu {
                     gridRow = new LinearLayout(activity);
                     column.addView(gridRow, lp);
                 }
-                View tile = buildTile(activity, item, i == 0);
+                View tile = buildTile(activity, item, false);
                 tile.setOnClickListener(pick);
                 LinearLayout.LayoutParams tileLp = new LinearLayout.LayoutParams(0, -1, 1f);
                 tileLp.setMarginStart(Ui.dp(activity, 4));
@@ -268,7 +268,7 @@ final class DropMenu {
             TextView sub = new TextView(activity);
             sub.setText(item.sub);
             sub.setTextSize(12f);
-            sub.setTextColor(activity.getColor(R.color.text_tertiary));
+            sub.setTextColor(activity.getColor(R.color.text_secondary));
             sub.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);

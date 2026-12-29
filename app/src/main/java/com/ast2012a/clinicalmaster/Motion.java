@@ -115,6 +115,8 @@ public final class Motion {
     /** The new screen glides in on a spring: position, opacity and a hint of scale settle together. */
     private static void enter(final Activity a, int kind) {
         if (Perf.ON) Perf.anim("ENTER", kind + " " + a.getClass().getSimpleName(), 0);
+        // Tabs switch instantly: fading the whole screen in from alpha 0 caused a visible flash.
+        if (kind == K_TAB_FWD || kind == K_TAB_BACK) return;
         if (kind == K_NONE || transitionMode(a) != MODE_FULL) return;
         final View content = a.findViewById(android.R.id.content);
         if (content == null) return;
@@ -194,6 +196,8 @@ public final class Motion {
 
     public static void staggerIn(ViewGroup group) {
         if (group == null || !animationsEnabled(group.getContext())) return;
+        if (group.getContext() instanceof Activity && ((Activity) group.getContext())
+                .getIntent().hasExtra(BottomNavigator.EXTRA_NAV_FROM)) return;
         float dy = MotionTokens.enterOffsetPx(group.getContext()) * 1.5f;
         int n = 0;
         for (int i = 0; i < group.getChildCount() && n < MotionTokens.MAX_STAGGERED; i++) {
@@ -317,6 +321,22 @@ public final class Motion {
                 }
                 Spring.on(v).alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
                         .spring(sheet ? 0.44f : 0.36f, sheet ? 0.92f : 0.78f).start();
+            }
+        });
+    }
+
+    /** Anchored menu: grows out of the point that was tapped. */
+    public static void dropdown(android.app.Dialog d, final float pivotX, final boolean up) {
+        presentDialog(d, false);
+        if (transitionMode(d.getContext()) != MODE_FULL) return;
+        final View decor = d.getWindow().getDecorView();
+        decor.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                if (r - l <= 0 || b - t <= 0) return;
+                v.removeOnLayoutChangeListener(this);
+                v.setPivotX(pivotX);
+                v.setPivotY(up ? b - t : 0);
             }
         });
     }

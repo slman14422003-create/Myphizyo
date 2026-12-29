@@ -29,7 +29,7 @@ final class SortPopup {
         LinearLayout column = new LinearLayout(activity);
         column.setOrientation(LinearLayout.VERTICAL);
 
-        final android.app.Dialog popup = Sheets.menu(activity, column);
+        final android.app.Dialog popup = Sheets.dropdown(activity, anchor, column);
 
         for (int i = 0; i < ids.length; i++) {
             final int id = ids[i];
