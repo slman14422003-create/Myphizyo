@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cf_title">ابحث عن لون يريحك</string>
-    <string name="cf_sub">تتبدّل الألوان تلقائياً بهدوء. عندما يريحك لون اضغط «يريحني» ليُعتمد في التطبيق كله، وإن لم يناسبك اضغط «لا يريحني» لننتقل للون التالي.</string>
-    <string name="cf_yes">يريحني</string>
-    <string name="cf_no">لا يريحني</string>
-    <string name="cf_pause">إيقاف التبديل التلقائي</string>
-    <string name="cf_resume">متابعة التبديل التلقائي</string>
+    <string name="cf_title">اختر لوناً يريحك</string>
+    <string name="cf_yes">يريحني، طبّقه</string>
     <string name="cf_applied">تم اعتماد اللون في التطبيق كله</string>
-    <string name="cf_none_left">جرّبت كل الألوان الهادئة. سنعيدها من جديد، ويمكنك أيضاً الاختيار من قائمة ألوان التطبيق.</string>
     <string name="cf_demo_title">جلسة اليوم</string>
-    <string name="cf_demo_body">هكذا ستبدو البطاقات والنصوص والأزرار بهذا اللون.</string>
-    <string name="cf_demo_chip">تمرين</string>
     <string name="cf_demo_button">ابدأ</string>
     <string name="cf_row_title">ألوان مريحة للحواس</string>
-    <string name="cf_row_sub">جرّب ألواناً هادئة تتبدّل تلقائياً واختر ما يريحك</string>
+    <string name="cf_row_sub">اختر اللون وقوته وسطوعه كما يريحك</string>
+    <string name="cf_back">رجوع</string>
+    <string name="cf_free">لون من اختياري</string>
+    <string name="cf_strength">قوة اللون</string>
+    <string name="cf_light">السطوع</string>
+    <string name="cf_motion">تخفيف الحركة</string>
+    <string name="cf_fam_calm">هادئة</string>
+    <string name="cf_fam_green">أخضر</string>
+    <string name="cf_fam_blue">أزرق</string>
+    <string name="cf_fam_violet">بنفسجي</string>
+    <string name="cf_fam_pink">وردي</string>
+    <string name="cf_fam_warm">دافئ</string>
+    <string name="pal_custom">لوني الخاص</string>
 </resources>
