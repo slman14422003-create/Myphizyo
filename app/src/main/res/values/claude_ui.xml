@@ -163,6 +163,9 @@
         <item name="colorPrimary">?attr/cmPrimary</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorSurface">?attr/cmSurface2</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
     </style>
 
 

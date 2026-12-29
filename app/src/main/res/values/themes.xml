@@ -65,6 +65,8 @@
         <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.M3.Corner.Small</item>
         <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.M3.Corner.Medium</item>
         <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.M3.Corner.Large</item>
+        <item name="popupMenuStyle">@style/Widget.ClinicalMaster.Popup</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.ClinicalMaster.Popup</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.ClinicalMaster.Dialog</item>
         <item name="android:windowAnimationStyle">@style/Anim.Screen</item>
         <item name="android:windowActivityTransitions">true</item>
@@ -165,6 +167,9 @@
         <item name="colorSurfaceContainerHigh">?attr/cmSurface2</item>
         <item name="colorSurfaceContainerHighest">?attr/cmSurface2</item>
         <item name="colorOnSurface">@color/text_primary</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
         <item name="materialAlertDialogTitleTextStyle">@style/MaterialAlertDialog.ClinicalMaster.Title</item>
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.M3.Corner.Large</item>
         <item name="android:windowAnimationStyle">@style/Animation.ClinicalMaster.Dialog</item>
@@ -187,6 +192,10 @@
 
 
 
+
+    <style name="Widget.ClinicalMaster.Popup" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@drawable/bg_popup_menu</item>
+    </style>
 
     <style name="GlassButton">
         <item name="android:layout_width">match_parent</item>
