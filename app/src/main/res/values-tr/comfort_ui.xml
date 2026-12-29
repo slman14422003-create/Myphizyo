@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="cf_title">Size rahat gelen rengi bulun</string>
-    <string name="cf_sub">Renkler kendiliğinden yavaşça değişir. Biri rahat gelirse “Rahat” düğmesine dokunun, tüm uygulamada kullanılsın. Gelmezse “Rahat değil” ile sonrakine geçelim.</string>
-    <string name="cf_yes">Rahat</string>
-    <string name="cf_no">Rahat değil</string>
-    <string name="cf_pause">Otomatik değişimi durdur</string>
-    <string name="cf_resume">Otomatik değişime devam et</string>
+    <string name="cf_title">Rahat bir renk seçin</string>
+    <string name="cf_yes">Rahat, uygula</string>
     <string name="cf_applied">Renk tüm uygulamaya uygulandı</string>
-    <string name="cf_none_left">Tüm sakin renkleri denediniz. Baştan başlıyoruz; uygulama renkleri listesinden de seçebilirsiniz.</string>
     <string name="cf_demo_title">Bugünkü seans</string>
-    <string name="cf_demo_body">Kartlar, metinler ve düğmeler bu renkte böyle görünür.</string>
-    <string name="cf_demo_chip">Egzersiz</string>
     <string name="cf_demo_button">Başla</string>
-    <string name="cf_row_title">Duyusal rahat renkler</string>
-    <string name="cf_row_sub">Kendiliğinden değişen sakin renkleri deneyin, size uyanı seçin</string>
+    <string name="cf_row_title">Duyusal konfor renkleri</string>
+    <string name="cf_row_sub">Size iyi gelen rengi, yoğunluğu ve parlaklığı seçin</string>
+    <string name="cf_back">Geri</string>
+    <string name="cf_free">Kendi rengim</string>
+    <string name="cf_strength">Renk yoğunluğu</string>
+    <string name="cf_light">Parlaklık</string>
+    <string name="cf_motion">Hareketi azalt</string>
+    <string name="cf_fam_calm">Sakin</string>
+    <string name="cf_fam_green">Yeşil</string>
+    <string name="cf_fam_blue">Mavi</string>
+    <string name="cf_fam_violet">Mor</string>
+    <string name="cf_fam_pink">Pembe</string>
+    <string name="cf_fam_warm">Sıcak</string>
+    <string name="pal_custom">Benim rengim</string>
 </resources>
