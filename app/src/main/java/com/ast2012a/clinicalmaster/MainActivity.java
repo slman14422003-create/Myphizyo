@@ -888,7 +888,7 @@ public class MainActivity extends BaseActivity {
                 ok ? R.string.bk_backup_done : R.string.bk_backup_failed, android.widget.Toast.LENGTH_LONG).show());
     }
 
-    private View buildThemeBlock(final java.util.concurrent.atomic.AtomicReference<android.widget.PopupWindow> ref) {
+    private View buildThemeBlock(final java.util.concurrent.atomic.AtomicReference<android.app.Dialog> ref) {
         final boolean night = (getResources().getConfiguration().uiMode
                 & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES;
@@ -942,7 +942,7 @@ public class MainActivity extends BaseActivity {
             Ui.applyPressFeedback(t);
             t.setOnClickListener(v -> {
                 if (selected) return;
-                android.widget.PopupWindow pw = ref.get();
+                android.app.Dialog pw = ref.get();
                 if (pw != null) pw.dismiss();
                 final View decor = getWindow().getDecorView();
                 decor.post(() -> {
@@ -963,7 +963,7 @@ public class MainActivity extends BaseActivity {
         Spring.on(chevron).cancel();
         Spring.on(chevron).rotation(180f).setDuration(MotionTokens.DUR_NORMAL)
                 .setInterpolator(MotionTokens.ENTER).start();
-        final java.util.concurrent.atomic.AtomicReference<android.widget.PopupWindow> ref =
+        final java.util.concurrent.atomic.AtomicReference<android.app.Dialog> ref =
                 new java.util.concurrent.atomic.AtomicReference<>();
         DropMenu.Item[] items = new DropMenu.Item[]{
                 new DropMenu.Item(0, R.drawable.ic_settings, getString(R.string.ui_settings)),

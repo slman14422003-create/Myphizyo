@@ -91,7 +91,7 @@ final class TapFx {
     private static int color(Context c) {
         int night = c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
         int accent = ThemePalette.option(c, ThemePalette.KEY_ACCENT, ThemePalette.ACCENTS.length);
-        int key = (ThemePalette.index(c) * 64 + accent) * 4 + (night == Configuration.UI_MODE_NIGHT_YES ? 1 : 0);
+        int key = ((ThemePalette.index(c) + ThemePalette.custom(c) * 100) * 64 + accent) * 4 + (night == Configuration.UI_MODE_NIGHT_YES ? 1 : 0);
         if (key != cachedKey) {
             try {
                 cachedColor = ThemePalette.accentColor(c, accent);

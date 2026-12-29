@@ -4,41 +4,39 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.view.View;
 import android.widget.Button;
-import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
-/** Same API as MaterialAlertDialogBuilder, shown as a full screen. */
 class ScreenDialogBuilder extends MaterialAlertDialogBuilder {
     ScreenDialogBuilder(Context c) {
         super(c);
+        setBackground(ContextCompat.getDrawable(getContext(), R.drawable.bg_sheet));
+        setBackgroundInsetStart(0);
+        setBackgroundInsetEnd(0);
+        setBackgroundInsetTop(Ui.dp(c, 24));
+        setBackgroundInsetBottom(0);
     }
 
     @Override
     public AlertDialog create() {
         final AlertDialog d = super.create();
+        Motion.sheet(d);
         d.getWindow().getDecorView().addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
             @Override
             public void onViewAttachedToWindow(View v) {
                 v.removeOnAttachStateChangeListener(this);
-                LinearLayoutCompat root = d.findViewById(androidx.appcompat.R.id.parentPanel);
-                if (root == null) return;
-                View body = d.findViewById(androidx.appcompat.R.id.customPanel);
-                if (body == null || body.getVisibility() != View.VISIBLE) {
-                    body = d.findViewById(androidx.appcompat.R.id.contentPanel);
-                }
-                if (body != null) {
-                    LinearLayoutCompat.LayoutParams lp = (LinearLayoutCompat.LayoutParams) body.getLayoutParams();
-                    lp.height = 0;
-                    lp.weight = 1;
-                    body.setLayoutParams(lp);
-                }
-                Screens.full(d, root);
+                Sheets.dock(d);
+                View custom = d.findViewById(androidx.appcompat.R.id.customPanel);
+                if (custom != null && custom.getVisibility() == View.VISIBLE) d.setCanceledOnTouchOutside(false);
                 Button ok = d.getButton(AlertDialog.BUTTON_POSITIVE);
                 if (ok instanceof MaterialButton) {
-                    ok.setBackgroundTintList(ColorStateList.valueOf(Ui.attr(getContext(), R.attr.cmPrimary)));
-                    ok.setTextColor(Ui.attr(getContext(), R.attr.cmOnPrimary));
+                    boolean danger = ClaudeDialog.looksDestructive(ok.getText());
+                    ok.setBackgroundTintList(ColorStateList.valueOf(danger
+                            ? getContext().getColor(R.color.accent_red) : Ui.attr(getContext(), R.attr.cmPrimary)));
+                    ok.setTextColor(danger ? getContext().getColor(R.color.white)
+                            : Ui.attr(getContext(), R.attr.cmOnPrimary));
                 }
             }
 

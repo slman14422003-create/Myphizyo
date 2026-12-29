@@ -4,11 +4,9 @@ import android.app.Dialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.res.ColorStateList;
-import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.view.Window;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -105,6 +103,7 @@ public class ClaudeDialog {
         Context dctx = dialog.getContext();
         View root = LayoutInflater.from(dctx).inflate(R.layout.dialog_claude, null, false);
 
+        ((LinearLayout) root).addView(Sheets.handle(dctx), 0);
         TextView titleView = root.findViewById(R.id.cd_title);
         TextView messageView = root.findViewById(R.id.cd_message);
         FrameLayout customBox = root.findViewById(R.id.cd_custom);
@@ -209,24 +208,17 @@ public class ClaudeDialog {
 
         dialog.setContentView(root);
 
-        Window window = dialog.getWindow();
-        PressFx.attach(window);
-        if (window != null) {
-            window.setBackgroundDrawableResource(android.R.color.transparent);
-            DisplayMetrics dm = dctx.getResources().getDisplayMetrics();
-            int width = Math.min(dm.widthPixels - dp(dctx, 40), dp(dctx, 420));
-            window.setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
-            window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        PressFx.attach(dialog.getWindow());
+        Sheets.dock(dialog);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
-        dialog.setOnShowListener(x -> {
-            if (root.getTag() != null) return;
-            root.setTag(Boolean.TRUE);
-            Screens.full(dialog, (LinearLayout) root);
-        });
+        if (customView != null) dialog.setCanceledOnTouchOutside(false);
+        Motion.sheet(dialog);
         return dialog;
     }
 
-    private static boolean looksDestructive(CharSequence text) {
+    static boolean looksDestructive(CharSequence text) {
         String s = text.toString().trim();
         return s.startsWith(Tr.s("حذف")) || s.startsWith(Tr.s("مسح")) || s.startsWith(Tr.s("إزالة"));
     }

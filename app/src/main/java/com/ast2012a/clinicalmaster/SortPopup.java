@@ -2,14 +2,12 @@ package com.ast2012a.clinicalmaster;
 
 import android.app.Activity;
 import android.graphics.Color;
-import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.PopupWindow;
 import android.widget.TextView;
 
 import androidx.core.graphics.ColorUtils;
@@ -27,19 +25,11 @@ final class SortPopup {
                      final int[] icons, int selectedId, final OnPick onPick) {
         final int primary = Ui.attr(activity, R.attr.cmPrimary);
         final int textColor = activity.getColor(R.color.text_primary);
-        final int pad = Ui.dp(activity, 6);
 
         LinearLayout column = new LinearLayout(activity);
         column.setOrientation(LinearLayout.VERTICAL);
-        column.setBackgroundResource(R.drawable.bg_popup_surface);
-        column.setPadding(pad, pad, pad, pad);
 
-        final PopupWindow popup = new PopupWindow(column,
-                Math.max(anchor.getWidth(), Ui.dp(activity, 220)),
-                ViewGroup.LayoutParams.WRAP_CONTENT, true);
-        popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        popup.setElevation(Ui.dp(activity, 12));
-        popup.setOutsideTouchable(true);
+        final android.app.Dialog popup = Sheets.menu(activity, column);
 
         for (int i = 0; i < ids.length; i++) {
             final int id = ids[i];
@@ -90,13 +80,6 @@ final class SortPopup {
             column.addView(row, rowLp);
         }
 
-        column.setPivotY(0f);
-        popup.showAsDropDown(anchor, 0, Ui.dp(activity, 6));
-        if (!Motion.animationsEnabled(activity)) return;
-        column.setAlpha(0f);
-        column.setScaleX(0.94f);
-        column.setScaleY(0.9f);
-        Spring.on(column).alpha(1f).scaleX(1f).scaleY(1f).setDuration(MotionTokens.DUR_NORMAL)
-                .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE).withLayer().start();
+        popup.show();
     }
 }
