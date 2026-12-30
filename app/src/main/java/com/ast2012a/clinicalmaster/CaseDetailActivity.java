@@ -319,7 +319,7 @@ public class CaseDetailActivity extends BaseActivity {
     private void addPlainValue(LinearLayout values, String text) {
         TextView v = (TextView) inflater.inflate(R.layout.item_plain_value, values, false);
         v.setText(BidiText.fix(text));
-        v.setTextSize(15f);
+        v.setTextSize(16f);
         v.setTypeface(v.getTypeface(), android.graphics.Typeface.BOLD);
         values.addView(v);
     }
@@ -369,7 +369,7 @@ public class CaseDetailActivity extends BaseActivity {
             value.setVisibility(View.GONE);
             LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) note.getLayoutParams();
             lp.setMarginStart(0);
-            note.setTextSize(14.5f);
+            note.setTextSize(14f);
             note.setTextColor(getColor(R.color.text_primary));
         } else {
             value.setText(line.value);
@@ -411,7 +411,7 @@ public class CaseDetailActivity extends BaseActivity {
                 TextView note = (TextView) inflater.inflate(R.layout.item_plain_value, notes, false);
                 note.setText(BidiText.fix(n));
                 note.setTextColor(getColor(R.color.text_secondary));
-                note.setTextSize(13.5f);
+                note.setTextSize(14f);
                 note.setPadding(0, 0, 0, dp(8));
                 notes.addView(note);
             }

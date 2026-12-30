@@ -323,7 +323,7 @@ public class NotificationSettingsActivity extends BaseActivity {
         row.addView(texts(title, null));
         TextView v = new TextView(this);
         v.setText(value);
-        v.setTextSize(15f);
+        v.setTextSize(16f);
         v.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         v.setTextColor(Ui.attr(this, R.attr.cmAccent));
         row.addView(v, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
@@ -334,7 +334,7 @@ public class NotificationSettingsActivity extends BaseActivity {
     private TextView warning(String text) {
         TextView t = new TextView(this);
         t.setText(text);
-        t.setTextSize(13f);
+        t.setTextSize(14f);
         t.setTextColor(getColor(R.color.text_secondary));
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         t.setPadding(Ui.dp(this, 18), Ui.dp(this, 4), Ui.dp(this, 18), Ui.dp(this, 14));

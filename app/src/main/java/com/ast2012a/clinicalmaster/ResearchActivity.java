@@ -384,6 +384,11 @@ public class ResearchActivity extends BaseActivity {
             OnlineConsent.ensure(this, () -> run(t, first));
             return;
         }
+        if (PrivacyGuard.blocks(t.query)) {
+            turns.remove(t);
+            render();
+            return;
+        }
         final ScholarClient.Options o = new ScholarClient.Options();
         o.oaOnly = t.oaOnly;
         o.recent = t.recent;

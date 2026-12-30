@@ -164,7 +164,7 @@ final class ScholarClient {
     }
 
     static String translate(String text, String target) {
-        if (text == null || text.trim().isEmpty()) return "";
+        if (text == null || text.trim().isEmpty() || PrivacyGuard.blocks(text)) return "";
         StringBuilder out = new StringBuilder();
         int from = 0;
         while (from < text.length()) {
@@ -242,6 +242,7 @@ final class ScholarClient {
     }
 
     static List<Ref> fetch(String english, Options o) throws IOException {
+        if (PrivacyGuard.blocks(english)) throw new IOException("blocked");
         List<String> words = keywords(english);
         if (words.isEmpty()) words.add(english.trim().toLowerCase(Locale.ROOT));
         List<Ref> merged = run(words, o);

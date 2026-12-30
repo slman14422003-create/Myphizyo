@@ -109,7 +109,7 @@ final class DropMenu {
         Dialog d = Sheets.menu(activity, column);
         TextView head = new TextView(activity);
         head.setText(title);
-        head.setTextSize(18f);
+        head.setTextSize(20f);
         head.setTypeface(head.getTypeface(), android.graphics.Typeface.BOLD);
         head.setTextColor(activity.getColor(R.color.text_primary));
         head.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
@@ -260,7 +260,7 @@ final class DropMenu {
         textBox.setOrientation(LinearLayout.VERTICAL);
         TextView label = new TextView(activity);
         label.setText(item.label);
-        label.setTextSize(15f);
+        label.setTextSize(16f);
         label.setTextColor(activity.getColor(item.danger ? R.color.accent_red : R.color.text_primary));
         label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         textBox.addView(label, new LinearLayout.LayoutParams(

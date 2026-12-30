@@ -52,6 +52,19 @@ final class CsvExport {
 
     /** One patient when {@code onlyPatientId} is set, otherwise everybody. */
     static void share(Context ctx, String onlyPatientId) {
+        if (!(ctx instanceof android.app.Activity)) {
+            write(ctx, onlyPatientId);
+            return;
+        }
+        new ClaudeDialog((android.app.Activity) ctx)
+                .setTitle(ctx.getString(R.string.csv_warn_title))
+                .setMessage(ctx.getString(R.string.csv_warn_msg))
+                .setPositiveButton(ctx.getString(R.string.csv_warn_go), (d, w) -> write(ctx, onlyPatientId))
+                .setNegativeButton(ctx.getString(R.string.pt_cancel), null)
+                .show();
+    }
+
+    private static void write(Context ctx, String onlyPatientId) {
         try {
             List<Patient> all = PatientManager.loadPatients(ctx);
             File dir = new File(ctx.getCacheDir(), "reports");

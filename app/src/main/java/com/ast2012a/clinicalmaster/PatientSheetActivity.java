@@ -321,7 +321,7 @@ public class PatientSheetActivity extends BaseActivity {
     private EditText input(LinearLayout box, String value, int lines) {
         EditText et = new EditText(this);
         et.setText(value);
-        et.setTextSize(14.5f);
+        et.setTextSize(14f);
         et.setTextColor(getColor(R.color.text_primary));
         et.setHintTextColor(getColor(R.color.text_tertiary));
         et.setTextDirection(View.TEXT_DIRECTION_LOCALE);

@@ -611,7 +611,7 @@ final class PdfSelectionUi {
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setPadding(Ui.dp(act, 16), 0, Ui.dp(act, 16), 0);
             row.setText(langName(code));
-            row.setTextSize(14.5f);
+            row.setTextSize(14f);
             row.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             row.setClickable(true);
             row.setFocusable(true);

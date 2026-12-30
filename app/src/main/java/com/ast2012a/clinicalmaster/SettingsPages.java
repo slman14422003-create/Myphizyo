@@ -96,7 +96,7 @@ final class SettingsPages {
             TextView chevron = new TextView(a);
             boolean rtl = a.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
             chevron.setText(rtl ? "\u2039" : "\u203A");
-            chevron.setTextSize(22);
+            chevron.setTextSize(24);
             chevron.setAlpha(0.5f);
             row.addView(chevron);
             row.setOnClickListener(v -> {

@@ -225,7 +225,7 @@ public class SchedulePanel {
             boolean monthStart = dayOfMonth == 1;
             TextView name = new TextView(host);
             name.setText(monthStart ? Fmt.monthShort(dayStart[i]) : shortNames[i]);
-            name.setTextSize(11.5f);
+            name.setTextSize(12f);
             name.setMaxLines(1);
             name.setGravity(Gravity.CENTER);
             if (monthStart) name.setTypeface(name.getTypeface(), android.graphics.Typeface.BOLD);
@@ -233,7 +233,7 @@ public class SchedulePanel {
 
             TextView num = new TextView(host);
             num.setText(String.valueOf(dayOfMonth));
-            num.setTextSize(18f);
+            num.setTextSize(20f);
             num.setTypeface(num.getTypeface(), android.graphics.Typeface.BOLD);
             num.setFontFeatureSettings("tnum");
             num.setTextDirection(View.TEXT_DIRECTION_LTR);
@@ -381,7 +381,7 @@ public class SchedulePanel {
         TextView t = new TextView(host);
         t.setText(R.string.sched_empty_day);
         t.setTextColor(host.getColor(R.color.text_secondary));
-        t.setTextSize(14.5f);
+        t.setTextSize(14f);
         t.setGravity(Gravity.CENTER);
         t.setPadding(0, Ui.dp(host, 12), 0, 0);
         box.addView(t);

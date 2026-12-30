@@ -444,5 +444,6 @@
     "title": "Therapist tools: links, patient sheets, continue reading",
     "body": "In the note editor (clippings too) tap \"Link to a patient, protocol or program\" to link it. Linked items show in a card on the patient, protocol and program screens, with a button to start a new linked note right there. Patient sheets, in Library: choose a patient (optional), write the instructions, add exercise pictures from your device with a caption for each, reorder them, then Share PDF to send the sheet. A patient's sheets also appear on their screen. Continue reading lists the last books and files you read with the page, and opens them there. Links, patient sheets and the reading log are included in backup."
   },
-{"icon": "info", "title": "Comfort colours", "body": "Open the sensory-comfort colours from the appearance settings. Pick a colour family or move the colour slider, set strength and brightness, then apply. Colours never change on their own."}
+{"icon": "info", "title": "Comfort colours", "body": "Open the sensory-comfort colours from the appearance settings. Pick a colour family or move the colour slider, set strength and brightness, then apply. Colours never change on their own."},
+  {"icon": "info", "title": "Privacy when online", "body": "Research search and online translation send only the text you type or select. If it contains a patient’s full name or phone number, it is not sent and a message appears. Do not type anything that identifies a patient. CSV export creates an unencrypted file, so it asks you to confirm."}
 ]

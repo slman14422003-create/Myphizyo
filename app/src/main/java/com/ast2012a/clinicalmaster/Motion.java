@@ -20,7 +20,6 @@ import android.widget.ScrollView;
 import android.widget.SeekBar;
 import android.view.animation.AnimationUtils;
 import android.view.animation.Animation;
-import android.view.animation.LayoutAnimationController;
 
 import androidx.core.widget.NestedScrollView;
 import androidx.recyclerview.widget.RecyclerView;
@@ -194,29 +193,6 @@ public final class Motion {
         return transitionMode(c) == MODE_FULL;
     }
 
-    public static void staggerIn(ViewGroup group) {
-        if (group == null || !animationsEnabled(group.getContext())) return;
-        if (group.getContext() instanceof Activity && ((Activity) group.getContext())
-                .getIntent().hasExtra(BottomNavigator.EXTRA_NAV_FROM)) return;
-        float dy = MotionTokens.enterOffsetPx(group.getContext()) * 1.5f;
-        int n = 0;
-        for (int i = 0; i < group.getChildCount() && n < MotionTokens.MAX_STAGGERED; i++) {
-            View c = group.getChildAt(i);
-            if (c.getVisibility() != View.VISIBLE) continue;
-            c.setAlpha(0f);
-            c.setTranslationY(dy);
-            c.setScaleX(0.985f);
-            c.setScaleY(0.985f);
-            Spring.on(c).alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-                    .setStartDelay(50L + n * MotionTokens.STAGGER_STEP)
-                    .setDuration(MotionTokens.DUR_SLOW)
-                    .setInterpolator(MotionTokens.SMOOTH)
-                    .withLayer()
-                    .start();
-            n++;
-        }
-    }
-
     private static boolean isRtl(Context c) {
         return c.getResources().getConfiguration().getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
     }
@@ -386,28 +362,6 @@ public final class Motion {
         }
     }
 
-    public static void smoothLayout(ViewGroup g) {
-    }
-
-    public static void fabIn(View fab) {
-        if (fab == null || fab.getTag(R.id.tag_fab_intro) != null) return;
-        fab.setTag(R.id.tag_fab_intro, Boolean.TRUE);
-        if (!animationsEnabled(fab.getContext())) {
-            fab.setScaleX(1f);
-            fab.setScaleY(1f);
-            fab.setAlpha(1f);
-            return;
-        }
-        fab.setScaleX(0.6f);
-        fab.setScaleY(0.6f);
-        fab.setAlpha(0f);
-        Spring.on(fab).scaleX(1f).scaleY(1f).alpha(1f)
-                .setDuration(MotionTokens.DUR_NORMAL)
-                .setInterpolator(MotionTokens.EMPHASIZED_DECELERATE)
-                .withLayer()
-                .start();
-    }
-
     public static IllustrationView findIllustration(Activity a, int scene) {
         View root = a.findViewById(android.R.id.content);
         return root == null ? null : findIllustration(root, scene);
@@ -446,11 +400,6 @@ public final class Motion {
                 try {
                     if (animationsEnabled(a)) {
                         pressify(content);
-                        if (!(a instanceof SettingsActivity || a instanceof MainActivity
-                                || a instanceof PatientsActivity || a instanceof TreatmentProgramsActivity)) {
-                            revealOnScroll(content);
-                        }
-                        if (!(a instanceof SettingsActivity || a instanceof MainActivity)) entrance(content);
                         decorate(content);
                     }
                 } catch (Throwable ignored) {
@@ -514,109 +463,6 @@ public final class Motion {
         return null;
     }
 
-    private static boolean skipGroup(ViewGroup g) {
-        return g instanceof FloatingNavBar
-                || g instanceof androidx.appcompat.widget.Toolbar
-                || g instanceof androidx.appcompat.widget.ActionMenuView
-                || g instanceof RecyclerView
-                || g instanceof AdapterView
-                || g instanceof AbsListView;
-    }
-
-    private static int visibleCount(ViewGroup g) {
-        int n = 0;
-        for (int i = 0; i < g.getChildCount(); i++) {
-            if (g.getChildAt(i).getVisibility() == View.VISIBLE) n++;
-        }
-        return n;
-    }
-
-    private static ViewGroup staggerTarget(ViewGroup root) {
-        ArrayDeque<ViewGroup> q = new ArrayDeque<>();
-        q.add(root);
-        while (!q.isEmpty()) {
-            ViewGroup g = q.poll();
-            if (!skipGroup(g) && visibleCount(g) >= 3) return g;
-            for (int i = 0; i < g.getChildCount(); i++) {
-                View c = g.getChildAt(i);
-                if (c instanceof ViewGroup && !skipGroup((ViewGroup) c)
-                        && c.getVisibility() == View.VISIBLE) {
-                    q.add((ViewGroup) c);
-                }
-            }
-        }
-        return null;
-    }
-
-    private static void entrance(View content) {
-        // Forms already slide in as one piece; staggering their sections on top caused stutter.
-        if (content.findViewById(R.id.form_hero) != null) return;
-        if (!(content instanceof ViewGroup)) return;
-        ViewGroup target = staggerTarget((ViewGroup) content);
-        if (target == null) return;
-        float dy = MotionTokens.enterOffsetPx(content.getContext());
-        int n = 0;
-        for (int i = 0; i < target.getChildCount() && n < MotionTokens.MAX_STAGGERED; i++) {
-            View c = target.getChildAt(i);
-            if (c.getVisibility() != View.VISIBLE || c.getWidth() == 0 || c.getAlpha() < 1f) continue;
-            c.setAlpha(0f);
-            c.setTranslationY(dy);
-            Spring.on(c)
-                    .alpha(1f)
-                    .translationY(0f)
-                    .setStartDelay(n * MotionTokens.STAGGER_STEP)
-                    .setDuration(MotionTokens.DUR_NORMAL)
-                    .setInterpolator(MotionTokens.ENTER)
-                    .start();
-            n++;
-        }
-    }
-
-    private static void revealOnScroll(View content) {
-        if (!(content instanceof ViewGroup)) return;
-        final ScrollView sv = findScroll((ViewGroup) content);
-        if (sv == null || sv.getChildCount() == 0 || !(sv.getChildAt(0) instanceof ViewGroup)) return;
-        if (sv.getTag(R.id.tag_reveal) != null) return;
-        sv.setTag(R.id.tag_reveal, Boolean.TRUE);
-        final ViewGroup box = (ViewGroup) sv.getChildAt(0);
-        final float dy = Ui.dp(sv.getContext(), 20);
-        final int margin = Ui.dp(sv.getContext(), 24);
-        int fold = sv.getHeight();
-        boolean any = false;
-        for (int i = 0; i < box.getChildCount(); i++) {
-            View c = box.getChildAt(i);
-            if (c.getVisibility() != View.VISIBLE || c.getHeight() == 0 || c.getAlpha() < 1f) continue;
-            if (c.getTop() < fold - margin) continue;
-            c.setAlpha(0f);
-            c.setTranslationY(dy);
-            c.setTag(R.id.tag_reveal, Boolean.TRUE);
-            any = true;
-        }
-        if (!any) return;
-        final Runnable check = new Runnable() {
-            @Override
-            public void run() {
-                int bottom = sv.getScrollY() + sv.getHeight() - margin;
-                for (int i = 0; i < box.getChildCount(); i++) {
-                    View c = box.getChildAt(i);
-                    if (c.getTag(R.id.tag_reveal) == null) continue;
-                    if (c.getTop() >= bottom && c.getVisibility() == View.VISIBLE
-                            && sv.canScrollVertically(1)) continue;
-                    c.setTag(R.id.tag_reveal, null);
-                    Spring.on(c).alpha(1f).translationY(0f)
-                            .setStartDelay(0L)
-                            .setDuration(MotionTokens.DUR_SLOW)
-                            .setInterpolator(MotionTokens.SMOOTH)
-                            .setListener(null)
-                            .start();
-                }
-            }
-        };
-        ViewTreeObserver o = sv.getViewTreeObserver();
-        o.addOnScrollChangedListener(check::run);
-        o.addOnGlobalLayoutListener(check::run);
-    }
-
     private static void pressify(View v) {
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
@@ -632,17 +478,9 @@ public final class Motion {
     }
 
     private static void decorate(View v) {
-        if (v instanceof androidx.appcompat.widget.Toolbar) {
-            popToolbar((ViewGroup) v);
-            return;
-        }
         if (v instanceof RecyclerView) {
             alignRecycler((RecyclerView) v);
             return;
-        }
-        if (v instanceof com.google.android.material.floatingactionbutton.FloatingActionButton
-                && v.getVisibility() == View.VISIBLE) {
-            fabIn(v);
         }
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
@@ -658,83 +496,6 @@ public final class Motion {
             ia.setMoveDuration(MotionTokens.DUR_NORMAL);
             ia.setChangeDuration(MotionTokens.DUR_FAST);
         }
-        if (rv.getTag(R.id.tag_motion) != null) return;
-        rv.setTag(R.id.tag_motion, Boolean.TRUE);
         rv.setItemViewCacheSize(12);
-        final RecyclerView.Adapter<?> adapter = rv.getAdapter();
-        if (adapter == null) return;
-        if (adapter.getItemCount() > 0) {
-            firstLoad(rv);
-            return;
-        }
-        adapter.registerAdapterDataObserver(new RecyclerView.AdapterDataObserver() {
-            private void check() {
-                if (adapter.getItemCount() > 0) {
-                    adapter.unregisterAdapterDataObserver(this);
-                    firstLoad(rv);
-                }
-            }
-
-            @Override
-            public void onChanged() {
-                check();
-            }
-
-            @Override
-            public void onItemRangeInserted(int positionStart, int itemCount) {
-                check();
-            }
-        });
-    }
-
-    public static void playOnce(ViewGroup g) {
-        if (g == null || g.getTag(R.id.tag_motion) != null || !animationsEnabled(g.getContext())) return;
-        g.setTag(R.id.tag_motion, Boolean.TRUE);
-        firstLoad(g);
-    }
-
-    private static void firstLoad(final ViewGroup rv) {
-        if (!animationsEnabled(rv.getContext())) return;
-        final float dy = MotionTokens.enterOffsetPx(rv.getContext()) * 1.4f;
-        rv.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            @Override
-            public boolean onPreDraw() {
-                ViewTreeObserver o = rv.getViewTreeObserver();
-                if (o.isAlive()) o.removeOnPreDrawListener(this);
-                int n = 0;
-                for (int i = 0; i < rv.getChildCount() && n < MotionTokens.MAX_STAGGERED; i++) {
-                    View c = rv.getChildAt(i);
-                    if (c.getVisibility() != View.VISIBLE) continue;
-                    c.setAlpha(0f);
-                    c.setTranslationY(dy);
-                    Spring.on(c).alpha(1f).translationY(0f)
-                            .setStartDelay(n * MotionTokens.STAGGER_STEP)
-                            .spring(0.46f, 0.86f).start();
-                    n++;
-                }
-                return true;
-            }
-        });
-    }
-
-    private static void popToolbar(ViewGroup tb) {
-        java.util.ArrayList<View> icons = new java.util.ArrayList<>();
-        collectIcons(tb, icons);
-        for (View ic : icons) {
-            ic.setAlpha(0f);
-            Spring.on(ic).alpha(1f).setDuration(MotionTokens.DUR_FAST)
-                    .setInterpolator(MotionTokens.ENTER).start();
-        }
-    }
-
-    private static void collectIcons(ViewGroup g, java.util.List<View> out) {
-        for (int i = 0; i < g.getChildCount(); i++) {
-            View c = g.getChildAt(i);
-            if (c instanceof android.widget.ImageButton || c.getClass().getSimpleName().equals("ActionMenuItemView")) {
-                out.add(c);
-            } else if (c instanceof ViewGroup) {
-                collectIcons((ViewGroup) c, out);
-            }
-        }
     }
 }

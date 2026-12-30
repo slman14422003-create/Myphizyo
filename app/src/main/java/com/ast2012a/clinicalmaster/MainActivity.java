@@ -388,7 +388,6 @@ public class MainActivity extends BaseActivity {
         if (!introPlayed) {
             introPlayed = true;
             Ui.stagger(homeContent);
-            homeContent.postDelayed(() -> Motion.smoothLayout(homeContent), 700L);
         }
     }
 
@@ -586,7 +585,7 @@ public class MainActivity extends BaseActivity {
         TextView note = new TextView(this);
         note.setText(text);
         note.setTextColor(getColor(R.color.text_secondary));
-        note.setTextSize(13.5f);
+        note.setTextSize(14f);
         note.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         note.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         note.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 2));
@@ -628,13 +627,13 @@ public class MainActivity extends BaseActivity {
         avatar.setIncludeFontPadding(false);
         avatar.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
         avatar.setTextColor(Ui.attr(this, R.attr.cmPrimaryDark));
-        avatar.setTextSize(15f);
+        avatar.setTextSize(16f);
         row.addView(avatar, new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)));
 
         TextView nameView = new TextView(this);
         nameView.setText(BidiText.fix(entry.name));
         nameView.setTextColor(getColor(R.color.text_primary));
-        nameView.setTextSize(14.5f);
+        nameView.setTextSize(14f);
         nameView.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         nameView.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         nameView.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -646,7 +645,7 @@ public class MainActivity extends BaseActivity {
         boolean today = Fmt.startOfDay(entry.at) <= todayStart;
         TextView whenView = new TextView(this);
         whenView.setText(BidiText.fix(whenLabel(entry, todayStart)));
-        whenView.setTextSize(12.5f);
+        whenView.setTextSize(12f);
         whenView.setTextColor(today ? Ui.attr(this, R.attr.cmPrimary) : getColor(R.color.text_tertiary));
         if (today) whenView.setTypeface(null, android.graphics.Typeface.BOLD);
         whenView.setPadding(Ui.dp(this, 10), 0, 0, 0);
@@ -906,7 +905,7 @@ public class MainActivity extends BaseActivity {
         head.addView(icon, new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22)));
         TextView title = new TextView(this);
         title.setText(R.string.menu_theme);
-        title.setTextSize(15f);
+        title.setTextSize(16f);
         title.setTextColor(getColor(R.color.text_primary));
         title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
@@ -927,7 +926,7 @@ public class MainActivity extends BaseActivity {
             final boolean selected = dark == night;
             TextView t = new TextView(this);
             t.setText(labels[i]);
-            t.setTextSize(13.5f);
+            t.setTextSize(14f);
             t.setGravity(android.view.Gravity.CENTER);
             t.setTypeface(t.getTypeface(), selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
             t.setTextColor(selected ? Ui.attr(this, R.attr.cmOnPrimaryContainer) : getColor(R.color.text_secondary));
@@ -1038,7 +1037,7 @@ public class MainActivity extends BaseActivity {
         if (noteHits == null) {
             noteHits = new TextView(this);
             noteHits.setTextColor(getColor(R.color.text_secondary));
-            noteHits.setTextSize(15);
+            noteHits.setTextSize(16);
             noteHits.setBackgroundResource(R.drawable.bg_card_elevated);
             int p = Math.round(14 * getResources().getDisplayMetrics().density);
             noteHits.setPadding(p, p, p, p);
@@ -1106,7 +1105,7 @@ public class MainActivity extends BaseActivity {
             TextView chip = new TextView(this);
             chip.setText(q);
             chip.setTextColor(getColor(R.color.text_secondary));
-            chip.setTextSize(13.5f);
+            chip.setTextSize(14f);
             chip.setGravity(android.view.Gravity.CENTER_VERTICAL);
             chip.setBackgroundResource(R.drawable.bg_glass_chip);
             chip.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_history, 0, 0, 0);

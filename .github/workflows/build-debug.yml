@@ -2,6 +2,29 @@ name: Build debug APK
 
 on:
   workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to build (empty = selected branch)"
+        type: string
+      bump:
+        description: "Version name when version_name is empty"
+        type: choice
+        options: [timestamp, patch, minor, major]
+        default: timestamp
+      version_name:
+        description: "Exact version name, e.g. 1.2.0"
+        type: string
+      version_code:
+        description: "Exact version code (empty = automatic)"
+        type: string
+      allow_lower_code:
+        description: "Allow a code lower than the automatic one"
+        type: boolean
+        default: false
+      run_tests:
+        description: "Run unit tests first"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -12,12 +35,19 @@ env:
   # "Unofficial copy" on every device.
   EXPECTED_CERT_SHA256: "6C:8A:47:7D:8B:59:9C:C1:13:B6:10:10:1C:C1:19:19:10:49:B6:81:62:78:79:2B:5F:81:1D:1C:7D:1B:8D:74"
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build-debug:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -30,9 +60,16 @@ jobs:
           gradle-version: '9.6.0'
 
       - name: Set version
-        run: |
-          echo "APP_VERSION_CODE=$(( $(date +%s) / 60 ))" >> "$GITHUB_ENV"
-          echo "APP_VERSION_NAME=1.1.$(date -u +%y%m%d%H%M)" >> "$GITHUB_ENV"
+        env:
+          IN_BUMP: ${{ inputs.bump }}
+          IN_VERSION_NAME: ${{ inputs.version_name }}
+          IN_VERSION_CODE: ${{ inputs.version_code }}
+          IN_ALLOW_LOWER: ${{ inputs.allow_lower_code }}
+        run: bash tools/ci.sh version
+
+      - name: Unit tests
+        if: ${{ inputs.run_tests }}
+        run: gradle :app:testDebugUnitTest
 
       - name: Restore signing key from secrets
         env:
@@ -61,8 +98,13 @@ jobs:
           MYPHIZYO_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD != '' && secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD }}
 
 
+      - name: Collect files
+        env:
+          IN_ATTACH_SOURCE: ${{ inputs.attach_source }}
+        run: bash tools/ci.sh collect debug "all"
+
       - uses: actions/upload-artifact@v7
         with:
-          name: my-phizyo-debug-apk-${{ github.run_number }}
-          path: app/build/outputs/apk/debug/*.apk
+          name: my-phizyo-debug-${{ env.APP_VERSION_NAME }}-${{ github.run_number }}
+          path: dist/
           if-no-files-found: error

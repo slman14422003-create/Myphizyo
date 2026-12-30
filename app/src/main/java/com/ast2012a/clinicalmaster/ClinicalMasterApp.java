@@ -43,6 +43,7 @@ public class ClinicalMasterApp extends Application {
             @Override public void onActivityDestroyed(android.app.Activity a) { }
         });
         DiagLog.init(this);
+        PrivacyGuard.install(this);
         // each hook is isolated: a failure in one must not abort the whole launch
         CrashHandler.install(this);
         guard(() -> Motion.install(this));

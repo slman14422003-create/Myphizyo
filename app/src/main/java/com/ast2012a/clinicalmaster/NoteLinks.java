@@ -230,7 +230,7 @@ final class NoteLinks {
     static TextView row(Context c, String text, View.OnClickListener click) {
         TextView t = new TextView(c);
         t.setText(text);
-        t.setTextSize(15);
+        t.setTextSize(16);
         t.setTextColor(c.getColor(R.color.text_primary));
         t.setMinHeight(Ui.dp(c, 48));
         t.setGravity(Gravity.CENTER_VERTICAL);

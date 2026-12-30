@@ -236,11 +236,6 @@ public class SettingsActivity extends BaseActivity {
         refreshLanguageRow();
         refreshThemeRow();
         refreshNotifRow();
-
-        final View content = findViewById(R.id.settings_content);
-        if (content instanceof ViewGroup && savedInstanceState == null) {
-            content.post(() -> Motion.staggerIn((ViewGroup) content));
-        }
     }
 
     private void bindToggle(final View row, final MaterialSwitch sw) {
@@ -292,14 +287,14 @@ public class SettingsActivity extends BaseActivity {
 
             TextView title = new TextView(this);
             title.setText(titles[i]);
-            title.setTextSize(16.5f);
+            title.setTextSize(16f);
             title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
             title.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             title.setTextColor(selected ? getColor(R.color.white) : getColor(R.color.text_primary));
 
             TextView desc = new TextView(this);
             desc.setText(descs[i]);
-            desc.setTextSize(12.5f);
+            desc.setTextSize(12f);
             desc.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             desc.setTextColor(selected ? getColor(R.color.white) : getColor(R.color.text_secondary));
             desc.setAlpha(selected ? 0.85f : 1f);

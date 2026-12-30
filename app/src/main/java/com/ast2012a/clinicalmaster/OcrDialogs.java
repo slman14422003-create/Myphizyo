@@ -35,7 +35,7 @@ final class OcrDialogs {
         TextView t = new TextView(c);
         t.setText(res);
         t.setTextColor(c.getResources().getColor(R.color.text_primary));
-        t.setTextSize(13f);
+        t.setTextSize(14f);
         t.setPadding(0, dp(c, 12), 0, dp(c, 2));
         return t;
     }
@@ -100,7 +100,7 @@ final class OcrDialogs {
         tv.setText(clean);
         tv.setTextIsSelectable(true);
         tv.setTextColor(a.getResources().getColor(R.color.text_primary));
-        tv.setTextSize(15f);
+        tv.setTextSize(16f);
         tv.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG);
         tv.setPadding(dp(a, 24), dp(a, 8), dp(a, 24), dp(a, 8));
         ScrollView sv = new ScrollView(a);

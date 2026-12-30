@@ -374,7 +374,7 @@ final class AppPickers {
         FrameLayout box = new FrameLayout(c);
         TextView t = new TextView(c);
         t.setText(label);
-        t.setTextSize(15f);
+        t.setTextSize(16f);
         t.setGravity(Gravity.CENTER);
         t.setClickable(true);
         t.setFocusable(true);

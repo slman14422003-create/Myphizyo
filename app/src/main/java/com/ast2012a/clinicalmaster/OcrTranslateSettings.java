@@ -188,7 +188,7 @@ final class OcrTranslateSettings {
         col.addView(modelRows);
         modelFooter = new TextView(a);
         modelFooter.setTextColor(a.getColor(R.color.text_secondary));
-        modelFooter.setTextSize(12.5f);
+        modelFooter.setTextSize(12f);
         modelFooter.setPadding(0, Ui.dp(a, 10), 0, 0);
         modelFooter.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         col.addView(modelFooter);
@@ -213,11 +213,11 @@ final class OcrTranslateSettings {
             TextView name = new TextView(a);
             name.setText(PdfSelectionUi.langName(lang));
             name.setTextColor(a.getColor(R.color.text_primary));
-            name.setTextSize(15.5f);
+            name.setTextSize(16f);
             name.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             TextView st = new TextView(a);
             st.setTextColor(a.getColor(R.color.text_secondary));
-            st.setTextSize(12.5f);
+            st.setTextSize(12f);
             st.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             text.addView(name);
             text.addView(st);

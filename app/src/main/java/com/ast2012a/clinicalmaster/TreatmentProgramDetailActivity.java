@@ -124,7 +124,7 @@ public class TreatmentProgramDetailActivity extends BaseActivity {
         TextView chip = (TextView) inflater.inflate(R.layout.item_badge, badges, false);
         chip.setText(BidiText.fix(text.trim().replace('\n', ' ')));
         chip.setTextDirection(View.TEXT_DIRECTION_RTL);
-        chip.setTextSize(12.5f);
+        chip.setTextSize(12f);
         chip.setBackgroundResource(primary ? R.drawable.bg_source_chip : R.drawable.bg_badge_tens);
         chip.setTextColor(primary ? Ui.attr(this, R.attr.cmOnPrimaryContainer) : getColor(R.color.m3_on_secondary_container));
         LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) chip.getLayoutParams();
@@ -175,7 +175,7 @@ public class TreatmentProgramDetailActivity extends BaseActivity {
         LinearLayout values = row.findViewById(R.id.spec_values);
         TextView v = (TextView) inflater.inflate(R.layout.item_plain_value, values, false);
         v.setText(BidiText.fix(value));
-        v.setTextSize(15f);
+        v.setTextSize(16f);
         v.setTypeface(v.getTypeface(), android.graphics.Typeface.BOLD);
         values.addView(v);
     }

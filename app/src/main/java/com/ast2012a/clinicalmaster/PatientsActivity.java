@@ -104,7 +104,6 @@ public class PatientsActivity extends BaseActivity {
         emptyAction.setOnClickListener(v -> openAddPatient());
 
         fab.setOnClickListener(v -> openAddPatient());
-        Motion.fabIn(fab);
         searchField.setHint(R.string.pt_search_hint);
         searchField.addTextChangedListener(new TextWatcher() {
             @Override
@@ -322,7 +321,6 @@ public class PatientsActivity extends BaseActivity {
             if (all.isEmpty()) return;
             updateStats();
             renderList();
-            if (first) Motion.staggerIn(container);
         });
     }
 
@@ -421,7 +419,6 @@ public class PatientsActivity extends BaseActivity {
             }
             container.addView(buildRow(p, now));
         }
-        Motion.playOnce(container);
         noResults.setVisibility(!all.isEmpty() && shown.isEmpty() ? View.VISIBLE : View.GONE);
     }
 

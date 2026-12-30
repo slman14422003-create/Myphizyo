@@ -38,7 +38,7 @@ public class UnlockActivity extends BaseActivity {
 
         TextView title = new TextView(this);
         title.setText(R.string.lock_title);
-        title.setTextSize(22);
+        title.setTextSize(24);
         title.setTypeface(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD);
         title.setTextColor(getColor(R.color.text_primary));
         title.setGravity(Gravity.CENTER);
@@ -60,7 +60,7 @@ public class UnlockActivity extends BaseActivity {
 
         btn = new TextView(this);
         btn.setText(R.string.lock_unlock);
-        btn.setTextSize(15);
+        btn.setTextSize(16);
         btn.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         btn.setTextColor(Ui.attr(this, R.attr.cmOnPrimary));
         btn.setGravity(Gravity.CENTER);

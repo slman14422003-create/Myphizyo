@@ -286,7 +286,7 @@ public class NotesActivity extends BaseActivity {
         r.addView(ic, new LinearLayout.LayoutParams(dp(22), dp(22)));
         TextView t = new TextView(this);
         t.setText(label);
-        t.setTextSize(15);
+        t.setTextSize(16);
         t.setTextColor(Ui.attr(this, R.attr.cmPrimary));
         LinearLayout.LayoutParams tl = new LinearLayout.LayoutParams(0, -2, 1f);
         tl.setMarginStart(dp(12));
@@ -323,7 +323,7 @@ public class NotesActivity extends BaseActivity {
     private TextView action(LinearLayout box, int label) {
         TextView t = new TextView(this);
         t.setText(label);
-        t.setTextSize(15);
+        t.setTextSize(16);
         t.setTextColor(Ui.attr(this, R.attr.cmPrimary));
         t.setMinHeight(dp(48));
         t.setGravity(android.view.Gravity.CENTER_VERTICAL);

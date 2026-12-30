@@ -47,6 +47,9 @@ final class Perf {
     private static volatile String screen = "-";
     private static volatile File dir;
 
+    private static long lastVsync;
+    private static long lastTotal;
+
     private Perf() {}
 
     static void install(Application app) {
@@ -90,6 +93,11 @@ final class Perf {
         Window.OnFrameMetricsAvailableListener l = (w, m, dropped) -> {
             if (!ON) return;
             long total = m.getMetric(FrameMetrics.TOTAL_DURATION);
+            long vsync = android.os.Build.VERSION.SDK_INT >= 26
+                    ? m.getMetric(FrameMetrics.VSYNC_TIMESTAMP) : System.nanoTime() / 8_000_000L;
+            if (vsync == lastVsync && total == lastTotal) return;
+            lastVsync = vsync;
+            lastTotal = total;
             if (total > SLOW_FRAME_NS) {
                 write("FRAME " + name + " | " + (total / 1_000_000L) + "ms | dropped " + dropped);
             }

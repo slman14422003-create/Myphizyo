@@ -941,7 +941,7 @@ public class PdfViewerActivity extends BaseActivity {
         input.setGravity(Gravity.START);
         input.setTextDirection(View.TEXT_DIRECTION_LTR);
         input.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
-        input.setTextSize(15.5f);
+        input.setTextSize(16f);
         input.setTextColor(getColor(R.color.text_primary));
         input.setHintTextColor(getColor(R.color.text_tertiary));
         input.setHint(hint);

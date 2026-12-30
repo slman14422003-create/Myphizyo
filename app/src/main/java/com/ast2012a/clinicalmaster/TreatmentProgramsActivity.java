@@ -69,7 +69,6 @@ public class TreatmentProgramsActivity extends BaseActivity {
         emptyAction.setText(Tr.s("برنامج جديد"));
         emptyAction.setOnClickListener(v -> openAddProgram());
         fab.setOnClickListener(v -> openAddProgram());
-        Motion.fabIn(fab);
 
         searchField.addTextChangedListener(new TextWatcher() {
             @Override
@@ -144,7 +143,6 @@ public class TreatmentProgramsActivity extends BaseActivity {
                 headerSubtitle.setVisibility(View.VISIBLE);
             }
             renderList();
-            if (first && !empty) Motion.staggerIn(container);
         });
     }
 

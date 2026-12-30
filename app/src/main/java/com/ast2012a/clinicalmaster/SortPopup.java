@@ -57,7 +57,7 @@ final class SortPopup {
 
             TextView label = new TextView(activity);
             label.setText(labels[i]);
-            label.setTextSize(15f);
+            label.setTextSize(16f);
             label.setTextColor(selected ? primary : textColor);
             if (selected) label.setTypeface(label.getTypeface(), android.graphics.Typeface.BOLD);
             label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);

@@ -509,7 +509,7 @@ public class OnboardingActivity extends BaseActivity {
             t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             TextView d = new TextView(this);
             d.setText(descs[i]);
-            d.setTextSize(12.5f);
+            d.setTextSize(12f);
             d.setTextColor(getColor(R.color.text_secondary));
             d.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             card.addView(t);
@@ -571,7 +571,7 @@ public class OnboardingActivity extends BaseActivity {
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         TextView label = new TextView(this);
         label.setText(R.string.ob_terms_agree);
-        label.setTextSize(15);
+        label.setTextSize(16);
         label.setTextColor(getColor(R.color.text_primary));
         label.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -659,7 +659,7 @@ public class OnboardingActivity extends BaseActivity {
             row.addView(dot, new LinearLayout.LayoutParams(Ui.dp(this, 26), Ui.dp(this, 26)));
             TextView t = new TextView(this);
             t.setText(bullets[i]);
-            t.setTextSize(14.5f);
+            t.setTextSize(14f);
             t.setTextColor(getColor(R.color.text_secondary));
             t.setLineSpacing(Ui.dp(this, 2), 1f);
             t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);

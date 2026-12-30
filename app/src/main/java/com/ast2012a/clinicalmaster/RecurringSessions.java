@@ -35,7 +35,7 @@ final class RecurringSessions {
         root.setPadding(pad, Ui.dp(activity, 8), pad, 0);
 
         final TextView summary = new TextView(activity);
-        summary.setTextSize(13f);
+        summary.setTextSize(14f);
         summary.setTextColor(activity.getColor(R.color.text_secondary));
 
         // weekday chips
@@ -70,7 +70,7 @@ final class RecurringSessions {
         // time button
         final TextView timeButton = new TextView(activity);
         timeButton.setGravity(Gravity.CENTER);
-        timeButton.setTextSize(15f);
+        timeButton.setTextSize(16f);
         timeButton.setMinHeight(Ui.dp(activity, 50));
         timeButton.setClickable(true);
         timeButton.setFocusable(true);
@@ -91,7 +91,7 @@ final class RecurringSessions {
         final TextView plus = stepperButton(activity, "+");
         final TextView weeksLabel = new TextView(activity);
         weeksLabel.setGravity(Gravity.CENTER);
-        weeksLabel.setTextSize(15f);
+        weeksLabel.setTextSize(16f);
         weeksLabel.setTextColor(activity.getColor(R.color.text_primary));
         stepper.addView(minus);
         stepper.addView(weeksLabel, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

@@ -168,7 +168,7 @@ final class TreeKit {
     static void addCount(Context c, Cap cap, int n) {
         TextView b = new TextView(c);
         b.setText(String.valueOf(n));
-        b.setTextSize(11f);
+        b.setTextSize(12f);
         b.setTypeface(null, Typeface.BOLD);
         b.setGravity(Gravity.CENTER);
         b.setMinWidth(dp(c, 22));

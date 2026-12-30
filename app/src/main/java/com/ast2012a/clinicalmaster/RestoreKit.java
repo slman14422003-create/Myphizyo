@@ -74,7 +74,7 @@ final class RestoreKit {
         texts.setOrientation(LinearLayout.VERTICAL);
         TextView t = new TextView(a);
         t.setText(title);
-        t.setTextSize(15.5f);
+        t.setTextSize(16f);
         t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         t.setTextColor(a.getColor(R.color.text_primary));
         t.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
@@ -84,7 +84,7 @@ final class RestoreKit {
         if (sub != null && sub.length() > 0) {
             TextView s = new TextView(a);
             s.setText(sub);
-            s.setTextSize(12.5f);
+            s.setTextSize(12f);
             s.setTextColor(a.getColor(R.color.text_secondary));
             s.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
             texts.addView(s);

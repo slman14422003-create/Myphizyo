@@ -116,6 +116,7 @@ final class GtxProvider implements TranslationProvider {
     }
 
     private String request(String text, String sl, String tl, String dt) throws Failure {
+        if (PrivacyGuard.blocks(text)) throw new Failure(PdfTranslator.ERR_GENERIC);
         HttpURLConnection conn = null;
         try {
             String enc = URLEncoder.encode(text, "UTF-8");

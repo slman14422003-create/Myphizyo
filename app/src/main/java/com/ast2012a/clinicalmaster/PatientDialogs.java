@@ -203,7 +203,7 @@ public final class PatientDialogs {
             TextView chip = new TextView(activity);
             chip.setText(names[i]);
             chip.setGravity(Gravity.CENTER);
-            chip.setTextSize(13f);
+            chip.setTextSize(14f);
             chip.setMaxLines(1);
             chip.setMinHeight(Ui.dp(activity, 40));
             chip.setClickable(true);
@@ -260,7 +260,7 @@ public final class PatientDialogs {
         search.setHint(Tr.s("ابحث أو اكتب اسم بروتوكول..."));
         search.setHintTextColor(activity.getColor(R.color.text_tertiary));
         search.setTextColor(activity.getColor(R.color.text_primary));
-        search.setTextSize(15f);
+        search.setTextSize(16f);
         search.setSingleLine(true);
         search.setTextDirection(View.TEXT_DIRECTION_LOCALE);
         search.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
