@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greet_morning">صبح بخیر</string>
+    <string name="greet_day">روز بخیر</string>
+    <string name="greet_evening">عصر بخیر</string>
+    <string name="greet_night">هنوز بیداری؟</string>
+    <string name="home_next_session">جلسه بعدی</string>
+    <string name="home_open_file">پرونده بیمار</string>
+    <string name="home_start_session">ثبت جلسه</string>
+    <string name="home_count_now">اکنون</string>
+    <string name="home_count_in_min">%s دقیقه دیگر</string>
+    <string name="home_today">امروز</string>
+    <string name="home_tomorrow">فردا</string>
+    <string name="home_no_time">بدون زمان مشخص</string>
+    <string name="home_empty_title">جلسه‌ای در پیش نیست</string>
+    <string name="home_empty_body">یک جلسه اضافه کنید تا اینجا نمایش داده شود.</string>
+    <string name="home_empty_action">افزودن جلسه</string>
+    <string name="home_add_first_patient">اولین بیمار را اضافه کنید</string>
+    <string name="home_suggestions_title">پیشنهادها</string>
+    <string name="sug_soon_title">%1$s · %2$s دقیقه دیگر</string>
+    <string name="sug_soon_cta">باز کردن پرونده</string>
+    <string name="sug_undoc_title">جلسات بدون یادداشت: %s</string>
+    <string name="sug_undoc_cta">افزودن یادداشت</string>
+    <string name="sug_unpaid_title">مانده پرداخت‌نشده: %s</string>
+    <string name="sug_unpaid_cta">ثبت پرداخت</string>
+    <string name="sug_tomorrow_title">فردا جلسه‌ای نیست</string>
+    <string name="sug_tomorrow_cta">زمان‌بندی جلسه</string>
+    <string name="sug_idle_title">بدون جلسه در ۱۴ روز: %s</string>
+    <string name="sug_idle_cta">بررسی</string>
+    <string name="home_summary_total">جلسه‌ها</string>
+    <string name="home_summary_done">انجام‌شده</string>
+    <string name="home_summary_left">باقی‌مانده</string>
+    <string name="home_upcoming_title">جلسه‌های پیش‌رو</string>
+    <string name="home_see_all">مشاهده همه</string>
+    <string name="sched_add_for_whom">برای کدام بیمار؟</string>
+    <string name="sched_add_header">افزودن</string>
+    <string name="sched_menu_open_file">باز کردن پرونده</string>
+    <string name="sched_menu_log_session">ثبت جلسه</string>
+    <string name="sched_menu_mark_done">علامت‌گذاری به‌عنوان انجام‌شده</string>
+    <string name="sched_marked_done">جلسه ثبت شد</string>
+    <string name="sched_undo">واگرد</string>
+</resources>

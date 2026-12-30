@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cf_title">رنگی راحت انتخاب کنید</string>
+    <string name="cf_yes">راحت است، اعمال شود</string>
+    <string name="cf_applied">رنگ در کل برنامه اعمال شد</string>
+    <string name="cf_demo_title">جلسه امروز</string>
+    <string name="cf_demo_button">شروع</string>
+    <string name="cf_row_title">رنگ‌های آرامش حسی</string>
+    <string name="cf_row_sub">رنگ، شدت و روشنایی دلخواه را انتخاب کنید</string>
+    <string name="cf_back">بازگشت</string>
+    <string name="cf_free">رنگ دلخواه من</string>
+    <string name="cf_strength">شدت رنگ</string>
+    <string name="cf_light">روشنایی</string>
+    <string name="cf_motion">کاهش حرکت</string>
+    <string name="cf_fam_calm">آرام</string>
+    <string name="cf_fam_green">سبز</string>
+    <string name="cf_fam_blue">آبی</string>
+    <string name="cf_fam_violet">بنفش</string>
+    <string name="cf_fam_pink">صورتی</string>
+    <string name="cf_fam_warm">گرم</string>
+    <string name="pal_custom">رنگ من</string>
+</resources>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdft_outline">İçindekiler</string>
+    <string name="pdft_no_outline">Bu dosyada içindekiler yok.</string>
+    <string name="pdft_pages">Sayfalar</string>
+    <string name="pdft_page_n">Sayfa %1$d</string>
+    <string name="pdft_toggle_grid">Şerit veya ızgara</string>
+    <string name="pdft_info">Belge bilgisi</string>
+    <string name="pdft_recent">Son dosyalar</string>
+    <string name="pdft_open_file">Dosya aç</string>
+    <string name="pdft_highlight">Vurgula</string>
+    <string name="pdft_underline">Altını çiz</string>
+    <string name="pdft_pen">Kalem</string>
+    <string name="pdft_note">Not</string>
+    <string name="pdft_color_n">Renk %1$d</string>
+    <string name="pdft_undo">Geri al</string>
+    <string name="pdft_export">Dışa aktar</string>
+    <string name="pdft_done">Bitti</string>
+    <string name="pdft_ocr_title">OCR motoru</string>
+    <string name="pdft_ocr_downloading">İndiriliyor: %1$s / %2$s (%%%3$d)</string>
+    <string name="pdft_ocr_installed">Yüklü (%1$s)</string>
+    <string name="pdft_ocr_off">Kapalı. Tek seferlik indirme (%1$s)</string>
+    <string name="pdft_ocr_err_network">Bağlantı başarısız. Sürdürmek için dokunun.</string>
+    <string name="pdft_ocr_err_checksum">Dosya doğrulanamadı. Tekrar deneyin.</string>
+    <string name="pdft_ocr_err_space">Yeterli alan yok.</string>
+    <string name="pdft_delete">Sil</string>
+    <string name="pdft_download">İndir</string>
+    <string name="pdft_ocr_delete_confirm">OCR modeli silinsin mi?</string>
+    <string name="pdft_ocr_confirm">%1$s Hugging Face üzerinden bir kez indirilecek. Devam edilsin mi?</string>
+</resources>
