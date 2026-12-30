@@ -6,6 +6,9 @@ fail() { echo "::error::$1"; exit 1; }
 version() {
   local name="${IN_VERSION_NAME:-}" code="${IN_VERSION_CODE:-}" bump="${IN_BUMP:-timestamp}"
   local auto_code=$(( $(date +%s) / 60 ))
+  name="${name//[[:space:]]/}"
+  name="${name#[vV]}"
+  code="${code//[[:space:]]/}"
   if [ -z "$name" ]; then
     if [ "$bump" = "timestamp" ]; then
       name="1.1.$(date -u +%y%m%d%H%M)"
@@ -28,7 +31,7 @@ version() {
     code=$auto_code
   else
     [[ "$code" =~ ^[0-9]{1,10}$ ]] && [ "$code" -ge 1 ] && [ "$code" -le 2100000000 ] \
-      || fail "Version code must be a number between 1 and 2100000000"
+      || fail "Version code must be a whole number such as 30000000, not $code. Leave it empty for automatic."
     if [ "$code" -lt "$auto_code" ] && [ "${IN_ALLOW_LOWER:-false}" != "true" ]; then
       fail "Code $code is below the automatic code $auto_code, so it cannot update installed builds. Tick allow_lower_code to force it."
     fi
