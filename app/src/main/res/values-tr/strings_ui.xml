@@ -265,4 +265,8 @@
     <string name="ts_mode_light">Açık</string>
     <string name="ts_mode_dark">Koyu</string>
     <string name="ts_mode">Mod</string>
+    <string name="privacy_blocked">Hiçbir şey gönderilmedi: metin bir hasta adı veya telefonu içeriyor</string>
+    <string name="csv_warn_title">Hasta verilerini dışa aktar</string>
+    <string name="csv_warn_msg">Dosya şifreli değildir; hasta adları, notlar ve ödemeler içerir. Yalnızca güvendiğiniz kişilerle paylaşın.</string>
+    <string name="csv_warn_go">Dışa aktar</string>
 </resources>
