@@ -1,0 +1,833 @@
+package com.ast2012a.clinicalmaster;
+
+import android.content.Context;
+import android.graphics.RectF;
+
+import com.tom_roush.pdfbox.android.PDFBoxResourceLoader;
+import com.tom_roush.pdfbox.io.MemoryUsageSetting;
+import com.tom_roush.pdfbox.pdmodel.PDDocument;
+import com.tom_roush.pdfbox.text.PDFTextStripper;
+import com.tom_roush.pdfbox.text.TextPosition;
+
+import java.io.Closeable;
+import java.io.File;
+import java.io.IOException;
+import java.text.Normalizer;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+
+final class PdfTextSource {
+    private PdfTextSource() {
+    }
+
+    static final class Word {
+        final String text;
+        final RectF box;
+        final int line;
+        final int conf;
+
+        Word(String text, RectF box, int line) {
+            this(text, box, line, -1);
+        }
+
+        Word(String text, RectF box, int line, int conf) {
+            this.text = text;
+            this.box = box;
+            this.line = line;
+            this.conf = conf;
+        }
+    }
+
+    static final class PageText {
+        final int pageIndex;
+        final List<Word> words;
+
+        PageText(int pageIndex, List<Word> words) {
+            this.pageIndex = pageIndex;
+            this.words = words;
+        }
+    }
+
+    static final class Source implements Closeable {
+        private final PDDocument doc;
+        private final Context context;
+        private final String hash;
+
+        private Source(PDDocument doc, Context context, String hash) {
+            this.doc = doc;
+            this.context = context;
+            this.hash = hash;
+        }
+
+        static Source open(Context ctx, File file) throws IOException {
+            PDFBoxResourceLoader.init(ctx.getApplicationContext());
+            String hash = PdfDocs.hash(file);
+            PDDocument d = PDDocument.load(file, PdfDocs.password(file), MemoryUsageSetting.setupMixed(24L * 1024 * 1024));
+            return new Source(d, ctx.getApplicationContext(), hash);
+        }
+
+        int pageCount() {
+            return doc.getNumberOfPages();
+        }
+
+        PDDocument document() {
+            return doc;
+        }
+
+        boolean hasNativeText(int pageIndex) {
+            return !extract(pageIndex).isEmpty();
+        }
+
+        PageText page(int pageIndex) {
+            List<Word> words = extract(pageIndex);
+            if (words.isEmpty()) words = OcrEngine.words(context, hash, pageIndex);
+            return new PageText(pageIndex, words);
+        }
+
+        private List<Word> extract(int pageIndex) {
+            try {
+                if (pageIndex < 0 || pageIndex >= doc.getNumberOfPages()) return new ArrayList<>();
+                GlyphCollector stripper = new GlyphCollector();
+                stripper.setStartPage(pageIndex + 1);
+                stripper.setEndPage(pageIndex + 1);
+                stripper.setSortByPosition(false);
+                stripper.getText(doc);
+                return assemble(stripper.glyphs, stripper.pw, stripper.ph);
+            } catch (Throwable t) {
+                return new ArrayList<>();
+            }
+        }
+
+        @Override
+        public void close() {
+            try {
+                doc.close();
+            } catch (Throwable ignored) {
+            }
+        }
+    }
+
+    private static boolean isMark(char c) {
+        return (c >= 0x064B && c <= 0x065F) || c == 0x0670;
+    }
+
+    private static final class Glyph {
+        String u;
+        float x0, x1, base, top, bottom, font;
+        boolean mark;
+        boolean space;
+
+        float cx() {
+            return (x0 + x1) / 2f;
+        }
+    }
+
+    private static final class RawWord {
+        String text;
+        RectF box;
+        int line;
+
+        char cls;
+
+        boolean punct;
+    }
+
+    private static final class Seg {
+        final List<RawWord> words = new ArrayList<>();
+        float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
+        float base;
+        float font = 10f;
+        boolean rtl;
+
+        float cx() {
+            return (x0 + x1) / 2f;
+        }
+
+        float width() {
+            return x1 - x0;
+        }
+    }
+
+    private static final float WORD_GAP_EM = 0.20f;
+
+    private static final float SEG_GAP_EM = 2.5f;
+
+    private static final class GlyphCollector extends PDFTextStripper {
+        final List<Glyph> glyphs = new ArrayList<>();
+        float pw = 0f;
+        float ph = 0f;
+
+        GlyphCollector() throws IOException {
+            super();
+        }
+
+        @Override
+        protected void writeString(String text, List<TextPosition> tps) {
+            if (tps == null) return;
+            for (TextPosition tp : tps) {
+                if (tp == null) continue;
+                if (pw <= 0f || ph <= 0f) {
+                    pw = tp.getPageWidth();
+                    ph = tp.getPageHeight();
+                }
+                String u = cleanGlyph(tp.getUnicode());
+                if (u == null) continue;
+                Glyph g = new Glyph();
+                g.u = u;
+                g.space = isBlank(u);
+                float w = tp.getWidthDirAdj();
+                if (w <= 0f) w = tp.getWidth();
+                if (w < 0f) w = 0f;
+                float h = tp.getHeightDir();
+                if (h <= 0f) h = tp.getHeight();
+                g.font = Math.max(1f, tp.getFontSizeInPt());
+                if (h <= 0f) h = g.font;
+                g.x0 = tp.getXDirAdj();
+                g.x1 = g.x0 + w;
+                g.base = tp.getYDirAdj();
+                g.top = g.base - h;
+                g.bottom = g.base + h * 0.25f;
+                if (!g.space) {
+                    int t = Character.getType(g.u.codePointAt(0));
+                    g.mark = t == Character.NON_SPACING_MARK || t == Character.ENCLOSING_MARK
+                            || t == Character.COMBINING_SPACING_MARK;
+                }
+
+                if (pw > 0f && (g.x1 < -2f || g.x0 > pw + 2f)) continue;
+                if (ph > 0f && (g.base < -2f || g.base > ph + 2f)) continue;
+                glyphs.add(g);
+            }
+        }
+    }
+
+    private static boolean isBlank(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            if (!Character.isWhitespace(c) && !Character.isSpaceChar(c)) return false;
+        }
+        return true;
+    }
+
+    private static String cleanGlyph(String u) {
+        if (u == null || u.isEmpty()) return null;
+        StringBuilder sb = null;
+        boolean needNorm = false;
+        for (int i = 0; i < u.length(); i++) {
+            char c = u.charAt(i);
+            boolean drop = (c >= 0x200B && c <= 0x200F) || (c >= 0x202A && c <= 0x202E)
+                    || (c >= 0x2066 && c <= 0x2069) || c == 0xFEFF || c == 0x00AD || c == 0x0640
+                    || c == 0x0000 || c == 0xFFFD || (c < 0x20 && c != '\t');
+            if ((c >= 0xFB00 && c <= 0xFB06) || (c >= 0xFB50 && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF)) {
+                needNorm = true;
+            }
+            if (drop) {
+                if (sb == null) {
+                    sb = new StringBuilder(u.length());
+                    sb.append(u, 0, i);
+                }
+            } else if (sb != null) {
+                sb.append(c);
+            }
+        }
+        String r = sb != null ? sb.toString() : u;
+        if (needNorm) {
+            try {
+                r = Normalizer.normalize(r, Normalizer.Form.NFKC);
+            } catch (Throwable ignored) {
+            }
+            r = dropSpaceBeforeMark(r);
+        }
+        return r.isEmpty() ? null : r;
+    }
+
+    private static String dropSpaceBeforeMark(String r) {
+        if (r.indexOf(' ') < 0 && r.indexOf('\u0640') < 0) return r;
+        StringBuilder sb = null;
+        for (int i = 0; i < r.length(); i++) {
+            char c = r.charAt(i);
+
+            boolean junk = c == '\u0640' || (c == ' ' && i + 1 < r.length() && isMark(r.charAt(i + 1)));
+            if (junk) {
+                if (sb == null) {
+                    sb = new StringBuilder(r.length());
+                    sb.append(r, 0, i);
+                }
+                continue;
+            }
+            if (sb != null) sb.append(c);
+        }
+        return sb == null ? r : sb.toString();
+    }
+
+    private static float clamp01(float v) {
+        return Math.max(0f, Math.min(1f, v));
+    }
+
+    private static List<Glyph> attachMarks(List<Glyph> all) {
+        List<Glyph> bases = new ArrayList<>(all.size());
+        List<Glyph> marks = new ArrayList<>();
+        for (Glyph g : all) {
+            if (g.mark) marks.add(g);
+            else bases.add(g);
+        }
+        for (Glyph m : marks) {
+            final boolean arMark = isArabicMarkGlyph(m.u);
+            Glyph best = null;
+            float bestScore = Float.MAX_VALUE;
+            float bestD = 0f;
+            float mc = m.cx();
+            for (Glyph b : bases) {
+                if (b.space) continue;
+
+                if (arMark && !hasArabicLetterIn(b.u)) continue;
+                float dy = Math.abs(b.base - m.base);
+                if (dy > b.font * 1.2f) continue;
+                float d;
+                if (mc >= b.x0 && mc <= b.x1) d = 0f;
+                else d = Math.min(Math.abs(mc - b.x0), Math.abs(mc - b.x1));
+
+                float score = d + 0.15f * Math.abs(mc - (b.x0 + b.x1) / 2f) + 0.35f * dy;
+                if (score < bestScore) {
+                    bestScore = score;
+                    bestD = d;
+                    best = b;
+                }
+            }
+
+            if (best != null && bestD <= best.font * 0.9f) appendMark(best, m);
+        }
+        return bases;
+    }
+
+    private static boolean isArabicMarkGlyph(String u) {
+        if (u == null || u.isEmpty()) return false;
+        char c = u.charAt(0);
+        return (c >= 0x064B && c <= 0x065F) || c == 0x0670 || (c >= 0x06D6 && c <= 0x06ED);
+    }
+
+    private static boolean hasArabicLetterIn(String u) {
+        for (int i = 0; i < u.length(); i++) {
+            char c = u.charAt(i);
+            if ((c >= 0x0621 && c <= 0x064A) || (c >= 0x066E && c <= 0x06D3) || c == 0x0671) return true;
+        }
+        return false;
+    }
+
+    private static void appendMark(Glyph b, Glyph m) {
+        String u = b.u;
+        if (u.length() >= 2 && u.charAt(0) == '\u0644' && isArabicMarkGlyph(m.u)) {
+            int second = -1;
+            int bases = 0;
+            for (int i = 0; i < u.length(); i++) {
+                if (isMark(u.charAt(i))) continue;
+                bases++;
+                if (bases == 2) second = i;
+            }
+            if (bases == 2 && second > 0 && "\u0627\u0623\u0625\u0622".indexOf(u.charAt(second)) >= 0) {
+                b.u = u.substring(0, second) + m.u + u.substring(second);
+                return;
+            }
+        }
+        b.u = u + m.u;
+    }
+
+    private static List<Seg> buildSegments(List<Glyph> bases, float pw, float ph) {
+        List<Seg> segs = new ArrayList<>();
+        Collections.sort(bases, (a, b) -> Float.compare(a.base, b.base));
+        List<List<Glyph>> bands = new ArrayList<>();
+        List<Glyph> cur = null;
+        float mean = 0f;
+        float bandFont = 0f;
+        for (Glyph g : bases) {
+            if (cur != null && Math.abs(g.base - mean) <= 0.5f * Math.max(bandFont, g.font)) {
+                cur.add(g);
+                mean += (g.base - mean) / cur.size();
+                bandFont = Math.max(bandFont, g.font);
+            } else {
+                cur = new ArrayList<>();
+                cur.add(g);
+                mean = g.base;
+                bandFont = g.font;
+                bands.add(cur);
+            }
+        }
+        for (List<Glyph> band : bands) {
+            Collections.sort(band, (a, b) -> Float.compare(a.cx(), b.cx()));
+            List<Glyph> part = new ArrayList<>();
+            float maxR = -Float.MAX_VALUE;
+            float prevFont = 0f;
+            for (Glyph g : band) {
+                if (g.space) {
+                    if (!part.isEmpty()) part.add(g);
+                    continue;
+                }
+                if (!part.isEmpty()) {
+                    float gap = g.x0 - maxR;
+                    if (gap > Math.max(g.font, prevFont) * SEG_GAP_EM) {
+                        addSegment(segs, part, pw, ph);
+                        part = new ArrayList<>();
+                    }
+                }
+                maxR = part.isEmpty() ? g.x1 : Math.max(maxR, g.x1);
+                part.add(g);
+                prevFont = g.font;
+            }
+            addSegment(segs, part, pw, ph);
+        }
+        return segs;
+    }
+
+    private static void addSegment(List<Seg> segs, List<Glyph> glyphs, float pw, float ph) {
+        if (glyphs.isEmpty()) return;
+        List<List<Glyph>> ws = splitWords(glyphs);
+        Seg seg = new Seg();
+        List<RawWord> words = new ArrayList<>();
+        float fontSum = 0f;
+        float baseSum = 0f;
+        int gc = 0;
+        for (List<Glyph> wg : ws) {
+            String text = logicalWord(wg).trim();
+            if (text.isEmpty()) continue;
+            boolean has = false;
+            for (int i = 0; i < text.length(); i++) {
+                if (Character.isLetterOrDigit(text.charAt(i))) {
+                    has = true;
+                    break;
+                }
+            }
+            if (!has) {
+                if (!isSentencePunct(text)) continue;
+                RawWord pw0 = new RawWord();
+                float px0 = Float.MAX_VALUE, py0 = Float.MAX_VALUE, px1 = -Float.MAX_VALUE, py1 = -Float.MAX_VALUE;
+                for (Glyph g : wg) {
+                    px0 = Math.min(px0, g.x0);
+                    px1 = Math.max(px1, g.x1);
+                    py0 = Math.min(py0, g.top);
+                    py1 = Math.max(py1, g.bottom);
+                }
+                pw0.text = text;
+                pw0.punct = true;
+                pw0.cls = 'N';
+                pw0.box = new RectF(clamp01(px0 / pw), clamp01(py0 / ph), clamp01(px1 / pw), clamp01(py1 / ph));
+                words.add(pw0);
+                continue;
+            }
+            float x0 = Float.MAX_VALUE, y0 = Float.MAX_VALUE, x1 = -Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
+            for (Glyph g : wg) {
+                x0 = Math.min(x0, g.x0);
+                x1 = Math.max(x1, g.x1);
+                y0 = Math.min(y0, g.top);
+                y1 = Math.max(y1, g.bottom);
+                fontSum += g.font;
+                baseSum += g.base;
+                gc++;
+            }
+            RawWord rw = new RawWord();
+            rw.text = text;
+            rw.box = new RectF(clamp01(x0 / pw), clamp01(y0 / ph), clamp01(x1 / pw), clamp01(y1 / ph));
+            rw.cls = wordClass(text);
+            words.add(rw);
+            seg.x0 = Math.min(seg.x0, x0);
+            seg.x1 = Math.max(seg.x1, x1);
+            seg.y0 = Math.min(seg.y0, y0);
+            seg.y1 = Math.max(seg.y1, y1);
+        }
+        if (words.isEmpty() || gc == 0) return;
+        seg.font = fontSum / gc;
+        seg.base = baseSum / gc;
+        int ar = 0, lat = 0;
+        for (RawWord w : words) {
+            for (int i = 0; i < w.text.length(); i++) {
+                char c = w.text.charAt(i);
+                if (!Character.isLetter(c)) continue;
+                if (isRtlLetterChar(c)) ar++;
+                else lat++;
+            }
+        }
+        seg.rtl = ar > 0 && ar >= lat;
+        seg.words.addAll(orderWords(attachPunct(words, seg.rtl), seg.rtl));
+        segs.add(seg);
+    }
+
+    private static final String SENTENCE_PUNCT = ".,;:!?\u060C\u061B\u061F\u2026";
+
+    private static boolean isSentencePunct(String t) {
+        if (t.isEmpty() || t.length() > 3) return false;
+        for (int i = 0; i < t.length(); i++) {
+            if (SENTENCE_PUNCT.indexOf(t.charAt(i)) < 0) return false;
+        }
+        return true;
+    }
+
+    private static List<RawWord> attachPunct(List<RawWord> words, boolean rtl) {
+        boolean any = false;
+        for (RawWord w : words) {
+            if (w.punct) {
+                any = true;
+                break;
+            }
+        }
+        if (!any) return words;
+        int n = words.size();
+        RawWord target = null;
+        for (int k = 0; k < n; k++) {
+            int i = rtl ? n - 1 - k : k;
+            RawWord w = words.get(i);
+            if (!w.punct) {
+                target = w;
+                continue;
+            }
+            if (target == null) continue;
+            String tt = target.text;
+            if (tt.isEmpty() || SENTENCE_PUNCT.indexOf(tt.charAt(tt.length() - 1)) >= 0) continue;
+            target.text = tt + w.text;
+        }
+        List<RawWord> kept = new ArrayList<>(n);
+        for (RawWord w : words) {
+            if (!w.punct) kept.add(w);
+        }
+        return kept;
+    }
+
+    private static List<List<Glyph>> splitWords(List<Glyph> glyphs) {
+        List<List<Glyph>> out = new ArrayList<>();
+        List<Glyph> w = new ArrayList<>();
+        float maxR = -Float.MAX_VALUE;
+        float prevFont = 0f;
+        for (Glyph g : glyphs) {
+            if (g.space) {
+                if (!w.isEmpty()) {
+                    out.add(w);
+                    w = new ArrayList<>();
+                }
+                continue;
+            }
+            if (!w.isEmpty()) {
+                float gap = g.x0 - maxR;
+                if (gap > Math.max(g.font, prevFont) * WORD_GAP_EM) {
+                    out.add(w);
+                    w = new ArrayList<>();
+                }
+            }
+            maxR = w.isEmpty() ? g.x1 : Math.max(maxR, g.x1);
+            w.add(g);
+            prevFont = g.font;
+        }
+        if (!w.isEmpty()) out.add(w);
+        return out;
+    }
+
+    private static String logicalWord(List<Glyph> gs) {
+        boolean anyRtl = false;
+        for (Glyph g : gs) {
+            if (hasRtlLetter(g.u)) {
+                anyRtl = true;
+                break;
+            }
+        }
+        StringBuilder sb = new StringBuilder();
+        if (!anyRtl) {
+            for (Glyph g : gs) sb.append(g.u);
+            return sb.toString();
+        }
+        List<String> units = new ArrayList<>();
+        int i = 0;
+        while (i < gs.size()) {
+            if (isLtrCell(gs.get(i).u)) {
+                StringBuilder run = new StringBuilder();
+                while (i < gs.size() && isLtrCell(gs.get(i).u)) {
+                    run.append(gs.get(i).u);
+                    i++;
+                }
+                units.add(run.toString());
+            } else {
+                units.add(gs.get(i).u);
+                i++;
+            }
+        }
+        for (int k = units.size() - 1; k >= 0; k--) sb.append(units.get(k));
+        return sb.toString();
+    }
+
+    private static boolean isRtlLetterChar(char c) {
+        return Character.isLetter(c) && (isArabicChar(c) || (c >= 0x0590 && c <= 0x05FF));
+    }
+
+    private static boolean hasRtlLetter(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            if (isRtlLetterChar(s.charAt(i))) return true;
+        }
+        return false;
+    }
+
+    private static boolean isLtrCell(String u) {
+        boolean ltr = false;
+        for (int i = 0; i < u.length(); i++) {
+            char c = u.charAt(i);
+            if (isRtlLetterChar(c)) return false;
+            if (Character.isLetterOrDigit(c)) ltr = true;
+        }
+        return ltr;
+    }
+
+    private static char wordClass(String t) {
+        boolean lat = false;
+        for (int i = 0; i < t.length(); i++) {
+            char c = t.charAt(i);
+            if (!Character.isLetter(c)) continue;
+            if (isRtlLetterChar(c)) return 'R';
+            lat = true;
+        }
+        return lat ? 'L' : 'N';
+    }
+
+    private static final String[] UNIT_TOKENS = {
+            "hz", "khz", "mhz", "ma", "a", "v", "mv", "ms", "us", "\u00B5s", "\u03BCs", "s", "sec", "min",
+            "mm", "cm", "m", "kg", "g", "ohm", "\u03A9", "\u00B0c", "c"
+    };
+
+    private static boolean isUnitToken(String t) {
+        String l = t.toLowerCase(Locale.ROOT);
+        for (String u : UNIT_TOKENS) {
+            if (l.equals(u)) return true;
+        }
+        return false;
+    }
+
+    private static List<RawWord> orderWords(List<RawWord> v, boolean rtl) {
+        int n = v.size();
+        if (n < 2) return v;
+        final char runCls = rtl ? 'L' : 'R';
+        List<List<RawWord>> units = new ArrayList<>();
+        int i = 0;
+        while (i < n) {
+            RawWord w = v.get(i);
+            List<RawWord> u = new ArrayList<>(2);
+            u.add(w);
+            int j = i + 1;
+            if (w.cls == runCls) {
+                while (j < n) {
+                    RawWord x = v.get(j);
+                    if (x.cls == runCls) {
+                        u.add(x);
+                        j++;
+                        continue;
+                    }
+                    if (x.cls == 'N') {
+                        boolean between = j + 1 < n && v.get(j + 1).cls == runCls;
+
+                        boolean trailing = rtl && v.get(j - 1).cls == 'L' && !isUnitToken(v.get(j - 1).text);
+                        if (between || trailing) {
+                            u.add(x);
+                            j++;
+                            continue;
+                        }
+                    }
+                    break;
+                }
+            }
+            units.add(u);
+            i = j;
+        }
+        List<RawWord> out = new ArrayList<>(n);
+        if (rtl) {
+            for (int k = units.size() - 1; k >= 0; k--) out.addAll(units.get(k));
+        } else {
+            for (List<RawWord> u : units) {
+                if (u.size() > 1 && u.get(0).cls == 'R') Collections.reverse(u);
+                out.addAll(u);
+            }
+        }
+        return out;
+    }
+
+    private static boolean blockRtl(List<Seg> segs) {
+        int r = 0, l = 0;
+        for (Seg s : segs) {
+            if (s.rtl) r += s.words.size();
+            else l += s.words.size();
+        }
+        return r > 0 && r >= l;
+    }
+
+    private static void xyCut(List<Seg> segs, float pw, List<Seg> out, int depth) {
+        if (segs.size() <= 1) {
+            out.addAll(segs);
+            return;
+        }
+        if (depth < 8) {
+            List<List<Seg>> parts = splitColumns(segs, pw);
+            if (parts != null) {
+                for (List<Seg> p : parts) xyCut(p, pw, out, depth + 1);
+                return;
+            }
+        }
+        sortRows(segs, out);
+    }
+
+    private static void sortRows(List<Seg> segs, List<Seg> out) {
+        List<Seg> s = new ArrayList<>(segs);
+        Collections.sort(s, (a, b) -> Float.compare(a.base, b.base));
+        List<List<Seg>> rows = new ArrayList<>();
+        List<Seg> row = null;
+        float mean = 0f;
+        float rowFont = 0f;
+        for (Seg g : s) {
+            if (row != null && Math.abs(g.base - mean) <= 0.5f * Math.max(rowFont, g.font)) {
+                row.add(g);
+                mean += (g.base - mean) / row.size();
+                rowFont = Math.max(rowFont, g.font);
+            } else {
+                row = new ArrayList<>();
+                row.add(g);
+                mean = g.base;
+                rowFont = g.font;
+                rows.add(row);
+            }
+        }
+        for (List<Seg> r : rows) {
+            final boolean rtl = blockRtl(r);
+            Collections.sort(r, (a, b) -> rtl ? Float.compare(b.cx(), a.cx()) : Float.compare(a.cx(), b.cx()));
+            out.addAll(r);
+        }
+    }
+
+    private static List<List<Seg>> splitColumns(List<Seg> segs, float pw) {
+        int n = segs.size();
+        if (n < 6) return null;
+        float minX = Float.MAX_VALUE, maxX = -Float.MAX_VALUE, fontSum = 0f;
+        for (Seg s : segs) {
+            minX = Math.min(minX, s.x0);
+            maxX = Math.max(maxX, s.x1);
+            fontSum += s.font;
+        }
+        float avgFont = fontSum / n;
+        float minGutter = Math.max(1.2f * avgFont, 8f);
+        int bins = (int) Math.ceil(maxX - minX) + 1;
+        if (bins < 20 || bins > 5000) return null;
+        int[] cover = new int[bins];
+        for (Seg s : segs) {
+            int a = Math.max(0, Math.min(bins - 1, (int) Math.floor(s.x0 - minX)));
+            int b = Math.max(0, Math.min(bins - 1, (int) Math.ceil(s.x1 - minX)));
+            for (int k = a; k <= b; k++) cover[k]++;
+        }
+        int maxSpan = (int) Math.floor(n * 0.12f);
+        int bestStart = -1, bestLen = 0;
+        int k = 0;
+        while (k < bins) {
+            if (cover[k] <= maxSpan) {
+                int st = k;
+                while (k < bins && cover[k] <= maxSpan) k++;
+                int len = k - st;
+                if (st > 0 && k < bins && len >= minGutter && len > bestLen) {
+                    bestStart = st;
+                    bestLen = len;
+                }
+            } else {
+                k++;
+            }
+        }
+        if (bestStart < 0) return null;
+        float gs = minX + bestStart;
+        float ge = minX + bestStart + bestLen;
+        float mid = (gs + ge) / 2f;
+
+        List<Seg> left = new ArrayList<>();
+        List<Seg> right = new ArrayList<>();
+        for (Seg s : segs) {
+            if (s.x0 < gs && s.x1 > ge) continue;
+            if (s.cx() < mid) left.add(s);
+            else right.add(s);
+        }
+        if (left.size() < 3 || right.size() < 3) return null;
+        if (looksLikeTable(left, right, pw)) return null;
+
+        final boolean rtl = blockRtl(segs);
+        List<Seg> sorted = new ArrayList<>(segs);
+        Collections.sort(sorted, (a, b) -> Float.compare(a.y0, b.y0));
+        List<List<Seg>> parts = new ArrayList<>();
+        List<Seg> full = new ArrayList<>();
+        List<Seg> colL = new ArrayList<>();
+        List<Seg> colR = new ArrayList<>();
+        boolean inCols = false;
+        for (Seg s : sorted) {
+            boolean span = s.x0 < gs && s.x1 > ge;
+            if (span) {
+                if (inCols) {
+                    flushColumns(parts, colL, colR, rtl);
+                    colL = new ArrayList<>();
+                    colR = new ArrayList<>();
+                    inCols = false;
+                }
+                full.add(s);
+            } else {
+                if (!inCols) {
+                    if (!full.isEmpty()) {
+                        parts.add(full);
+                        full = new ArrayList<>();
+                    }
+                    inCols = true;
+                }
+                if (s.cx() < mid) colL.add(s);
+                else colR.add(s);
+            }
+        }
+        if (inCols) flushColumns(parts, colL, colR, rtl);
+        if (!full.isEmpty()) parts.add(full);
+        return parts.size() >= 2 ? parts : null;
+    }
+
+    private static void flushColumns(List<List<Seg>> parts, List<Seg> colL, List<Seg> colR, boolean rtl) {
+        if (rtl) {
+            if (!colR.isEmpty()) parts.add(colR);
+            if (!colL.isEmpty()) parts.add(colL);
+        } else {
+            if (!colL.isEmpty()) parts.add(colL);
+            if (!colR.isEmpty()) parts.add(colR);
+        }
+    }
+
+    private static boolean looksLikeTable(List<Seg> left, List<Seg> right, float pw) {
+        List<Seg> small = left.size() <= right.size() ? left : right;
+        List<Seg> other = small == left ? right : left;
+        int aligned = 0;
+        for (Seg s : small) {
+            for (Seg o : other) {
+                if (Math.abs(s.base - o.base) <= 0.6f * Math.max(s.font, o.font)) {
+                    aligned++;
+                    break;
+                }
+            }
+        }
+        float frac = aligned / (float) small.size();
+        List<Float> widths = new ArrayList<>(left.size() + right.size());
+        for (Seg s : left) widths.add(s.width());
+        for (Seg s : right) widths.add(s.width());
+        Collections.sort(widths);
+        float medianW = widths.get(widths.size() / 2);
+        return frac >= 0.7f && medianW < 0.25f * pw;
+    }
+
+    private static List<Word> assemble(List<Glyph> all, float pw, float ph) {
+        List<Word> out = new ArrayList<>();
+        if (all == null || all.isEmpty() || pw <= 0f || ph <= 0f) return out;
+        List<Glyph> bases = attachMarks(all);
+        List<Seg> segs = buildSegments(bases, pw, ph);
+        if (segs.isEmpty()) return out;
+        List<Seg> ordered = new ArrayList<>(segs.size());
+        xyCut(segs, pw, ordered, 0);
+        int line = 0;
+        for (Seg s : ordered) {
+            for (RawWord w : s.words) out.add(new Word(w.text, w.box, line));
+            line++;
+        }
+        return out;
+    }
+
+    private static boolean isArabicChar(char c) {
+        return (c >= 0x0600 && c <= 0x06FF) || (c >= 0x0750 && c <= 0x077F)
+                || (c >= 0xFB50 && c <= 0xFDFF) || (c >= 0xFE70 && c <= 0xFEFF);
+    }
+}
