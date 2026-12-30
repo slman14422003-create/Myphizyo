@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="cal_weekdays_short">
+        <item>Cmt</item>
+        <item>Paz</item>
+        <item>Pzt</item>
+        <item>Sal</item>
+        <item>Çar</item>
+        <item>Per</item>
+        <item>Cum</item>
+    </string-array>
+    <string-array name="cal_months">
+        <item>Ocak</item>
+        <item>Şubat</item>
+        <item>Mart</item>
+        <item>Nisan</item>
+        <item>Mayıs</item>
+        <item>Haziran</item>
+        <item>Temmuz</item>
+        <item>Ağustos</item>
+        <item>Eylül</item>
+        <item>Ekim</item>
+        <item>Kasım</item>
+        <item>Aralık</item>
+    </string-array>
+    <string name="cal_minutes_short">%d dk</string>
+    <string name="cal_month_title">%1$s %2$d</string>
+    <string name="cal_month_summary">%1$s · %2$s</string>
+    <string name="cal_month_summary_empty">Bu ay seans yok</string>
+    <string name="cal_day_summary_empty">%s · seans yok</string>
+    <string name="cal_show_all">Tümünü göster</string>
+    <string name="cal_prev">Önceki ay</string>
+    <string name="cal_next">Sonraki ay</string>
+    <string name="pt_title">Hastalar</string>
+    <string name="pt_detail_title">Hasta dosyası</string>
+    <string name="pt_stat_patients">hasta</string>
+    <string name="pt_stat_month_sessions">bu ayki seans</string>
+    <string name="pt_stat_dues">alacak</string>
+    <string name="pt_sort_recent">En yeni</string>
+    <string name="pt_sort_name">Ad</string>
+    <string name="pt_sort_dues">En çok borç</string>
+    <string name="pt_sort_next">En yakın randevu</string>
+    <string name="pt_search_hint">Hasta ara</string>
+    <string name="pt_no_results">Eşleşen hasta yok.</string>
+    <string name="pt_empty_title">Henüz hasta yok</string>
+    <string name="pt_empty_body">Seans, ağrı ve ödemeleri izlemek için her hastaya dosya açın.</string>
+    <string name="pt_add_patient">Hasta ekle</string>
+    <string name="pt_new_patient">Yeni hasta</string>
+    <string name="pt_add_patient_desc">Yeni hasta ekle</string>
+    <string name="pt_call">Ara</string>
+    <string name="pt_sms">Mesaj</string>
+    <string name="pt_whatsapp">WhatsApp</string>
+    <string name="pt_currency_title">Para birimi simgesi</string>
+    <string name="pt_currency_hint">Örnek: ₺ veya $</string>
+    <string name="pt_currency_message">Tutarların yanında görünür. Yalnız sayı için boş bırakın.</string>
+    <string name="pt_no_dialer">Arama uygulaması yok.</string>
+    <string name="pt_no_app">Uygun uygulama yok.</string>
+    <string name="pt_owes">Borç %s</string>
+    <string name="pt_age_years">%d yaş</string>
+    <string name="pt_today">Bugün</string>
+    <string name="pt_tomorrow">Yarın</string>
+    <string name="pt_diagnosis_label">Şikayet / tanı</string>
+    <string name="pt_stat_sessions">seans</string>
+    <string name="pt_stat_pain">ort. ağrı azalması</string>
+    <string name="pt_stat_last">son seans</string>
+    <string name="pt_next_card_title">Sıradaki randevu</string>
+    <string name="pt_weekly_label">Haftalık program: %s</string>
+    <string name="pt_not_set">Belirlenmedi</string>
+    <string name="pt_auto_by_schedule">(programa göre otomatik)</string>
+    <string name="pt_expired">(geçti)</string>
+    <string name="pt_set_appointment">Randevu belirle</string>
+    <string name="pt_change_appointment">Randevuyu değiştir</string>
+    <string name="pt_set_another">Başka randevu belirle</string>
+    <string name="pt_add_to_calendar">Takvime ekle</string>
+    <string name="pt_clear">Temizle</string>
+    <string name="pt_edit_schedule">Programı düzenle</string>
+    <string name="pt_set_schedule">Program belirle</string>
+    <string name="pt_calendar_event_title">Tedavi seansı — %s</string>
+    <string name="pt_no_calendar_app">Takvim uygulaması yok.</string>
+    <string name="pt_sessions_title">Seanslar</string>
+    <string name="pt_add_session">＋ Seans</string>
+    <string name="pt_sessions_empty">Henüz seans yok. İlki için «＋ Seans»a dokunun.</string>
+    <string name="pt_sessions_empty_day">Bu günde seans yok.</string>
+    <string name="pt_show_less">Daha az</string>
+    <string name="pt_show_all_n">Tüm seanslar (%d)</string>
+    <string name="pt_pain_chart_title">Seanslara göre ağrı (0–10)</string>
+    <string name="pt_pain_before">● Seans öncesi</string>
+    <string name="pt_pain_after">● Seans sonrası</string>
+    <string name="pt_pain_chip">Ağrı %1$d → %2$d</string>
+    <string name="pt_delete">Sil</string>
+    <string name="pt_cancel">İptal</string>
+    <string name="pt_delete_session_title">Seansı sil</string>
+    <string name="pt_delete_session_message">Seans silinecek ve ücreti hesaptan düşülecek. Devam?</string>
+    <string name="pt_history_title">Protokoller ve programlar</string>
+    <string name="pt_link_program">Program bağla</string>
+    <string name="pt_history_empty">Kullanılan protokoller ve bağlı programlar burada görünür.</string>
+    <string name="pt_untitled_program">(başlıksız program)</string>
+    <string name="pt_program_sub">Tedavi programı · bağlandı %s</string>
+    <string name="pt_program_deleted_sub">Silinmiş program · bağlandı %s</string>
+    <string name="pt_program_missing">Bu program artık yok.</string>
+    <string name="pt_protocol_missing">Bu protokol bulunamadı.</string>
+    <string name="pt_protocol_use_sub">%1$s · son kullanım %2$s</string>
+    <string name="pt_no_programs">Kayıtlı program yok. Önce bir tedavi programı oluşturun.</string>
+    <string name="pt_link_program_title">Tedavi programı bağla</string>
+    <string name="pt_program_linked">Program hastaya bağlandı.</string>
+    <string name="pt_program_already_linked">Program zaten bağlı.</string>
+    <string name="pt_unlink_title">Bağlantıyı kaldır</string>
+    <string name="pt_unlink_message">Program hasta dosyasından çıkarılsın mı? (Program silinmez)</string>
+    <string name="pt_unlink">Kaldır</string>
+    <string name="pt_finance_title">Hesap</string>
+    <string name="pt_finance_total">Seans toplamı</string>
+    <string name="pt_finance_paid">Ödenen</string>
+    <string name="pt_finance_remaining">Kalan</string>
+    <string name="pt_finance_credit">Hasta alacağı</string>
+    <string name="pt_payments_log">Ödeme kayıtları</string>
+    <string name="pt_payments_empty">Ödeme yok.</string>
+    <string name="pt_delete_payment_title">Ödemeyi sil</string>
+    <string name="pt_delete_payment_message">%s tutarındaki ödeme silinsin mi?</string>
+    <string name="pt_notes_title">Notlar</string>
+    <string name="pt_share_summary">Hasta özetini paylaş</string>
+    <string name="pt_edit_patient">Bilgileri düzenle</string>
+    <string name="pt_delete_patient">Hastayı sil</string>
+    <string name="pt_delete_patient_title">Hastayı sil</string>
+    <string name="pt_delete_patient_message">\"%s\" dosyası tüm seans ve ödemeleriyle kalıcı silinecek. Emin misiniz?</string>
+    <string name="pt_patient_deleted">Hasta silindi.</string>
+    <string name="pt_whatsapp_intl">WhatsApp için numarayı uluslararası biçimde yazın.</string>
+    <string name="pt_whatsapp_invalid">Numara WhatsApp için geçersiz.</string>
+    <string name="pt_whatsapp_failed">WhatsApp açılamadı.</string>
+    <string name="pt_share_header">Hasta dosyası: %s</string>
+    <string name="pt_share_age">Yaş: %d</string>
+    <string name="pt_share_gender">Cinsiyet: %s</string>
+    <string name="pt_share_diagnosis">Şikayet/tanı: %s</string>
+    <string name="pt_share_sessions_count">Seans sayısı: %d</string>
+    <string name="pt_share_pain_avg">Ort. ağrı azalması: %s</string>
+    <string name="pt_share_last_sessions">Son seanslar:</string>
+    <string name="pt_share_pain_item">" — ağrı %1$d→%2$d"</string>
+    <string name="pt_share_account">Hesap:</string>
+    <string name="pt_share_total">• Seans toplamı: %s</string>
+    <string name="pt_share_paid">• Ödenen: %s</string>
+    <string name="pt_share_remaining">• Kalan: %s</string>
+    <string name="pt_share_credit">• Hasta alacağı: %s</string>
+    <string name="pt_share_schedule">Seans programı: %s</string>
+    <string name="pt_share_next">Sıradaki randevu: %s</string>
+    <string name="pt_share_chooser">Hasta özetini paylaş</string>
+    <string name="pt_tools">Ek araçlar</string>
+    <string name="patient_form_intro">Hasta dosyası ve seans programı. Yalnızca ad soyad zorunludur; gerisini sonra tamamlayabilirsiniz.</string>
+</resources>

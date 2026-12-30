@@ -1,0 +1,116 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <style name="Theme.ClinicalMaster" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="actionOverflowButtonStyle">@style/Phizyo.OverflowButton</item>
+        <item name="actionButtonStyle">@style/Phizyo.ActionButton</item>
+        <item name="toolbarNavigationButtonStyle">@style/Phizyo.ToolbarNavButton</item>
+        <item name="cmAccent">@color/brand_accent</item>
+        <item name="cmPrimary">@color/primary_cyan</item>
+        <item name="cmOnPrimary">@color/on_primary</item>
+        <item name="cmPrimaryDark">@color/primary_cyan_dark</item>
+        <item name="cmPrimaryLight">@color/primary_cyan_light</item>
+        <item name="cmPrimarySoft">@color/primary_soft</item>
+        <item name="cmHighlight">@color/glass_highlight</item>
+        <item name="cmPrimaryContainer">@color/m3_primary_container</item>
+        <item name="cmOnPrimaryContainer">@color/m3_on_primary_container</item>
+        <item name="cmHeroStart">#206A5B</item>
+        <item name="cmHeroEnd">#0F332C</item>
+        <item name="cmOnHero">#EDFDFB</item>
+        <item name="cmOnHeroMuted">#CCD6F5F1</item>
+        <item name="cmHeroButtonBg">#CEF3EE</item>
+        <item name="cmOnHeroButton">#0F332C</item>
+        <item name="cmSurface1">@color/glass_fill_soft</item>
+        <item name="cmSurface2">@color/glass_fill_strong</item>
+        <item name="cmSurface3">@color/surface_3</item>
+        <item name="cmStroke">@color/glass_border</item>
+        <item name="cmStrokeSoft">@color/glass_border_soft</item>
+        <item name="cmNavTop">@color/nav_bar_top</item>
+        <item name="cmNavBottom">@color/nav_bar_bottom</item>
+        <item name="colorPrimary">?attr/cmPrimary</item>
+        <item name="colorPrimaryVariant">?attr/cmPrimaryDark</item>
+        <item name="colorOnPrimary">?attr/cmOnPrimary</item>
+        <item name="colorPrimaryContainer">?attr/cmPrimaryContainer</item>
+        <item name="colorOnPrimaryContainer">?attr/cmOnPrimaryContainer</item>
+        <item name="colorSecondary">@color/accent_violet</item>
+        <item name="colorSecondaryVariant">@color/accent_violet_dark</item>
+        <item name="colorOnSecondary">@color/white</item>
+        <item name="colorSecondaryContainer">?attr/cmPrimaryContainer</item>
+        <item name="colorOnSecondaryContainer">?attr/cmOnPrimaryContainer</item>
+        <item name="colorTertiary">@color/m3_tertiary</item>
+        <item name="colorOnTertiary">@color/m3_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/m3_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/m3_on_tertiary_container</item>
+        <item name="android:colorBackground">?attr/cmBgDeep</item>
+        <item name="colorSurface">?attr/cmSurface2</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorSurfaceVariant">?attr/cmSurface3</item>
+        <item name="colorOnSurfaceVariant">@color/m3_on_surface_variant</item>
+        <item name="colorSurfaceContainer">?attr/cmSurface1</item>
+        <item name="colorSurfaceContainerHigh">?attr/cmSurface3</item>
+        <item name="colorOutline">@color/m3_outline</item>
+        <item name="colorOutlineVariant">?attr/cmStroke</item>
+        <item name="colorError">@color/m3_error</item>
+        <item name="colorOnError">@color/m3_on_error</item>
+        <item name="colorErrorContainer">@color/m3_error_container</item>
+        <item name="colorOnErrorContainer">@color/m3_on_error_container</item>
+        <item name="android:statusBarColor">?attr/cmBgDeep</item>
+        <item name="android:navigationBarColor">?attr/cmBgDeep</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="fontFamily">sans-serif</item>
+        <item name="android:textColorHint">@color/text_tertiary</item>
+        <item name="android:layoutDirection">locale</item>
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.M3.Corner.ExtraSmall</item>
+        <item name="shapeAppearanceCornerSmall">@style/ShapeAppearance.M3.Corner.Small</item>
+        <item name="shapeAppearanceCornerMedium">@style/ShapeAppearance.M3.Corner.Medium</item>
+        <item name="shapeAppearanceCornerLarge">@style/ShapeAppearance.M3.Corner.Large</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.ClinicalMaster.Dialog</item>
+        <item name="android:windowAnimationStyle">@style/Anim.Screen</item>
+        <item name="android:windowActivityTransitions">true</item>
+        <item name="android:windowAllowEnterTransitionOverlap">true</item>
+        <item name="android:windowEnterTransition">@null</item>
+        <item name="android:windowExitTransition">@null</item>
+        <item name="android:windowReturnTransition">@null</item>
+        <item name="android:windowReenterTransition">@null</item>
+        <item name="android:windowSharedElementEnterTransition">@transition/nav_shared_bounds</item>
+        <item name="android:windowSharedElementExitTransition">@transition/nav_shared_bounds</item>
+        <item name="android:colorControlHighlight">?attr/cmHighlight</item>
+        <item name="colorControlHighlight">?attr/cmHighlight</item>
+        <item name="android:colorEdgeEffect" tools:targetApi="lollipop">?attr/cmPrimary</item>
+        <item name="android:textColorHighlight">?attr/cmPrimaryContainer</item>
+        <item name="android:textColorLink">?attr/cmPrimaryDark</item>
+        <item name="android:textCursorDrawable" tools:targetApi="q">@drawable/cursor_brand</item>
+    </style>
+
+    <style name="Theme.ClinicalMaster.Splash" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="cmAccent">@color/brand_accent</item>
+        <item name="cmPrimary">@color/primary_cyan</item>
+        <item name="cmOnPrimary">@color/on_primary</item>
+        <item name="cmPrimaryDark">@color/primary_cyan_dark</item>
+        <item name="cmPrimaryLight">@color/primary_cyan_light</item>
+        <item name="cmPrimarySoft">@color/primary_soft</item>
+        <item name="cmHighlight">@color/glass_highlight</item>
+        <item name="cmPrimaryContainer">@color/m3_primary_container</item>
+        <item name="cmOnPrimaryContainer">@color/m3_on_primary_container</item>
+        <item name="cmHeroStart">#206A5B</item>
+        <item name="cmHeroEnd">#0F332C</item>
+        <item name="cmOnHero">#EDFDFB</item>
+        <item name="cmOnHeroMuted">#CCD6F5F1</item>
+        <item name="cmHeroButtonBg">#CEF3EE</item>
+        <item name="cmOnHeroButton">#0F332C</item>
+        <item name="cmSurface1">@color/glass_fill_soft</item>
+        <item name="cmSurface2">@color/glass_fill_strong</item>
+        <item name="cmSurface3">@color/surface_3</item>
+        <item name="cmStroke">@color/glass_border</item>
+        <item name="cmStrokeSoft">@color/glass_border_soft</item>
+        <item name="cmNavTop">@color/nav_bar_top</item>
+        <item name="cmNavBottom">@color/nav_bar_bottom</item>
+        <item name="android:windowBackground">@color/bg_deep_1</item>
+        <item name="android:statusBarColor">@color/bg_deep_1</item>
+        <item name="android:navigationBarColor">@color/bg_deep_1</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o_mr1">false</item>
+        <item name="android:layoutDirection">locale</item>
+        <item name="android:windowSplashScreenBackground" tools:targetApi="s">@color/bg_deep_1</item>
+        <item name="android:windowSplashScreenAnimatedIcon" tools:targetApi="s">@drawable/ic_splash_empty</item>
+    </style>
+</resources>

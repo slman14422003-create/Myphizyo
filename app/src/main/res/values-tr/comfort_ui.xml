@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cf_title">Rahat bir renk seçin</string>
+    <string name="cf_yes">Rahat, uygula</string>
+    <string name="cf_applied">Renk tüm uygulamaya uygulandı</string>
+    <string name="cf_demo_title">Bugünkü seans</string>
+    <string name="cf_demo_button">Başla</string>
+    <string name="cf_row_title">Duyusal konfor renkleri</string>
+    <string name="cf_row_sub">Size iyi gelen rengi, yoğunluğu ve parlaklığı seçin</string>
+    <string name="cf_back">Geri</string>
+    <string name="cf_free">Kendi rengim</string>
+    <string name="cf_strength">Renk yoğunluğu</string>
+    <string name="cf_light">Parlaklık</string>
+    <string name="cf_motion">Hareketi azalt</string>
+    <string name="cf_fam_calm">Sakin</string>
+    <string name="cf_fam_green">Yeşil</string>
+    <string name="cf_fam_blue">Mavi</string>
+    <string name="cf_fam_violet">Mor</string>
+    <string name="cf_fam_pink">Pembe</string>
+    <string name="cf_fam_warm">Sıcak</string>
+    <string name="pal_custom">Benim rengim</string>
+</resources>
