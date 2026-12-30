@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_reduce_motion">Reduce motion</string>
+    <string name="settings_reduce_motion_sub">Turn off animations, transitions and illustrations in the app</string>
+    <string name="settings_sec_general">General</string>
+    <string name="settings_sec_security">Privacy &amp; security</string>
+    <string name="settings_sec_data">Data &amp; backup</string>
+    <string name="settings_sec_files">Files &amp; guide</string>
+    <string name="settings_sec_about">About</string>
+    <string name="settings_state_on">On</string>
+    <string name="settings_state_off">Off</string>
+</resources>

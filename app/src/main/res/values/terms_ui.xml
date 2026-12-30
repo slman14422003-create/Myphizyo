@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ui_terms_conditions">الشروط والأحكام</string>
+    <string name="terms_hero_title">شروط الاستخدام وحماية الملكية</string>
+    <string name="terms_hero_body">باستخدامك My Phizyo فأنت توافق على الشروط التالية.</string>
+
+    <string name="terms_s1_title">الاستخدام المشروع</string>
+    <string name="terms_s1_body">•  التطبيق مخصص للاستخدام الشخصي والمهني المشروع من المعالجين الفيزيائيين والطلبة.&#10;•  يجب الحصول على التطبيق من النسخة الرسمية التي يوزّعها المطوّر فقط.</string>
+    <string name="terms_s2_title">ما هو غير مسموح</string>
+    <string name="terms_s2_body">•  نسخ التطبيق أو توزيعه أو بيعه أو تأجيره دون إذن كتابي من المطوّر.&#10;•  الهندسة العكسية أو فكّ التجميع أو تعديل التطبيق أو استخراج شيفرته أو محتواه.&#10;•  إعادة توقيع التطبيق أو إعادة تغليفه أو نشر نسخة معدّلة منه.&#10;•  إزالة أو تغيير إشعار حقوق الملكية.</string>
+    <string name="terms_s3_title">للمرجعية فقط</string>
+    <string name="terms_s3_body">المحتوى الموجود في التطبيق (الحالات والبروتوكولات والبرامج) للمرجعية والمساعدة فقط، ولا يغني عن التقييم السريري. القرار العلاجي النهائي يعود دائمًا للمعالج الفيزيائي المسؤول عن المريض.</string>
+    <string name="terms_s4_title">ملكية بياناتك</string>
+    <string name="terms_s4_body">أنت المالك الوحيد لبيانات المرضى والنسخ الاحتياطية التي تنشئها، وهي محفوظة على جهازك فقط. أنت المسؤول عن حمايتها وعن الالتزام بقوانين خصوصية المرضى في بلدك.</string>
+    <string name="terms_s5_title">تعديل الشروط</string>
+    <string name="terms_s5_body">قد تتغيّر هذه الشروط مع الوقت. عند تغيّرها سنطلب موافقتك عليها مرة أخرى قبل متابعة استخدام التطبيق.</string>
+    <string name="terms_s6_title">التواصل</string>
+    <string name="terms_s6_body">لأي استفسار أو للحصول على إذن، تواصل مع المطوّر عبر:</string>
+
+    <string name="ob_terms_title">الشروط والأحكام</string>
+    <string name="ob_terms_summary">التطبيق للاستخدام المشروع فقط: لا نسخ ولا بيع ولا هندسة عكسية ولا إعادة توقيع. المحتوى للمرجعية والقرار العلاجي للمعالج. بيانات المرضى والنسخ الاحتياطية ملك لك.</string>
+    <string name="ob_terms_read">قراءة الشروط كاملة</string>
+    <string name="ob_terms_agree">قرأت الشروط والأحكام وأوافق عليها</string>
+    <string name="ob_terms_must_agree">وافق على الشروط للمتابعة.</string>
+
+    <string name="rights_footer">© جميع الحقوق محفوظة - PT Slman</string>
+    <string name="rights_splash_name" translatable="false">PT Slman</string>
+    <string name="rights_splash">© All rights reserved</string>
+
+    <string name="unofficial_title">نسخة غير رسمية</string>
+    <string name="unofficial_body">هذه النسخة من التطبيق ليست النسخة الرسمية الموقّعة من المطوّر أو تعمل في بيئة غير موثوقة، ولذلك أُوقف التشغيل لحماية بيانات المرضى. نزّل النسخة الرسمية من المطوّر.</string>
+    <string name="unofficial_contact">تواصل مع المطوّر</string>
+    <string name="unofficial_exit">خروج</string>
+    <string name="integrity_soft_warning">تم تثبيت التطبيق من مصدر غير معتاد. تأكد أنه النسخة الرسمية.</string>
+    <string name="integrity_hook_warning">تم رصد أدوات تعديل أو تتبّع على الجهاز. هذا تنبيه فقط ولم يُمنع شيء.</string>
+    <string name="integrity_root_warning">تم رصد أن الجهاز مُجذَّر (Root). هذا تنبيه فقط ولم يُمنع شيء.</string>
+</resources>

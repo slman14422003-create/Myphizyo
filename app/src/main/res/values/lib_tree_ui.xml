@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lib_g_discover">اكتشاف</string>
+    <string name="lib_g_mine">مكتبتي</string>
+    <string name="lib_g_work">عملي</string>
+    <string name="lib_set_title">إعدادات %1$s</string>
+    <string name="lib_pdf_mode">وضع الصفحة</string>
+    <string name="lib_mode_auto">تلقائي</string>
+    <string name="lib_pdf_paged">التقليب الأفقي</string>
+    <string name="lib_pdf_spread">العرض المزدوج</string>
+    <string name="lib_pdf_note">تُطبَّق عند فتح المستند</string>
+</resources>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cf_title">Choose a comfortable colour</string>
+    <string name="cf_yes">Comfortable, apply</string>
+    <string name="cf_applied">Colour applied to the whole app</string>
+    <string name="cf_demo_title">Today’s session</string>
+    <string name="cf_demo_button">Start</string>
+    <string name="cf_row_title">Sensory-comfort colours</string>
+    <string name="cf_row_sub">Choose the colour, strength and brightness that feel right</string>
+    <string name="cf_back">Back</string>
+    <string name="cf_free">My own colour</string>
+    <string name="cf_strength">Colour strength</string>
+    <string name="cf_light">Brightness</string>
+    <string name="cf_motion">Reduce motion</string>
+    <string name="cf_fam_calm">Calm</string>
+    <string name="cf_fam_green">Green</string>
+    <string name="cf_fam_blue">Blue</string>
+    <string name="cf_fam_violet">Violet</string>
+    <string name="cf_fam_pink">Pink</string>
+    <string name="cf_fam_warm">Warm</string>
+    <string name="pal_custom">My colour</string>
+</resources>
