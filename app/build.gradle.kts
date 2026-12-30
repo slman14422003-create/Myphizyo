@@ -24,7 +24,7 @@ android {
         applicationId = "com.salman.myphizyo"
         minSdk = 24
         targetSdk = 34
-        versionCode = ciRunNumber ?: 1
+        versionCode = System.getenv("APP_VERSION_CODE")?.toIntOrNull() ?: ciRunNumber ?: 1
         versionName = ciVersionName ?: (if (ciRunNumber != null) "1.0.$ciRunNumber" else "1.0")
     }
 

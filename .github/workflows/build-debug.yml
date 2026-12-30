@@ -29,6 +29,11 @@ jobs:
         with:
           gradle-version: '9.6.0'
 
+      - name: Set version
+        run: |
+          echo "APP_VERSION_CODE=$(( $(date +%s) / 60 ))" >> "$GITHUB_ENV"
+          echo "APP_VERSION_NAME=1.1.$(date -u +%y%m%d%H%M)" >> "$GITHUB_ENV"
+
       - name: Restore signing key from secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -51,7 +56,6 @@ jobs:
       - name: Build debug APK
         run: gradle :app:assembleDebug --stacktrace
         env:
-          APP_VERSION_NAME: 1.0.${{ github.run_number }}
           MYPHIZYO_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           MYPHIZYO_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           MYPHIZYO_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD != '' && secrets.KEY_PASSWORD || secrets.KEYSTORE_PASSWORD }}
