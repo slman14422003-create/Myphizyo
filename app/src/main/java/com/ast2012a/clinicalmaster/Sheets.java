@@ -52,7 +52,7 @@ final class Sheets {
         int[] at = new int[2];
         anchor.getLocationOnScreen(at);
         int edge = Ui.dp(a, 12);
-        int width = Math.min(Ui.dp(a, 320), root.getWidth() - 2 * edge);
+        int width = Math.min(Ui.dp(a, 264), root.getWidth() - 2 * edge);
         int x = at[0] + anchor.getWidth() / 2 < root.getWidth() / 2
                 ? at[0] : at[0] + anchor.getWidth() - width;
         x = Math.max(edge, Math.min(x, root.getWidth() - width - edge));
@@ -96,7 +96,7 @@ final class Sheets {
         int screen = c.getResources().getDisplayMetrics().widthPixels;
         if (screen > Ui.dp(c, 520)) d.getWindow().setLayout(Ui.dp(c, 520), ViewGroup.LayoutParams.WRAP_CONTENT);
         PressFx.attach(d.getWindow());
-        Motion.sheet(d);
+        Motion.slideSheet(d);
         return d;
     }
 }

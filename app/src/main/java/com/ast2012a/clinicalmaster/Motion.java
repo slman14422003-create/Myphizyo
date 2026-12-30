@@ -341,6 +341,16 @@ public final class Motion {
         });
     }
 
+    /** The "+" sheet slides up on open and back down on close. */
+    public static void slideSheet(android.app.Dialog d) {
+        AppLock.blockOverlays(d.getWindow());
+        if (AppLock.isSecureEnabled(d.getContext())) {
+            d.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE);
+        }
+        d.getWindow().setWindowAnimations(transitionMode(d.getContext()) == MODE_FULL
+                ? R.style.Anim_PlusSheet : R.style.Anim_None);
+    }
+
     public static void fade(Activity a) {
         a.overridePendingTransition(0, 0);
     }
@@ -485,7 +495,7 @@ public final class Motion {
         IllustrationView ill = new IllustrationView(a);
         ill.setScene(scene);
         box.addView(ill, 0, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, a instanceof MainActivity ? 72 : 118)));
+                ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(a, a instanceof MainActivity ? 72 : 84)));
     }
 
     private static ScrollView findScroll(ViewGroup root) {

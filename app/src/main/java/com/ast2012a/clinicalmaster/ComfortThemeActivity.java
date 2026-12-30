@@ -203,7 +203,11 @@ public class ComfortThemeActivity extends BaseActivity {
         GradientDrawable track = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, rainbow);
         track.setCornerRadius(dp(8));
         hueBar.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
-        hueBar.setProgressDrawable(new android.graphics.drawable.InsetDrawable(track, 0, dp(16), 0, dp(16)));
+        hueBar.setProgressDrawable(new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+        int side = dp(16);
+        hueBar.setBackground(new android.graphics.drawable.InsetDrawable(track, side, dp(18), side, dp(18)));
+        hueBar.setPadding(side, 0, side, 0);
+        hueBar.setMinimumHeight(dp(48));
 
         strengthLabel = text(R.string.cf_strength, 16f, false);
         slider(col, strengthLabel, 2, strength, p -> {

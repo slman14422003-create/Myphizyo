@@ -41,7 +41,7 @@
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize"
             android:exported="false"
             android:label="@string/app_name"
-            android:windowSoftInputMode="stateAlwaysHidden|adjustResize" />
+            android:windowSoftInputMode="stateAlwaysHidden|adjustPan" />
 
         <activity android:name=".CaseDetailActivity" android:exported="false" />
         <activity android:name=".AddEditCaseActivity" android:exported="false" />

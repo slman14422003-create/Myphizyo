@@ -169,7 +169,8 @@ final class DropMenu {
                 continue;
             }
             View row = buildRow(activity, item, true);
-            row.setMinimumHeight(Ui.dp(activity, 60));
+            row.setMinimumHeight(Ui.dp(activity, 48));
+            row.setPadding(row.getPaddingLeft(), Ui.dp(activity, 4), row.getPaddingRight(), Ui.dp(activity, 4));
             row.setOnClickListener(v -> onPick.onPick(item.id));
             lp.topMargin = Ui.dp(activity, 4);
             column.addView(row, lp);
