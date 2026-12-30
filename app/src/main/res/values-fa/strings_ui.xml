@@ -265,4 +265,8 @@
     <string name="ts_mode_light">روشن</string>
     <string name="ts_mode_dark">تاریک</string>
     <string name="ts_mode">حالت</string>
+    <string name="privacy_blocked">چیزی ارسال نشد: متن شامل نام یا شماره تلفن بیمار است</string>
+    <string name="csv_warn_title">خروجی داده‌های بیماران</string>
+    <string name="csv_warn_msg">این فایل رمزگذاری نشده و شامل نام، یادداشت‌ها و پرداخت‌های بیماران است. فقط با افراد مورد اعتماد به اشتراک بگذارید.</string>
+    <string name="csv_warn_go">خروجی</string>
 </resources>

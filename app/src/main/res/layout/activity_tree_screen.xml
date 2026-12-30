@@ -60,7 +60,7 @@
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_tertiary"
             android:textDirection="locale"
-            android:textSize="15sp" />
+            android:textSize="16sp" />
 
         <ImageView
             android:id="@+id/tree_clear"

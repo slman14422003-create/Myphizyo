@@ -337,4 +337,8 @@
     <string name="ts_mode_light">نهاري</string>
     <string name="ts_mode_dark">ليلي</string>
     <string name="ts_mode">الوضع</string>
+    <string name="privacy_blocked">لم يُرسل شيء: النص يحوي اسم مريض أو رقم هاتفه</string>
+    <string name="csv_warn_title">تصدير بيانات مرضى</string>
+    <string name="csv_warn_msg">الملف غير مشفّر ويحوي أسماء المرضى وملاحظاتهم ومبالغهم. شاركه فقط مع جهة تثق بها.</string>
+    <string name="csv_warn_go">تصدير</string>
 </resources>

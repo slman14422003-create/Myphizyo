@@ -335,4 +335,8 @@
     <string name="ts_mode_light">Light</string>
     <string name="ts_mode_dark">Dark</string>
     <string name="ts_mode">Mode</string>
+    <string name="privacy_blocked">Nothing was sent: the text contains a patient name or phone number</string>
+    <string name="csv_warn_title">Export patient data</string>
+    <string name="csv_warn_msg">The file is not encrypted and contains patient names, notes and payments. Share it only with someone you trust.</string>
+    <string name="csv_warn_go">Export</string>
 </resources>

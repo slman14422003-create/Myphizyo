@@ -12,7 +12,7 @@
     <dimen name="nav_elevation">6dp</dimen>
     <dimen name="nav_icon_size">24dp</dimen>
     <dimen name="nav_label_gap">4dp</dimen>
-    <dimen name="nav_label_max_size">11sp</dimen>
+    <dimen name="nav_label_max_size">12sp</dimen>
     <dimen name="nav_label_min_size">9sp</dimen>
     <dimen name="nav_max_width">420dp</dimen>
     <dimen name="nav_badge_size">16dp</dimen>

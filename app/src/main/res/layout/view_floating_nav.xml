@@ -37,13 +37,14 @@
             android:importantForAccessibility="no"
             android:translationY="@dimen/nav_action_lift"
             android:visibility="gone" />
+    </FrameLayout>
 
-        <ImageView
+    <ImageView
             android:id="@+id/nav_action"
             android:layout_width="@dimen/nav_action_size"
             android:layout_height="@dimen/nav_action_size"
             android:layout_gravity="bottom|right"
-        android:layout_marginBottom="3dp"
+        android:layout_marginBottom="5dp"
             android:background="@drawable/bg_nav_add"
             android:clickable="true"
             android:elevation="@dimen/nav_action_elevation"
@@ -52,5 +53,4 @@
             android:scaleType="fitCenter"
             android:translationY="0dp"
             android:visibility="gone" />
-    </FrameLayout>
 </merge>
