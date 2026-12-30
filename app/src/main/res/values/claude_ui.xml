@@ -239,4 +239,8 @@
         <item name="android:textSize">14sp</item>
         <item name="android:textDirection">locale</item>
     </style>
+    <style name="Anim.PlusSheet" parent="">
+        <item name="android:windowEnterAnimation">@anim/sheet_enter</item>
+        <item name="android:windowExitAnimation">@anim/sheet_exit</item>
+    </style>
 </resources>

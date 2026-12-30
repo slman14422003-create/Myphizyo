@@ -36,20 +36,12 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
-        </LinearLayout>
-    </ScrollView>
-
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/form_bottom_bar"
-        android:background="@drawable/bg_top_bar_modern"
+        android:paddingBottom="12dp"
         android:orientation="vertical">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/cmStrokeSoft" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -82,4 +74,8 @@
                 android:text="@string/program_form_save" />
         </LinearLayout>
     </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    
 </LinearLayout>

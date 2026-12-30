@@ -312,26 +312,18 @@
                     android:gravity="top"
                     android:minLines="3" />
             </LinearLayout>
-        </LinearLayout>
-    </ScrollView>
-
-    <LinearLayout
+        <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:id="@+id/form_bottom_bar"
-        android:background="@drawable/bg_top_bar_modern"
+        android:paddingBottom="12dp"
         android:orientation="vertical">
-
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="?attr/cmStrokeSoft" />
 
         <TextView
             android:id="@+id/btn_save_note"
             style="@style/Phizyo.PillPrimary"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="44dp"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginTop="8dp"
@@ -342,7 +334,7 @@
             android:id="@+id/btn_save_sheet"
             style="@style/Phizyo.PillPrimary"
             android:layout_width="match_parent"
-            android:layout_height="48dp"
+            android:layout_height="44dp"
             android:layout_marginStart="16dp"
             android:layout_marginEnd="16dp"
             android:layout_marginTop="8dp"
@@ -380,4 +372,8 @@
                 android:text="@string/ui_save" />
         </LinearLayout>
     </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+
+    
 </LinearLayout>
